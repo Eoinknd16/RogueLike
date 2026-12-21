@@ -94,6 +94,8 @@ namespace Roguelike
                 float angle = horde.NextRandom() * Mathf.PI * 2f;
                 float dist = Mathf.Lerp(cfg.spawnDistanceMin, cfg.spawnDistanceMax, horde.NextRandom());
                 p = playerPos + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * dist;
+                // On a map, only open ground counts; HordeSim snaps anything else to the nearest walkable cell.
+                if (horde.Ground != null && !horde.Ground.Walkable(p)) continue;
                 if (isVisible == null || !isVisible(p)) break;
             }
             p.y = 0f;

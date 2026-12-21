@@ -104,7 +104,8 @@ MonoBehaviour:
   farBand: {x: 22, y: 70}
   backdropBand: {x: 110, y: 190}
   insideClearRadius: 8
-  sceneryNearFade: 3
+  sceneryNearFade: 4.5
+  modelNearFade: 1.2
   scenery:
   - prefab: {fileID: 919132149155446097, guid: 546470a18d094804b9d93ff123d58a01, type: 3}
     zone: 0

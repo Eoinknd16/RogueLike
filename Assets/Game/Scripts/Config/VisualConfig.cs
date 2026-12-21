@@ -131,6 +131,8 @@ namespace Roguelike
         [Min(0)] public float insideClearRadius = 8f;
         [Tooltip("Scenery closer to the camera than this dithers away, so it never hides the player, metres. 0 = off.")]
         [Min(0)] public float sceneryNearFade = 7f;
+        [Tooltip("Characters, enemies and the gun dither away closer to the camera than this, metres, so a camera squeezed in by a wall never fills the screen with the player's hood. Keep it well under the camera distance. 0 = off.")]
+        [Min(0)] public float modelNearFade = 1.2f;
         public List<SceneryEntry> scenery = new();
 
         [Header("Post-processing")]
@@ -143,6 +145,13 @@ namespace Roguelike
         [Range(-100, 100)] public float saturation = 12f;
         public Color colorFilter = new(1f, 0.97f, 0.92f);
         [Range(0, 1)] public float vignetteIntensity = 0.22f;
+        [Tooltip("Split toning: tints the shadows and the highlights separately, e.g. cool lavender shade under a warm sun. Grey = off.")]
+        public Color splitShadows = new(0.5f, 0.5f, 0.5f);
+        public Color splitHighlights = new(0.5f, 0.5f, 0.5f);
+        [Range(-100, 100)] public float splitBalance = 0f;
+        [Tooltip("White balance: positive temperature is warmer, positive tint is pinker.")]
+        [Range(-100, 100)] public float whiteBalanceTemperature = 0f;
+        [Range(-100, 100)] public float whiteBalanceTint = 0f;
         [Tooltip("SMAA smooths jagged edges; costs a little GPU.")]
         public bool antialiasing = true;
     }

@@ -10,14 +10,23 @@ namespace Roguelike
         /// Builds the arena. With a VisualConfig, the checker floor is left out and the walls keep
         /// only their colliders, because LookBuilder dresses the arena instead.
         /// </summary>
-        public static void Build(ArenaConfig cfg, MaterialFactory mats, Transform root, VisualConfig look = null)
+        /// <param name="map">When set, the map is the ground: no floor, walls or arena scenery, and its lighting overrides apply.</param>
+        public static void Build(ArenaConfig cfg, MaterialFactory mats, Transform root, VisualConfig look = null, MapConfig map = null)
         {
             var arena = new GameObject("Arena").transform;
             arena.SetParent(root, false);
 
             bool dressed = look != null;
             var sun = BuildLighting(cfg, root);
-            if (dressed) LookBuilder.Build(look, cfg, mats, root, sun);
+            if (map != null && map.sunDirection.sqrMagnitude > 1e-6f)
+                sun.transform.rotation = Quaternion.LookRotation(map.sunDirection.normalized);
+            if (dressed) LookBuilder.Build(look, cfg, mats, root, sun, withArena: map == null);
+            if (map != null)
+            {
+                if (map.fogDensity >= 0f) { RenderSettings.fogDensity = map.fogDensity; RenderSettings.fog = map.fogDensity > 0f; }
+                if (map.overrideColours) LookBuilder.ApplyMapColours(map, mats, sun);
+                return;
+            }
 
             // Checker tiles. Each tile is a thin cube whose top sits at y = 0.
             int tiles = dressed ? 0 : Mathf.Max(1, Mathf.RoundToInt(cfg.size / cfg.tileSize));

@@ -44,14 +44,14 @@ namespace Roguelike
         public PlayerTarget PlayerTarget => Sim.PlayerAt(player.transform.position);
         public PlayerController Player => player;
 
-        public void Init(GameConfig gameConfig, PlayerController playerController, PlayerHealth health, Camera camera, MaterialFactory mats)
+        public void Init(GameConfig gameConfig, PlayerController playerController, PlayerHealth health, Camera camera, MaterialFactory mats, GroundMap ground = null)
         {
             config = gameConfig;
             player = playerController;
             cam = camera;
             isVisible = IsOnScreen;
 
-            Sim = new RunSim(config, health);
+            Sim = new RunSim(config, health, ground: ground);
             Fx = new FxSim(FxCapacity);
 
             // Visuals.

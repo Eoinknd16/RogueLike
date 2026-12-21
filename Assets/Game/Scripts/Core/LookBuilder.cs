@@ -29,18 +29,21 @@ namespace Roguelike
         static readonly int OutlineFadeStartId = Shader.PropertyToID("_OutlineFadeStart");
         static readonly int OutlineFadeEndId = Shader.PropertyToID("_OutlineFadeEnd");
 
-        public static void Build(VisualConfig look, ArenaConfig arena, MaterialFactory mats, Transform root, Light sun)
+        /// <param name="withArena">False on a map: only the sky, lighting and post-processing, no ground, boundary or scenery.</param>
+        public static void Build(VisualConfig look, ArenaConfig arena, MaterialFactory mats, Transform root, Light sun, bool withArena = true)
         {
             var dress = new GameObject("Look").transform;
             dress.SetParent(root, false);
 
             if (sun != null) { sun.intensity = look.sunIntensity; sun.color = look.sunColor; }
             BuildSky(look, mats, sun);
-            BuildGround(look, arena, mats, dress);
-
-            var rng = new System.Random(look.scenerySeed);
-            BuildBoundary(look, arena, mats, dress, rng);
-            BuildScenery(look, arena, mats, dress, rng);
+            if (withArena)
+            {
+                BuildGround(look, arena, mats, dress);
+                var rng = new System.Random(look.scenerySeed);
+                BuildBoundary(look, arena, mats, dress, rng);
+                BuildScenery(look, arena, mats, dress, rng);
+            }
 
             BuildVolume(look, dress);
             SetOutlines(look);
@@ -97,6 +100,24 @@ namespace Roguelike
             RenderSettings.fogMode = FogMode.ExponentialSquared;
             RenderSettings.fogColor = look.skyHorizon;
             RenderSettings.fogDensity = look.fogDensity;
+        }
+
+        /// <summary>A map's own sky, sun, ambient and fog colours, over the look's.</summary>
+        public static void ApplyMapColours(MapConfig map, MaterialFactory mats, Light sun)
+        {
+            if (sun != null) sun.color = map.sunColor;
+            var sky = mats.Sky();
+            if (sky != null)
+            {
+                sky.SetColor(TopId, map.skyTop);
+                sky.SetColor(HorizonId, map.skyHorizon);
+                sky.SetColor(BottomId, map.skyBelowHorizon);
+            }
+            RenderSettings.ambientMode = AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = map.ambientSky;
+            RenderSettings.ambientEquatorColor = map.ambientEquator;
+            RenderSettings.ambientGroundColor = map.ambientGround;
+            RenderSettings.fogColor = map.fogColor;
         }
 
         static void BuildGround(VisualConfig look, ArenaConfig arena, MaterialFactory mats, Transform parent)
@@ -219,6 +240,15 @@ namespace Roguelike
             var vignette = profile.Add<Vignette>(true);
             vignette.intensity.Override(look.vignetteIntensity);
             vignette.smoothness.Override(0.45f);
+
+            var split = profile.Add<SplitToning>(true);
+            split.shadows.Override(look.splitShadows);
+            split.highlights.Override(look.splitHighlights);
+            split.balance.Override(look.splitBalance);
+
+            var white = profile.Add<WhiteBalance>(true);
+            white.temperature.Override(look.whiteBalanceTemperature);
+            white.tint.Override(look.whiteBalanceTint);
 
             var blur = profile.Add<MotionBlur>(true);
             blur.active = false;

@@ -16,6 +16,11 @@ namespace Roguelike
         Transform world;
         PlayerHealth playerHealth;
         PlayerController playerController;
+        /// <summary>The map's own look when it has one, else the game's.</summary>
+        VisualConfig Look => config.map != null && config.map.look != null ? config.map.look : config.visual;
+
+        // The map is slow to build, so it outlives the world and is reused on restart.
+        MapInstance map;
 
         void Awake()
         {
@@ -26,7 +31,7 @@ namespace Roguelike
             }
 
             input = new GameInput();
-            materials = new MaterialFactory(config.arena.surfaceSmoothness, config.visual);
+            materials = new MaterialFactory(config.arena.surfaceSmoothness, Look);
             BuildWorld();
             SetCursorCaptured(true);
         }
@@ -45,12 +50,19 @@ namespace Roguelike
         {
             world = new GameObject("World").transform;
 
-            ArenaBuilder.Build(config.arena, materials, world, config.visual);
+            ArenaBuilder.Build(config.arena, materials, world, Look, config.map);
+            if (config.map != null && map == null)
+            {
+                map = MapBuilder.Build(config.map, materials);
+                Debug.Log($"Map {config.map.name}: spawned in {map.SpawnSeconds:F2}s, ground sampled in {map.GroundSeconds:F2}s, " +
+                          $"{map.Ground.WalkableCount} walkable cells of {map.Ground.Width * map.Ground.Depth}.");
+            }
 
             // Player: a CharacterController with a capsule body and a nose block that shows facing.
             var pc = config.player;
             var playerGo = new GameObject("Player");
             playerGo.transform.SetParent(world, false);
+            if (map != null) playerGo.transform.SetPositionAndRotation(map.Spawn, Quaternion.Euler(0f, map.SpawnYaw, 0f));
             var controller = playerGo.AddComponent<CharacterController>();
             controller.skinWidth = pc.capsuleRadius * 0.1f;
 
@@ -88,7 +100,7 @@ namespace Roguelike
             var cam = camGo.AddComponent<Camera>();
             cam.clearFlags = CameraClearFlags.SolidColor;
             cam.backgroundColor = config.arena.skyColor;
-            if (config.visual != null) LookBuilder.SetupCamera(config.visual, cam);
+            if (Look != null) LookBuilder.SetupCamera(Look, cam);
             camGo.AddComponent<AudioListener>();
             var follow = camGo.AddComponent<ThirdPersonCamera>();
 
@@ -99,7 +111,7 @@ namespace Roguelike
             var runGo = new GameObject("Run");
             runGo.transform.SetParent(world, false);
             var run = runGo.AddComponent<RunController>();
-            run.Init(config, playerController, playerHealth, cam, materials);
+            run.Init(config, playerController, playerHealth, cam, materials, map?.Ground);
 
             var hud = new GameObject("HUD").AddComponent<Hud>();
             hud.transform.SetParent(world, false);
@@ -138,6 +150,7 @@ namespace Roguelike
         void OnDestroy()
         {
             input?.Dispose();
+            if (map != null) Destroy(map.Root);
             materials?.Dispose();
             LookBuilder.ClearGlobals();
             SetCursorCaptured(false);

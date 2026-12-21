@@ -43,5 +43,13 @@ namespace Roguelike
         [Min(0.01f)] public float explosionFxDuration;
         [Tooltip("Opacity of effect spheres (explosions, death pops, claw snaps). 1 = solid.")]
         [Range(0.05f, 1f)] public float effectOpacity = 0.35f;
+
+        [Header("Pathfinding (maps only)")]
+        [Tooltip("Enemies within this walking distance of the player (metres) follow paths around cliffs and rocks. Further out they head straight for the player.")]
+        [Min(5)] public float flowFieldRadius = 60f;
+        [Tooltip("Seconds between path updates as the player moves.")]
+        [Min(0.02f)] public float flowFieldRefresh = 0.25f;
+        [Tooltip("Closer than this (metres), enemies go straight at the player instead of following the path grid.")]
+        [Min(0)] public float flowDirectRange = 3f;
     }
 }

@@ -37,6 +37,7 @@ namespace Roguelike
         readonly Dictionary<Color, Material> transparentCache = new();
         readonly Dictionary<Material, Material> toonCache = new();
         readonly Dictionary<Material, Material> sceneryCache = new();
+        readonly Dictionary<Material, Material> solidSceneryCache = new();
         readonly List<Material> extra = new();
         Material groundMat, skyMat;
 
@@ -94,11 +95,12 @@ namespace Roguelike
         /// The toon version of an imported material, keeping its colour and texture. Materials named like
         /// "...Glow" get emission. Returns the original when toon shading is off or it's see-through.
         /// </summary>
-        public Material Convert(Material source, bool scenery = false)
+        /// <param name="nearFade">Scenery only: dither away near the camera. Off for ground and cliffs, which the camera sits on or sweeps against.</param>
+        public Material Convert(Material source, bool scenery = false, bool nearFade = true)
         {
             if (!Toon || source == null || source.renderQueue >= (int)UnityEngine.Rendering.RenderQueue.Transparent) return source;
             if (source.shader == look.toonShader) return source;
-            var cache = scenery ? sceneryCache : toonCache;
+            var cache = !scenery ? toonCache : nearFade ? sceneryCache : solidSceneryCache;
             if (cache.TryGetValue(source, out var mat)) return mat;
 
             Color color = source.HasProperty(BaseColorId) ? source.GetColor(BaseColorId)
@@ -106,8 +108,8 @@ namespace Roguelike
             foreach (var swap in scenery ? look.sceneryColorSwaps : look.modelColorSwaps)
                 if (swap.materialName == source.name) { color = swap.color; break; }
             mat = NewToon(source.name + (scenery ? " (Scenery Toon)" : " (Toon)"), color);
-            if (scenery) { mat.SetFloat(NearFadeId, look.sceneryNearFade); mat.SetFloat(RimStrengthId, look.sceneryRimStrength); }
-            else mat.SetFloat(SpecStrengthId, look.highlightStrength);
+            if (scenery) { mat.SetFloat(NearFadeId, nearFade ? look.sceneryNearFade : 0f); mat.SetFloat(RimStrengthId, look.sceneryRimStrength); }
+            else { mat.SetFloat(SpecStrengthId, look.highlightStrength); mat.SetFloat(NearFadeId, look.modelNearFade); }
             if (source.HasProperty(BaseMapId) && source.GetTexture(BaseMapId) != null)
             {
                 mat.SetTexture(BaseMapId, source.GetTexture(BaseMapId));
@@ -126,13 +128,13 @@ namespace Roguelike
         /// Swaps every renderer under <paramref name="root"/> to toon materials. Does nothing when toon is off.
         /// Scenery also gets VisualConfig's colour swaps.
         /// </summary>
-        public void Convert(GameObject root, bool scenery = false)
+        public void Convert(GameObject root, bool scenery = false, bool nearFade = true)
         {
             if (!Toon || root == null) return;
             foreach (var r in root.GetComponentsInChildren<Renderer>(true))
             {
                 var mats = r.sharedMaterials;
-                for (int i = 0; i < mats.Length; i++) mats[i] = Convert(mats[i], scenery);
+                for (int i = 0; i < mats.Length; i++) mats[i] = Convert(mats[i], scenery, nearFade);
                 r.sharedMaterials = mats;
             }
         }
@@ -208,6 +210,8 @@ namespace Roguelike
             toonCache.Clear();
             foreach (var mat in sceneryCache.Values) UnityEngine.Object.Destroy(mat);
             sceneryCache.Clear();
+            foreach (var mat in solidSceneryCache.Values) UnityEngine.Object.Destroy(mat);
+            solidSceneryCache.Clear();
             foreach (var mat in extra) UnityEngine.Object.Destroy(mat);
             extra.Clear();
         }

@@ -38,16 +38,19 @@ namespace Roguelike
 
         /// <param name="health">The player's health. A new one is made when null.</param>
         /// <param name="seed">Overrides the horde's random seed, so runs can differ.</param>
-        public RunSim(GameConfig config, PlayerHealth health = null, int? seed = null)
+        /// <param name="ground">The map's walkable ground. Null plays on the flat square arena.</param>
+        public RunSim(GameConfig config, PlayerHealth health = null, int? seed = null, GroundMap ground = null)
         {
             Config = config;
-            float half = config.arena.size * 0.5f;
+            float half = ground != null ? ground.MaxExtent : config.arena.size * 0.5f;
 
             Health = health ?? new PlayerHealth();
             if (health == null) Health.Init(config.player.maxHealth);
 
             Horde = new HordeSim(config.horde, config.families, half, seed);
+            Horde.Ground = ground;
             Bullets = new BulletSim(config.gun.bulletCapacity, half);
+            Bullets.Ground = ground;
             Spawner = new SpawnerSim(config.spawner, Horde, config.families);
             Eating = new EatingTracker(config.families.Count);
 

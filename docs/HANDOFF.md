@@ -167,6 +167,30 @@ He also asked for game feel work: hit sparks, death bursts, screen shake and a h
 - **Free arm:** `supportHandOnGun` is off. The other arm hangs at its side and swings with the run (`freeArmSwing`, `freeArmSpread`, `freeArmElbow`), flings up in the air and back on a dash.
 - **Waiting tongue to match the concept:** it's thicker (4.5), longer (7.5× rest length, +1 per level), sticks straight out (droop 2°) and curls, with the mouth open 0.6.
 
+*Sunfall map (2026-12-21):* Eoin asked for the Sunfall Trails map to be ported in and to look good, then swapped it for the **Sunfall Afterglow** edition and asked for high-quality lighting close to its Blender render, a bit more cartoony and vibrant.
+- **Files:** `Art/Maps/Sunfall/` holds the Afterglow `Sunfall.fbx`, `SolidProps.fbx` and `Sand.png`. The README, the pack's editor tools (`Tools/Sunfall` menus) and its Built-in shaders are in `ArtSource/SunfallAfterglow/`. They aren't used, because the game builds the map at runtime. `Editor/MapImport.cs` sets import settings for anything new in `Art/Maps/`: scale 1, no colliders, readable meshes and 4096 textures.
+- **`Data/SunfallMap.asset` (MapConfig), set on GameConfig.map:** with a map set, the flat arena, its walls and its scenery aren't built. `Core/MapBuilder.cs` spawns the models and adds mesh colliders by name prefix (`Terrain_`, `Cliffs_`, `Monuments_`, `Ruins_`, `Paving_`, `Solid_`). It hides the `Solid_` proxies and makes only `Garden_`/`Wilds_` dither near the camera. The player starts at `Trailhead`, facing `Sun Gate`. Building takes about 1 s. The map outlives restarts and is reused.
+- **Enemies walk the map** (`Sim/GroundMap.cs`, plain C#):
+  - The build samples a 1.5 m grid and keeps the lowest flat-enough cell with room to stand. "Inside a rock" is found by an upward back-face ray, because mesh colliders don't report a capsule fully inside them.
+  - Only cells connected to the Trailhead by steps of `maxStep` (1 m) or less count, so nothing spawns on a mesa top. `maxSlope` is 45°, because low-poly ground has steep little facets.
+  - Enemies follow the ground height, slide along walls, and spawn only on walkable cells.
+  - They path around rocks with `Sim/FlowField.cs`: Dijkstra over a 60 m window around the player, rebuilt every 0.25 s (HordeConfig > Pathfinding). Bullets stop at the ground.
+- **Camera:** it sweeps a 0.3 m ball from the head and pulls in in front of walls, then eases back out (CameraConfig > Collision). Characters dither away within `modelNearFade` (1.2 m) so a squeezed camera never fills the screen with the hood. Scenery fade is now 4.5 m, so plants between the camera and the player dissolve.
+- **Look:** MapConfig.look points at `Data/SunfallLook.asset`, a copy of VisualConfig, so the old arena look is untouched.
+  - MapConfig sets the pack's palette: the sun from the upper right (1, −0.56, 0.48), colour (1, .88, .72); a lavender-to-rose sky; lavender, mauve and brown trilight ambient; peach fog.
+  - The post stack gains split toning (lavender shadows, peach highlights) and white balance (−6 temperature, +14 tint).
+  - Settings: exposure +0.38, contrast 2, saturation 0, ambient 0.85. The sand gets a slight cool tint via `sceneryColorSwaps`.
+  - Outlines stay on for the cartoon feel.
+- **Project-wide render changes:**
+  - Shadows reach 140 m with 4 cascades split 5/16/40%, so cliffs throw long shadows across the canyon.
+  - Colour grading is HDR.
+  - SSAO is wider and stronger (radius 0.9, intensity 0.9), for the render's soft contact shading.
+- **Known gaps:**
+  - The F11 autopilot bot still steers by the old square arena, so it walks into walls on the map.
+  - Shaded canyon floors are flatter than in the render.
+  - There are no drifting dust motes yet (the pack has a Built-in version that would need porting).
+  - Frame time hasn't been profiled on the GTX 1080 (the editor ran about 250 fps here).
+
 ## 5. Build order
 
 | Stage | What gets built | Move on when |

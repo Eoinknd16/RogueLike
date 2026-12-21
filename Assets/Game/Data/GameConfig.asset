@@ -20,6 +20,7 @@ MonoBehaviour:
   spawner: {fileID: 11400000, guid: 5e8f023f8a84498184589cbc3a9f0990, type: 2}
   feel: {fileID: 11400000, guid: 45ea700edb44d5749b20f74667318d17, type: 2}
   visual: {fileID: 11400000, guid: fbc76c5fc802bef4aae5dba70ed10ab8, type: 2}
+  map: {fileID: 11400000, guid: 2e809b64e66e5ed4a8953df19c1ed166, type: 2}
   bot: {fileID: 11400000, guid: 251bba9d5de8bf544bfcd32c49914652, type: 2}
   families:
   - {fileID: 11400000, guid: 3691ef4e252046f78bf3abfe9befc632, type: 2}

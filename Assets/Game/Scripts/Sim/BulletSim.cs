@@ -34,6 +34,9 @@ namespace Roguelike
             arenaHalf = arenaHalfExtent;
         }
 
+        /// <summary>The map's ground, or null for the flat arena at y = 0. Bullets that hit it stop.</summary>
+        public GroundMap Ground { get; set; }
+
         public int Count => pool.Count;
         public int[] Live => pool.Live;
 
@@ -63,7 +66,7 @@ namespace Roguelike
                 Position[id] = p;
                 life[id] -= dt;
 
-                if (life[id] <= 0f || p.y < 0f || Mathf.Abs(p.x) > arenaHalf || Mathf.Abs(p.z) > arenaHalf)
+                if (life[id] <= 0f || p.y < (Ground != null ? Ground.Height(p) : 0f) || Mathf.Abs(p.x) > arenaHalf || Mathf.Abs(p.z) > arenaHalf)
                 {
                     pool.Release(id);
                     continue;

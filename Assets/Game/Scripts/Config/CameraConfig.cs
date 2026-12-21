@@ -32,5 +32,13 @@ namespace Roguelike
         [Header("Follow")]
         [Tooltip("How tightly the camera follows. Higher is snappier.")]
         [Min(0)] public float followSharpness;
+
+        [Header("Collision")]
+        [Tooltip("The camera is a ball this wide (metres) that pulls in towards the player when something is in the way.")]
+        [Min(0)] public float collisionRadius = 0.3f;
+        [Tooltip("How fast the camera eases back out once the way is clear. Pulling in is instant.")]
+        [Min(0)] public float collisionReturnSharpness = 5f;
+        [Tooltip("Closest the camera gets to the pivot when pulled in, metres.")]
+        [Min(0)] public float collisionMinDistance = 0.6f;
     }
 }

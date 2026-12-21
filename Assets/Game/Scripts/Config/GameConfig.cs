@@ -17,6 +17,8 @@ namespace Roguelike
         public FeelConfig feel;
         [Tooltip("Optional. The look: toon shading, sky, ground, scenery, post-processing. Empty = plain stage 1 look.")]
         public VisualConfig visual;
+        [Tooltip("Optional. A hand-built map to play on instead of the flat square arena.")]
+        public MapConfig map;
         [Tooltip("Optional. Settings for the pacing bot and the F11 debug autopilot.")]
         public BotConfig bot;
         [Tooltip("Every enemy family in the game. Order sets the HUD order.")]

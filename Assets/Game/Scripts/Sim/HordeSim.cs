@@ -84,6 +84,18 @@ namespace Roguelike
             rng = new System.Random(seedOverride ?? cfg.randomSeed);
         }
 
+        /// <summary>The map's walkable ground, or null for the flat arena at y = 0.</summary>
+        public GroundMap Ground
+        {
+            get => ground;
+            set { ground = value; flow = value != null ? new FlowField(value, cfg.flowFieldRadius) : null; flowTimer = 0f; }
+        }
+        GroundMap ground;
+        FlowField flow;
+        float flowTimer;
+
+        float GroundHeight(Vector3 p) => Ground != null ? Ground.Height(p) : 0f;
+
         public int Count => pool.Count;
         public int Capacity => pool.Capacity;
         public int[] Live => pool.Live;
@@ -100,7 +112,10 @@ namespace Roguelike
             if (id < 0) return -1;
             var fam = families[familyIndex];
             Family[id] = familyIndex;
-            Position[id] = ClampToArena(new Vector3(feet.x, 0f, feet.z), fam.radius);
+            Vector3 at = ClampToArena(new Vector3(feet.x, 0f, feet.z), fam.radius);
+            if (Ground != null && !Ground.Walkable(at) && Ground.TryNearestWalkable(at, 16, out Vector3 near)) at = new Vector3(near.x, 0f, near.z);
+            at.y = GroundHeight(at);
+            Position[id] = at;
             Facing[id] = Vector3.forward;
             Health[id] = fam.maxHealth * healthMultiplier;
             HopTime[id] = -1f;
@@ -111,7 +126,7 @@ namespace Roguelike
             Grabbed[id] = false;
             PoisonDps[id] = 0f;
             PoisonLeft[id] = 0f;
-            if (fam.movement == EnemyMovement.Float) Position[id].y = fam.floatHeight;
+            if (fam.movement == EnemyMovement.Float) Position[id].y += fam.floatHeight;
             Generation[id]++;
             return id;
         }
@@ -226,6 +241,11 @@ namespace Roguelike
 
             elapsed += dt;
             float damageToPlayer = 0f;
+            if (flow != null && (flowTimer -= dt) <= 0f)
+            {
+                flow.Build(player.position);
+                flowTimer = cfg.flowFieldRefresh;
+            }
             pendingExplode.Clear();
             pendingPoisonKill.Clear();
 
@@ -257,6 +277,12 @@ namespace Roguelike
                 toPlayer.y = 0f;
                 float dist = toPlayer.magnitude;
                 Vector3 dir = dist > 1e-4f ? toPlayer / dist : Vector3.zero;
+                // On a map, follow the path around rocks until close; outside the field, head straight in.
+                if (flow != null && dist > cfg.flowDirectRange)
+                {
+                    Vector3 path = flow.Direction(p);
+                    if (path != Vector3.zero) dir = path;
+                }
 
                 // Steering.
                 Vector3 desired;
@@ -307,11 +333,14 @@ namespace Roguelike
                 }
 
                 p = ClampToArena(p, fam.radius);
+                // On a map: no walking into walls or up cliffs, and stand on the ground.
+                if (Ground != null) p = Ground.Move(Position[id], p);
+                float ground = GroundHeight(p);
                 if (fam.movement == EnemyMovement.Float)
                     // Each enemy gets its own bob phase from its id so a swarm doesn't bob in step.
-                    p.y = fam.floatHeight + Mathf.Sin((elapsed * fam.bobSpeed + id * 0.618f) * Mathf.PI * 2f) * fam.bobHeight;
+                    p.y = ground + fam.floatHeight + Mathf.Sin((elapsed * fam.bobSpeed + id * 0.618f) * Mathf.PI * 2f) * fam.bobHeight;
                 else
-                    p.y = HopTime[id] >= 0f ? Mathf.Sin(Mathf.PI * Mathf.Clamp01(HopTime[id] / fam.hopDuration)) * fam.hopHeight : 0f;
+                    p.y = ground + (HopTime[id] >= 0f ? Mathf.Sin(Mathf.PI * Mathf.Clamp01(HopTime[id] / fam.hopDuration)) * fam.hopHeight : 0f);
                 Position[id] = p;
 
                 // Contact damage, skipped while the player is clear above the enemy.
