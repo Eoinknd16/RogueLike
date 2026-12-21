@@ -47,20 +47,21 @@ MonoBehaviour:
     scale: {x: 0.2, y: 0.2, z: 0.2}
     color: {r: 1, g: 0.85, b: 0.2, a: 1}
   model:
-    mesh: {fileID: 4300000, guid: 5f79c00f38a7189438c1e9f99509e764, type: 2}
+    mesh: {fileID: 4300000, guid: 0964d2b53da8b0045ad0e8b7266c8c8b, type: 2}
     materials:
-    - {fileID: 2100000, guid: d5ae6cacf54dcdd4d9ea1b9aa9f221c9, type: 2}
-    - {fileID: 2100000, guid: aa47628933e52984aa8cc478784e4204, type: 2}
-    - {fileID: 2100000, guid: c76f6b5c4c0a7e04a87c7d715f116dd1, type: 2}
-    - {fileID: 2100000, guid: 1e1cbc9850a3be146a22345f82135c7a, type: 2}
-    - {fileID: 2100000, guid: 6e4c90fc7bbbb7c44956d35ade75e665, type: 2}
-    - {fileID: 2100000, guid: 5fcf25cadf3003e42a5266ff7efa4639, type: 2}
-    - {fileID: 2100000, guid: 96f46f750ddeff9458b14416d517e612, type: 2}
-    - {fileID: 2100000, guid: 13ab37d0d6d6f8144876f3ccadadf9b6, type: 2}
-    - {fileID: 2100000, guid: cab3d96ce4e762c4e9c0ac8f8e5fe933, type: 2}
-    - {fileID: 2100000, guid: 3728400577ea0b046a4d760d84404f60, type: 2}
-    - {fileID: 2100000, guid: 924e28fb74363c941849460d31d3f9ae, type: 2}
-    scale: 0.55
+    - {fileID: 2100000, guid: 5c59889f01fe69846a94a32dce67c8de, type: 2}
+    - {fileID: 2100000, guid: 24a4276127ec3154f9487b4b56112a64, type: 2}
+    - {fileID: 2100000, guid: 7e3b8653a084842448333153c85d8726, type: 2}
+    - {fileID: 2100000, guid: 29af1bda2fc74144ab03256736056e56, type: 2}
+    - {fileID: 2100000, guid: 49489346b30fa94458303f606c139f52, type: 2}
+    - {fileID: 2100000, guid: c475ccf359cc78e4681b7238b1dda661, type: 2}
+    - {fileID: 2100000, guid: 17f044a4171ef4d4ba369141336c1013, type: 2}
+    - {fileID: 2100000, guid: b031ec0f134d22a4ebd85720bd2229b4, type: 2}
+    - {fileID: 2100000, guid: cb965bebc4aac6e42a87a191b6e388e6, type: 2}
+    - {fileID: 2100000, guid: ed02e17abc7b4ca41b7bc2b2d887e54d, type: 2}
+    - {fileID: 2100000, guid: b422af09d7518f048a5780aa6cbc0c13, type: 2}
+    - {fileID: 2100000, guid: 3e830e75c1bfcc94cb16effa56340b32, type: 2}
+    scale: 0.54836756
     offset: {x: 0, y: 0, z: 0}
     rotation: {x: 0, y: 0, z: 0}
   maxHealth: 45
@@ -69,10 +70,15 @@ MonoBehaviour:
   contactCooldown: 1
   movement: 0
   moveSpeed: 2.2
+  chargeSpeedMultiplier: 1
+  chargeRange: 0
   hopInterval: 0
   hopDuration: 0.1
   hopHeight: 0
   hopSpeed: 0
+  floatHeight: 0
+  bobHeight: 0
+  bobSpeed: 0
   explodes: 0
   fuseRange: 0
   fuseTime: 0

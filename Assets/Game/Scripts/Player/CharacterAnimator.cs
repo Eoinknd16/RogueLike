@@ -18,7 +18,6 @@ namespace Roguelike
         Transform model;          // the spawned body model; origin at the feet
         Transform gun;
         Vector3 holdOffset;
-        Transform gunGrip;
 
         Vector3 modelBasePos;
         Quaternion modelBaseRot;
@@ -36,6 +35,7 @@ namespace Roguelike
         float hipRel;             // hip yaw relative to the facing, degrees
         float aimYawWorld;
         bool hipInit;
+        float freeArmRun;         // run weight, for the free arm's swing
         float time;
         bool wasGrounded = true;
         float lastVertical;
@@ -58,7 +58,6 @@ namespace Roguelike
             model = bodyModel;
             gun = gunController != null ? gunController.transform : null;
             holdOffset = gunController != null ? gunController.HoldOffset : Vector3.zero;
-            if (gun != null) gunGrip = FindDeep(gun, "Socket_Grip");
 
             modelBasePos = model.localPosition;
             modelBaseRot = model.localRotation;
@@ -124,6 +123,7 @@ namespace Roguelike
 
             // Stride phase and footfalls. Moving backwards relative to the hips runs the cycle backwards: a backpedal.
             float runWeight = speed01 * (1f - airBlend) * (1f - slideBlend);
+            freeArmRun = runWeight;
             float along = Vector3.Dot(planar, HipRot * Forward);
             float stepDir = along < -0.25f * speed ? -1f : 1f;
             if (grounded && !sliding) phase = Mathf.Repeat(phase + stepDir * Mathf.Min(speed / cfg.strideLength, cfg.maxStrideRate) * dt, 1f);
@@ -167,6 +167,10 @@ namespace Roguelike
             float target = aimYawWorld + Mathf.Clamp(Mathf.DeltaAngle(aimYawWorld, facing), -cfg.maxTwist, cfg.maxTwist);
             if (!hipInit) { hipYaw = target; hipInit = true; }
             hipYaw = Mathf.MoveTowardsAngle(hipYaw, target, cfg.twistSpeed * dt);
+            // Hard limit: the aim can swing faster than the hips turn, but never past the twist
+            // limit, so the torso always faces the gun's aim and the gun can't sweep through the body.
+            float over = Mathf.DeltaAngle(hipYaw, aimYawWorld);
+            if (Mathf.Abs(over) > cfg.maxTwist) hipYaw = aimYawWorld - Mathf.Sign(over) * cfg.maxTwist;
             hipRel = Mathf.DeltaAngle(facing, hipYaw);
             twist = Mathf.Clamp(Mathf.DeltaAngle(hipYaw, aimYawWorld), -cfg.maxTwist, cfg.maxTwist);
         }
@@ -283,10 +287,38 @@ namespace Roguelike
         void SolveArms()
         {
             if (gun == null) return;
-            Vector3 grip = gunGrip != null ? gunGrip.position : gun.position;
+            // The gun's origin is the hand point (the model's grip is lined up there, then the body slides off it).
+            Vector3 grip = gun.position;
             Vector3 support = gun.TransformPoint(cfg.supportGrip);
             if (gripUpper.Valid && gripFore.Valid && gripHand.Valid) TwoBoneIK(gripUpper.t, gripFore.t, gripHand.t, grip, Hint(gripUpper.t, 1f));
-            if (supUpper.Valid && supFore.Valid && supHand.Valid) TwoBoneIK(supUpper.t, supFore.t, supHand.t, support, Hint(supUpper.t, -1f));
+            if (!supUpper.Valid || !supFore.Valid || !supHand.Valid) return;
+            if (cfg.supportHandOnGun) TwoBoneIK(supUpper.t, supFore.t, supHand.t, support, Hint(supUpper.t, -1f));
+            else PoseFreeArm();
+        }
+
+        // The hand that isn't on the gun hangs at its side and swings against the legs as you run.
+        // Aimed by direction, so it doesn't depend on how the rig's bone axes point.
+        void PoseFreeArm()
+        {
+            float runWeight = freeArmRun;
+            Vector3 bodyPos = body.Valid ? body.t.position : transform.position;
+            Vector3 right = body.Valid ? body.t.right : BodyRight;
+            Vector3 fwd = body.Valid ? body.t.forward : BodyForward;
+            float side = Mathf.Sign(Vector3.Dot(supUpper.t.position - bodyPos, right) + 1e-4f);
+
+            Vector3 down = Quaternion.AngleAxis(-side * cfg.freeArmSpread, fwd) * Vector3.down;
+            float swing = Mathf.Sin(phase * Mathf.PI * 2f) * cfg.freeArmSwing * runWeight * side;
+            swing += airBlend * -60f + dashBlend * 50f;   // flung up in the air, back on a dash
+            Vector3 dir = Quaternion.AngleAxis(-swing, right) * down;
+
+            supFore.t.localRotation = supFore.rest;
+            supUpper.t.rotation = Quaternion.FromToRotation(supFore.t.position - supUpper.t.position, dir) * supUpper.t.rotation;
+            // Elbow bends forward, more while running.
+            Vector3 elbowAxis = Vector3.Cross(dir, fwd).sqrMagnitude > 1e-6f ? Vector3.Cross(dir, fwd).normalized : right;
+            float bend = Mathf.Lerp(cfg.freeArmElbow, cfg.freeArmRunElbow, runWeight);
+            Vector3 foreDir = Quaternion.AngleAxis(-bend, elbowAxis) * dir;
+            if (Vector3.Dot(foreDir, fwd) < Vector3.Dot(dir, fwd)) foreDir = Quaternion.AngleAxis(bend, elbowAxis) * dir;
+            supFore.t.rotation = Quaternion.FromToRotation(supHand.t.position - supFore.t.position, foreDir) * supFore.t.rotation;
         }
 
         // Elbows out to their own side, down and back, in the twisted torso's frame.

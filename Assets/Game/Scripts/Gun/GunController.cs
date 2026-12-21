@@ -40,6 +40,9 @@ namespace Roguelike
                 // Put the model's grip on the gun's origin, so the hold offset is where the hand is.
                 var grip = FindChild(model.transform, "Socket_Grip");
                 if (grip != null) model.transform.position += transform.position - grip.position;
+                // Then slide the body off to the side of the hand. The gun scales about the hand,
+                // so a body that sits clear of the player grows outwards, never into them.
+                model.transform.localPosition += cfg.bodyOffsetFromHand;
             }
             else
             {

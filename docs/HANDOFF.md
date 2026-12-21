@@ -151,6 +151,22 @@ He also asked for game feel work: hit sparks, death bursts, screen shake and a h
   - It gets longer with each Tongue level, and grows back out after each strike.
 - **No more gun through the body:** past the 75° twist limit, the hips turn to follow the aim (`twistSpeed` is now the hip turn speed). The gun always sits in front of the torso, and moving backwards relative to the hips plays the run cycle backwards (a backpedal).
 
+*Living Arsenal 0.6 and the concept hold (2026-12-21):*
+- **Pack 0.6:**
+  - All 51 FBX files were copied over the old ones in `Assets/Game/Art/LivingArsenal/`, keeping their `.meta` files, GUIDs and import settings. Stage 5 also replaced `Gun_v0.5/Living_Gun_Stage5.fbx`, the one in use.
+  - Blender files, scripts, previews, references, README and manifest are in `ArtSource/LivingArsenal_0.6/`. The pack's standalone gun modules are in `ArtSource/LivingArsenal_0.6/FBX/Modules/`; they're unused, because the game uses the single-skeleton Stage 5.
+  - The player is now 0.6 `Characters/Scavenger.fbx`: the same skeleton and size as the Flagship Refined one, with the concept's yellow scarf.
+  - All 7 horde enemies were re-baked from 0.6, at their old on-screen sizes. The crab moved to 0.6 `Enemies/Armoured_Crab.fbx` (6,040 tris; it still needs an LOD before stage 2).
+  - Material names are unchanged, so `modelColorSwaps` still applies.
+- **Held like the concept** (the "running away, gun out to the right" image):
+  - The right hand is at `holdOffset` (0.47, 0.9, 0.3), level with the shoulder.
+  - `GunConfig.bodyOffsetFromHand` slides the gun body to the right of and above the hand, so the hand holds its lower-left side.
+  - The gun scales about the hand, so growth from mutations and gulps pushes it outwards, never into the player. At growth 1.33, the gun's nearest point was 2 cm inside the hand line, clear of the torso.
+  - The model scale is 0.24, so the gun is about the size of the head and shoulders, as in the concept.
+- **Hard no-clip rule:** the hips are never more than `maxTwist` from the aim, even when the aim swings faster than the hips turn, so the gun always sits in the same place relative to the torso.
+- **Free arm:** `supportHandOnGun` is off. The other arm hangs at its side and swings with the run (`freeArmSwing`, `freeArmSpread`, `freeArmElbow`), flings up in the air and back on a dash.
+- **Waiting tongue to match the concept:** it's thicker (4.5), longer (7.5× rest length, +1 per level), sticks straight out (droop 2°) and curls, with the mouth open 0.6.
+
 ## 5. Build order
 
 | Stage | What gets built | Move on when |

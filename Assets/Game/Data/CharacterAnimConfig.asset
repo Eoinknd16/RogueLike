@@ -63,6 +63,11 @@ MonoBehaviour:
   scarfFlapRate: 11
   maxTwist: 75
   twistSpeed: 540
+  supportHandOnGun: 0
+  freeArmSwing: 45
+  freeArmSpread: 15
+  freeArmElbow: 20
+  freeArmRunElbow: 60
   supportGrip: {x: -0.36, y: 0.2, z: -0.1}
   elbowHint: {x: 0.6, y: -0.6, z: -0.5}
   gunBobFollow: 0.8

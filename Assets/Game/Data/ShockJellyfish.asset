@@ -26,13 +26,14 @@ MonoBehaviour:
     materials:
     - {fileID: 2100000, guid: 4dbab15d74d0cb34884e7f65c93f4d21, type: 2}
     - {fileID: 2100000, guid: d38f602c88026834d81010b42fa5508c, type: 2}
+    - {fileID: 2100000, guid: ed6ca8aefc7a35b479b58565b975beb9, type: 2}
+    - {fileID: 2100000, guid: 978f67917e710334b8050c5dca745134, type: 2}
     - {fileID: 2100000, guid: 9b57b3746106766479a4c0c8bdd3e5f8, type: 2}
     - {fileID: 2100000, guid: 9f08155617514714ab12ee32223f7908, type: 2}
     - {fileID: 2100000, guid: 0e23ddb918ca2b04b88019a8ae4a511b, type: 2}
     - {fileID: 2100000, guid: 777352c0a3929504fa60c38b41ff2605, type: 2}
-    - {fileID: 2100000, guid: 978f67917e710334b8050c5dca745134, type: 2}
     - {fileID: 2100000, guid: e0600915b22fa5642ba88b87bb7f79dc, type: 2}
-    scale: 0.7451983
+    scale: 0.7451605
     offset: {x: 0, y: 0, z: 0}
     rotation: {x: 0, y: 0, z: 0}
   maxHealth: 10

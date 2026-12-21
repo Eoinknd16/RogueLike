@@ -44,12 +44,14 @@ MonoBehaviour:
     - {fileID: 2100000, guid: 5e69b676bbe1f574badfc0e44c347822, type: 2}
     - {fileID: 2100000, guid: d604c29aeae1389449919440dedea922, type: 2}
     - {fileID: 2100000, guid: 679fe5225d8af60419dbebf85ed79f3f, type: 2}
+    - {fileID: 2100000, guid: 31d1d1c59cfbf3e4db16ee887a659d0a, type: 2}
+    - {fileID: 2100000, guid: 5a92f61d7127cbb498d07e19e535736d, type: 2}
+    - {fileID: 2100000, guid: a06bff3f96b8416489db1ae988b0444f, type: 2}
     - {fileID: 2100000, guid: abd00f2d99c5b5e418fd232791b68d04, type: 2}
     - {fileID: 2100000, guid: 6eafb9447e0e2fd458096f6ac2e56f86, type: 2}
     - {fileID: 2100000, guid: b67db7fd8e3338e4bad846a40882de84, type: 2}
-    - {fileID: 2100000, guid: a06bff3f96b8416489db1ae988b0444f, type: 2}
     - {fileID: 2100000, guid: ada55ea8993944c46aa23a841818d005, type: 2}
-    scale: 0.89078087
+    scale: 0.8776077
     offset: {x: 0, y: 0, z: 0}
     rotation: {x: 0, y: 0, z: 0}
   maxHealth: 8

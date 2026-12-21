@@ -1,0 +1,487 @@
+[
+  {
+    "name": "Spore_Thrower",
+    "category": "Weapon",
+    "triangles": 8692,
+    "meshes": 6,
+    "bones": 6,
+    "verified": true
+  },
+  {
+    "name": "Crab_Shotgun",
+    "category": "Weapon",
+    "triangles": 8136,
+    "meshes": 6,
+    "bones": 8,
+    "verified": true
+  },
+  {
+    "name": "Bone_Sniper",
+    "category": "Weapon",
+    "triangles": 7472,
+    "meshes": 7,
+    "bones": 7,
+    "verified": true
+  },
+  {
+    "name": "Puffer_Launcher",
+    "category": "Weapon",
+    "triangles": 6924,
+    "meshes": 5,
+    "bones": 6,
+    "verified": true
+  },
+  {
+    "name": "Mantis_Carbine",
+    "category": "Weapon",
+    "triangles": 6648,
+    "meshes": 7,
+    "bones": 9,
+    "verified": true
+  },
+  {
+    "name": "Squid_Cannon",
+    "category": "Weapon",
+    "triangles": 9276,
+    "meshes": 6,
+    "bones": 12,
+    "verified": true
+  },
+  {
+    "name": "Mouth_Minigun",
+    "category": "Weapon",
+    "triangles": 8884,
+    "meshes": 5,
+    "bones": 8,
+    "verified": true
+  },
+  {
+    "name": "Starter_Gun",
+    "category": "Weapon",
+    "triangles": 7396,
+    "meshes": 2,
+    "bones": 3,
+    "verified": true
+  },
+  {
+    "name": "Frog_Blaster",
+    "category": "Weapon",
+    "triangles": 9912,
+    "meshes": 6,
+    "bones": 8,
+    "verified": true,
+    "tongue_scale": {
+      "1": 1.0,
+      "11": 6.25,
+      "31": 1.0
+    }
+  },
+  {
+    "name": "Living_Gun_Stage3",
+    "category": "Weapon",
+    "triangles": 10512,
+    "meshes": 7,
+    "bones": 9,
+    "verified": true,
+    "tongue_scale": {
+      "1": 1.0,
+      "11": 6.25,
+      "31": 1.0
+    }
+  },
+  {
+    "name": "Living_Gun_Stage4",
+    "category": "Weapon",
+    "triangles": 12694,
+    "meshes": 9,
+    "bones": 18,
+    "verified": true,
+    "tongue_scale": {
+      "1": 1.0,
+      "11": 6.25,
+      "31": 1.0
+    }
+  },
+  {
+    "name": "Living_Gun_Stage5",
+    "category": "Weapon",
+    "triangles": 11980,
+    "meshes": 8,
+    "bones": 17,
+    "verified": true,
+    "tongue_scale": {
+      "1": 1.0,
+      "11": 6.25,
+      "31": 1.0
+    }
+  },
+  {
+    "name": "Dead_Gun_Boss",
+    "category": "Boss",
+    "triangles": 21985,
+    "meshes": 12,
+    "bones": 31,
+    "verified": true,
+    "tongue_scale": {
+      "1": 1.0,
+      "11": 6.25,
+      "31": 1.0
+    }
+  },
+  {
+    "name": "Scavenger",
+    "category": "Character",
+    "triangles": 7275,
+    "meshes": 1,
+    "bones": 16,
+    "verified": true
+  },
+  {
+    "name": "Armoured_Crab",
+    "category": "Enemy",
+    "triangles": 6040,
+    "meshes": 4,
+    "bones": 24,
+    "verified": true
+  },
+  {
+    "name": "Scrapper",
+    "category": "Character",
+    "triangles": 5788,
+    "meshes": 1,
+    "bones": 15,
+    "verified": true
+  },
+  {
+    "name": "Stalker",
+    "category": "Character",
+    "triangles": 7210,
+    "meshes": 1,
+    "bones": 15,
+    "verified": true
+  },
+  {
+    "name": "Demolitionist",
+    "category": "Character",
+    "triangles": 5756,
+    "meshes": 1,
+    "bones": 15,
+    "verified": true
+  },
+  {
+    "name": "Hivekeeper",
+    "category": "Character",
+    "triangles": 5722,
+    "meshes": 1,
+    "bones": 19,
+    "verified": true
+  },
+  {
+    "name": "Alchemist",
+    "category": "Character",
+    "triangles": 6590,
+    "meshes": 1,
+    "bones": 15,
+    "verified": true
+  },
+  {
+    "name": "Frog_Enemy",
+    "category": "Enemy",
+    "triangles": 4504,
+    "meshes": 4,
+    "bones": 13,
+    "verified": true,
+    "tongue_scale": {
+      "1": 1.0,
+      "11": 6.25,
+      "31": 1.0
+    }
+  },
+  {
+    "name": "Walking_Bomb",
+    "category": "Enemy",
+    "triangles": 2664,
+    "meshes": 4,
+    "bones": 8,
+    "verified": true
+  },
+  {
+    "name": "Mushroom_Crawler",
+    "category": "Enemy",
+    "triangles": 2904,
+    "meshes": 5,
+    "bones": 12,
+    "verified": true
+  },
+  {
+    "name": "Sandworm",
+    "category": "Enemy",
+    "triangles": 4788,
+    "meshes": 4,
+    "bones": 11,
+    "verified": true
+  },
+  {
+    "name": "Cactus_Hopper",
+    "category": "Enemy",
+    "triangles": 2988,
+    "meshes": 6,
+    "bones": 11,
+    "verified": true,
+    "tongue_scale": {
+      "1": 1.0,
+      "11": 6.25,
+      "31": 1.0
+    }
+  },
+  {
+    "name": "Shock_Jellyfish",
+    "category": "Enemy",
+    "triangles": 5128,
+    "meshes": 3,
+    "bones": 10,
+    "verified": true
+  },
+  {
+    "name": "Acid_Beetle",
+    "category": "Enemy",
+    "triangles": 4756,
+    "meshes": 6,
+    "bones": 21,
+    "verified": true
+  },
+  {
+    "name": "Razorbird",
+    "category": "Enemy",
+    "triangles": 4316,
+    "meshes": 8,
+    "bones": 13,
+    "verified": true
+  },
+  {
+    "name": "Stone_Mimic",
+    "category": "Enemy",
+    "triangles": 2328,
+    "meshes": 4,
+    "bones": 11,
+    "verified": true
+  },
+  {
+    "name": "Pufferbeast",
+    "category": "Enemy",
+    "triangles": 3740,
+    "meshes": 5,
+    "bones": 9,
+    "verified": true
+  },
+  {
+    "name": "Armoured_Snail",
+    "category": "Enemy",
+    "triangles": 5848,
+    "meshes": 4,
+    "bones": 7,
+    "verified": true,
+    "tongue_scale": {
+      "1": 1.0,
+      "11": 6.25,
+      "31": 1.0
+    }
+  },
+  {
+    "name": "Mutation_Tongue",
+    "category": "Mutation",
+    "triangles": 1084,
+    "meshes": 1,
+    "bones": 17,
+    "verified": true,
+    "tongue_scale": {
+      "1": 1.0,
+      "11": 6.25,
+      "31": 1.0
+    }
+  },
+  {
+    "name": "Mutation_Bomb_Sacs",
+    "category": "Mutation",
+    "triangles": 2336,
+    "meshes": 1,
+    "bones": 17,
+    "verified": true
+  },
+  {
+    "name": "Mutation_Crab_Claw",
+    "category": "Mutation",
+    "triangles": 1920,
+    "meshes": 1,
+    "bones": 17,
+    "verified": true
+  },
+  {
+    "name": "Mutation_Carapace",
+    "category": "Mutation",
+    "triangles": 714,
+    "meshes": 1,
+    "bones": 18,
+    "verified": true
+  },
+  {
+    "name": "Mutation_Eye",
+    "category": "Mutation",
+    "triangles": 1640,
+    "meshes": 1,
+    "bones": 17,
+    "verified": true
+  },
+  {
+    "name": "Mutation_Venom_Sacs",
+    "category": "Mutation",
+    "triangles": 1216,
+    "meshes": 1,
+    "bones": 9,
+    "verified": true
+  },
+  {
+    "name": "Mutation_Shock_Tentacle",
+    "category": "Mutation",
+    "triangles": 2348,
+    "meshes": 1,
+    "bones": 10,
+    "verified": true
+  },
+  {
+    "name": "Mutation_Spore_Cap",
+    "category": "Mutation",
+    "triangles": 4336,
+    "meshes": 1,
+    "bones": 6,
+    "verified": true
+  },
+  {
+    "name": "Wall_2m",
+    "category": "Environment",
+    "triangles": 1208,
+    "meshes": 1,
+    "bones": 0,
+    "verified": true
+  },
+  {
+    "name": "Broken_Wall",
+    "category": "Environment",
+    "triangles": 1076,
+    "meshes": 1,
+    "bones": 0,
+    "verified": true
+  },
+  {
+    "name": "Stone_Arch",
+    "category": "Environment",
+    "triangles": 1776,
+    "meshes": 1,
+    "bones": 0,
+    "verified": true
+  },
+  {
+    "name": "Stone_Pillar",
+    "category": "Environment",
+    "triangles": 1032,
+    "meshes": 1,
+    "bones": 0,
+    "verified": true
+  },
+  {
+    "name": "Rock_Cluster",
+    "category": "Environment",
+    "triangles": 352,
+    "meshes": 1,
+    "bones": 0,
+    "verified": true
+  },
+  {
+    "name": "Boulder",
+    "category": "Environment",
+    "triangles": 80,
+    "meshes": 1,
+    "bones": 0,
+    "verified": true
+  },
+  {
+    "name": "Desert_Succulent",
+    "category": "Environment",
+    "triangles": 488,
+    "meshes": 1,
+    "bones": 0,
+    "verified": true
+  },
+  {
+    "name": "Desert_Cactus",
+    "category": "Environment",
+    "triangles": 1444,
+    "meshes": 1,
+    "bones": 0,
+    "verified": true
+  },
+  {
+    "name": "Clay_Urn",
+    "category": "Environment",
+    "triangles": 1472,
+    "meshes": 1,
+    "bones": 0,
+    "verified": true
+  },
+  {
+    "name": "Supply_Crate",
+    "category": "Environment",
+    "triangles": 1376,
+    "meshes": 1,
+    "bones": 0,
+    "verified": true
+  },
+  {
+    "name": "Ruined_Floor_Tile",
+    "category": "Environment",
+    "triangles": 936,
+    "meshes": 1,
+    "bones": 0,
+    "verified": true
+  },
+  {
+    "name": "Rubble_Pile",
+    "category": "Environment",
+    "triangles": 332,
+    "meshes": 1,
+    "bones": 0,
+    "verified": true
+  },
+  {
+    "name": "FBX/Modules/Living_Gun_Stage5/BombSacs.fbx",
+    "verified": true
+  },
+  {
+    "name": "FBX/Modules/Living_Gun_Stage5/Chassis.fbx",
+    "verified": true
+  },
+  {
+    "name": "FBX/Modules/Living_Gun_Stage5/CrabLegs.fbx",
+    "verified": true
+  },
+  {
+    "name": "FBX/Modules/Living_Gun_Stage5/Eyes.fbx",
+    "verified": true
+  },
+  {
+    "name": "FBX/Modules/Living_Gun_Stage5/JawLower.fbx",
+    "verified": true
+  },
+  {
+    "name": "FBX/Modules/Living_Gun_Stage5/JawUpper.fbx",
+    "verified": true
+  },
+  {
+    "name": "FBX/Modules/Living_Gun_Stage5/Tail.fbx",
+    "verified": true
+  },
+  {
+    "name": "FBX/Modules/Living_Gun_Stage5/Tongue.fbx",
+    "verified": true
+  }
+]

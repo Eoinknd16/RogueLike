@@ -33,6 +33,8 @@ namespace Roguelike
         [Tooltip("Optional real model, barrel along +Z. Replaces the placeholder parts. Child objects named " +
                  "\"Socket_<name>\" (e.g. Socket_Mouth) move the matching socket to their position.")]
         public PrefabModel model;
+        [Tooltip("Moves the gun body away from the hand, in the gun's local space. +X puts the body to the right of the hand, so the hand holds its lower-left side and the gun grows outwards, never into the player.")]
+        public Vector3 bodyOffsetFromHand;
         [Tooltip("Named attachment points. Mutation parts snap onto these.")]
         public List<SocketDef> sockets = new();
         [Tooltip("Name of the socket bullets fire from.")]
@@ -87,14 +89,14 @@ namespace Roguelike
         [Tooltip("Gun model part that is the tongue. While a mutation shows it, the tongue hangs out of the mouth, ready to strike.")]
         public string tongueModule = "Tongue_Mesh";
         [Tooltip("Length of the hanging tongue as a multiple of its rest length, plus extra per tongue level above 1.")]
-        [Min(0.1f)] public float lollStretch = 4.5f;
-        [Min(0)] public float lollStretchPerLevel = 0.8f;
+        [Min(0.1f)] public float lollStretch = 7.5f;
+        [Min(0)] public float lollStretchPerLevel = 1f;
         [Tooltip("Thickness of the hanging tongue, as a multiple of its rest thickness.")]
-        [Min(0.1f)] public float lollThickness = 3f;
+        [Min(0.1f)] public float lollThickness = 4.5f;
         [Tooltip("How far it droops below straight out of the mouth, degrees.")]
-        public float lollDroop = 30f;
+        public float lollDroop = 2f;
         [Tooltip("Jaw opening while the tongue hangs out (1 = fully open).")]
-        [Min(0)] public float lollJaw = 0.3f;
+        [Min(0)] public float lollJaw = 0.6f;
         [Tooltip("Slow floaty drift: how far it wanders, degrees, and how fast.")]
         [Min(0)] public float lollFloat = 12f;
         [Min(0)] public float lollFloatRate = 1.1f;

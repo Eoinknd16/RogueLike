@@ -28,7 +28,7 @@ MonoBehaviour:
       color: {r: 0.4, g: 0.9, b: 1, a: 1}
     model:
       prefab: {fileID: 919132149155446097, guid: 945def002a558ef40906af5a670d8ae6, type: 3}
-      scale: 0.35246304
+      scale: 0.22816916
       offset: {x: 0, y: 0, z: 0}
       rotation: {x: 0, y: 0, z: 0}
       mirror: 0

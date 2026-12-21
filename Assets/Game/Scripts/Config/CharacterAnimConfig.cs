@@ -90,6 +90,14 @@ namespace Roguelike
         public float maxTwist = 75f;
         [Tooltip("How fast the hips turn to follow an aim past the twist limit, degrees per second.")]
         [Min(0)] public float twistSpeed = 540f;
+        [Tooltip("Both hands on the gun. Off: only the grip hand holds it, and the other arm swings freely as you run.")]
+        public bool supportHandOnGun = true;
+        [Tooltip("Free arm: how far it swings forward and back while running, and how far out from the side it hangs, degrees.")]
+        public float freeArmSwing = 45f;
+        public float freeArmSpread = 15f;
+        [Tooltip("Free arm elbow bend, degrees, more while running.")]
+        public float freeArmElbow = 20f;
+        public float freeArmRunElbow = 60f;
         [Tooltip("Where the support hand grips, in the gun's local space (before gun growth).")]
         public Vector3 supportGrip = new(-0.3f, 0f, 0.1f);
         [Tooltip("Elbows bend towards this, relative to the shoulder in body space: out, down and back.")]

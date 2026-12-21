@@ -45,7 +45,7 @@ MonoBehaviour:
   capsuleRadius: 0.4
   color: {r: 0.17, g: 0.55, b: 0.53, a: 1}
   model:
-    prefab: {fileID: 919132149155446097, guid: d6d787d78f6efc447bec1eb87c38befb, type: 3}
+    prefab: {fileID: 919132149155446097, guid: be40a49c7864214469cab1d2cee6bda6, type: 3}
     scale: 0.83
     offset: {x: 0, y: 0, z: 0}
     rotation: {x: 0, y: 0, z: 0}
