@@ -80,6 +80,7 @@ Shader "Roguelike/Toon"
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #pragma multi_compile_fragment _ _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
             #pragma multi_compile_fog
+            #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 
@@ -100,7 +101,6 @@ Shader "Roguelike/Toon"
                 float3 positionWS : TEXCOORD0;
                 float3 normalWS : TEXCOORD1;
                 float2 uv : TEXCOORD2;
-                float fogFactor : TEXCOORD3;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
                 UNITY_VERTEX_OUTPUT_STEREO
             };
@@ -116,7 +116,6 @@ Shader "Roguelike/Toon"
                 o.positionWS = pos.positionWS;
                 o.normalWS = TransformObjectToWorldNormal(input.normalOS);
                 o.uv = TRANSFORM_TEX(input.uv, _BaseMap);
-                o.fogFactor = ComputeFogFactor(pos.positionCS.z);
                 return o;
             }
 
@@ -153,8 +152,14 @@ Shader "Roguelike/Toon"
                 lit *= smoothstep(0.4, 0.6, sun.shadowAttenuation);
                 float3 shade = lerp(_ShadowTint.rgb, 1.0, lit);
 
-                float3 color = albedo * shade * sun.color;
-                color += albedo * SampleSH(n) * _AmbientStrength;
+                float3 ambient = albedo * SampleSH(n) * _AmbientStrength;
+                #if defined(_SCREEN_SPACE_OCCLUSION)
+                    // Soft contact shading where things meet: feet on sand, enemies bunched up, under the gun.
+                    AmbientOcclusionFactor ao = GetScreenSpaceAmbientOcclusion(GetNormalizedScreenSpaceUV(i.positionCS));
+                    shade = lerp(_ShadowTint.rgb, shade, ao.directAmbientOcclusion);
+                    ambient *= ao.indirectAmbientOcclusion;
+                #endif
+                float3 color = albedo * shade * sun.color + ambient;
 
                 // Hard cartoon highlight: a crisp blob, only on the lit side.
                 if (_SpecStrength > 0)
@@ -170,7 +175,8 @@ Shader "Roguelike/Toon"
                 color += _RimColor.rgb * rim * (0.35 + 0.65 * lit);
 
                 color += _EmissionColor.rgb;
-                color = MixFog(color, i.fogFactor);
+                // Fog per pixel: the ground is one huge slab, and per-vertex fog smeared its far corners over the whole floor.
+                color = MixFog(color, ComputeFogFactor(TransformWorldToHClip(i.positionWS).z));
                 return half4(color, 1);
             }
             ENDHLSL

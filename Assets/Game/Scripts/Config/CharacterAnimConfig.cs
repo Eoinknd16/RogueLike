@@ -22,7 +22,9 @@ namespace Roguelike
 
         [Header("Run")]
         [Tooltip("Metres travelled per full stride (two steps).")]
-        [Min(0.1f)] public float strideLength = 1.5f;
+        [Min(0.1f)] public float strideLength = 2.6f;
+        [Tooltip("Most strides per second. Faster than this, the legs reach further instead of cycling faster.")]
+        [Min(0.1f)] public float maxStrideRate = 2.3f;
         public float legSwing = 40f;
         public float kneeBend = 65f;
         [Tooltip("Hop height per step at run speed. The bounce is what makes it whimsical.")]
@@ -84,9 +86,9 @@ namespace Roguelike
         public float scarfFlapRate = 11f;
 
         [Header("Holding the gun")]
-        [Tooltip("Most the torso twists towards where the gun aims. The gun turns the rest on its own.")]
+        [Tooltip("Most the torso twists towards where the gun aims. Past this the hips turn too, so the gun never swings through the body.")]
         public float maxTwist = 75f;
-        [Tooltip("How fast the torso twist follows the aim, degrees per second.")]
+        [Tooltip("How fast the hips turn to follow an aim past the twist limit, degrees per second.")]
         [Min(0)] public float twistSpeed = 540f;
         [Tooltip("Where the support hand grips, in the gun's local space (before gun growth).")]
         public Vector3 supportGrip = new(-0.3f, 0f, 0.1f);

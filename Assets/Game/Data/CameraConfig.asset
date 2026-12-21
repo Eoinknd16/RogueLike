@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4958acffc91344749ad75c08c5c0d442, type: 3}
   m_Name: CameraConfig
   m_EditorClassIdentifier: 
-  distance: 5.5
-  pivotHeight: 1.9
+  distance: 4.3
+  pivotHeight: 1.7
   pitch: 12
   minPitch: -5
   maxPitch: 50

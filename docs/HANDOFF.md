@@ -126,6 +126,31 @@ He also asked for game feel work: hit sparks, death bursts, screen shake and a h
 - **Gun look:** `modelColorSwaps` in VisualConfig gives the gun and player a warmer, more saturated palette: warm brown wood, bright teal, hot pink tongue, crimson mouth. Gun scale is now 0.32, the "honey" sacs glow, and outlines are 2 px.
 - **Debug:** `PlayerController.InputOverride` lets tests and debug scripts drive the player.
 
+*Look, living mouth and waiting tongue (2026-12-21):* Eoin said the game looked harsh and pixely next to the concept, the sprint animation was too fast, and the gun's mouth was static.
+- **Why it looked harsh:**
+  - **Fog was per vertex.** The ground is one ~860 m slab, so its far corners' full fog was smeared over the whole floor. Even the sand at your feet was washed out, with a seam. `Toon.shader` now does fog per pixel.
+  - **The rim light lit the ground.** On a big flat surface, a hard rim band lights everything past one view angle, which drew a sharp ellipse across the floor. Ground and scenery now use `sceneryRimStrength` (0).
+  - **Light levels:** sun plus sky ambient pushed lit surfaces past 1.0, so tonemapping bleached them. The sun is now 1.05 and ambient 0.5.
+  - **Edges and shading:**
+    - 4× MSAA is on, alongside SMAA.
+    - Outlines are softer, lighter and warmer (strength 0.55), since the concept has hardly any ink lines.
+    - Cel bands are softer (`shadeSoftness` 0.2).
+    - The toon shader takes SSAO.
+    - Shadow maps are 4096.
+  - The chase camera is closer (distance 4.3, pivot 1.7), so the character is bigger in frame, as in the concept.
+  - Also check the Game view: scale 1x at 1080p or higher. A zoomed or small Game view looks pixely whatever the settings.
+- **Sprint cadence:** the stride is now 2.6 m, and `maxStrideRate` (2.3 strides/s) caps the legs at dash and momentum speeds.
+- **Living mouth** (GunConfig > Mouth animation; `GunSim.Fired` drives the spit):
+  - **Spit:** each shot flicks the jaw open on a spring, and the gun jolts back and squashes.
+  - **Tongue strike:** the jaw gapes while the tongue flies out, and the gun lurches forward when the tongue sticks. The tongue thins as it stretches.
+  - **Swallow:** a gulp chomps the jaw 3 times, tips the gun's head back and squints its eyes. The eyes widen while the tongue is out.
+  - `maxJaw` stops stacked shots and chomps from tearing the mesh.
+- **Waiting tongue** (GunConfig > Waiting tongue):
+  - Once you own Tongue, it hangs out of the mouth instead of hiding until a strike.
+  - It drifts on a slow spring and trails the mouth's movement: it streams back when you run, swings out on turns, droops on a jump and floats up when you fall.
+  - It gets longer with each Tongue level, and grows back out after each strike.
+- **No more gun through the body:** past the 75° twist limit, the hips turn to follow the aim (`twistSpeed` is now the hip turn speed). The gun always sits in front of the torso, and moving backwards relative to the hips plays the run cycle backwards (a backpedal).
+
 ## 5. Build order
 
 | Stage | What gets built | Move on when |

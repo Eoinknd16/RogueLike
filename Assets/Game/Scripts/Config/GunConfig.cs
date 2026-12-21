@@ -48,10 +48,64 @@ namespace Roguelike
         [Tooltip("Jaw bones that swing open while the tongue is out.")]
         public string jawUpperBone;
         public string jawLowerBone;
-        [Tooltip("How far each jaw swings open, degrees.")]
+        [Tooltip("How far each jaw swings at 'fully open', degrees. Springs can overshoot it.")]
         public float jawOpenDegrees;
-        [Tooltip("How fast the jaw opens and closes. 10 = fully open in 0.1 s.")]
-        [Min(0.1f)] public float jawOpenSpeed = 10f;
+        public string eyeBoneL = "Eye_L", eyeBoneR = "Eye_R";
+
+        [Header("Mouth animation")]
+        [Tooltip("Jaw spring. Stiffer snaps faster; less damping wobbles more.")]
+        [Min(0)] public float jawStiffness = 400f;
+        [Min(0)] public float jawDamping = 18f;
+        [Tooltip("Widest the jaw can gape (1 = fully open). Stops stacked shots and chomps tearing the mesh.")]
+        [Min(0)] public float maxJaw = 1.6f;
+        [Tooltip("How far the jaw flicks open on each shot (1 = fully open), so it spits the ball out.")]
+        [Min(0)] public float spitJaw = 1.2f;
+        [Tooltip("How far the gun jolts back on each shot, metres. It squashes as it does.")]
+        [Min(0)] public float spitRecoil = 0.09f;
+        [Tooltip("Squash at full recoil, as a share of length.")]
+        [Range(0, 0.5f)] public float spitSquash = 0.14f;
+        [Min(0)] public float recoilStiffness = 300f;
+        [Min(0)] public float recoilDamping = 15f;
+        [Tooltip("Jaw opening while the tongue flies out, and while it reels something in.")]
+        public float reachJaw = 1.3f;
+        public float pullJaw = 0.8f;
+        [Tooltip("How far the gun lurches forward when the tongue sticks to something, metres.")]
+        [Min(0)] public float stickLurch = 0.1f;
+        [Tooltip("Swallowing: number of chomps, the gap between them, and how hard each one opens the jaw.")]
+        [Min(0)] public int swallowChomps = 3;
+        [Min(0.02f)] public float chompInterval = 0.11f;
+        [Min(0)] public float chompJaw = 0.55f;
+        [Tooltip("How far the gun tips its head back to gulp, degrees.")]
+        public float swallowTilt = 20f;
+        [Min(0)] public float tiltStiffness = 110f;
+        [Min(0)] public float tiltDamping = 9f;
+        [Tooltip("Eyes grow this much while the tongue is out, and squash to this share of their height when it swallows.")]
+        [Min(0.1f)] public float eyeWide = 1.3f;
+        [Range(0.05f, 1)] public float eyeSquint = 0.35f;
+
+        [Header("Waiting tongue")]
+        [Tooltip("Gun model part that is the tongue. While a mutation shows it, the tongue hangs out of the mouth, ready to strike.")]
+        public string tongueModule = "Tongue_Mesh";
+        [Tooltip("Length of the hanging tongue as a multiple of its rest length, plus extra per tongue level above 1.")]
+        [Min(0.1f)] public float lollStretch = 4.5f;
+        [Min(0)] public float lollStretchPerLevel = 0.8f;
+        [Tooltip("Thickness of the hanging tongue, as a multiple of its rest thickness.")]
+        [Min(0.1f)] public float lollThickness = 3f;
+        [Tooltip("How far it droops below straight out of the mouth, degrees.")]
+        public float lollDroop = 30f;
+        [Tooltip("Jaw opening while the tongue hangs out (1 = fully open).")]
+        [Min(0)] public float lollJaw = 0.3f;
+        [Tooltip("Slow floaty drift: how far it wanders, degrees, and how fast.")]
+        [Min(0)] public float lollFloat = 12f;
+        [Min(0)] public float lollFloatRate = 1.1f;
+        [Tooltip("How far it trails behind movement, degrees per metre per second of gun velocity, up to a limit.")]
+        [Min(0)] public float lollDrag = 5f;
+        [Min(0)] public float lollMaxDrag = 55f;
+        [Tooltip("Spring the hanging tongue swings on. Low stiffness and damping make it floaty.")]
+        [Min(0)] public float lollStiffness = 40f;
+        [Min(0)] public float lollDamping = 5f;
+        [Tooltip("How fast it grows back out to full length after a strike, lengths per second.")]
+        [Min(0.1f)] public float lollRegrow = 12f;
 
         [Header("Growth")]
         [Tooltip("Extra gun scale per mutation level, summed over all mutations. 0.1 = 10% bigger per level.")]

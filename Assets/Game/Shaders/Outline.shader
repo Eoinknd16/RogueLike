@@ -57,12 +57,13 @@ Shader "Roguelike/Outline"
                 float lap = abs(iL + iR - 2.0 * i0) + abs(iD + iU - 2.0 * i0);
                 // Lines only on the nearer side of a silhouette, so they sit on the object, not the background.
                 float nearest = max(max(iL, iR), max(iD, iU));
-                float depthEdge = step(_OutlineDepthThreshold, lap * depth0) * step(nearest, i0 * 1.02);
+                // Soft thresholds instead of a hard step, so lines fade in at their edges instead of stair-stepping.
+                float depthEdge = smoothstep(_OutlineDepthThreshold * 0.5, _OutlineDepthThreshold * 1.5, lap * depth0) * step(nearest, i0 * 1.02);
 
                 float3 n0 = SampleSceneNormals(uv);
                 float crease = max(max(1.0 - dot(n0, SampleSceneNormals(uvL)), 1.0 - dot(n0, SampleSceneNormals(uvR))),
                                    max(1.0 - dot(n0, SampleSceneNormals(uvD)), 1.0 - dot(n0, SampleSceneNormals(uvU))));
-                float normalEdge = step(_OutlineNormalThreshold, crease);
+                float normalEdge = smoothstep(_OutlineNormalThreshold * 0.7, _OutlineNormalThreshold * 1.3, crease);
 
                 float edge = max(depthEdge, normalEdge);
                 // Far edges thin out, so distant scenery doesn't turn into scribble. The sky never gets lines.

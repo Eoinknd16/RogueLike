@@ -31,7 +31,11 @@ namespace Roguelike
         float lastStep;
         float squash, squashVel;  // + stretches tall, - squashes flat
         float airBlend, slideBlend, dashBlend;
-        float twist;              // torso yaw relative to the facing, degrees
+        float twist;              // torso yaw relative to the hips, degrees
+        float hipYaw;             // world yaw of the hips; leaves the facing only when the aim is past the twist limit
+        float hipRel;             // hip yaw relative to the facing, degrees
+        float aimYawWorld;
+        bool hipInit;
         float time;
         bool wasGrounded = true;
         float lastVertical;
@@ -116,9 +120,13 @@ namespace Roguelike
             slideBlend = Mathf.MoveTowards(slideBlend, sliding ? 1f : 0f, blend);
             dashBlend = Mathf.MoveTowards(dashBlend, dashing ? 1f : 0f, blend * 1.5f);
 
-            // Stride phase and footfalls.
+            TurnHips(dt);
+
+            // Stride phase and footfalls. Moving backwards relative to the hips runs the cycle backwards: a backpedal.
             float runWeight = speed01 * (1f - airBlend) * (1f - slideBlend);
-            if (grounded && !sliding) phase = Mathf.Repeat(phase + speed / cfg.strideLength * dt, 1f);
+            float along = Vector3.Dot(planar, HipRot * Forward);
+            float stepDir = along < -0.25f * speed ? -1f : 1f;
+            if (grounded && !sliding) phase = Mathf.Repeat(phase + stepDir * Mathf.Min(speed / cfg.strideLength, cfg.maxStrideRate) * dt, 1f);
             float step = Mathf.Repeat(phase * 2f, 1f);
             if (step < lastStep && runWeight > 0.3f) squashVel -= cfg.stepSquash * runWeight;
             lastStep = step;
@@ -138,6 +146,30 @@ namespace Roguelike
 
         Vector3 Right => transform.right;
         Vector3 Forward => transform.forward;
+        Quaternion HipRot => Quaternion.AngleAxis(hipRel, Vector3.up);
+        Vector3 BodyRight => HipRot * Right;
+        Vector3 BodyForward => HipRot * Forward;
+
+        static float Yaw(Vector3 v) => Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg;
+
+        // The torso twists toward the aim up to maxTwist; past that the hips turn as well, so the
+        // gun always sits in front of the body. The hips prefer the facing and leave it only as far
+        // as they must. An aim straight behind flips them through the aim, never through the body.
+        void TurnHips(float dt)
+        {
+            float facing = Yaw(Forward);
+            aimYawWorld = facing;
+            if (gun != null)
+            {
+                Vector3 aim = Vector3.ProjectOnPlane(gun.forward, Vector3.up);
+                if (aim.sqrMagnitude > 1e-4f) aimYawWorld = Yaw(aim);
+            }
+            float target = aimYawWorld + Mathf.Clamp(Mathf.DeltaAngle(aimYawWorld, facing), -cfg.maxTwist, cfg.maxTwist);
+            if (!hipInit) { hipYaw = target; hipInit = true; }
+            hipYaw = Mathf.MoveTowardsAngle(hipYaw, target, cfg.twistSpeed * dt);
+            hipRel = Mathf.DeltaAngle(facing, hipYaw);
+            twist = Mathf.Clamp(Mathf.DeltaAngle(hipYaw, aimYawWorld), -cfg.maxTwist, cfg.maxTwist);
+        }
 
         void PoseModel(float runWeight, float step, float speed)
         {
@@ -152,7 +184,8 @@ namespace Roguelike
             roll += Mathf.Sin(time * 1.3f) * cfg.idleSway * (1f - runWeight) * (1f - slideBlend);
 
             model.localPosition = modelBasePos + Vector3.up * (hop - cfg.slideDrop * slideBlend);
-            model.localRotation = Quaternion.Euler(lean, 0f, roll) * modelBaseRot;
+            // Lean and roll stay in the movement frame; the hips turn inside it.
+            model.localRotation = Quaternion.Euler(lean, 0f, roll) * HipRot * modelBaseRot;
             float tall = 1f + squash;
             float wide = 1f / Mathf.Sqrt(Mathf.Max(0.2f, tall));
             model.localScale = Vector3.Scale(modelBaseScale, new Vector3(wide, tall, wide));
@@ -190,33 +223,26 @@ namespace Roguelike
         {
             if (!b.Valid) return;
             b.t.localRotation = b.rest;
-            b.t.rotation = Quaternion.AngleAxis(-forwardDegrees, Right) * b.t.rotation;
+            b.t.rotation = Quaternion.AngleAxis(-forwardDegrees, BodyRight) * b.t.rotation;
         }
 
         void Bend(Bone b, float degrees)
         {
             if (!b.Valid) return;
             b.t.localRotation = b.rest;
-            b.t.rotation = Quaternion.AngleAxis(degrees, Right) * b.t.rotation;
+            b.t.rotation = Quaternion.AngleAxis(degrees, BodyRight) * b.t.rotation;
         }
 
         void PoseTorso(float speed01, float step, float runWeight, float dt)
         {
-            // Twist towards the gun's aim, up to a limit.
-            float aimYaw = 0f;
-            if (gun != null)
-            {
-                Vector3 aim = Vector3.ProjectOnPlane(gun.forward, Vector3.up);
-                if (aim.sqrMagnitude > 1e-4f) aimYaw = Vector3.SignedAngle(Forward, aim, Vector3.up);
-            }
-            float want = Mathf.Clamp(aimYaw, -cfg.maxTwist, cfg.maxTwist);
-            twist = Mathf.MoveTowards(twist, want, cfg.twistSpeed * dt);
+            // The twist itself comes from TurnHips; this is the aim relative to the hips.
+            float aimYaw = Mathf.DeltaAngle(hipYaw, aimYawWorld);
 
             if (body.Valid)
             {
                 body.t.localRotation = body.rest;
                 float bounce = Mathf.Sin(step * Mathf.PI * 2f) * 4f * runWeight;
-                body.t.rotation = Quaternion.AngleAxis(twist, Vector3.up) * Quaternion.AngleAxis(bounce, Forward) * body.t.rotation;
+                body.t.rotation = Quaternion.AngleAxis(twist, Vector3.up) * Quaternion.AngleAxis(bounce, BodyForward) * body.t.rotation;
             }
             if (head.Valid)
             {
@@ -224,7 +250,7 @@ namespace Roguelike
                 float counter = -(Mathf.Min(cfg.maxLean, player.Motor.Speed * cfg.leanPerSpeed) - cfg.slideLean * slideBlend) * cfg.headCounterLean;
                 float nod = -squash * 40f;   // nods on landings and footfalls
                 float look = (Mathf.Clamp(aimYaw, -110f, 110f) - twist) * cfg.headAimFollow;
-                head.t.rotation = Quaternion.AngleAxis(look, Vector3.up) * Quaternion.AngleAxis(counter + nod, Right) * head.t.rotation;
+                head.t.rotation = Quaternion.AngleAxis(look, Vector3.up) * Quaternion.AngleAxis(counter + nod, BodyRight) * head.t.rotation;
             }
         }
 
@@ -241,7 +267,7 @@ namespace Roguelike
         {
             if (gun == null) return;
             // Carried in front of the twisted torso, riding the body's bob and squash, swinging back on a spring.
-            Quaternion torso = Quaternion.AngleAxis(twist, Vector3.up) * Quaternion.LookRotation(Forward, Vector3.up);
+            Quaternion torso = Quaternion.AngleAxis(hipRel + twist, Vector3.up) * Quaternion.LookRotation(Forward, Vector3.up);
             Vector3 lagTarget = Vector3.ClampMagnitude(-smoothAccel * cfg.gunLagPerAccel, cfg.maxGunLag);
             gunLagVel += ((lagTarget - gunLag) * cfg.gunSpringStiffness - gunLagVel * cfg.gunSpringDamping) * dt;
             gunLag += gunLagVel * dt;
@@ -266,7 +292,7 @@ namespace Roguelike
         // Elbows out to their own side, down and back, in the twisted torso's frame.
         Vector3 Hint(Transform shoulder, float side)
         {
-            Vector3 outward = (body.Valid ? body.t.right : Right) * Mathf.Sign(Vector3.Dot(shoulder.position - (body.Valid ? body.t.position : transform.position), Right) + 1e-4f);
+            Vector3 outward = (body.Valid ? body.t.right : BodyRight) * Mathf.Sign(Vector3.Dot(shoulder.position - (body.Valid ? body.t.position : transform.position), BodyRight) + 1e-4f);
             Vector3 h = outward * Mathf.Abs(cfg.elbowHint.x) + Vector3.up * cfg.elbowHint.y + (body.Valid ? body.t.forward : Forward) * cfg.elbowHint.z;
             return shoulder.position + h;
         }

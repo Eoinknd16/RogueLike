@@ -25,7 +25,8 @@ MonoBehaviour:
   supportUpperArm: UpperArm_R
   supportForearm: Forearm_R
   supportHand: Hand_R
-  strideLength: 1.5
+  strideLength: 2.6
+  maxStrideRate: 2.3
   legSwing: 40
   kneeBend: 65
   bobHeight: 0.1

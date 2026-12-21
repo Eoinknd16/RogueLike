@@ -59,6 +59,8 @@ namespace Roguelike
         public Color rimColor = new(1f, 0.85f, 0.7f);
         [Range(0.5f, 8)] public float rimPower = 3f;
         [Range(0, 2)] public float rimStrength = 0.35f;
+        [Tooltip("Rim on the ground and scenery. On big flat surfaces a rim lights everything past one view angle, a hard band across the floor, so it's usually off.")]
+        [Range(0, 2)] public float sceneryRimStrength = 0f;
         [Tooltip("Size of the hard cartoon highlight on characters, enemies and the gun.")]
         [Range(0, 0.5f)] public float highlightSize = 0.06f;
         [Tooltip("Highlight brightness. Scenery and ground never get one.")]

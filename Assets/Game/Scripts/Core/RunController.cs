@@ -70,6 +70,7 @@ namespace Roguelike
             gunGo.transform.SetParent(transform, false);
             gun = gunGo.AddComponent<GunController>();
             gun.Init(config.gun, Horde, Sim.Gun, player.transform, mats);
+            Sim.Gun.Fired += gun.OnFired;
             gun.ApplyMutations(Mutations);  // Hides module meshes that aren't unlocked yet.
 
             tongueVisual = mats.Primitive(PrimitiveType.Cube, config.tongue.tongueColor, transform, "Tongue", keepCollider: false).transform;
@@ -136,7 +137,7 @@ namespace Roguelike
             Sim.Tick(dt, player.transform.position, gun.MuzzlePosition, isVisible);
 
             gun.UpdateAim(dt);
-            gun.SetTongue(Sim.Tongue.IsOut, Sim.Tongue.Tip);   // the gun's rig applies it in LateUpdate
+            gun.SetTongue(Sim.Tongue.IsOut, Sim.Tongue.Tip, Sim.Tongue.Reaching >= 0);   // the gun's rig applies it in LateUpdate
             foreach (var at in Sim.CrabPlates.SnapsThisTick)
             {
                 float reach = (config.player.capsuleRadius + config.crabPlates.clawReach) * 2f;

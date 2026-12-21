@@ -73,7 +73,40 @@ MonoBehaviour:
   tongueThickness: 4
   jawUpperBone: JawUpper
   jawLowerBone: JawLower
-  jawOpenDegrees: 25
-  jawOpenSpeed: 10
+  jawOpenDegrees: 32
+  eyeBoneL: Eye_L
+  eyeBoneR: Eye_R
+  jawStiffness: 400
+  jawDamping: 18
+  maxJaw: 1.6
+  spitJaw: 1.2
+  spitRecoil: 0.09
+  spitSquash: 0.14
+  recoilStiffness: 300
+  recoilDamping: 15
+  reachJaw: 1.3
+  pullJaw: 0.8
+  stickLurch: 0.1
+  swallowChomps: 3
+  chompInterval: 0.11
+  chompJaw: 0.55
+  swallowTilt: 20
+  tiltStiffness: 110
+  tiltDamping: 9
+  eyeWide: 1.3
+  eyeSquint: 0.35
+  tongueModule: Tongue_Mesh
+  lollStretch: 6
+  lollStretchPerLevel: 1
+  lollThickness: 3
+  lollDroop: 10
+  lollJaw: 0.45
+  lollFloat: 12
+  lollFloatRate: 1.1
+  lollDrag: 5
+  lollMaxDrag: 55
+  lollStiffness: 40
+  lollDamping: 5
+  lollRegrow: 12
   growthPerLevel: 0.06
   maxScale: 2

@@ -13,6 +13,9 @@ namespace Roguelike
         /// <summary>Enemy currently targeted, or -1.</summary>
         public int Target { get; private set; } = -1;
 
+        /// <summary>Raised on every shot, so the view can make the gun spit.</summary>
+        public event System.Action Fired;
+
         public GunSim(GunConfig config, HordeSim hordeSim, BulletSim bulletSim)
         {
             cfg = config;
@@ -32,6 +35,7 @@ namespace Roguelike
                 cooldown = cfg.fireInterval;
                 Vector3 dir = (horde.Center(Target) - muzzle).normalized;
                 bullets.Fire(muzzle, dir * cfg.bulletSpeed, cfg.bulletDamage, cfg.bulletRadius, cfg.bulletLifetime);
+                Fired?.Invoke();
             }
             else if (cooldown < 0f)
             {

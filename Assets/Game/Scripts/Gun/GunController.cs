@@ -85,18 +85,59 @@ namespace Roguelike
         float tongueRestLength;      // world length at rest, at the scale when measured
         float tongueRestLossy;       // pivot parent's lossy scale when measured
         float tongueWobbleTime;
-        bool tongueOut;
+        bool tongueOut, tongueReaching, wasPulling;
         Vector3 tongueTip;
-        float jawOpen;               // 0 closed .. 1 open
+        // The waiting tongue: hangs out of the mouth whenever a mutation shows it, swinging on a
+        // 2D spring (pitch down, yaw right, degrees) that trails the gun's movement.
+        int tongueLevel;
+        float lollPitch, lollYaw, lollPitchVel, lollYawVel, lollLength, lollTime;
+        Vector3 lastGunPos, gunVel;
+        bool hasLastGunPos;
+
+        // Mouth springs. Kicks add velocity scaled by sqrt(stiffness), so each kick peaks near its value.
+        float jaw, jawVel;           // 0 closed, 1 open
+        float punch, punchVel;       // metres: + jolts back (spit recoil), - lurches forward (tongue sticks)
+        float tilt, tiltVel;         // degrees the gun tips its head back to gulp
+        int chompsLeft;
+        float chompTimer;
+        float squint;                // 1 while swallowing, easing back to 0
+        float eyeGrow = 1f;
+        Transform eyeL, eyeR;
+        Vector3 eyeLRest, eyeRRest;
+        Vector3 modelRestPos, modelRestScale;
+        Quaternion modelRestRot;
 
         /// <summary>True when the gun model has a tongue bone, so the model draws the tongue itself.</summary>
         public bool HasTongueRig => tongue != null && tongueRestLength > 0f;
 
         /// <summary>Tells the rig where the tongue is this frame. Applied in LateUpdate.</summary>
-        public void SetTongue(bool isOut, Vector3 tip)
+        /// <param name="reaching">Flying out towards a target, not yet stuck to it.</param>
+        public void SetTongue(bool isOut, Vector3 tip, bool reaching = false)
         {
             tongueOut = isOut;
             tongueTip = tip;
+            tongueReaching = isOut && reaching;
+            bool pulling = isOut && !reaching;
+            // The moment it sticks, the weight on the end yanks the gun forward.
+            if (pulling && !wasPulling) punchVel -= cfg.stickLurch * Mathf.Sqrt(cfg.recoilStiffness);
+            wasPulling = pulling;
+        }
+
+        /// <summary>A shot: the jaw flicks open and the gun jolts back, so it spits the ball out.</summary>
+        public void OnFired()
+        {
+            if (cfg == null) return;
+            jawVel += cfg.spitJaw * Mathf.Sqrt(cfg.jawStiffness);
+            punchVel += cfg.spitRecoil * Mathf.Sqrt(cfg.recoilStiffness);
+        }
+
+        void Swallow()
+        {
+            if (chompsLeft > 0) return;
+            chompsLeft = cfg.swallowChomps;
+            chompTimer = 0f;
+            tiltVel += cfg.swallowTilt * Mathf.Sqrt(cfg.tiltStiffness);
+            squint = 1f;
         }
 
         void InitRig(Transform root)
@@ -106,6 +147,13 @@ namespace Roguelike
             jawLower = string.IsNullOrEmpty(cfg.jawLowerBone) ? null : FindChild(root, cfg.jawLowerBone);
             if (jawUpper != null) jawUpperRestRot = jawUpper.localRotation;
             if (jawLower != null) jawLowerRestRot = jawLower.localRotation;
+            eyeL = string.IsNullOrEmpty(cfg.eyeBoneL) ? null : FindChild(root, cfg.eyeBoneL);
+            eyeR = string.IsNullOrEmpty(cfg.eyeBoneR) ? null : FindChild(root, cfg.eyeBoneR);
+            if (eyeL != null) eyeLRest = eyeL.localScale;
+            if (eyeR != null) eyeRRest = eyeR.localScale;
+            modelRestPos = root.localPosition;
+            modelRestRot = root.localRotation;
+            modelRestScale = root.localScale;
             if (tongue == null) return;
 
             if (!MeasureTongue(root, tongue, out Vector3 basePoint, out Vector3 dir, out float length))
@@ -176,14 +224,7 @@ namespace Roguelike
             if (cfg.idleClip != null && cfg.idleClip.length > 0f)
                 cfg.idleClip.SampleAnimation(bodyModel, Time.time % cfg.idleClip.length);
 
-            jawOpen = Mathf.MoveTowards(jawOpen, tongueOut ? 1f : 0f, cfg.jawOpenSpeed * dt);
-            if (jawOpen > 0f)
-            {
-                // Pitch about the gun's right axis: negative tips the upper jaw up, positive the lower jaw down.
-                float a = cfg.jawOpenDegrees * jawOpen;
-                if (jawUpper != null) jawUpper.rotation = Quaternion.AngleAxis(-a, transform.right) * jawUpper.rotation;
-                if (jawLower != null) jawLower.rotation = Quaternion.AngleAxis(a, transform.right) * jawLower.rotation;
-            }
+            AnimateMouth(dt);
 
             if (tongueOut && HasTongueRig)
             {
@@ -198,11 +239,98 @@ namespace Roguelike
                     // The pivot's parent is scaled (rig units, gun growth), so undo that for the length.
                     float restNow = tongueRestLength * (tonguePivot.parent.lossyScale.x / tongueRestLossy);
                     float stretch = Mathf.Max(1f, dist / restNow);
-                    float thick = cfg.tongueThickness;
+                    // Thins as it stretches, like taffy, and fattens back as it reels in.
+                    float thick = cfg.tongueThickness * Mathf.Lerp(1f, 0.55f, Mathf.Clamp01((stretch - 1f) / 30f));
                     tonguePivot.localScale = new Vector3(thick, thick, stretch);
                 }
             }
-            else tongueWobbleTime = 0f;
+            else
+            {
+                tongueWobbleTime = 0f;
+                if (tongueLevel > 0 && HasTongueRig) AnimateWaitingTongue(dt);
+            }
+            if (tongueOut) lollLength = 1f;   // after a strike it grows back out from the mouth
+        }
+
+        // The tongue hangs out of the mouth, waiting to strike: it drifts on a slow spring and trails
+        // the mouth's movement, so it streams back when you run, swings out on turns, droops when
+        // you jump and floats up when you fall.
+        void AnimateWaitingTongue(float dt)
+        {
+            // Paused (dt 0) still poses it, from the springs' last state.
+            lollTime += dt;
+            Vector3 v = transform.InverseTransformDirection(gunVel);
+            float drag = cfg.lollDrag;
+            float pitchTarget = cfg.lollDroop + Mathf.Clamp((v.z + v.y) * drag, -cfg.lollMaxDrag, cfg.lollMaxDrag)
+                                + Mathf.Sin(lollTime * cfg.lollFloatRate * Mathf.PI * 2f) * cfg.lollFloat;
+            float yawTarget = Mathf.Clamp(-v.x * drag, -cfg.lollMaxDrag, cfg.lollMaxDrag)
+                              + Mathf.Sin(lollTime * cfg.lollFloatRate * 0.77f * Mathf.PI * 2f + 1.3f) * cfg.lollFloat;
+
+            lollPitchVel += ((pitchTarget - lollPitch) * cfg.lollStiffness - lollPitchVel * cfg.lollDamping) * dt;
+            lollYawVel += ((yawTarget - lollYaw) * cfg.lollStiffness - lollYawVel * cfg.lollDamping) * dt;
+            lollPitch += lollPitchVel * dt;
+            lollYaw += lollYawVel * dt;
+
+            float lengthTarget = cfg.lollStretch + cfg.lollStretchPerLevel * (tongueLevel - 1);
+            lollLength = Mathf.MoveTowards(lollLength, lengthTarget, cfg.lollRegrow * dt);
+            // A slow ripple along it, so it never sits dead still.
+            float roll = Mathf.Sin(lollTime * cfg.lollFloatRate * 1.9f * Mathf.PI * 2f) * cfg.lollFloat * 0.5f;
+
+            tonguePivot.rotation = Quaternion.AngleAxis(lollYaw, transform.up) * Quaternion.AngleAxis(lollPitch, transform.right)
+                                   * tonguePivot.rotation * Quaternion.Euler(0f, 0f, roll);
+            tonguePivot.localScale = new Vector3(cfg.lollThickness, cfg.lollThickness, Mathf.Max(0.1f, lollLength));
+        }
+
+        // The gun as a creature: a springy jaw that gapes for the tongue, flicks open to spit each
+        // shot and chomps when it swallows; a body that jolts and squashes with each spit, lurches
+        // when the tongue sticks and tips its head back to gulp; eyes that widen and squint.
+        void AnimateMouth(float dt)
+        {
+            if (dt <= 0f) return;
+
+            if (chompsLeft > 0)
+            {
+                chompTimer -= dt;
+                if (chompTimer <= 0f)
+                {
+                    chompsLeft--;
+                    chompTimer = cfg.chompInterval;
+                    jawVel += cfg.chompJaw * Mathf.Sqrt(cfg.jawStiffness);
+                }
+            }
+
+            float jawTarget = tongueReaching ? cfg.reachJaw : tongueOut ? cfg.pullJaw : tongueLevel > 0 && HasTongueRig ? cfg.lollJaw : 0f;
+            jawVel += ((jawTarget - jaw) * cfg.jawStiffness - jawVel * cfg.jawDamping) * dt;
+            jaw += jawVel * dt;
+            // The jaws bite shut and bounce, rather than passing through each other.
+            if (jaw < 0f) { jaw = 0f; jawVel = -jawVel * 0.3f; }
+            else if (jaw > cfg.maxJaw) { jaw = cfg.maxJaw; jawVel = Mathf.Min(jawVel, 0f); }
+
+            punchVel += (-punch * cfg.recoilStiffness - punchVel * cfg.recoilDamping) * dt;
+            punch += punchVel * dt;
+            tiltVel += (-tilt * cfg.tiltStiffness - tiltVel * cfg.tiltDamping) * dt;
+            tilt += tiltVel * dt;
+            squint = Mathf.MoveTowards(squint, 0f, dt / Mathf.Max(0.05f, cfg.swallowChomps * cfg.chompInterval + 0.15f));
+            eyeGrow = Mathf.MoveTowards(eyeGrow, tongueOut ? cfg.eyeWide : 1f, dt * 6f);
+
+            if (jaw > 0f)
+            {
+                // Pitch about the gun's right axis: negative tips the upper jaw up, positive the lower jaw down.
+                float a = cfg.jawOpenDegrees * jaw;
+                if (jawUpper != null) jawUpper.rotation = Quaternion.AngleAxis(-a, transform.right) * jawUpper.rotation;
+                if (jawLower != null) jawLower.rotation = Quaternion.AngleAxis(a, transform.right) * jawLower.rotation;
+            }
+
+            var root = bodyModel.transform;
+            float lengthScale = transform.lossyScale.z > 1e-4f ? 1f / transform.lossyScale.z : 1f;
+            float sq = cfg.spitRecoil > 1e-4f ? punch / cfg.spitRecoil * cfg.spitSquash : 0f;
+            root.localPosition = modelRestPos + Vector3.back * (punch * lengthScale);
+            root.localRotation = Quaternion.Euler(-tilt, 0f, 0f) * modelRestRot;
+            root.localScale = Vector3.Scale(modelRestScale, new Vector3(1f + sq * 0.5f, 1f + sq * 0.5f, 1f - sq));
+
+            float squash = Mathf.Lerp(1f, cfg.eyeSquint, Mathf.Sin(Mathf.Clamp01(squint) * Mathf.PI));
+            if (eyeL != null) eyeL.localScale = Vector3.Scale(eyeLRest, new Vector3(eyeGrow, eyeGrow * squash, eyeGrow));
+            if (eyeR != null) eyeR.localScale = Vector3.Scale(eyeRRest, new Vector3(eyeGrow, eyeGrow * squash, eyeGrow));
         }
 
         GameObject FindModule(string moduleName)
@@ -250,10 +378,13 @@ namespace Roguelike
                 foreach (var mp in mutations.Config(m).parts)
                     if (FindModule(mp.bodyModule) is { } hidden) hidden.SetActive(false);
 
+            tongueLevel = 0;
             for (int m = 0; m < mutations.Count; m++)
             {
                 int level = mutations.Level(m);
                 if (level <= 0) continue;
+                foreach (var mp in mutations.Config(m).parts)
+                    if (!string.IsNullOrEmpty(cfg.tongueModule) && mp.bodyModule == cfg.tongueModule) tongueLevel = Mathf.Max(tongueLevel, level);
                 foreach (var mp in mutations.Config(m).parts)
                 {
                     if (mp.level > level || (mp.lastLevel > 0 && level > mp.lastLevel)) continue;
@@ -303,6 +434,7 @@ namespace Roguelike
         /// <summary>Swells the gun for a moment, as if swallowing.</summary>
         public void Gulp(float extraScale, float duration)
         {
+            Swallow();
             // Mid-gulp, ignore new ones so a stream of kills reads as gulps, not a jitter.
             if (gulpLeft > duration * 0.5f) return;
             gulpAmount = Mathf.Max(gulpAmount, extraScale);
@@ -319,6 +451,15 @@ namespace Roguelike
                 float k = gulpLeft / gulpDuration;   // 1 at the gulp, falling to 0
                 transform.localScale = Vector3.one * (baseScale * (1f + gulpAmount * Mathf.Sin(k * Mathf.PI)));
                 if (gulpLeft <= 0f) gulpAmount = 0f;
+            }
+            // The mouth's velocity, from where it ended up last frame (after the character placed the
+            // gun), so the waiting tongue trails turns as well as running.
+            if (muzzle != null && Time.deltaTime > 0f)
+            {
+                Vector3 p = muzzle.position;
+                Vector3 v = hasLastGunPos ? (p - lastGunPos) / Time.deltaTime : Vector3.zero;
+                gunVel = Vector3.Lerp(gunVel, v, 1f - Mathf.Exp(-20f * Time.deltaTime));
+                lastGunPos = p; hasLastGunPos = true;
             }
             UpdatePose(Time.deltaTime);
             AnimateRig(Time.deltaTime);

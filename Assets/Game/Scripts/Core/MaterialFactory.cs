@@ -106,7 +106,7 @@ namespace Roguelike
             foreach (var swap in scenery ? look.sceneryColorSwaps : look.modelColorSwaps)
                 if (swap.materialName == source.name) { color = swap.color; break; }
             mat = NewToon(source.name + (scenery ? " (Scenery Toon)" : " (Toon)"), color);
-            if (scenery) mat.SetFloat(NearFadeId, look.sceneryNearFade);
+            if (scenery) { mat.SetFloat(NearFadeId, look.sceneryNearFade); mat.SetFloat(RimStrengthId, look.sceneryRimStrength); }
             else mat.SetFloat(SpecStrengthId, look.highlightStrength);
             if (source.HasProperty(BaseMapId) && source.GetTexture(BaseMapId) != null)
             {
@@ -146,6 +146,7 @@ namespace Roguelike
             mat.SetColor(NoiseColorId, look.groundNoiseColor);
             mat.SetFloat(NoiseScaleId, look.groundNoiseScale);
             mat.SetFloat(NoiseStrengthId, look.groundNoiseStrength);
+            mat.SetFloat(RimStrengthId, look.sceneryRimStrength);
             extra.Add(mat);
             return mat;
         }

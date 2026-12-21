@@ -14,20 +14,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: Roguelike.Game::Roguelike.VisualConfig
   useToon: 1
   toonShader: {fileID: 4800000, guid: 9723d21375afa534d99fa8f832f0ac2f, type: 3}
-  shadowTint: {r: 0.5, g: 0.42, b: 0.72, a: 1}
+  shadowTint: {r: 0.72, g: 0.58, b: 0.74, a: 1}
   shadeThreshold: 0.5
-  shadeSoftness: 0.015
+  shadeSoftness: 0.2
   ambientStrength: 0.5
   rimColor: {r: 1, g: 0.85, b: 0.7, a: 1}
   rimPower: 2.5
   rimStrength: 0.25
+  sceneryRimStrength: 0
   highlightSize: 0.06
   highlightStrength: 0.35
-  outlineStrength: 0.85
-  outlineThickness: 2
-  outlineColor: {r: 0.22, g: 0.12, b: 0.16, a: 1}
+  outlineStrength: 0.55
+  outlineThickness: 1.4
+  outlineColor: {r: 0.5, g: 0.32, b: 0.3, a: 1}
   outlineDepthThreshold: 0.25
-  outlineNormalThreshold: 0.5
+  outlineNormalThreshold: 0.9
   outlineFade: {x: 35, y: 80}
   glowNameKeys:
   - glow
@@ -74,18 +75,18 @@ MonoBehaviour:
     color: {r: 1, g: 0.8352941, b: 0.18039216, a: 1}
   - materialName: white
     color: {r: 1, g: 0.9843137, b: 0.91764706, a: 1}
-  sunIntensity: 1.25
+  sunIntensity: 1.05
   sunColor: {r: 1, g: 0.93, b: 0.82, a: 1}
   skyShader: {fileID: 4800000, guid: dd03d171d4e66f24ea537e0aa825524e, type: 3}
-  skyTop: {r: 0.52, g: 0.55, b: 0.92, a: 1}
+  skyTop: {r: 0.42, g: 0.53, b: 0.95, a: 1}
   skyHorizon: {r: 1, g: 0.78, b: 0.62, a: 1}
   skyBelowHorizon: {r: 0.95, g: 0.7, b: 0.52, a: 1}
   horizonSharpness: 2.5
   sunDiscColor: {r: 2, g: 1.6, b: 1.1, a: 1}
   sunDiscSize: 0.004
   sunGlowSize: 8
-  sunGlowStrength: 0.5
-  fogDensity: 0.003
+  sunGlowStrength: 0.8
+  fogDensity: 0.0055
   groundColor: {r: 0.87058824, g: 0.57254905, b: 0.3137255, a: 1}
   groundNoiseColor: {r: 0.72156864, g: 0.41568628, b: 0.21960784, a: 1}
   groundNoiseScale: 0.09
@@ -206,12 +207,12 @@ MonoBehaviour:
     scale: {x: 15, y: 30}
     sink: 0.25
   tonemapping: 1
-  bloomIntensity: 0.8
+  bloomIntensity: 1
   bloomThreshold: 1
   bloomScatter: 0.7
-  postExposure: 0
+  postExposure: 0.05
   contrast: 10
-  saturation: 10
+  saturation: 6
   colorFilter: {r: 1, g: 0.98, b: 0.95, a: 1}
   vignetteIntensity: 0.22
   antialiasing: 1
