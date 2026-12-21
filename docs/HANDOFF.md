@@ -65,6 +65,26 @@ This is the hook. Every system serves it.
     - The pacing bot and the F11 autopilot switch both on, since they can't aim.
   - **Crosshair:** the HUD crosshair turns red over an enemy. It's hidden while the autopilot drives.
   - **Known gap:** bullets still pass through cliffs. They only die below the ground height.
+- **Built (territories, main mode):** `Data/TerritoryConfig.asset` on GameConfig `territory`. Leave it empty for the old mode where everything hunts you.
+  - **Placement** (`Sim/TerritorySim.cs`):
+    - Each family gets `territoriesPerFamily` (3) territories, spread evenly over the whole map by farthest-point sampling.
+    - None within `safeRadius` + half a territory of the start.
+    - Each territory has `dens` (frogs 3, others 2) within `territoryRadius` (45 m), each with `residentsMin` to `residentsMax` creatures.
+    - On Sunfall that's 45 dens and about 250 creatures. The nearest is about 85 m from the start.
+  - **Calm residents** (`HordeSim.SpawnResident`) wander slowly near their den (`wanderSpeed` 0.35).
+  - **Waking up:**
+    - A calm resident wakes when the player is within `sightRange` (22 m) with a clear line of sight, when it's hit by the player, or when a shot is fired within `shotNoiseRadius` (18 m).
+    - Line of sight uses `GroundMap.LineClear`: any cell under the eye line taller than the line blocks it.
+    - Each creature that wakes wakes the calm ones within `alertRadius` (12 m) on the next tick, so a whole den swarms in a ripple.
+    - A yellow flash pops over its head.
+  - **Giving up:** an awake resident more than `loseRange` (70 m) from the player for `loseSeconds` (8 s) calms down and walks home.
+  - **Regrowth:**
+    - Dens regrow each lost resident after `refillSeconds` (30 s), only while the player is more than 40 m away.
+    - Regrown residents get the spawner's health ramp.
+  - **Hunters:** the old spawner still sends hunters from out of view at `hunterRateScale` (0.3) of its rate. They're always awake.
+  - **Debug:** the F1 overlay shows the awake count and the den count.
+  - **Pacing bot:** it still plays the flat arena in the old mode (`RunSim(territories: false)`), so its numbers don't cover main mode yet. Main mode's pacing is untuned: playtest it, then tune.
+  - **Perf:** about 178 fps in the editor with 252 creatures.
 
 ## 3. Content cap and scope guard
 

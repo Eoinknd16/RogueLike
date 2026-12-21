@@ -19,6 +19,8 @@ namespace Roguelike
 
         public float Elapsed => elapsed;
         public bool Enabled { get; set; } = true;
+        /// <summary>Multiplies the spawn rate. Main mode turns it down, since most creatures live in dens.</summary>
+        public float RateScale { get; set; } = 1f;
 
         public SpawnerSim(SpawnerConfig config, HordeSim hordeSim, IList<EnemyFamilyConfig> families)
         {
@@ -46,7 +48,7 @@ namespace Roguelike
             elapsed += dt;
             if (!Enabled || elapsed < cfg.startDelay) return;
 
-            budget += Mathf.Lerp(cfg.spawnRateStart, cfg.spawnRateEnd, Ramp) * dt;
+            budget += Mathf.Lerp(cfg.spawnRateStart, cfg.spawnRateEnd, Ramp) * RateScale * dt;
             while (budget >= 1f)
             {
                 budget -= 1f;

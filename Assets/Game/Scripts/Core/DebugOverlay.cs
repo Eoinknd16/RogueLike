@@ -110,6 +110,12 @@ namespace Roguelike
             Line($"<b>DEBUG</b>  (F1 to hide)");
             Line($"FPS {fps:0}   ({smoothedDelta * 1000f:0.0} ms)");
             Line($"Enemies {run.Horde.Count} / {run.Horde.Capacity}");
+            if (run.Sim.Territory != null)
+            {
+                int awake = 0;
+                for (int k = 0; k < run.Horde.Count; k++) if (run.Horde.Awake[run.Horde.Live[k]]) awake++;
+                Line($"Awake {awake}, dens {run.Sim.Territory.Dens.Count}");
+            }
             Line($"Bullets {run.Bullets.Count}   Spawn ramp {run.Spawner.Ramp * 100f:0}%");
             Line($"Invincible {(run.PlayerHealth.Invincible ? "ON" : "off")}");
 

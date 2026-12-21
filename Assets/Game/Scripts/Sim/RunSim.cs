@@ -15,6 +15,8 @@ namespace Roguelike
         public HordeSim Horde { get; }
         public BulletSim Bullets { get; }
         public SpawnerSim Spawner { get; }
+        /// <summary>Null when the config has no territories (everything hunts the player).</summary>
+        public TerritorySim Territory { get; }
         public EatingTracker Eating { get; }
         public MutationSystem Mutations { get; }
         public GunSim Gun { get; }
@@ -28,6 +30,7 @@ namespace Roguelike
 
         /// <summary>Seconds of run time simulated so far.</summary>
         public float Time { get; private set; }
+        Vector3 lastFeet;
 
         /// <summary>A bullet hit an enemy here. For hit sparks.</summary>
         public event Action<Vector3> BulletHit;
@@ -39,7 +42,8 @@ namespace Roguelike
         /// <param name="health">The player's health. A new one is made when null.</param>
         /// <param name="seed">Overrides the horde's random seed, so runs can differ.</param>
         /// <param name="ground">The map's walkable ground. Null plays on the flat square arena.</param>
-        public RunSim(GameConfig config, PlayerHealth health = null, int? seed = null, GroundMap ground = null)
+        /// <param name="territories">Use the config's territories (main mode). The headless pacing bot turns this off: it plays the flat arena.</param>
+        public RunSim(GameConfig config, PlayerHealth health = null, int? seed = null, GroundMap ground = null, bool territories = true)
         {
             Config = config;
             float half = ground != null ? ground.MaxExtent : config.arena.size * 0.5f;
@@ -52,6 +56,12 @@ namespace Roguelike
             Bullets = new BulletSim(config.gun.bulletCapacity, half);
             Bullets.Ground = ground;
             Spawner = new SpawnerSim(config.spawner, Horde, config.families);
+            if (territories && config.territory != null)
+            {
+                Horde.Territory = config.territory;
+                Territory = new TerritorySim(config.territory, Horde, config.families, half);
+                Spawner.RateScale = config.territory.hunterRateScale;
+            }
             Eating = new EatingTracker(config.families.Count);
 
             var mutationList = new List<MutationConfig> { config.tongue, config.bombSacs, config.crabPlates };
@@ -67,6 +77,8 @@ namespace Roguelike
             if (config.sporeCap != null) Spores = new SporeCapSim(config.sporeCap, Horde);
 
             Horde.Killed += OnEnemyKilled;
+            // Every shot is loud: calm creatures nearby wake up.
+            if (Territory != null) Gun.Fired += () => Horde.Noise(lastFeet, config.territory.shotNoiseRadius);
             Bullets.Hit += OnBulletHit;
             Mutations.LevelChanged += (m, level) =>
                 Health.DamageMultiplier = CrabPlates.DamageMultiplier(Mutations.Level(config.crabPlates));
@@ -92,6 +104,8 @@ namespace Roguelike
 
             Spawner.Enabled = alive;
             Spawner.Tick(dt, playerFeet, isVisible);
+            lastFeet = playerFeet;
+            Territory?.Tick(dt, playerFeet, Spawner.HealthMultiplier);
 
             float damage = Horde.Tick(dt, player);
             if (damage > 0f) Health.TakeDamage(damage);

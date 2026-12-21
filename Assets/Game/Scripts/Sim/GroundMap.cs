@@ -57,6 +57,40 @@ namespace Roguelike
         public Vector3 CellCenter(int cx, int cz) =>
             new(OriginX + (cx + 0.5f) * CellSize, heights[cz * Width + cx], OriginZ + (cz + 0.5f) * CellSize);
 
+        /// <summary>
+        /// Line of sight between two points: false if any cell under the line rises above it (a rock,
+        /// cliff, wall or hill). Off-map cells don't block.
+        /// </summary>
+        public bool LineClear(Vector3 a, Vector3 b)
+        {
+            float dx = b.x - a.x, dz = b.z - a.z;
+            float len = Mathf.Sqrt(dx * dx + dz * dz);
+            int steps = Mathf.CeilToInt(len / (CellSize * 0.5f));
+            for (int i = 1; i < steps; i++)
+            {
+                float t = (float)i / steps;
+                int cx = CellX(a.x + dx * t), cz = CellZ(a.z + dz * t);
+                if (!Inside(cx, cz)) continue;
+                if (heights[cz * Width + cx] > Mathf.Lerp(a.y, b.y, t)) return false;
+            }
+            return true;
+        }
+
+        /// <summary>A random walkable spot (a cell centre), or false after maxTries misses.</summary>
+        public bool TryRandomWalkable(Func<float> random01, int maxTries, out Vector3 found)
+        {
+            for (int i = 0; i < maxTries; i++)
+            {
+                int cx = Mathf.Min(Width - 1, (int)(random01() * Width));
+                int cz = Mathf.Min(Depth - 1, (int)(random01() * Depth));
+                if (!walkable[cz * Width + cx]) continue;
+                found = CellCenter(cx, cz);
+                return true;
+            }
+            found = default;
+            return false;
+        }
+
         public bool Walkable(Vector3 p)
         {
             int cx = CellX(p.x), cz = CellZ(p.z);

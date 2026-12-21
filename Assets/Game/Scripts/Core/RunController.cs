@@ -79,6 +79,16 @@ namespace Roguelike
             tongueVisual.gameObject.SetActive(false);
 
             Horde.Killed += OnEnemyKilled;
+            if (config.territory != null)
+            {
+                int wakeColor = fxRenderer.ColorIndex(config.territory.alertColor);
+                // A flash over its head the moment a calm creature notices you.
+                Horde.Woke += id =>
+                {
+                    Vector3 head = Horde.Center(id) + Vector3.up * (Horde.FamilyConfig(Horde.Family[id]).radius * 1.6f);
+                    if (IsOnScreen(head)) Fx.Spawn(head, config.territory.alertFxSize * 0.3f, config.territory.alertFxSize, config.territory.alertFxDuration, wakeColor);
+                };
+            }
             Horde.Exploded += (at, radius) =>
                 Fx.Spawn(at, radius * 0.5f, radius * 2f, config.horde.explosionFxDuration, explosionColor);
             Mutations.LevelChanged += OnMutationLevelChanged;

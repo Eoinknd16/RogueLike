@@ -28,7 +28,8 @@ namespace Roguelike
     {
         public static RunRecord Play(GameConfig config, BotConfig bot, BotStyle style, int seed)
         {
-            var sim = new RunSim(config, seed: seed);
+            // The bot plays the flat arena, so it uses the old mode where everything hunts the player.
+            var sim = new RunSim(config, seed: seed, territories: false);
             // The bot can't aim, so the gun aims and fires itself, as with both upgrades.
             sim.Gun.AutoAim = sim.Gun.AutoFire = true;
             var player = new BotPlayer(style, bot, config.player, sim.Horde, config.arena.size * 0.5f, seed);

@@ -34,6 +34,13 @@ namespace Roguelike
         /// <summary>Poison damage per second, and seconds of poison left (0 = not poisoned).</summary>
         public readonly float[] PoisonDps;
         public readonly float[] PoisonLeft;
+        /// <summary>Hunting the player. Calm creatures (territory residents) wander near Home instead.</summary>
+        public readonly bool[] Awake;
+        public readonly Vector3[] Home;
+        /// <summary>How far from Home it wanders while calm. 0 = no home: it never calms down.</summary>
+        public readonly float[] HomeRadius;
+        readonly Vector3[] wanderTarget;
+        readonly float[] wanderWait, lostFor;
 
         readonly HordeConfig cfg;
         readonly EnemyFamilyConfig[] families;
@@ -45,12 +52,18 @@ namespace Roguelike
         readonly List<int> pendingExplode = new();
         readonly List<int> queryScratch = new();
         readonly List<int> pendingPoisonKill = new();
+        List<Vector3> pendingAlerts = new(), alertsNow = new();
         float elapsed;
 
         /// <summary>family index, position, killed by the player (counts as eaten)</summary>
         public event Action<int, Vector3, bool> Killed;
         /// <summary>position, radius</summary>
         public event Action<Vector3, float> Exploded;
+        /// <summary>A calm creature just woke up and is coming for the player. Its id.</summary>
+        public event Action<int> Woke;
+
+        /// <summary>Sight, alert and wander settings for calm creatures. Null: everything is always awake.</summary>
+        public TerritoryConfig Territory { get; set; }
 
         /// <param name="seedOverride">Replaces the config's random seed, e.g. so a bot can play many different runs.</param>
         public HordeSim(HordeConfig config, IReadOnlyList<EnemyFamilyConfig> familyConfigs, float arenaHalfExtent, int? seedOverride = null)
@@ -77,6 +90,12 @@ namespace Roguelike
             Generation = new int[n];
             PoisonDps = new float[n];
             PoisonLeft = new float[n];
+            Awake = new bool[n];
+            Home = new Vector3[n];
+            HomeRadius = new float[n];
+            wanderTarget = new Vector3[n];
+            wanderWait = new float[n];
+            lostFor = new float[n];
 
             pool = new SlotPool(n);
             arenaHalf = arenaHalfExtent;
@@ -126,9 +145,65 @@ namespace Roguelike
             Grabbed[id] = false;
             PoisonDps[id] = 0f;
             PoisonLeft[id] = 0f;
+            Awake[id] = true;
+            HomeRadius[id] = 0f;
+            lostFor[id] = 0f;
             if (fam.movement == EnemyMovement.Float) Position[id].y += fam.floatHeight;
             Generation[id]++;
             return id;
+        }
+
+        /// <summary>
+        /// Spawns a calm territory resident: it wanders within homeRadius of home until it sees the
+        /// player, hears a fight or gets hurt.
+        /// </summary>
+        public int SpawnResident(int familyIndex, Vector3 feet, Vector3 home, float homeRadius, float healthMultiplier = 1f)
+        {
+            int id = Spawn(familyIndex, feet, healthMultiplier);
+            if (id < 0) return -1;
+            Awake[id] = false;
+            Home[id] = new Vector3(home.x, 0f, home.z);
+            HomeRadius[id] = Mathf.Max(0.5f, homeRadius);
+            wanderTarget[id] = Position[id];
+            wanderWait[id] = Territory != null ? Mathf.Lerp(Territory.wanderPauseMin, Territory.wanderPauseMax, NextRandom()) : 1f;
+            return id;
+        }
+
+        /// <summary>Wakes a calm creature. It wakes its calm neighbours next tick, and they theirs.</summary>
+        public void WakeUp(int id)
+        {
+            if (!pool.IsLive(id) || Awake[id]) return;
+            Awake[id] = true;
+            lostFor[id] = 0f;
+            pendingAlerts.Add(Position[id]);
+            Woke?.Invoke(id);
+        }
+
+        /// <summary>A loud noise (a shot, a fight): wakes calm creatures within radius.</summary>
+        public void Noise(Vector3 at, float radius)
+        {
+            if (radius <= 0f) return;
+            queryScratch.Clear();
+            QueryRadius(at, radius, queryScratch);
+            foreach (int id in queryScratch) WakeUp(id);
+        }
+
+        // Each creature that woke up last tick wakes the calm ones around it, so a den swarms in a
+        // ripple rather than all at once.
+        void SpreadAlerts()
+        {
+            if (pendingAlerts.Count == 0 || Territory == null) { pendingAlerts.Clear(); return; }
+            (alertsNow, pendingAlerts) = (pendingAlerts, alertsNow);
+            pendingAlerts.Clear();
+            foreach (var at in alertsNow) Noise(at, Territory.alertRadius);
+            alertsNow.Clear();
+        }
+
+        bool CanSee(Vector3 from, Vector3 playerFeet)
+        {
+            if (Ground == null) return true;
+            float eye = Territory.eyeHeight;
+            return Ground.LineClear(from + Vector3.up * eye, playerFeet + Vector3.up * eye);
         }
 
         /// <summary>Deals damage after the family's armour multiplier. Returns true if it killed.</summary>
@@ -139,6 +214,7 @@ namespace Roguelike
             var fam = families[Family[id]];
             Health[id] -= amount * fam.damageTakenMultiplier;
             if (flash) HitFlash[id] = 1f;
+            if (byPlayer) WakeUp(id);
             if (Health[id] > 0f) return false;
             Kill(id, byPlayer);
             return true;
@@ -276,6 +352,8 @@ namespace Roguelike
             }
             pendingExplode.Clear();
             pendingPoisonKill.Clear();
+            SpreadAlerts();
+            var terr = Territory;
 
             for (int k = 0; k < count; k++)
             {
@@ -312,6 +390,29 @@ namespace Roguelike
                     if (path != Vector3.zero) dir = path;
                 }
 
+                // Calm territory residents: wake on sight, otherwise wander near home. Awake ones with
+                // a home calm down again if the player has been far away for a while.
+                float pace = 1f;
+                if (terr != null)
+                {
+                    if (!Awake[id] && dist <= terr.sightRange && CanSee(p, player.position)) WakeUp(id);
+                    if (!Awake[id])
+                    {
+                        dir = Wander(id, p, dt);
+                        pace = terr.wanderSpeed;
+                    }
+                    else if (HomeRadius[id] > 0f)
+                    {
+                        lostFor[id] = dist > terr.loseRange ? lostFor[id] + dt : 0f;
+                        if (lostFor[id] >= terr.loseSeconds)
+                        {
+                            Awake[id] = false;
+                            wanderTarget[id] = Home[id];
+                            wanderWait[id] = 0f;
+                        }
+                    }
+                }
+
                 // Steering.
                 Vector3 desired;
                 if (fam.movement == EnemyMovement.Hop)
@@ -320,15 +421,16 @@ namespace Roguelike
                     {
                         desired = Vector3.zero;
                         RestTime[id] -= dt;
-                        if (RestTime[id] <= 0f)
+                        // A calm hopper with nowhere to go stays sat.
+                        if (RestTime[id] <= 0f && dir != Vector3.zero)
                         {
                             HopTime[id] = 0f;
-                            if (dir != Vector3.zero) Facing[id] = dir;
+                            Facing[id] = dir;
                         }
                     }
                     else
                     {
-                        desired = Facing[id] * fam.hopSpeed;
+                        desired = Facing[id] * (fam.hopSpeed * pace);
                         HopTime[id] += dt;
                         if (HopTime[id] >= fam.hopDuration)
                         {
@@ -340,8 +442,8 @@ namespace Roguelike
                 }
                 else
                 {
-                    float speed = fam.moveSpeed * (FuseLeft[id] >= 0f ? fam.fuseMoveMultiplier : 1f);
-                    if (fam.chargeRange > 0f && dist <= fam.chargeRange) speed *= fam.chargeSpeedMultiplier;
+                    float speed = fam.moveSpeed * pace * (FuseLeft[id] >= 0f ? fam.fuseMoveMultiplier : 1f);
+                    if (Awake[id] && fam.chargeRange > 0f && dist <= fam.chargeRange) speed *= fam.chargeSpeedMultiplier;
                     desired = dir * speed;
                     if (dir != Vector3.zero) Facing[id] = dir;
                 }
@@ -383,7 +485,7 @@ namespace Roguelike
                 // Fuse.
                 if (fam.explodes)
                 {
-                    if (FuseLeft[id] < 0f && pd <= fam.fuseRange) FuseLeft[id] = fam.fuseTime;
+                    if (FuseLeft[id] < 0f && Awake[id] && pd <= fam.fuseRange) FuseLeft[id] = fam.fuseTime;
                     if (FuseLeft[id] >= 0f)
                     {
                         FuseLeft[id] -= dt;
@@ -407,6 +509,21 @@ namespace Roguelike
             }
 
             return damageToPlayer;
+        }
+
+        // Calm wandering: wait a bit, then stroll to a random spot near home. Zero while waiting.
+        Vector3 Wander(int id, Vector3 p, float dt)
+        {
+            Vector3 to = wanderTarget[id] - p;
+            to.y = 0f;
+            if (to.sqrMagnitude > 0.5f * 0.5f) return to.normalized;
+            wanderWait[id] -= dt;
+            if (wanderWait[id] > 0f) return Vector3.zero;
+            wanderWait[id] = Mathf.Lerp(Territory.wanderPauseMin, Territory.wanderPauseMax, NextRandom());
+            float a = NextRandom() * Mathf.PI * 2f, r = Mathf.Sqrt(NextRandom()) * HomeRadius[id];
+            Vector3 next = Home[id] + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * r;
+            if (Ground == null || Ground.Walkable(next)) wanderTarget[id] = next;
+            return Vector3.zero;
         }
 
         Vector3 Separation(int self, Vector3 p, float radius)
