@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Roguelike.Game::Roguelike.SporeCapMutationConfig
   displayName: Spore Cap
   family: {fileID: 11400000, guid: 274fba8355c61044f81e7430e7b75a5e, type: 2}
-  thresholds: 0c0000003200000096000000i
+  thresholds: 0c0000001e00000050000000i
   parts:
   - level: 1
     lastLevel: 0
@@ -26,12 +26,22 @@ MonoBehaviour:
       offset: {x: 0, y: 0, z: 0}
       scale: {x: 0.3, y: 0.3, z: 0.3}
       color: {r: 0.75, g: 0.55, b: 0.95, a: 1}
+      rotation: {x: 0, y: 0, z: 0}
     model:
       prefab: {fileID: 919132149155446097, guid: 33a57552addcd6f4fa7d2321e396c012, type: 3}
       scale: 0.21897812
       offset: {x: 0, y: 0, z: 0}
       rotation: {x: 0, y: 0, z: 0}
       mirror: 0
+    spikes:
+      count: 0
+      length: 0
+      radius: 0
+      color: {r: 0, g: 0, b: 0, a: 0}
+      shell: 0
+      maxForward: 0
+      minUp: 0
+      lengthJitter: 0
     bones: []
     growthPerLevel: 0.2
     motion:

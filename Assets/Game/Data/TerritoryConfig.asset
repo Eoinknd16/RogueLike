@@ -28,7 +28,7 @@ MonoBehaviour:
   wanderPauseMax: 4
   refillSeconds: 30
   refillMinDistance: 40
-  hunterRateScale: 0.3
+  hunterRateScale: 0.15
   elders:
   - family: {fileID: 11400000, guid: 3691ef4e252046f78bf3abfe9befc632, type: 2}
     displayName: Frog Elder

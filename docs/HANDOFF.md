@@ -81,18 +81,23 @@ This is the hook. Every system serves it.
   - **Regrowth:**
     - Dens regrow each lost resident after `refillSeconds` (30 s), only while the player is more than 40 m away.
     - Regrown residents get the spawner's health ramp.
-  - **Hunters:** the old spawner still sends hunters from out of view at `hunterRateScale` (0.3) of its rate. They're always awake.
+  - **Hunters:** the old spawner still sends hunters from out of view at `hunterRateScale` (0.15) of its rate. They're always awake.
   - **Debug:** the F1 overlay shows the awake count and the den count.
   - **Pacing bot plays main mode too** (2026-12-21):
     - **Roguelike > Run Pacing Bot** still plays the arena styles, then plays Kite and Explore on the config's map with territories, dens and elders.
     - Outside play mode it builds the map in a throwaway scene to sample the ground (about 1 s). In play mode it reuses the running game's map.
     - The report gains a "Main mode" section with dens reached, elders slain and the time of the first elder kill.
     - **Bug fixed:** the headless bot never stood on the ground's height. Uphill, its gun was inside the hill and every bullet died in the dirt. It now follows `GroundMap.Height`.
-    - **First main-mode numbers** (auto-aim and auto-fire on, so stronger than a player aiming by hand):
+    - **First main-mode numbers, before the tune below** (auto-aim and auto-fire on, so stronger than a player aiming by hand):
       - Kite near the start dies at a median of 5:54; Explore dies at 6:29 after reaching 9 dens. Every run died.
       - Most mutations reach level 1 between 1:45 and 4:30. Only the Tongue reaches level 2 (Explore, 5:13). No bot killed an elder.
       - Health holds near full for 4 to 5 minutes, then crashes within a minute, mostly from crabs once 40 to 70 creatures are awake around the player.
-    - Main mode's pacing is still untuned. Playtest it, then tune against these numbers.
+    - **First main-mode tune** (2026-12-21, from the bot; still needs a playtest):
+      - Hunters halved: `hunterRateScale` 0.3 to 0.15. Before, out-of-view hunters made up about 65 of the 70 creatures awake around the bot at 5 minutes, since they never calm down.
+      - Levels 2 and 3 come sooner, since main mode feeds the gun far less than the arena did: the Tongue is 15/55/150 (was 15/80/250), and the others are 10 or 12/30/80 (was 10 or 12/50/150).
+      - Result: Kite and Explore both survive a median of 10:00, but 3 of 7 runs still die (the earliest at 3:46). Explore reaches about 17 dens, every mutation gets to level 2 between about 5 and 8 minutes, and it kills a median of 1 elder (the first at 5:49).
+      - Left alone: the enemy health ramp. Lowering it to 3.5× made almost every bot run last the full 10 minutes, which is too easy for a gun that aims itself.
+    - **The arena got much harder** at some point between the 11:10 report and the morsels and elders work: arena Kite now dies at about 2:11 (it was 8:39). The arena is the old mode, so it hasn't been retuned.
   - **Perf:** about 178 fps in the editor with 252 creatures.
 - **Built (follow-ups):**
   - **Bullets stop at rock:**

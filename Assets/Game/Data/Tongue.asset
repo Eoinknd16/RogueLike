@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   displayName: Tongue
   family: {fileID: 11400000, guid: 3691ef4e252046f78bf3abfe9befc632, type: 2}
-  thresholds: 0f00000050000000fa000000i
+  thresholds: 0f0000003700000096000000i
   parts:
   - level: 1
     lastLevel: 0
@@ -26,12 +26,32 @@ MonoBehaviour:
       offset: {x: 0, y: -0.13, z: 0.02}
       scale: {x: 0.36, y: 0.07, z: 0.14}
       color: {r: 0.95, g: 0.9, b: 0.75, a: 1}
+      rotation: {x: 0, y: 0, z: 0}
     model:
       prefab: {fileID: 0}
       scale: 0
       offset: {x: 0, y: 0, z: 0}
       rotation: {x: 0, y: 0, z: 0}
       mirror: 0
+    spikes:
+      count: 0
+      length: 0
+      radius: 0
+      color: {r: 0, g: 0, b: 0, a: 0}
+      shell: 0
+      maxForward: 0
+      minUp: 0
+      lengthJitter: 0
+    bones: []
+    growthPerLevel: 0
+    motion:
+      pulse: 0
+      pulseRate: 0
+      sway: 0
+      swayRate: 0
+      swayAxis: {x: 0, y: 0, z: 0}
+      fireKick: 0
+      actionKick: 0
   cooldown:
   - 3
   - 2

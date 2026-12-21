@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Roguelike.Game::Roguelike.VenomSacsMutationConfig
   displayName: Venom Sacs
   family: {fileID: 11400000, guid: 57f7a6d1d0aa21041afe194ec3f57f9e, type: 2}
-  thresholds: 0c0000003200000096000000i
+  thresholds: 0c0000001e00000050000000i
   parts:
   - level: 1
     lastLevel: 0

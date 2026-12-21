@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   displayName: Bomb Sacs
   family: {fileID: 11400000, guid: 7b22e9036df54ac59eef30c44a8f646a, type: 2}
-  thresholds: 0a0000003200000096000000i
+  thresholds: 0a0000001e00000050000000i
   parts:
   - level: 1
     lastLevel: 0
@@ -26,12 +26,22 @@ MonoBehaviour:
       offset: {x: 0, y: -0.08, z: 0}
       scale: {x: 0.22, y: 0.2, z: 0.26}
       color: {r: 1, g: 0.6, b: 0.15, a: 1}
+      rotation: {x: 0, y: 0, z: 0}
     model:
       prefab: {fileID: 0}
       scale: 0
       offset: {x: 0, y: 0, z: 0}
       rotation: {x: 0, y: 0, z: 0}
       mirror: 0
+    spikes:
+      count: 0
+      length: 0
+      radius: 0
+      color: {r: 0, g: 0, b: 0, a: 0}
+      shell: 0
+      maxForward: 0
+      minUp: 0
+      lengthJitter: 0
     bones:
     - BombSacs
     growthPerLevel: 0.25
