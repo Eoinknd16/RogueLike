@@ -26,6 +26,8 @@ namespace Roguelike
         [Tooltip("Explore autopilot: how far its route to a den can reach, metres (bigger costs more to plan), and how close counts as visiting a den.")]
         [Min(10)] public float exploreRouteRadius = 220f;
         [Min(1)] public float exploreVisitDistance = 16f;
+        [Tooltip("When nothing is close, the bot walks to morsels within this distance to eat them, metres.")]
+        [Min(0)] public float morselSeekRadius = 12f;
         [Tooltip("How hard the walls push compared with enemies.")]
         [Min(0)] public float wallWeight = 3f;
         [Tooltip("Sideways share of the escape direction, so the bot circles instead of backing into a corner.")]

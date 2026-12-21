@@ -126,7 +126,7 @@ namespace Roguelike
             if ((center - mouth).sqrMagnitude > cfg.eatDistance * cfg.eatDistance) return;
 
             Grabbed = -1;
-            horde.Kill(id, byPlayer: true);
+            horde.Kill(id, byPlayer: true, swallowed: true);
             if (combo != null)
                 horde.Explode(mouth, combo.radius, combo.damage, 0f, byPlayer: true, player);
             cooldown = MutationConfig.PerLevel(cfg.cooldown, level);

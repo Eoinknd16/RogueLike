@@ -19,6 +19,7 @@ namespace Roguelike
         GunController gun;
 
         HordeRenderer hordeRenderer;
+        MorselRenderer morselRenderer;
         FxRenderer fxRenderer;
         BoltRenderer boltRenderer;
         Transform tongueVisual;
@@ -58,6 +59,9 @@ namespace Roguelike
 
             // Visuals.
             hordeRenderer = new HordeRenderer(Horde, config.horde, mats, config.venomSacs);
+            if (Sim.Morsels != null) morselRenderer = new MorselRenderer(Sim.Morsels, config, mats);
+            // The gun gulps whenever something actually goes down its throat: a morsel, or a tongue catch.
+            Sim.Eating.Eaten += (family, count) => { if (feel != null) gun.Gulp(feel.gulpScale, feel.gulpDuration); };
             fxRenderer = new FxRenderer(Bullets, config.gun.bulletColor, config.gun.bulletCapacity, Fx, FxCapacity, mats, config.horde.effectOpacity);
             deathPopColor = new int[config.families.Count];
             for (int f = 0; f < deathPopColor.Length; f++)
@@ -125,7 +129,7 @@ namespace Roguelike
             float r = config.families[family].radius;
             Fx.Spawn(at + Vector3.up * r, r, r * config.horde.deathPopScale, config.horde.deathPopDuration, deathPopColor[family]);
             if (feel == null) return;
-            if (byPlayer) { gun.Gulp(feel.gulpScale, feel.gulpDuration); LastKillTime = Time.time; }
+            if (byPlayer) LastKillTime = Time.time;
             for (int i = 0; i < feel.deathShards; i++)
             {
                 float a = (float)fxRng.NextDouble() * Mathf.PI * 2f;
@@ -269,6 +273,7 @@ namespace Roguelike
         {
             if (config == null) return;
             hordeRenderer.Render(Time.time);
+            morselRenderer?.Render(Time.time);
             fxRenderer.Render();
             boltRenderer?.Render();
             UpdateTongueVisual();

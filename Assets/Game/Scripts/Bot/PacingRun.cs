@@ -32,7 +32,7 @@ namespace Roguelike
             var sim = new RunSim(config, seed: seed, territories: false);
             // The bot can't aim, so the gun aims and fires itself, as with both upgrades.
             sim.Gun.AutoAim = sim.Gun.AutoFire = true;
-            var player = new BotPlayer(style, bot, config.player, sim.Horde, config.arena.size * 0.5f, seed);
+            var player = new BotPlayer(style, bot, config.player, sim.Horde, config.arena.size * 0.5f, seed) { Morsels = sim.Morsels };
             var rec = new RunRecord
             {
                 style = style,

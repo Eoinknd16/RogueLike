@@ -15,6 +15,8 @@ namespace Roguelike
         public SpawnerConfig spawner;
         [Tooltip("Optional. Main mode: families live in dens across the map and wake when they see or hear the player. Empty = everything spawns around the player and hunts them.")]
         public TerritoryConfig territory;
+        [Tooltip("Optional. Kills drop morsels the gun must slurp up to eat. Empty = every kill counts as eaten straight away.")]
+        public EatingConfig eating;
         [Tooltip("Optional. Leave empty for no sparks, shake, flashes or kicks.")]
         public FeelConfig feel;
         [Tooltip("Optional. The look: toon shading, sky, ground, scenery, post-processing. Empty = plain stage 1 look.")]

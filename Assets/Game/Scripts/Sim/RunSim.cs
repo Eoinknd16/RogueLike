@@ -18,6 +18,8 @@ namespace Roguelike
         /// <summary>Null when the config has no territories (everything hunts the player).</summary>
         public TerritorySim Territory { get; }
         public EatingTracker Eating { get; }
+        /// <summary>Null when the config has no eating settings (every kill is eaten straight away).</summary>
+        public MorselSim Morsels { get; }
         public MutationSystem Mutations { get; }
         public GunSim Gun { get; }
         public TongueSim Tongue { get; }
@@ -63,6 +65,11 @@ namespace Roguelike
                 Spawner.RateScale = config.territory.hunterRateScale;
             }
             Eating = new EatingTracker(config.families.Count);
+            if (config.eating != null)
+            {
+                Morsels = new MorselSim(config.eating) { Ground = ground };
+                Morsels.Eaten += (family, worth, at) => Eating.Eat(family, worth);
+            }
 
             var mutationList = new List<MutationConfig> { config.tongue, config.bombSacs, config.crabPlates };
             // The newer mutations are optional, so a config without them still runs.
@@ -118,6 +125,12 @@ namespace Roguelike
             Spores?.Tick(dt, alive ? Mutations.Level(Config.sporeCap) : 0, playerFeet);
 
             Bullets.Tick(dt, Horde);
+            if (Morsels != null)
+            {
+                int tongue = alive ? Mutations.Level(Config.tongue) : 0;
+                float reach = alive ? Config.eating.slurpRadius + Config.eating.slurpRadiusPerTongueLevel * tongue : 0f;
+                Morsels.Tick(dt, muzzle, reach);
+            }
         }
 
         /// <summary>Debug: spawns enemies right away around the player.</summary>
@@ -126,7 +139,11 @@ namespace Roguelike
 
         void OnEnemyKilled(int family, Vector3 at, bool byPlayer)
         {
-            if (byPlayer) Eating.Eat(family);
+            if (!byPlayer) return;
+            // Swallowed whole by the tongue, or no morsels in this config: eaten now. Otherwise it
+            // drops a morsel the gun has to go and slurp up.
+            if (Morsels == null || Horde.KillSwallowed) Eating.Eat(family);
+            else Morsels.Drop(family, at + Vector3.up * Horde.FamilyConfig(family).radius, 1, Horde.NextRandom);
         }
 
         void OnBulletHit(Vector3 at, int enemy, bool secondary)

@@ -100,6 +100,18 @@ This is the hook. Every system serves it.
     - In one Explore run it reached 6 dens and ate 68 creatures in 2:06, at 54 HP, with 3 mutations at level 1 by 2:24.
     - The headless pacing bot skips Explore, because it needs a map.
 
+**Eating and bosses** (Eoin, 2026-12-21)
+- **Eating is physical now** (`Data/EatingConfig.asset` on GameConfig `eating`; leave it empty for the old kill = eaten):
+  - A kill by the player drops a **morsel**: a tumbling lump of meat in the family's colour (`Sim/MorselSim.cs`, `Render/MorselRenderer.cs`).
+  - Any morsel within `slurpRadius` (2.5 m) of the gun's mouth is sucked in and eaten. Only eaten morsels count towards mutations.
+  - Each Tongue level adds `slurpRadiusPerTongueLevel` (2.5 m) of reach.
+  - Morsels rot after `lifetime` (7 s), blinking for the last 2 s.
+  - The tongue's catches are swallowed whole and count straight away (`HordeSim.Kill(swallowed: true)`).
+  - The gun gulps when something goes down its throat, not on the kill.
+  - A morsel has a `worth`, so an elder's big morsel can count as many.
+  - The bots walk to morsels within `BotConfig.morselSeekRadius` (12 m) when they're safe.
+- **Bosses: an elder per family.** Each family has one huge elder guarding the heart of one of its territories. In the lore, it's the oldest creature defending its kin. Eating it gives a big jump in that family's mutation. It's built so the dead-gun boss can reuse the same boss system.
+
 ## 3. Content cap and scope guard
 
 The design must not sprawl. Rules:

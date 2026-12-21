@@ -18,10 +18,12 @@ namespace Roguelike
         public int FamilyCount => counts.Length;
         public int Count(int family) => counts[family];
 
-        public void Eat(int family)
+        /// <param name="amount">How many it counts as (an elder's morsel is worth many).</param>
+        public void Eat(int family, int amount = 1)
         {
             if (family < 0 || family >= counts.Length) return;
-            counts[family]++;
+            if (amount <= 0) return;
+            counts[family] += amount;
             Eaten?.Invoke(family, counts[family]);
         }
     }

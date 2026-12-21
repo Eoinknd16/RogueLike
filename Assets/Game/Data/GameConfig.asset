@@ -19,6 +19,7 @@ MonoBehaviour:
   horde: {fileID: 11400000, guid: d44f8d4542344c9882193f424cf19129, type: 2}
   spawner: {fileID: 11400000, guid: 5e8f023f8a84498184589cbc3a9f0990, type: 2}
   territory: {fileID: 11400000, guid: ae4c6d7165ecc654ebb953742ecddf31, type: 2}
+  eating: {fileID: 11400000, guid: 0833dd36bfecb804f951c1ff1f14e396, type: 2}
   feel: {fileID: 11400000, guid: 45ea700edb44d5749b20f74667318d17, type: 2}
   visual: {fileID: 11400000, guid: fbc76c5fc802bef4aae5dba70ed10ab8, type: 2}
   map: {fileID: 11400000, guid: 2e809b64e66e5ed4a8953df19c1ed166, type: 2}

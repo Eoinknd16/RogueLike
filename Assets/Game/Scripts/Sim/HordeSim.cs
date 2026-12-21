@@ -228,13 +228,19 @@ namespace Roguelike
             PoisonLeft[id] = Mathf.Max(PoisonLeft[id], duration);
         }
 
-        public void Kill(int id, bool byPlayer)
+        /// <summary>True while the Killed event runs for a creature the gun swallowed whole (the tongue), so it doesn't drop a morsel.</summary>
+        public bool KillSwallowed { get; private set; }
+
+        /// <param name="swallowed">The gun ate it whole (the tongue): it's eaten now instead of dropping a morsel.</param>
+        public void Kill(int id, bool byPlayer, bool swallowed = false)
         {
             if (!pool.IsLive(id)) return;
             int fam = Family[id];
             Vector3 pos = Position[id];
             pool.Release(id);
+            KillSwallowed = swallowed;
             Killed?.Invoke(fam, pos, byPlayer);
+            KillSwallowed = false;
         }
 
         public void Clear() => pool.Clear();

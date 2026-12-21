@@ -45,6 +45,8 @@ namespace Roguelike
         public int Dashes { get; private set; }
         /// <summary>Explore only: the dens to visit. Without them (or a map) Explore just wanders.</summary>
         public TerritorySim Territory { get; set; }
+        /// <summary>Morsels to go and eat when it's safe. Null: kills are eaten straight away.</summary>
+        public MorselSim Morsels { get; set; }
         /// <summary>Explore only: dens reached so far.</summary>
         public int DensVisited => visited.Count;
 
@@ -87,6 +89,8 @@ namespace Roguelike
                 wish = AroundRocks(PlanEscape(out float nearest));
                 dash = nearest <= DashTrigger && dashReady && wish != Vector3.zero;
             }
+            // Safe: go and eat the nearest morsel, if one is close enough.
+            if (wish == Vector3.zero && NearestMorsel(out Vector3 toMorsel)) return (AroundRocks(toMorsel), dash);
             if (IsCasual && wish == Vector3.zero) return (AroundRocks(Wander(dt) * bot.casualWander), dash);
             if (style == BotStyle.Explore && wish == Vector3.zero) return (Explore(dt), dash);
             return (wish, dash);
@@ -181,6 +185,21 @@ namespace Roguelike
                 dir = AroundRocks(dir.normalized);
             }
             return dir;
+        }
+
+        bool NearestMorsel(out Vector3 dir)
+        {
+            dir = Vector3.zero;
+            if (Morsels == null) return false;
+            float best = bot.morselSeekRadius * bot.morselSeekRadius;
+            for (int k = 0; k < Morsels.Count; k++)
+            {
+                Vector3 d = Morsels.Position[Morsels.Live[k]] - Position; d.y = 0f;
+                if (d.sqrMagnitude < best) { best = d.sqrMagnitude; dir = d; }
+            }
+            if (dir == Vector3.zero) return false;
+            dir = dir.normalized;
+            return true;
         }
 
         /// <summary>Strolls in a direction for a few seconds, then picks another, drifting back from the walls.</summary>
