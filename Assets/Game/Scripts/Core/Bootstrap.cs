@@ -12,6 +12,7 @@ namespace Roguelike
         [SerializeField] GameConfig config;
 
         GameInput input;
+        GameMenu menu;
         MaterialFactory materials;
         Transform world;
         PlayerHealth playerHealth;
@@ -32,8 +33,13 @@ namespace Roguelike
 
             input = new GameInput();
             materials = new MaterialFactory(config.arena.surfaceSmoothness, Look);
+            if (config.menu != null)
+            {
+                menu = gameObject.AddComponent<GameMenu>();
+                menu.Init(config.menu, input, Restart);
+            }
             BuildWorld();
-            SetCursorCaptured(true);
+            if (menu == null) SetCursorCaptured(true);
         }
 
         bool ConfigIsComplete()
@@ -123,6 +129,8 @@ namespace Roguelike
             var debug = new GameObject("Debug Overlay").AddComponent<DebugOverlay>();
             debug.transform.SetParent(world, false);
             debug.Init(input, run);
+
+            if (menu != null) menu.Bind(run, playerHealth, follow, playerGo.transform);
         }
 
         void Restart()
@@ -135,10 +143,11 @@ namespace Roguelike
 
         void Update()
         {
+            // Without a menu config: R restarts, Esc frees the mouse and a click takes it back.
+            if (menu != null) return;
             if (input.RestartPressed) Restart();
-
-            if (input.ReleaseCursorPressed) SetCursorCaptured(false);
-            else if (input.CaptureCursorPressed && Cursor.lockState != CursorLockMode.Locked) SetCursorCaptured(true);
+            if (input.PausePressed) SetCursorCaptured(false);
+            else if (input.ClickPressed && Cursor.lockState != CursorLockMode.Locked) SetCursorCaptured(true);
         }
 
         static void SetCursorCaptured(bool captured)

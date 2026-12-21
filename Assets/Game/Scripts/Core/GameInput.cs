@@ -11,7 +11,8 @@ namespace Roguelike
     public sealed class GameInput : IDisposable
     {
         readonly InputActionMap map;
-        readonly InputAction move, lookMouse, lookStick, fire, jump, dash, slide, restart, debugToggle, releaseCursor, captureCursor;
+        readonly InputAction move, lookMouse, lookStick, fire, jump, dash, slide, restart, debugToggle, click;
+        readonly InputAction pause, navigate, submit, back;
         readonly InputAction debugSpawn, debugTongue, debugBombSacs, debugCrabPlates, debugInvincible;
         readonly InputAction debugPuffer, debugShock, debugSpores, debugVenom;
         readonly InputAction debugAutopilot;
@@ -51,18 +52,38 @@ namespace Roguelike
             slide.AddBinding("<Keyboard>/c");
             slide.AddBinding("<Gamepad>/buttonWest");
 
-            restart = map.AddAction("Restart", InputActionType.Button);
-            restart.AddBinding("<Keyboard>/r");
-            restart.AddBinding("<Gamepad>/start");
+            // Quick retry on the run-over screen.
+            restart = map.AddAction("Restart", InputActionType.Button, "<Keyboard>/r");
 
             debugToggle = map.AddAction("DebugToggle", InputActionType.Button);
             debugToggle.AddBinding("<Keyboard>/f1");
             debugToggle.AddBinding("<Gamepad>/select");
 
-            releaseCursor = map.AddAction("ReleaseCursor", InputActionType.Button, "<Keyboard>/escape");
-            captureCursor = map.AddAction("CaptureCursor", InputActionType.Button, "<Mouse>/leftButton");
+            click = map.AddAction("Click", InputActionType.Button, "<Mouse>/leftButton");
 
-            // Debug keys (stage 1 testing only).
+            // Menus.
+            pause = map.AddAction("Pause", InputActionType.Button);
+            pause.AddBinding("<Keyboard>/escape");
+            pause.AddBinding("<Gamepad>/start");
+            navigate = map.AddAction("Navigate", InputActionType.Value);
+            navigate.AddCompositeBinding("2DVector")
+                .With("Up", "<Keyboard>/w").With("Down", "<Keyboard>/s")
+                .With("Left", "<Keyboard>/a").With("Right", "<Keyboard>/d");
+            navigate.AddCompositeBinding("2DVector")
+                .With("Up", "<Keyboard>/upArrow").With("Down", "<Keyboard>/downArrow")
+                .With("Left", "<Keyboard>/leftArrow").With("Right", "<Keyboard>/rightArrow");
+            navigate.AddBinding("<Gamepad>/leftStick");
+            navigate.AddBinding("<Gamepad>/dpad");
+            submit = map.AddAction("Submit", InputActionType.Button);
+            submit.AddBinding("<Keyboard>/enter");
+            submit.AddBinding("<Keyboard>/numpadEnter");
+            submit.AddBinding("<Keyboard>/space");
+            submit.AddBinding("<Gamepad>/buttonSouth");
+            back = map.AddAction("Back", InputActionType.Button);
+            back.AddBinding("<Keyboard>/backspace");
+            back.AddBinding("<Gamepad>/buttonEast");
+
+            // Debug keys (stage 1 testing). Only live in the editor and development builds.
             debugSpawn = map.AddAction("DebugSpawn100", InputActionType.Button, "<Keyboard>/f2");
             debugTongue = map.AddAction("DebugGrantTongue", InputActionType.Button, "<Keyboard>/f3");
             debugBombSacs = map.AddAction("DebugGrantBombSacs", InputActionType.Button, "<Keyboard>/f4");
@@ -77,30 +98,46 @@ namespace Roguelike
             map.Enable();
         }
 
-        public Vector2 Move => Vector2.ClampMagnitude(move.ReadValue<Vector2>(), 1f);
+        /// <summary>
+        /// True while a menu is up: every gameplay input reads as idle, so nothing leaks into the run
+        /// (a click on a menu button doesn't fire the gun). Menu input is never blocked.
+        /// </summary>
+        public bool Blocked { get; set; }
+
+        /// <summary>Debug keys work in the editor and development builds only, never in a release.</summary>
+        public static bool DebugAllowed => Application.isEditor || UnityEngine.Debug.isDebugBuild;
+
+        public Vector2 Move => Blocked ? Vector2.zero : Vector2.ClampMagnitude(move.ReadValue<Vector2>(), 1f);
         /// <summary>Mouse movement this frame, in pixels.</summary>
-        public Vector2 LookMouse => lookMouse.ReadValue<Vector2>();
+        public Vector2 LookMouse => Blocked ? Vector2.zero : lookMouse.ReadValue<Vector2>();
         /// <summary>Right stick tilt, -1..1.</summary>
-        public Vector2 LookStick => lookStick.ReadValue<Vector2>();
+        public Vector2 LookStick => Blocked ? Vector2.zero : lookStick.ReadValue<Vector2>();
         /// <summary>Fire button held (left mouse, right trigger).</summary>
-        public bool FireHeld => fire.IsPressed();
-        public bool JumpPressed => jump.WasPressedThisFrame();
-        public bool DashPressed => dash.WasPressedThisFrame();
-        public bool SlidePressed => slide.WasPressedThisFrame();
+        public bool FireHeld => !Blocked && fire.IsPressed();
+        public bool JumpPressed => !Blocked && jump.WasPressedThisFrame();
+        public bool DashPressed => !Blocked && dash.WasPressedThisFrame();
+        public bool SlidePressed => !Blocked && slide.WasPressedThisFrame();
+
+        // Menus and the cursor.
         public bool RestartPressed => restart.WasPressedThisFrame();
-        public bool DebugTogglePressed => debugToggle.WasPressedThisFrame();
-        public bool ReleaseCursorPressed => releaseCursor.WasPressedThisFrame();
-        public bool CaptureCursorPressed => captureCursor.WasPressedThisFrame();
-        public bool DebugSpawnPressed => debugSpawn.WasPressedThisFrame();
-        public bool DebugTonguePressed => debugTongue.WasPressedThisFrame();
-        public bool DebugBombSacsPressed => debugBombSacs.WasPressedThisFrame();
-        public bool DebugCrabPlatesPressed => debugCrabPlates.WasPressedThisFrame();
-        public bool DebugInvinciblePressed => debugInvincible.WasPressedThisFrame();
-        public bool DebugPufferPressed => debugPuffer.WasPressedThisFrame();
-        public bool DebugShockPressed => debugShock.WasPressedThisFrame();
-        public bool DebugSporesPressed => debugSpores.WasPressedThisFrame();
-        public bool DebugVenomPressed => debugVenom.WasPressedThisFrame();
-        public bool DebugAutopilotPressed => debugAutopilot.WasPressedThisFrame();
+        public bool ClickPressed => click.WasPressedThisFrame();
+        public bool PausePressed => pause.WasPressedThisFrame();
+        public Vector2 Navigate => navigate.ReadValue<Vector2>();
+        public bool SubmitPressed => submit.WasPressedThisFrame();
+        public bool BackPressed => back.WasPressedThisFrame();
+
+        bool DebugKey(InputAction a) => DebugAllowed && !Blocked && a.WasPressedThisFrame();
+        public bool DebugTogglePressed => DebugKey(debugToggle);
+        public bool DebugSpawnPressed => DebugKey(debugSpawn);
+        public bool DebugTonguePressed => DebugKey(debugTongue);
+        public bool DebugBombSacsPressed => DebugKey(debugBombSacs);
+        public bool DebugCrabPlatesPressed => DebugKey(debugCrabPlates);
+        public bool DebugInvinciblePressed => DebugKey(debugInvincible);
+        public bool DebugPufferPressed => DebugKey(debugPuffer);
+        public bool DebugShockPressed => DebugKey(debugShock);
+        public bool DebugSporesPressed => DebugKey(debugSpores);
+        public bool DebugVenomPressed => DebugKey(debugVenom);
+        public bool DebugAutopilotPressed => DebugKey(debugAutopilot);
 
         public void Dispose()
         {

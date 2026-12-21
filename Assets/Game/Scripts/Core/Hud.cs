@@ -51,7 +51,7 @@ namespace Roguelike
 
         void OnGUI()
         {
-            if (health == null) return;
+            if (health == null || GameMenu.HideHud) return;
             label ??= new GUIStyle(GUI.skin.label) { fontSize = 22, richText = true };
             big ??= new GUIStyle(GUI.skin.label) { fontSize = 48, alignment = TextAnchor.MiddleCenter };
             banner ??= new GUIStyle(GUI.skin.label) { fontSize = 56, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter, richText = true };
@@ -103,10 +103,11 @@ namespace Roguelike
             if (Time.time < bannerUntil && !string.IsNullOrEmpty(bannerText))
                 GUI.Label(new Rect(0, ReferenceHeight * 0.22f, w, 90), $"<color=#FFD24A>{bannerText}</color>", banner);
 
-            if (health.IsDead)
-                GUI.Label(new Rect(0, ReferenceHeight * 0.4f, w, 80), "You died. Press R or Start to restart.", big);
+            // With a menu, the run-over screen takes over after the death.
+            if (health.IsDead && run.Config.menu == null)
+                GUI.Label(new Rect(0, ReferenceHeight * 0.4f, w, 80), "You died. Press R to restart.", big);
 
-            if (Cursor.lockState != CursorLockMode.Locked)
+            if (Cursor.lockState != CursorLockMode.Locked && !health.IsDead && !GameMenu.Frozen)
                 GUI.Label(new Rect(24, ReferenceHeight - 52, 900, 32), "Click the game view to capture the mouse.", label);
 
             if (run.ShowCrosshair)

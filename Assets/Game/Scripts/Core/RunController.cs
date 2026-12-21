@@ -171,7 +171,7 @@ namespace Roguelike
         // Unlock slow-mo, in real seconds: holds for the first half, then eases back to full speed.
         void UpdateSlowMo()
         {
-            if (slowMoLeft <= 0f) return;
+            if (slowMoLeft <= 0f || GameMenu.Frozen) return;   // a menu owns the time scale while it's up
             slowMoLeft -= Time.unscaledDeltaTime;
             float total = Mathf.Max(1e-3f, feel.unlockSlowMoSeconds);
             Time.timeScale = slowMoLeft <= 0f ? 1f : Mathf.Lerp(1f, feel.unlockSlowMo, Mathf.Clamp01(slowMoLeft / total * 2f));
@@ -179,7 +179,7 @@ namespace Roguelike
 
         void OnDestroy()
         {
-            if (slowMoLeft > 0f) Time.timeScale = 1f;
+            if (slowMoLeft > 0f && !GameMenu.Frozen) Time.timeScale = 1f;
         }
 
         /// <summary>This frame's trigger and crosshair. The HUD tints the crosshair when an enemy is under it.</summary>

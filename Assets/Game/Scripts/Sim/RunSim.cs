@@ -32,6 +32,9 @@ namespace Roguelike
 
         /// <summary>Seconds of run time simulated so far.</summary>
         public float Time { get; private set; }
+        /// <summary>Creatures the player has killed this run, and how many of them were elders.</summary>
+        public int Kills { get; private set; }
+        public int EldersSlain { get; private set; }
         Vector3 lastFeet;
 
         /// <summary>A bullet hit an enemy here. For hit sparks.</summary>
@@ -140,6 +143,8 @@ namespace Roguelike
         void OnEnemyKilled(int family, Vector3 at, bool byPlayer)
         {
             if (!byPlayer) return;
+            Kills++;
+            if (Horde.KillElder >= 0) EldersSlain++;
             // Swallowed whole by the tongue, or no morsels in this config: eaten now. Otherwise it
             // drops a morsel the gun has to go and slurp up.
             int levels = Horde.KillElder >= 0 && Territory != null ? Config.territory.elders[Horde.KillElder].levelsGranted : 0;

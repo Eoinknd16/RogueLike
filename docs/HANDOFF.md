@@ -278,6 +278,22 @@ He also asked for game feel work: hit sparks, death bursts, screen shake and a h
   - There are no drifting dust motes yet (the pack has a Built-in version that would need porting).
   - Frame time hasn't been profiled on the GTX 1080 (the editor ran about 250 fps here).
 
+*Menus and the launcher (2026-12-21):* Eoin is sharing builds with friends through his ClashPoint launcher, so he asked for a build-ready pass and a main menu. Menus were out of scope for stage 1; this is Eoin's call.
+- **Publishing:**
+  - The repo `Eoinknd16/RogueLike` is public. The launcher's catalog (`Eoinknd16/ClashPointLauncher`, `catalog.json`) has a `roguelike` entry. It downloads `RogueLike-*-win64.zip` from this repo's latest release and runs `RogueLike.exe`.
+  - `tools/publish-build.ps1 -Build <folder> -Version 0.1.1` zips a Windows build (without Unity's debug folders), adds a `.sha256`, and creates release `v<version>` marked latest.
+  - Every publish needs a new version: the launcher offers Update when the newest tag differs from the installed one. Keep Player Settings > Version in step; the menu shows it.
+- **`Core/GameMenu.cs`** (IMGUI, like the HUD; `Data/MenuConfig.asset` on GameConfig `menu`; leave it empty for the old straight-into-the-run behaviour):
+  - **Main menu:** title, Play, Settings, Quit. The world is built and frozen behind it, and the camera slowly circles the scavenger (`orbit*`).
+  - **Pause:** Esc or Start. Resume, Restart run, Settings, Main menu, Quit to desktop.
+  - **Settings** (`Core/GameSettings.cs`, saved in PlayerPrefs): mouse and controller sensitivity (multiples of CameraConfig's values), invert Y, fullscreen.
+  - **Run over:** `deathScreenDelay` (1.6 s) after dying, it shows time survived, best time, kills, eaten, elders slain and the mutations grown. Then Try again (or R), Main menu, Quit.
+  - Mouse, keyboard (arrows/WASD, Enter/Space, Esc/Backspace) and gamepad (stick/d-pad, A, B, Start) all work.
+- **While a menu is up:** time is frozen (except the run-over screen, where the creatures carry on). `GameInput.Blocked` makes every gameplay input read as idle, and it only lifts the frame after a menu closes, so the click on Play doesn't fire the gun. The HUD and debug overlay are hidden.
+- **R** no longer restarts mid-run, only on the run-over screen.
+- **Debug keys** (F1 to F11) only work in the editor and development builds (`GameInput.DebugAllowed`).
+- `RunSim` counts `Kills` and `EldersSlain`.
+
 *Gun held by a grip underneath (2026-12-21):* Eoin saw the gun floating beside the hand with no handle. A first fix hung it from the arch on top like a carried case, and Eoin rejected that: the concepts hold it by a grip under the body.
 - **Cause:** the Stage 5 gun has no grip mesh. It only has a `Socket_Grip` marker under the back of the chassis.
 - **The grip:** `GunConfig.grip` is a list of shapes built under the body: a dark leather capsule with three tan wraps, tilted 15° like a pistol grip. Offsets are from the hand, in gun space, so it grows with the gun.

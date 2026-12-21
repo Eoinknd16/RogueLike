@@ -88,7 +88,7 @@ namespace Roguelike
 
         void OnGUI()
         {
-            if (run == null) return;
+            if (run == null || GameMenu.HideHud) return;
             float s = Screen.height / ReferenceHeight;
             GUI.matrix = Matrix4x4.Scale(new Vector3(s, s, 1f));
 

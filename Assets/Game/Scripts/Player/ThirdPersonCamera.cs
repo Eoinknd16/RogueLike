@@ -58,14 +58,14 @@ namespace Roguelike
             float dt = Time.deltaTime;
 
             if (Cursor.lockState == CursorLockMode.Locked)
-                Yaw += input.LookMouse.x * cfg.mouseSensitivity;
-            Yaw += input.LookStick.x * cfg.stickYawSpeed * dt;
+                Yaw += input.LookMouse.x * cfg.mouseSensitivity * GameSettings.MouseSensitivity;
+            Yaw += input.LookStick.x * cfg.stickYawSpeed * GameSettings.StickSensitivity * dt;
             Yaw = Mathf.Repeat(Yaw, 360f);
 
-            float ySign = cfg.invertY ? 1f : -1f;
+            float ySign = cfg.invertY != GameSettings.InvertY ? 1f : -1f;
             if (Cursor.lockState == CursorLockMode.Locked)
-                Pitch += input.LookMouse.y * cfg.mouseSensitivity * ySign;
-            Pitch += input.LookStick.y * cfg.stickPitchSpeed * dt * ySign;
+                Pitch += input.LookMouse.y * cfg.mouseSensitivity * GameSettings.MouseSensitivity * ySign;
+            Pitch += input.LookStick.y * cfg.stickPitchSpeed * GameSettings.StickSensitivity * dt * ySign;
             Pitch = Mathf.Clamp(Pitch, Mathf.Min(cfg.minPitch, cfg.maxPitch), Mathf.Max(cfg.minPitch, cfg.maxPitch));
 
             float t = 1f - Mathf.Exp(-cfg.followSharpness * dt);
