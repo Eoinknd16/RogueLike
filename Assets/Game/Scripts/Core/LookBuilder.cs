@@ -28,6 +28,13 @@ namespace Roguelike
         static readonly int OutlineNormalId = Shader.PropertyToID("_OutlineNormalThreshold");
         static readonly int OutlineFadeStartId = Shader.PropertyToID("_OutlineFadeStart");
         static readonly int OutlineFadeEndId = Shader.PropertyToID("_OutlineFadeEnd");
+        static readonly int HeightFogId = Shader.PropertyToID("_HeightFog");
+        static readonly int HeightFogColorId = Shader.PropertyToID("_HeightFogColor");
+        static readonly int CloudColorId = Shader.PropertyToID("_CloudColor");
+        static readonly int CloudShadeId = Shader.PropertyToID("_CloudShade");
+        static readonly int CloudCoverageId = Shader.PropertyToID("_CloudCoverage");
+        static readonly int CloudScaleId = Shader.PropertyToID("_CloudScale");
+        static readonly int CloudSpeedId = Shader.PropertyToID("_CloudSpeed");
 
         /// <param name="withArena">False on a map: only the sky, lighting and post-processing, no ground, boundary or scenery.</param>
         public static void Build(VisualConfig look, ArenaConfig arena, MaterialFactory mats, Transform root, Light sun, bool withArena = true)
@@ -62,7 +69,11 @@ namespace Roguelike
         }
 
         /// <summary>Turns the outlines off again, so they don't linger in the editor after play.</summary>
-        public static void ClearGlobals() => Shader.SetGlobalFloat(OutlineStrengthId, 0f);
+        public static void ClearGlobals()
+        {
+            Shader.SetGlobalFloat(OutlineStrengthId, 0f);
+            Shader.SetGlobalVector(HeightFogId, Vector4.zero);
+        }
 
         /// <summary>Turns on post-processing and anti-aliasing and shows the sky behind everything.</summary>
         public static void SetupCamera(VisualConfig look, Camera cam)
@@ -100,6 +111,86 @@ namespace Roguelike
             RenderSettings.fogMode = FogMode.ExponentialSquared;
             RenderSettings.fogColor = look.skyHorizon;
             RenderSettings.fogDensity = look.fogDensity;
+
+            Shader.SetGlobalVector(HeightFogId, new Vector4(look.heightFogBase, look.heightFogFalloff, look.heightFogDensity, look.heightFogMaxOpacity));
+            Shader.SetGlobalColor(HeightFogColorId, look.heightFogColor);
+            if (sky != null)
+            {
+                sky.SetColor(CloudColorId, look.cloudColor);
+                sky.SetColor(CloudShadeId, look.cloudShade);
+                sky.SetFloat(CloudCoverageId, look.cloudCoverage);
+                sky.SetFloat(CloudScaleId, look.cloudScale);
+                sky.SetFloat(CloudSpeedId, look.cloudSpeed);
+            }
+        }
+
+        /// <summary>
+        /// Drifting dust motes in a box that follows the camera, simulated in world space so they hang in
+        /// the air as you move through them. Off when the look has no mote shader or count.
+        /// </summary>
+        public static void AddMotes(VisualConfig look, Transform camera)
+        {
+            if (look.motesShader == null || look.motesMax <= 0) return;
+            var go = new GameObject("Dust Motes");
+            go.transform.SetParent(camera, false);
+            go.transform.localPosition = Vector3.forward * (look.motesArea.z * 0.5f);
+
+            // A soft round dot, made here so there's no texture asset to manage.
+            const int size = 32;
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) { name = "Mote", wrapMode = TextureWrapMode.Clamp };
+            for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                float dx = (x + 0.5f) / size * 2f - 1f, dy = (y + 0.5f) / size * 2f - 1f;
+                float a = Mathf.Clamp01(1f - Mathf.Sqrt(dx * dx + dy * dy));
+                tex.SetPixel(x, y, new Color(1f, 1f, 1f, a * a));
+            }
+            tex.Apply();
+
+            var mat = new Material(look.motesShader) { name = "Dust Motes", renderQueue = (int)RenderQueue.Transparent };
+            mat.SetTexture("_BaseMap", tex);
+            mat.SetFloat("_Surface", 1f);
+            mat.SetFloat("_Blend", 0f);
+            mat.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+            mat.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+            mat.SetFloat("_ZWrite", 0f);
+            mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            go.AddComponent<DestroyWith>().target = mat;
+            go.AddComponent<DestroyWith>().target = tex;
+
+            var ps = go.AddComponent<ParticleSystem>();
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            var main = ps.main;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.loop = true;
+            main.prewarm = true;
+            main.startSpeed = 0f;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(look.motesLifetime.x, look.motesLifetime.y);
+            main.startSize = new ParticleSystem.MinMaxCurve(look.motesSize.x, look.motesSize.y);
+            main.startColor = look.motesColor;
+            main.maxParticles = look.motesMax;
+            var emission = ps.emission;
+            emission.rateOverTime = look.motesPerSecond;
+            var shape = ps.shape;
+            shape.shapeType = ParticleSystemShapeType.Box;
+            shape.scale = look.motesArea;
+            var velocity = ps.velocityOverLifetime;
+            velocity.enabled = true;
+            velocity.space = ParticleSystemSimulationSpace.World;
+            velocity.x = new ParticleSystem.MinMaxCurve(look.motesWind.x * 0.5f, look.motesWind.x * 1.5f);
+            velocity.y = new ParticleSystem.MinMaxCurve(look.motesWind.y - 0.15f, look.motesWind.y + 0.25f);
+            velocity.z = new ParticleSystem.MinMaxCurve(look.motesWind.z - 0.25f, look.motesWind.z + 0.25f);
+            var fade = ps.colorOverLifetime;
+            fade.enabled = true;
+            var g = new Gradient();
+            g.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+                      new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.25f), new GradientAlphaKey(0f, 1f) });
+            fade.color = g;
+            var renderer = go.GetComponent<ParticleSystemRenderer>();
+            renderer.sharedMaterial = mat;
+            renderer.shadowCastingMode = ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
+            ps.Play();
         }
 
         /// <summary>A map's own sky, sun, ambient and fog colours, over the look's.</summary>

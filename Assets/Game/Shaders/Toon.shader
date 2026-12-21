@@ -26,6 +26,19 @@ Shader "Roguelike/Toon"
         _SpecSize ("Highlight Size", Range(0, 0.5)) = 0.06
         _SpecStrength ("Highlight Strength", Range(0, 2)) = 0
         _NearFade ("Near Camera Fade (m, 0 = off)", Float) = 0
+
+        _LitGradient ("Lit Gradient (faces shade by angle)", Range(0, 1)) = 0
+        _Weather ("Weathering (stone mottling + grain)", Range(0, 1)) = 0
+        _WeatherScale ("Weathering Scale (1/m)", Float) = 0.15
+        _Strata ("Strata Bands (steep faces)", Range(0, 1)) = 0
+        _StrataSpacing ("Strata Spacing (m)", Float) = 1.6
+        _DustColor ("Dust Color (settles on tops)", Color) = (0.95, 0.75, 0.62, 1)
+        _DustStrength ("Dust Strength", Range(0, 1)) = 0
+        _Grime ("Grime (darkens undersides)", Range(0, 1)) = 0
+        _Cracks ("Cracks (thin dark lines)", Range(0, 1)) = 0
+        _CrackColor ("Crack Color", Color) = (0.35, 0.2, 0.22, 1)
+        _Ripples ("Sand Ripples", Range(0, 1)) = 0
+        _RippleSpacing ("Ripple Spacing (m)", Float) = 0.7
     }
 
     SubShader
@@ -52,7 +65,23 @@ Shader "Roguelike/Toon"
             float _NearFade;
             float _SpecSize;
             float _SpecStrength;
+            float _LitGradient;
+            float _Weather;
+            float _WeatherScale;
+            float _Strata;
+            float _StrataSpacing;
+            float4 _DustColor;
+            float _DustStrength;
+            float _Grime;
+            float _Cracks;
+            float4 _CrackColor;
+            float _Ripples;
+            float _RippleSpacing;
         CBUFFER_END
+
+        // Global low-lying haze, set by LookBuilder: x = base height, y = falloff per metre, z = density, w = max opacity.
+        float4 _HeightFog;
+        float4 _HeightFogColor;
 
         // Screen-door fade for scenery close to the camera, so walls and rocks never hide the player.
         // Clipped in every pass that writes depth, so the depth prepass matches.
@@ -130,6 +159,50 @@ Shader "Roguelike/Toon"
                             lerp(Hash(i + float2(0, 1)), Hash(i + float2(1, 1)), f.x), f.y);
             }
 
+            // Value noise projected on the three world planes and blended by the normal, so it wraps cliffs without stretching.
+            float TriNoise(float3 p, float3 w)
+            {
+                return ValueNoise(p.yz) * w.x + ValueNoise(p.xz + 31.7) * w.y + ValueNoise(p.xy + 63.1) * w.z;
+            }
+
+            // Ancient stone: big mottled patches, fine grain, sediment bands on steep faces, sand settled on
+            // the tops and grime under overhangs. All in world space, so huge faces never read as one flat fill.
+            float3 Weathered(float3 albedo, float3 p, float3 n)
+            {
+                float3 w = abs(n); w /= (w.x + w.y + w.z);
+                float s = _WeatherScale;
+                float big = TriNoise(p * s, w) * 0.65 + TriNoise(p * s * 2.7 + 11.0, w) * 0.35;
+                float grain = TriNoise(p * s * 14.0, w);
+                albedo *= 1.0 + (big - 0.5) * _Weather + (grain - 0.5) * _Weather * 0.35;
+
+                float steep = 1.0 - saturate(abs(n.y) * 1.6);
+                // Two warped wave trains make uneven layers of different thickness, and a patch mask lets some
+                // stretches of rock show bands while others stay plain.
+                float k = 6.2831853 / max(_StrataSpacing, 0.05);
+                float y = p.y + big * _StrataSpacing * 1.2;
+                float band = sin(y * k) + 0.7 * sin(y * k * 0.37 + big * 3.0);
+                float bandPatch = smoothstep(0.3, 0.6, TriNoise(p * s * 0.35 + 51.0, w));
+                albedo *= 1.0 + (smoothstep(-0.3, 0.3, band) - 0.5) * _Strata * steep * bandPatch * 0.45;
+
+                float top = smoothstep(0.55, 0.9, n.y);
+                float dustMask = smoothstep(0.38, 0.62, big + (grain - 0.5) * 0.5);
+                albedo = lerp(albedo, _DustColor.rgb, top * dustMask * _DustStrength);
+
+                albedo *= 1.0 - saturate(-n.y) * _Grime;
+
+                // Cartoon cracks: thin lines where a noise field crosses its midpoint, only in some patches.
+                if (_Cracks > 0)
+                {
+                    float3 q = p * s * 4.0;
+                    float field = TriNoise(q, w) + (TriNoise(q * 2.3 + 7.0, w) - 0.5) * 0.35;
+                    float width = fwidth(field) * 1.2 + 0.006;
+                    float crack = 1.0 - smoothstep(0.0, width, abs(field - 0.5));
+                    float patch = smoothstep(0.52, 0.68, TriNoise(p * s * 0.7 + 23.0, w));
+                    albedo = lerp(albedo, albedo * _CrackColor.rgb * 1.4, crack * patch * _Cracks);
+                }
+                return albedo;
+            }
+
             half4 Frag(Varyings i) : SV_Target
             {
                 UNITY_SETUP_INSTANCE_ID(i);
@@ -144,6 +217,22 @@ Shader "Roguelike/Toon"
                     float noise = ValueNoise(p) * 0.6 + ValueNoise(p * 3.1 + 17.0) * 0.3 + ValueNoise(p * 9.7 + 41.0) * 0.1;
                     albedo = lerp(albedo, _NoiseColor.rgb, saturate(noise) * _NoiseStrength);
                 }
+                if (_Weather > 0 || _DustStrength > 0 || _Strata > 0 || _Grime > 0 || _Cracks > 0) albedo = Weathered(albedo, i.positionWS, n);
+                // Wind ripples on open sand: thin brighter crests with darker troughs, wavering along their length.
+                // They fade out where they'd get finer than a few pixels, so distant dunes don't shimmer.
+                if (_Ripples > 0)
+                {
+                    float2 xz = i.positionWS.xz;
+                    float2 wind = float2(0.8, 0.6);
+                    float waver = ValueNoise(xz * 0.35) * 2.2 + ValueNoise(xz * 1.3 + 9.0) * 0.5;
+                    float phase = (dot(xz, wind) + waver) / max(_RippleSpacing, 0.05);
+                    float fade = saturate(1.5 - fwidth(phase) * 4.0);
+                    float wave = frac(phase);
+                    float crest = smoothstep(0.75, 0.9, wave) * (1.0 - smoothstep(0.93, 1.0, wave));
+                    float trough = smoothstep(0.0, 0.35, wave) * (1.0 - smoothstep(0.35, 0.75, wave));
+                    float flatMask = smoothstep(0.75, 0.95, n.y) * smoothstep(0.35, 0.6, ValueNoise(xz * 0.08 + 3.0));
+                    albedo *= 1.0 + (crest * 0.35 - trough * 0.1) * _Ripples * fade * flatMask;
+                }
 
                 Light sun = GetMainLight(TransformWorldToShadowCoord(i.positionWS));
                 // Cel bands: half-Lambert through a narrow step. Shadows snap to the same band.
@@ -151,6 +240,11 @@ Shader "Roguelike/Toon"
                 float lit = smoothstep(_ShadeThreshold - _ShadeSoftness, _ShadeThreshold + _ShadeSoftness, halfLambert);
                 lit *= smoothstep(0.4, 0.6, sun.shadowAttenuation);
                 float3 shade = lerp(_ShadowTint.rgb, 1.0, lit);
+                // Faces shade gently by angle inside each band, so a cliff's facets read as form, not one flat fill.
+                float ndl = saturate(dot(n, sun.direction));
+                float litSide = lerp(1.0 - _LitGradient, 1.0, ndl);
+                float darkSide = lerp(1.0 - _LitGradient * 0.5, 1.0, saturate(halfLambert * 2.0));
+                shade *= lerp(darkSide, litSide, lit);
 
                 float3 ambient = albedo * SampleSH(n) * _AmbientStrength;
                 #if defined(_SCREEN_SPACE_OCCLUSION)
@@ -177,6 +271,13 @@ Shader "Roguelike/Toon"
                 color += _EmissionColor.rgb;
                 // Fog per pixel: the ground is one huge slab, and per-vertex fog smeared its far corners over the whole floor.
                 color = MixFog(color, ComputeFogFactor(TransformWorldToHClip(i.positionWS).z));
+                // Low-lying haze: thick on the canyon floor, thinning with height, so depth reads in layers.
+                if (_HeightFog.z > 0)
+                {
+                    float dist = distance(GetCameraPositionWS(), i.positionWS);
+                    float h = _HeightFog.z * dist * exp(-max(i.positionWS.y - _HeightFog.x, 0.0) * _HeightFog.y);
+                    color = lerp(color, _HeightFogColor.rgb, (1.0 - exp(-h)) * _HeightFog.w);
+                }
                 return half4(color, 1);
             }
             ENDHLSL

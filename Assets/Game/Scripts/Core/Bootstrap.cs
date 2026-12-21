@@ -100,7 +100,7 @@ namespace Roguelike
             var cam = camGo.AddComponent<Camera>();
             cam.clearFlags = CameraClearFlags.SolidColor;
             cam.backgroundColor = config.arena.skyColor;
-            if (Look != null) LookBuilder.SetupCamera(Look, cam);
+            if (Look != null) { LookBuilder.SetupCamera(Look, cam); LookBuilder.AddMotes(Look, camGo.transform); }
             camGo.AddComponent<AudioListener>();
             var follow = camGo.AddComponent<ThirdPersonCamera>();
 

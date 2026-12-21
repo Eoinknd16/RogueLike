@@ -29,6 +29,18 @@ namespace Roguelike
         static readonly int NearFadeId = Shader.PropertyToID("_NearFade");
         static readonly int SpecSizeId = Shader.PropertyToID("_SpecSize");
         static readonly int SpecStrengthId = Shader.PropertyToID("_SpecStrength");
+        static readonly int LitGradientId = Shader.PropertyToID("_LitGradient");
+        static readonly int WeatherId = Shader.PropertyToID("_Weather");
+        static readonly int WeatherScaleId = Shader.PropertyToID("_WeatherScale");
+        static readonly int StrataId = Shader.PropertyToID("_Strata");
+        static readonly int StrataSpacingId = Shader.PropertyToID("_StrataSpacing");
+        static readonly int DustColorId = Shader.PropertyToID("_DustColor");
+        static readonly int DustStrengthId = Shader.PropertyToID("_DustStrength");
+        static readonly int GrimeId = Shader.PropertyToID("_Grime");
+        static readonly int CracksId = Shader.PropertyToID("_Cracks");
+        static readonly int RipplesId = Shader.PropertyToID("_Ripples");
+        static readonly int RippleSpacingId = Shader.PropertyToID("_RippleSpacing");
+        static readonly int CrackColorId = Shader.PropertyToID("_CrackColor");
 
         readonly Shader litShader;
         readonly float smoothness;
@@ -110,6 +122,29 @@ namespace Roguelike
             mat = NewToon(source.name + (scenery ? " (Scenery Toon)" : " (Toon)"), color);
             if (scenery) { mat.SetFloat(NearFadeId, nearFade ? look.sceneryNearFade : 0f); mat.SetFloat(RimStrengthId, look.sceneryRimStrength); }
             else { mat.SetFloat(SpecStrengthId, look.highlightStrength); mat.SetFloat(NearFadeId, look.modelNearFade); }
+            mat.SetFloat(LitGradientId, scenery ? look.sceneryLitGradient : look.modelLitGradient);
+            bool textured = source.HasProperty(BaseMapId) && source.GetTexture(BaseMapId) != null;
+            if (scenery && !nearFade && !textured)
+            {
+                // Solid untextured scenery (stone, ruins, cliffs) gets procedural wear. Plants are the near-fading
+                // scenery and stay clean, and textured ground (the sand) already has its own detail.
+                mat.SetFloat(WeatherId, look.weathering);
+                mat.SetFloat(WeatherScaleId, look.weatheringScale);
+                mat.SetFloat(StrataId, look.strata);
+                mat.SetFloat(StrataSpacingId, look.strataSpacing);
+                mat.SetColor(DustColorId, look.settledDustColor);
+                mat.SetFloat(DustStrengthId, look.settledDust);
+                mat.SetFloat(GrimeId, look.grime);
+                mat.SetFloat(CracksId, look.cracks);
+                mat.SetColor(CrackColorId, look.crackColor);
+            }
+            else if (scenery && textured)
+            {
+                mat.SetFloat(WeatherId, look.groundWeathering);
+                mat.SetFloat(WeatherScaleId, look.weatheringScale * 0.25f);
+                mat.SetFloat(RipplesId, look.sandRipples);
+                mat.SetFloat(RippleSpacingId, look.sandRippleSpacing);
+            }
             if (source.HasProperty(BaseMapId) && source.GetTexture(BaseMapId) != null)
             {
                 mat.SetTexture(BaseMapId, source.GetTexture(BaseMapId));

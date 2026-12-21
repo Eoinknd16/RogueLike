@@ -209,13 +209,45 @@ MonoBehaviour:
     count: 18
     scale: {x: 15, y: 30}
     sink: 0.25
+  sceneryLitGradient: 0.35
+  modelLitGradient: 0.15
+  weathering: 0.6
+  weatheringScale: 0.45
+  groundWeathering: 0.35
+  sandRipples: 0.7
+  sandRippleSpacing: 0.7
+  strata: 0.85
+  strataSpacing: 1.4
+  settledDustColor: {r: 0.98, g: 0.78, b: 0.66, a: 1}
+  settledDust: 0.7
+  grime: 0.35
+  cracks: 0.8
+  crackColor: {r: 0.35, g: 0.2, b: 0.22, a: 1}
+  heightFogColor: {r: 1, g: 0.76, b: 0.7, a: 1}
+  heightFogBase: -4
+  heightFogFalloff: 0.09
+  heightFogDensity: 0.008
+  heightFogMaxOpacity: 0.45
+  cloudCoverage: 0.42
+  cloudColor: {r: 1, g: 0.93, b: 0.9, a: 1}
+  cloudShade: {r: 0.85, g: 0.66, b: 0.78, a: 1}
+  cloudScale: 1.3
+  cloudSpeed: 0.004
+  motesShader: {fileID: 4800000, guid: 0406db5a14f94604a8c57ccfbc9f3b46, type: 3}
+  motesMax: 360
+  motesPerSecond: 62
+  motesSize: {x: 0.05, y: 0.16}
+  motesLifetime: {x: 2, y: 5}
+  motesColor: {r: 1, g: 0.86, b: 0.62, a: 0.65}
+  motesArea: {x: 22, y: 9, z: 18}
+  motesWind: {x: 0.8, y: 0.05, z: 0.1}
   tonemapping: 1
   bloomIntensity: 1
   bloomThreshold: 1
   bloomScatter: 0.7
-  postExposure: 0.38
-  contrast: 2
-  saturation: 0
+  postExposure: 0.3
+  contrast: 8
+  saturation: 8
   colorFilter: {r: 1, g: 1, b: 1, a: 1}
   vignetteIntensity: 0.22
   splitShadows: {r: 0.44, g: 0.42, b: 0.62, a: 1}

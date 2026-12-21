@@ -198,6 +198,25 @@ He also asked for game feel work: hit sparks, death bursts, screen shake and a h
   - `holdOffset` is (0.56, 1.18, 0.3): the arm is raised up and out, so the gun sits at chest-to-shoulder height beside the body, clear of the hood.
 - **The hand never lets go:** the arm is about 0.43 m long. When the hips lag a fast aim swing, the hold point was up to 0.8 m from the shoulder, and the gun floated off the hand. `CharacterAnimator.SolveArms` now pulls the gun to the farthest point the hand can reach. Under the autopilot the hand-to-handle gap measured 0.00 every frame.
 
+*Ancient atmosphere pass (2026-12-21):* Eoin wants the map to feel ancient, atmospheric and detailed, and hates how flat some surfaces look. All of this is procedural and set from VisualConfig. Every new value defaults to 0, so the old arena look is unchanged, and the numbers below are `SunfallLook`'s.
+- **Less flat:**
+  - `sceneryLitGradient` (0.35) and `modelLitGradient` (0.15) shade faces by their angle to the sun inside each toon band, so faceted rock reads as form.
+  - `groundWeathering` (0.35) adds mottling to the sand.
+  - `sandRipples` (0.7, 0.7 m spacing) adds wind ripple crests on flat sand. They fade out where they'd shimmer.
+- **Ancient stone** (solid, untextured scenery only: ruins, cliffs, monuments and paving, not plants), all in world space:
+  - `weathering` (0.6, scale 0.45/m): mottled patches and grain.
+  - `strata` (0.85, 1.4 m): uneven sediment bands in patches on steep faces.
+  - `settledDust` (0.7): sand on upward faces.
+  - `grime` (0.35): darker undersides of arches and overhangs.
+  - `cracks` (0.8): thin hand-drawn crack lines in patches.
+- **Atmosphere:**
+  - **Height haze:** global `_HeightFog`, thick on the canyon floor and thinning upwards (density 0.008, base −4 m, falloff 0.09, max 45%).
+  - **Clouds:** procedural, crisp-edged and drifting, lit on the sun side (`cloudCoverage` 0.42).
+  - **Dust motes:** 360 particles in a world-space box that follows the camera (`motes*`, URP Particles/Unlit, soft dot texture made at runtime).
+- **Grading:** contrast 8, saturation 8, exposure +0.3, a little punchier than the first Afterglow tune.
+- **Perf:** the editor ran at about 225 fps with everything on (it was about 250 before).
+- **Next ideas:** wind sway on plants and hanging vines. The map's plants are merged chunks, so this needs per-vertex height data from the Blender export, or a sway mask painted in vertex colour.
+
 ## 5. Build order
 
 | Stage | What gets built | Move on when |

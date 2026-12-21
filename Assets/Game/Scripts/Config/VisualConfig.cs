@@ -135,6 +135,57 @@ namespace Roguelike
         [Min(0)] public float modelNearFade = 1.2f;
         public List<SceneryEntry> scenery = new();
 
+        [Header("Scenery detail (stone, ruins, cliffs)")]
+        [Tooltip("Faces shade gently by their angle to the sun inside each toon band, so big faceted rocks read as form, not one flat fill. 0 = flat two-tone.")]
+        [Range(0, 1)] public float sceneryLitGradient = 0f;
+        [Tooltip("The same for characters, enemies and the gun.")]
+        [Range(0, 1)] public float modelLitGradient = 0f;
+        [Tooltip("World-space mottling and grain on untextured scenery, so stone looks old and worn.")]
+        [Range(0, 1)] public float weathering = 0f;
+        [Tooltip("Size of the weathering patches: higher is smaller, per metre.")]
+        [Min(0.001f)] public float weatheringScale = 0.15f;
+        [Tooltip("Gentle mottling on textured ground (the sand), so big dunes in shade don't read as one flat fill.")]
+        [Range(0, 1)] public float groundWeathering = 0f;
+        [Tooltip("Wind ripples on flat textured ground.")]
+        [Range(0, 1)] public float sandRipples = 0f;
+        [Min(0.05f)] public float sandRippleSpacing = 0.7f;
+        [Tooltip("Sediment bands across steep faces (cliffs, walls).")]
+        [Range(0, 1)] public float strata = 0f;
+        [Min(0.05f)] public float strataSpacing = 1.6f;
+        [Tooltip("Sand settled on the upward faces of ruins and rocks.")]
+        public Color settledDustColor = new(0.95f, 0.75f, 0.62f);
+        [Range(0, 1)] public float settledDust = 0f;
+        [Tooltip("Darkens the undersides of arches and overhangs.")]
+        [Range(0, 1)] public float grime = 0f;
+        [Tooltip("Thin dark cracks in patches across the stone.")]
+        [Range(0, 1)] public float cracks = 0f;
+        public Color crackColor = new(0.35f, 0.2f, 0.22f);
+
+        [Header("Atmosphere")]
+        [Tooltip("Low-lying haze: thick at the base height, thinning upwards. Density 0 = off.")]
+        public Color heightFogColor = new(1f, 0.74f, 0.68f);
+        public float heightFogBase = 0f;
+        [Min(0)] public float heightFogFalloff = 0.12f;
+        [Min(0)] public float heightFogDensity = 0f;
+        [Range(0, 1)] public float heightFogMaxOpacity = 0.6f;
+        [Tooltip("Cloud cover in the sky, 0 = clear.")]
+        [Range(0, 1)] public float cloudCoverage = 0f;
+        public Color cloudColor = new(1f, 0.93f, 0.9f);
+        public Color cloudShade = new(0.85f, 0.66f, 0.78f);
+        [Min(0.01f)] public float cloudScale = 1.4f;
+        public float cloudSpeed = 0.004f;
+        [Tooltip("Drifting dust motes around the camera. Needs a particle shader (URP Particles/Unlit). 0 = off.")]
+        public Shader motesShader;
+        [Min(0)] public int motesMax = 0;
+        [Min(0)] public float motesPerSecond = 60f;
+        public Vector2 motesSize = new(0.03f, 0.1f);
+        public Vector2 motesLifetime = new(2f, 5f);
+        public Color motesColor = new(1f, 0.82f, 0.55f, 0.5f);
+        [Tooltip("Box around the camera the motes appear in, metres.")]
+        public Vector3 motesArea = new(22f, 9f, 18f);
+        [Tooltip("Wind the motes drift on, metres per second.")]
+        public Vector3 motesWind = new(0.8f, 0.05f, 0.1f);
+
         [Header("Post-processing")]
         public TonemapStyle tonemapping = TonemapStyle.Neutral;
         [Min(0)] public float bloomIntensity = 0.8f;
