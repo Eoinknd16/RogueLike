@@ -278,12 +278,18 @@ He also asked for game feel work: hit sparks, death bursts, screen shake and a h
   - There are no drifting dust motes yet (the pack has a Built-in version that would need porting).
   - Frame time hasn't been profiled on the GTX 1080 (the editor ran about 250 fps here).
 
-*Gun held by its handle (2026-12-21):* Eoin saw the gun floating beside the hand with no handle.
-- **Cause:** the Stage 5 gun has no grip underneath. Its handle is the arch on top at the back, at gun-space (0.30, 0.62, 0.04). `Socket_Grip` sits low on the chassis, and `bodyOffsetFromHand` (0.3, 0.25, 0.1) then slid the body away from the hand.
+*Gun held by a grip underneath (2026-12-21):* Eoin saw the gun floating beside the hand with no handle. A first fix hung it from the arch on top like a carried case, and Eoin rejected that: the concepts hold it by a grip under the body.
+- **Cause:** the Stage 5 gun has no grip mesh. It only has a `Socket_Grip` marker under the back of the chassis.
+- **The grip:** `GunConfig.grip` is a list of shapes built under the body: a dark leather capsule with three tan wraps, tilted 15° like a pistol grip. Offsets are from the hand, in gun space, so it grows with the gun.
 - **The hold now:**
-  - `bodyOffsetFromHand` is (0.05, −0.42, 0.09), which lifts the top handle into the fist. The gun hangs below the hand like a carried case.
-  - `holdOffset` is (0.56, 1.18, 0.3): the arm is raised up and out, so the gun sits at chest-to-shoulder height beside the body, clear of the hood.
-- **The hand never lets go:** the arm is about 0.43 m long. When the hips lag a fast aim swing, the hold point was up to 0.8 m from the shoulder, and the gun floated off the hand. `CharacterAnimator.SolveArms` now pulls the gun to the farthest point the hand can reach. Under the autopilot the hand-to-handle gap measured 0.00 every frame.
+  - `bodyOffsetFromHand` is (0, 0.115, 0). It lifts the body so `Socket_Grip` is 11.5 cm above the fist, and the gun rides on top of the hand.
+  - `holdOffset` is (0.42, 0.85, 0.3): the hand is at chest height, out to the right.
+- **The hand never lets go:** the arm is about 0.43 m long. When the hips lag a fast aim swing, the hold point can be out of reach. `CharacterAnimator.SolveArms` pulls the gun to the farthest point the hand can reach. The hand-to-grip gap measured 0.000.
+- **Sockets follow the body:** a socket with no `Socket_<name>` marker in the model is now placed from the centre of the body mesh (`GunConfig.bodyMesh`, "Chassis"), not from the hand. Before this, moving the body left parts like the Venom Sacs floating behind the gun.
+- **Venom Sacs** are now two racks, one on each lower flank (`Left` and `Right` sockets, turned 90° so they run along the gun).
+- **Puffer Spikes** used the whole Pufferbeast enemy model as its part, so a pufferfish floated over the gun. It's now a coat of spikes made in code (`MutationPart.spikes`, a `SpikeDef`):
+  - 26 pale orange cones stand out of the body, kept off the mouth (`maxForward`) and off the underside where the hand is (`minUp`).
+  - The art pack has no puffer-spikes gun part; a real model can replace this later.
 
 *Ancient atmosphere pass (2026-12-21):* Eoin wants the map to feel ancient, atmospheric and detailed, and hates how flat some surfaces look. All of this is procedural and set from VisualConfig. Every new value defaults to 0, so the old arena look is unchanged, and the numbers below are `SunfallLook`'s.
 - **Less flat:**

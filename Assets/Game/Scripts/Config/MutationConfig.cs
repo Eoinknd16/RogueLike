@@ -21,6 +21,8 @@ namespace Roguelike
         public PartDef part;
         [Tooltip("Optional real model, placed relative to the socket. Replaces the placeholder shape.")]
         public PrefabModel model;
+        [Tooltip("Spikes bristling out of the gun body, made in code. When Count is above 0 they replace the shape and model, and the socket is ignored.")]
+        public SpikeDef spikes;
         [Tooltip("Bones in the gun model that carry this part (e.g. BombSacs). Built-in module meshes are skinned, " +
                  "so their growth and motion go on these bones. Leave empty for socket parts, which move as a whole.")]
         public string[] bones;
@@ -71,3 +73,26 @@ namespace Roguelike
     }
 }
 
+
+namespace Roguelike
+{
+    /// <summary>A coat of cone spikes over the gun's body, made in code (no art needed).</summary>
+    [System.Serializable]
+    public struct SpikeDef
+    {
+        [Tooltip("How many spikes. 0 = no spikes.")]
+        [Min(0)] public int count;
+        [Tooltip("Spike length and base radius, metres, at gun scale 1.")]
+        [Min(0)] public float length;
+        [Min(0)] public float radius;
+        public Color color;
+        [Tooltip("Spikes sit on an ellipsoid this many times the body's half size, so their bases tuck into it.")]
+        [Min(0)] public float shell;
+        [Tooltip("Keep spikes off the front (the mouth): skips any whose direction points further forward than this (-1..1, +1 = straight ahead).")]
+        [Range(-1, 1)] public float maxForward;
+        [Tooltip("Keep spikes off the underside (the grip and hand): skips any pointing further down than this (-1..1, -1 = straight down).")]
+        [Range(-1, 1)] public float minUp;
+        [Tooltip("Random spread in length, as a share of it.")]
+        [Range(0, 1)] public float lengthJitter;
+    }
+}

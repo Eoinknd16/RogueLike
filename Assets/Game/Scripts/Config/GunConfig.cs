@@ -40,9 +40,13 @@ namespace Roguelike
         [Tooltip("Optional real model, barrel along +Z. Replaces the placeholder parts. Child objects named " +
                  "\"Socket_<name>\" (e.g. Socket_Mouth) move the matching socket to their position.")]
         public PrefabModel model;
-        [Tooltip("Moves the gun body relative to the hand, in the gun's local space, after the model's Socket_Grip is lined up with the hand. The Stage 5 gun's real handle is the arch on its top, so this lifts that handle into the palm and the body hangs below the hand.")]
+        [Tooltip("Moves the gun body relative to the hand, in the gun's local space, after the model's Socket_Grip is lined up with the hand. Positive Y lifts the body above the fist, leaving room for the grip.")]
         public Vector3 bodyOffsetFromHand;
-        [Tooltip("Named attachment points. Mutation parts snap onto these.")]
+        [Tooltip("The grip the hand closes around, built from shapes under the body. Offsets are from the hand, in the gun's local space. The Stage 5 model has no grip of its own.")]
+        public List<PartDef> grip = new();
+        [Tooltip("Name prefix of the model mesh that is the gun's main body. Sockets without a Socket_ marker in the model are placed relative to its centre, and procedural spikes cover it.")]
+        public string bodyMesh = "Chassis";
+        [Tooltip("Named attachment points. Mutation parts snap onto these. With a model, positions are from the centre of its body mesh (see Body Mesh); a Socket_<name> marker in the model overrides them.")]
         public List<SocketDef> sockets = new();
         [Tooltip("Name of the socket bullets fire from.")]
         public string muzzleSocket;

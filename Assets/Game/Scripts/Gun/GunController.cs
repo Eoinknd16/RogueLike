@@ -43,6 +43,7 @@ namespace Roguelike
                 // Then slide the body off to the side of the hand. The gun scales about the hand,
                 // so a body that sits clear of the player grows outwards, never into them.
                 model.transform.localPosition += cfg.bodyOffsetFromHand;
+                MeasureBody(model.transform);
             }
             else
             {
@@ -58,7 +59,7 @@ namespace Roguelike
             {
                 var t = new GameObject($"Socket {socket.name}").transform;
                 t.SetParent(transform, false);
-                t.localPosition = socket.localPosition;
+                t.localPosition = bodyCenter + socket.localPosition;
                 // A "Socket_<name>" empty in the model overrides the position from data.
                 var marker = model != null ? FindChild(model.transform, "Socket_" + socket.name) : null;
                 if (marker != null) t.localPosition = transform.InverseTransformPoint(marker.position);
@@ -73,8 +74,107 @@ namespace Roguelike
 
             if (model != null) InitRig(model.transform);
 
+            // The grip the hand closes around. It sits in gun space from the hand, so it scales with the gun.
+            foreach (var part in cfg.grip)
+            {
+                var t = mats.Primitive(part.shape, part.color, transform, part.name, keepCollider: false).transform;
+                t.localPosition = part.offset;
+                t.localRotation = Quaternion.Euler(part.rotation);
+                t.localScale = part.scale;
+            }
+
             aimDirection = holder.forward;
             UpdatePose(0f);
+        }
+
+        // Centre and half size of the model's main body mesh, in the gun's local space (before growth).
+        Vector3 bodyCenter, bodyExtents = new(0.2f, 0.2f, 0.25f);
+
+        void MeasureBody(Transform model)
+        {
+            foreach (var r in model.GetComponentsInChildren<Renderer>(true))
+            {
+                if (string.IsNullOrEmpty(cfg.bodyMesh) || !r.name.StartsWith(cfg.bodyMesh)) continue;
+                Mesh mesh = r is SkinnedMeshRenderer s ? s.sharedMesh : r.GetComponent<MeshFilter>()?.sharedMesh;
+                if (mesh == null) continue;
+                var b = mesh.bounds;
+                Vector3 min = Vector3.positiveInfinity, max = Vector3.negativeInfinity;
+                for (int i = 0; i < 8; i++)
+                {
+                    var corner = b.center + Vector3.Scale(b.extents, new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1));
+                    var p = transform.InverseTransformPoint(r.transform.TransformPoint(corner));
+                    min = Vector3.Min(min, p);
+                    max = Vector3.Max(max, p);
+                }
+                bodyCenter = (min + max) * 0.5f;
+                bodyExtents = (max - min) * 0.5f;
+                return;
+            }
+            Debug.LogWarning($"Gun model has no mesh named '{cfg.bodyMesh}*'. Sockets are placed from the hand.");
+        }
+
+        // Cone spikes over an ellipsoid around the body, all in one mesh, relative to the body centre.
+        // Directions come from a Fibonacci sphere, so they're spread evenly and look the same every run.
+        Mesh BuildSpikes(in SpikeDef def, int seed)
+        {
+            const int sides = 5;
+            var verts = new List<Vector3>();
+            var normals = new List<Vector3>();
+            var tris = new List<int>();
+            var rng = new System.Random(seed);
+            Vector3 shell = bodyExtents * def.shell;
+            // Count how much of the sphere is allowed, then sample it so that the allowed part gets about Count spikes.
+            const int probe = 400;
+            int allowed = 0;
+            for (int i = 0; i < probe; i++) if (Allowed(SphereDir(i, probe), def)) allowed++;
+            int tries = allowed == 0 ? 0 : Mathf.CeilToInt(def.count * (float)probe / allowed);
+            for (int i = 0; i < tries; i++)
+            {
+                var dir = SphereDir(i, tries);
+                if (!Allowed(dir, def)) continue;
+                Vector3 basePos = Vector3.Scale(dir, shell);   // from the body centre: the spike object sits there
+                // Point along the ellipsoid's surface normal, so spikes stand straight out of a long body.
+                Vector3 n = new Vector3(dir.x / Mathf.Max(shell.x, 1e-4f), dir.y / Mathf.Max(shell.y, 1e-4f), dir.z / Mathf.Max(shell.z, 1e-4f)).normalized;
+                float len = def.length * (1f - def.lengthJitter * (float)rng.NextDouble());
+                Vector3 tip = basePos + n * len;
+                Vector3 u = Vector3.Cross(n, Mathf.Abs(n.y) < 0.9f ? Vector3.up : Vector3.right).normalized;
+                Vector3 v = Vector3.Cross(n, u);
+                for (int s = 0; s < sides; s++)
+                {
+                    float a0 = s * Mathf.PI * 2f / sides, a1 = (s + 1) * Mathf.PI * 2f / sides;
+                    Vector3 p0 = basePos + (u * Mathf.Cos(a0) + v * Mathf.Sin(a0)) * def.radius;
+                    Vector3 p1 = basePos + (u * Mathf.Cos(a1) + v * Mathf.Sin(a1)) * def.radius;
+                    Vector3 face = Vector3.Cross(p1 - p0, tip - p0).normalized;
+                    int k = verts.Count;
+                    verts.Add(p0); verts.Add(p1); verts.Add(tip);
+                    normals.Add(face); normals.Add(face); normals.Add(face);
+                    tris.Add(k); tris.Add(k + 2); tris.Add(k + 1);
+                }
+            }
+            var mesh = new Mesh { name = "Gun Spikes" };
+            mesh.SetVertices(verts);
+            mesh.SetNormals(normals);
+            mesh.SetTriangles(tris, 0);
+            mesh.RecalculateBounds();
+            return mesh;
+        }
+
+        // Point i of n spread evenly over a unit sphere (a Fibonacci sphere), top to bottom.
+        static Vector3 SphereDir(int i, int n)
+        {
+            float y = 1f - 2f * (i + 0.5f) / n;
+            float ring = Mathf.Sqrt(1f - y * y);
+            float a = i * Mathf.PI * (3f - Mathf.Sqrt(5f));
+            return new Vector3(Mathf.Cos(a) * ring, y, Mathf.Sin(a) * ring);
+        }
+
+        static bool Allowed(Vector3 dir, in SpikeDef def) => dir.z <= def.maxForward && dir.y >= def.minUp;
+
+        readonly Dictionary<(int, int), Mesh> spikeMeshes = new();
+
+        void OnDestroy()
+        {
+            foreach (var m in spikeMeshes.Values) Destroy(m);
         }
 
         // ---------- rig: idle clip, tongue and jaw ----------
@@ -511,6 +611,25 @@ namespace Roguelike
                         }
                         Debug.LogWarning($"{mutations.Config(m).displayName}: gun model has no part named '{mp.bodyModule}'. Using the socket part instead.");
                     }
+                    if (mp.spikes.count > 0)
+                    {
+                        // Built once per part and kept, since the mutation parts are rebuilt on every level change.
+                        if (!spikeMeshes.TryGetValue((m, i), out var spikeMesh))
+                            spikeMeshes[(m, i)] = spikeMesh = BuildSpikes(mp.spikes, m * 31 + i);
+                        var spikeGo = new GameObject(string.IsNullOrEmpty(mp.part.name) ? "Spikes" : mp.part.name);
+                        spikeGo.transform.SetParent(transform, false);
+                        spikeGo.transform.localPosition = bodyCenter;
+                        spikeGo.AddComponent<MeshFilter>().sharedMesh = spikeMesh;
+                        var spikeRenderer = spikeGo.AddComponent<MeshRenderer>();
+                        spikeRenderer.sharedMaterial = materials.Get(mp.spikes.color);
+                        spikeRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                        mutationParts.Add(spikeGo);
+                        live.targets = new[] { spikeGo.transform };
+                        live.restScale = new[] { Vector3.one };
+                        live.restRot = new[] { Quaternion.identity };
+                        liveParts.Add(live);
+                        continue;
+                    }
                     var socket = GetSocket(mp.socket);
                     if (socket == null)
                     {
@@ -523,6 +642,7 @@ namespace Roguelike
                     {
                         go = materials.Primitive(mp.part.shape, mp.part.color, socket, mp.part.name, keepCollider: false);
                         go.transform.localPosition = mp.part.offset;
+                        go.transform.localRotation = Quaternion.Euler(mp.part.rotation);
                         go.transform.localScale = mp.part.scale;
                     }
                     mutationParts.Add(go);

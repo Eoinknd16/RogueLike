@@ -23,7 +23,7 @@ MonoBehaviour:
   bulletLifetime: 1
   bulletCapacity: 512
   bulletColor: {r: 1, g: 0.75, b: 0.25, a: 1}
-  holdOffset: {x: 0.56, y: 1.18, z: 0.3}
+  holdOffset: {x: 0.42, y: 0.85, z: 0.3}
   aimTurnSpeed: 900
   parts:
   - name: Barrel
@@ -31,33 +31,64 @@ MonoBehaviour:
     offset: {x: 0, y: 0, z: 0.1}
     scale: {x: 0.28, y: 0.28, z: 0.85}
     color: {r: 0.45, g: 0.28, b: 0.18, a: 1}
+    rotation: {x: 0, y: 0, z: 0}
   - name: Mouth
     shape: 3
     offset: {x: 0, y: 0, z: 0.55}
     scale: {x: 0.34, y: 0.34, z: 0.1}
     color: {r: 0.3, g: 0.18, b: 0.12, a: 1}
+    rotation: {x: 0, y: 0, z: 0}
   - name: AmmoWindow
     shape: 3
     offset: {x: 0.145, y: 0, z: 0.05}
     scale: {x: 0.02, y: 0.14, z: 0.45}
     color: {r: 1, g: 0.6, b: 0.15, a: 1}
+    rotation: {x: 0, y: 0, z: 0}
   - name: Eye
     shape: 0
     offset: {x: 0, y: 0.2, z: 0.3}
     scale: {x: 0.16, y: 0.16, z: 0.16}
     color: {r: 1, g: 0.85, b: 0.2, a: 1}
+    rotation: {x: 0, y: 0, z: 0}
   - name: Grip
     shape: 3
     offset: {x: 0, y: -0.2, z: -0.1}
     scale: {x: 0.12, y: 0.25, z: 0.14}
     color: {r: 0.8, g: 0.7, b: 0.5, a: 1}
+    rotation: {x: 0, y: 0, z: 0}
   model:
     prefab: {fileID: 919132149155446097, guid: 932e6c5a1f2f55a4e95c400c290c590e, type: 3}
     scale: 0.24
     offset: {x: 0, y: 0.15, z: 0.03}
     rotation: {x: 0, y: 0, z: 0}
     mirror: 0
-  bodyOffsetFromHand: {x: 0.05, y: -0.42, z: 0.09}
+  bodyOffsetFromHand: {x: 0, y: 0.115, z: 0}
+  grip:
+  - name: Grip
+    shape: 1
+    offset: {x: 0, y: 0.04829629, z: 0.0129409535}
+    scale: {x: 0.07, y: 0.1, z: 0.07}
+    color: {r: 0.3, g: 0.19, b: 0.12, a: 1}
+    rotation: {x: 15, y: 0, z: 0}
+  - name: Grip Wrap 1
+    shape: 2
+    offset: {x: 0, y: 0.07244444, z: 0.019411432}
+    scale: {x: 0.072, y: 0.011, z: 0.072}
+    color: {r: 0.78, g: 0.62, b: 0.42, a: 1}
+    rotation: {x: 15, y: 0, z: 0}
+  - name: Grip Wrap 2
+    shape: 2
+    offset: {x: 0, y: 0.033807404, z: 0.009058667}
+    scale: {x: 0.072, y: 0.011, z: 0.072}
+    color: {r: 0.78, g: 0.62, b: 0.42, a: 1}
+    rotation: {x: 15, y: 0, z: 0}
+  - name: Grip Wrap 3
+    shape: 2
+    offset: {x: 0, y: -0.004829629, z: -0.0012940953}
+    scale: {x: 0.072, y: 0.011, z: 0.072}
+    color: {r: 0.78, g: 0.62, b: 0.42, a: 1}
+    rotation: {x: 15, y: 0, z: 0}
+  bodyMesh: Chassis
   sockets:
   - name: Muzzle
     localPosition: {x: 0, y: 0, z: 0.62}

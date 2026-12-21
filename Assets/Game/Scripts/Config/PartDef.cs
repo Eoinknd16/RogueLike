@@ -13,6 +13,8 @@ namespace Roguelike
         public Vector3 offset;
         public Vector3 scale;
         public Color color;
+        [Tooltip("Local rotation in degrees.")]
+        public Vector3 rotation;
     }
 
     /// <summary>

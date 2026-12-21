@@ -19,19 +19,29 @@ MonoBehaviour:
   - level: 1
     lastLevel: 0
     bodyModule: 
-    socket: Right
+    socket: 
     part:
-      name: Pufferbeast
+      name: Puffer Spikes
       shape: 0
       offset: {x: 0, y: 0, z: 0}
       scale: {x: 0.3, y: 0.3, z: 0.3}
       color: {r: 1, g: 0.75, b: 0.3, a: 1}
+      rotation: {x: 0, y: 0, z: 0}
     model:
-      prefab: {fileID: 919132149155446097, guid: dbbac25870f4ef14ea118761faa9c781, type: 3}
-      scale: 0.20373814
+      prefab: {fileID: 0}
+      scale: 0
       offset: {x: 0, y: 0, z: 0}
       rotation: {x: 0, y: 0, z: 0}
       mirror: 0
+    spikes:
+      count: 26
+      length: 0.09
+      radius: 0.018
+      color: {r: 0.98, g: 0.72, b: 0.36, a: 1}
+      shell: 0.95
+      maxForward: 0.7
+      minUp: -0.3
+      lengthJitter: 0.3
     bones: []
     growthPerLevel: 0.2
     motion:
