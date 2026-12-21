@@ -102,7 +102,13 @@ namespace Roguelike
             if (feel != null)
             {
                 sparkColor = fxRenderer.ColorIndex(feel.hitSparkColor);
-                Sim.BulletHit += at => Fx.Spawn(at, feel.hitSparkSize * 0.3f, feel.hitSparkSize, feel.hitSparkDuration, sparkColor);
+                Sim.BulletHit += at =>
+                {
+                    Fx.Spawn(at, feel.hitSparkSize * 0.3f, feel.hitSparkSize, feel.hitSparkDuration, sparkColor);
+                    LastHitTime = Time.time;
+                };
+                int wallColor = fxRenderer.ColorIndex(feel.wallHitColor);
+                Bullets.HitWall += at => Fx.Spawn(at, feel.wallHitSize * 0.3f, feel.wallHitSize, feel.hitSparkDuration * 1.5f, wallColor);
                 if (follow != null)
                 {
                     follow.SetFeel(feel);
@@ -119,7 +125,7 @@ namespace Roguelike
             float r = config.families[family].radius;
             Fx.Spawn(at + Vector3.up * r, r, r * config.horde.deathPopScale, config.horde.deathPopDuration, deathPopColor[family]);
             if (feel == null) return;
-            if (byPlayer) gun.Gulp(feel.gulpScale, feel.gulpDuration);
+            if (byPlayer) { gun.Gulp(feel.gulpScale, feel.gulpDuration); LastKillTime = Time.time; }
             for (int i = 0; i < feel.deathShards; i++)
             {
                 float a = (float)fxRng.NextDouble() * Mathf.PI * 2f;
@@ -169,6 +175,9 @@ namespace Roguelike
 
         /// <summary>This frame's trigger and crosshair. The HUD tints the crosshair when an enemy is under it.</summary>
         public GunInput GunInput { get; private set; } = GunInput.None;
+        /// <summary>Time.time of the last bullet hit and the last kill by the player, for the HUD's hit markers.</summary>
+        public float LastHitTime { get; private set; } = -100f;
+        public float LastKillTime { get; private set; } = -100f;
         /// <summary>True when the player aims by hand (no autopilot, alive), so the crosshair is drawn.</summary>
         public bool ShowCrosshair => player.Autopilot == null && !Sim.Health.IsDead && !(Sim.Gun.AutoAim && Sim.Gun.AutoFire);
         float aimFaceLeft;

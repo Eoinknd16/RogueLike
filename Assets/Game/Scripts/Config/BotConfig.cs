@@ -21,6 +21,11 @@ namespace Roguelike
         [Min(0)] public float dangerRadius = 9f;
         [Tooltip("Arena edge zone where the bot steers back toward the middle, metres.")]
         [Min(0)] public float wallMargin = 10f;
+        [Tooltip("On a map: how far ahead the bot checks for rocks and cliff edges before it steers around them, metres.")]
+        [Min(0.5f)] public float mapProbe = 4f;
+        [Tooltip("Explore autopilot: how far its route to a den can reach, metres (bigger costs more to plan), and how close counts as visiting a den.")]
+        [Min(10)] public float exploreRouteRadius = 220f;
+        [Min(1)] public float exploreVisitDistance = 16f;
         [Tooltip("How hard the walls push compared with enemies.")]
         [Min(0)] public float wallWeight = 3f;
         [Tooltip("Sideways share of the escape direction, so the bot circles instead of backing into a corner.")]

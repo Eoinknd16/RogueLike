@@ -85,6 +85,20 @@ This is the hook. Every system serves it.
   - **Debug:** the F1 overlay shows the awake count and the den count.
   - **Pacing bot:** it still plays the flat arena in the old mode (`RunSim(territories: false)`), so its numbers don't cover main mode yet. Main mode's pacing is untuned: playtest it, then tune.
   - **Perf:** about 178 fps in the editor with 252 creatures.
+- **Built (follow-ups):**
+  - **Bullets stop at rock:**
+    - `GroundMap.Solid(p)` treats an unwalkable cell as solid up to the top of whatever stands there. `BulletSim` kills bullets that go inside and raises `HitWall`.
+    - A sand-coloured puff appears where they land (FeelConfig `wallHitColor` and `wallHitSize`).
+  - **Hit markers:**
+    - A white X flashes around the crosshair when a bullet lands (`hitMarkerDuration` 0.12 s).
+    - On a kill by the player, the X is bigger and red (`killMarkerDuration` 0.25 s).
+  - **The autopilot works on the map:**
+    - `BotPlayer.AroundRocks` probes 16 directions (`BotConfig.mapProbe` 4 m) and takes the open one closest to where it wants to go. The square-arena walls only apply without a map.
+    - F11 now cycles Kite, Casual, **Explore**, off.
+    - Explore follows a flow field to the nearest unvisited den (`exploreRouteRadius` 220 m, visited within 16 m). It kites when creatures get close, then moves on.
+    - Explore uses the gun's auto-aim and auto-fire, so it's stronger than a hand-aiming player.
+    - In one Explore run it reached 6 dens and ate 68 creatures in 2:06, at 54 HP, with 3 mutations at level 1 by 2:24.
+    - The headless pacing bot skips Explore, because it needs a map.
 
 ## 3. Content cap and scope guard
 
@@ -240,7 +254,7 @@ He also asked for game feel work: hit sparks, death bursts, screen shake and a h
   - Colour grading is HDR.
   - SSAO is wider and stronger (radius 0.9, intensity 0.9), for the render's soft contact shading.
 - **Known gaps:**
-  - The F11 autopilot bot still steers by the old square arena, so it walks into walls on the map.
+  - ~~The F11 autopilot bot still steers by the old square arena, so it walks into walls on the map.~~ Fixed: see the follow-ups in section 2.
   - Shaded canyon floors are flatter than in the render.
   - There are no drifting dust motes yet (the pack has a Built-in version that would need porting).
   - Frame time hasn't been profiled on the GTX 1080 (the editor ran about 250 fps here).

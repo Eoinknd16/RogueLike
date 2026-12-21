@@ -91,6 +91,18 @@ namespace Roguelike
             return false;
         }
 
+        /// <summary>
+        /// True if p is inside the ground or inside a rock, cliff or wall: an unwalkable cell counts as
+        /// solid up to the top of whatever stands in it. Off the map is never solid.
+        /// </summary>
+        public bool Solid(Vector3 p)
+        {
+            int cx = CellX(p.x), cz = CellZ(p.z);
+            if (!Inside(cx, cz)) return false;
+            int i = cz * Width + cx;
+            return walkable[i] ? p.y < Height(p) : p.y < heights[i];
+        }
+
         public bool Walkable(Vector3 p)
         {
             int cx = CellX(p.x), cz = CellZ(p.z);

@@ -10,6 +10,8 @@ namespace Roguelike
         Kite,
         /// <summary>Wanders, only reacts to enemies that are close, reacts slowly and dashes late.</summary>
         Casual,
+        /// <summary>Main mode on a map: heads for the nearest den it hasn't visited, kiting away whenever creatures get close.</summary>
+        Explore,
     }
 
     /// <summary>
@@ -41,6 +43,14 @@ namespace Roguelike
         public Vector3 Position { get; private set; }
         public Vector3 Facing { get; private set; } = Vector3.forward;
         public int Dashes { get; private set; }
+        /// <summary>Explore only: the dens to visit. Without them (or a map) Explore just wanders.</summary>
+        public TerritorySim Territory { get; set; }
+        /// <summary>Explore only: dens reached so far.</summary>
+        public int DensVisited => visited.Count;
+
+        FlowField route;
+        int routeDen = -1;
+        readonly System.Collections.Generic.HashSet<int> visited = new();
 
         public BotPlayer(BotStyle botStyle, BotConfig botConfig, PlayerConfig playerConfig, HordeSim hordeSim, float arenaHalfExtent, int seed = 0)
         {
@@ -74,10 +84,11 @@ namespace Roguelike
             if (replanIn <= 0f)
             {
                 replanIn = ReactionTime;
-                wish = PlanEscape(out float nearest);
+                wish = AroundRocks(PlanEscape(out float nearest));
                 dash = nearest <= DashTrigger && dashReady && wish != Vector3.zero;
             }
-            if (IsCasual && wish == Vector3.zero) return (Wander(dt) * bot.casualWander, dash);
+            if (IsCasual && wish == Vector3.zero) return (AroundRocks(Wander(dt) * bot.casualWander), dash);
+            if (style == BotStyle.Explore && wish == Vector3.zero) return (Explore(dt), dash);
             return (wish, dash);
         }
 
@@ -107,11 +118,69 @@ namespace Roguelike
             }
 
             Vector3 p = Position + velocity * dt;
+            if (horde.Ground != null) p = horde.Ground.Move(Position, p);
             float lim = arenaHalf - pc.capsuleRadius;
             p.x = Mathf.Clamp(p.x, -lim, lim);
             p.z = Mathf.Clamp(p.z, -lim, lim);
             Position = p;
             if (velocity.sqrMagnitude > 0.01f) Facing = velocity.normalized;
+        }
+
+        /// <summary>
+        /// On a map, the walkable direction closest to dir: probes a few metres ahead in 16 directions
+        /// and keeps the best-matching one that's open, so the bot steers around rocks and cliff edges
+        /// instead of running into them. Unchanged on the flat arena or when everything is blocked.
+        /// </summary>
+        Vector3 AroundRocks(Vector3 dir)
+        {
+            var g = horde.Ground;
+            if (g == null || dir.sqrMagnitude < 1e-6f) return dir;
+            Vector3 best = dir; float bestDot = -2f;
+            float baseAngle = Mathf.Atan2(dir.z, dir.x);
+            for (int i = 0; i < 16; i++)
+            {
+                float a = baseAngle + i * Mathf.PI * 2f / 16f;
+                var c = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+                float dot = Vector3.Dot(c, dir.normalized);
+                if (dot <= bestDot) continue;
+                if (!g.Walkable(Position + c * 1.5f) || !g.Walkable(Position + c * bot.mapProbe)) continue;
+                bestDot = dot;
+                best = c * dir.magnitude;
+            }
+            return best;
+        }
+
+        // Heads for the nearest unvisited den along a path around the rocks. A den counts as visited
+        // once the bot gets within its sight, which wakes it.
+        Vector3 Explore(float dt)
+        {
+            var g = horde.Ground;
+            if (Territory == null || g == null || Territory.Dens.Count == 0) return AroundRocks(Wander(dt));
+            if (routeDen >= 0)
+            {
+                Vector3 to = Territory.Dens[routeDen].center - Position; to.y = 0f;
+                if (to.magnitude < bot.exploreVisitDistance) { visited.Add(routeDen); routeDen = -1; }
+            }
+            if (routeDen < 0)
+            {
+                float best = float.MaxValue;
+                for (int i = 0; i < Territory.Dens.Count; i++)
+                {
+                    if (visited.Contains(i)) continue;
+                    Vector3 d = Territory.Dens[i].center - Position; d.y = 0f;
+                    if (d.sqrMagnitude < best) { best = d.sqrMagnitude; routeDen = i; }
+                }
+                if (routeDen < 0) return AroundRocks(Wander(dt));   // seen every den
+                route ??= new FlowField(g, bot.exploreRouteRadius);
+                route.Build(Territory.Dens[routeDen].center);
+            }
+            Vector3 dir = route.Direction(Position);
+            if (dir == Vector3.zero)
+            {
+                dir = Territory.Dens[routeDen].center - Position; dir.y = 0f;
+                dir = AroundRocks(dir.normalized);
+            }
+            return dir;
         }
 
         /// <summary>Strolls in a direction for a few seconds, then picks another, drifting back from the walls.</summary>
@@ -126,7 +195,7 @@ namespace Roguelike
                 // Lean toward the middle so it doesn't live against a wall.
                 Vector3 home = -Position;
                 home.y = 0f;
-                if (home.magnitude > arenaHalf * 0.5f) wanderDir = (wanderDir + home.normalized * 1.5f).normalized;
+                if (horde.Ground == null && home.magnitude > arenaHalf * 0.5f) wanderDir = (wanderDir + home.normalized * 1.5f).normalized;
             }
             return wanderDir;
         }
@@ -147,7 +216,7 @@ namespace Roguelike
             }
 
             Vector3 wall = Vector3.zero;
-            float inner = arenaHalf - bot.wallMargin;
+            float inner = horde.Ground != null ? float.MaxValue : arenaHalf - bot.wallMargin;   // a map's rocks are handled by AroundRocks
             if (Position.x > inner) wall.x -= (Position.x - inner) / bot.wallMargin;
             if (Position.x < -inner) wall.x += (-inner - Position.x) / bot.wallMargin;
             if (Position.z > inner) wall.z -= (Position.z - inner) / bot.wallMargin;

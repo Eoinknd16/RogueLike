@@ -21,6 +21,8 @@ namespace Roguelike
         /// Raised after the damage is applied, so the enemy may already be dead.
         /// </summary>
         public event System.Action<Vector3, int, bool> Hit;
+        /// <summary>A bullet hit the ground or a rock, cliff or wall here (just before it went in).</summary>
+        public event System.Action<Vector3> HitWall;
 
         public BulletSim(int capacity, float arenaHalfExtent)
         {
@@ -66,7 +68,9 @@ namespace Roguelike
                 Position[id] = p;
                 life[id] -= dt;
 
-                if (life[id] <= 0f || p.y < (Ground != null ? Ground.Height(p) : 0f) || Mathf.Abs(p.x) > arenaHalf || Mathf.Abs(p.z) > arenaHalf)
+                bool solid = Ground != null ? Ground.Solid(p) : p.y < 0f;
+                if (solid) HitWall?.Invoke(Position[id] - Velocity[id] * dt);
+                if (life[id] <= 0f || solid || Mathf.Abs(p.x) > arenaHalf || Mathf.Abs(p.z) > arenaHalf)
                 {
                     pool.Release(id);
                     continue;

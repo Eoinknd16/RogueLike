@@ -52,6 +52,37 @@ namespace Roguelike.Tests
         }
 
         [Test]
+        public void BulletsStopAtRock()
+        {
+            var config = AssetDatabase.LoadAssetAtPath<GameConfig>("Assets/Game/Data/GameConfig.asset");
+            if (config == null) Assert.Ignore("Needs Assets/Game/Data/GameConfig.asset.");
+            // A 40 x 5 strip of open ground with a 6 m rock wall across it at x = 20.
+            int w = 40, d = 5;
+            var heights = new float[w * d];
+            var walkable = new bool[w * d];
+            for (int z = 0; z < d; z++)
+            for (int x = 0; x < w; x++)
+            {
+                bool rock = x == 20;
+                walkable[z * w + x] = !rock;
+                heights[z * w + x] = rock ? 6f : 0f;
+            }
+            var ground = new GroundMap(0f, 0f, 1f, w, d, heights, walkable, 1f, new Vector3(5, 0, 2.5f));
+            Assert.IsTrue(ground.Solid(new Vector3(20.5f, 3f, 2.5f)), "Inside the rock.");
+            Assert.IsFalse(ground.Solid(new Vector3(20.5f, 7f, 2.5f)), "Above the rock.");
+            Assert.IsFalse(ground.Solid(new Vector3(10f, 1f, 2.5f)), "Over open ground.");
+
+            var sim = new RunSim(config, seed: 1, ground: ground, territories: false);
+            sim.Spawner.Enabled = false;
+            int walls = 0;
+            sim.Bullets.HitWall += _ => walls++;
+            sim.Bullets.Fire(new Vector3(10, 1.5f, 2.5f), Vector3.right * 30f, 1f, 0.1f, 5f);
+            for (int i = 0; i < 60; i++) sim.Bullets.Tick(1f / 60f, sim.Horde);
+            Assert.AreEqual(0, sim.Bullets.Count, "The bullet should die in the rock.");
+            Assert.AreEqual(1, walls);
+        }
+
+        [Test]
         public void HordeRaycastFindsTheFirstBodyAlongTheRay()
         {
             var sim = NewRun();

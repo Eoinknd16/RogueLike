@@ -85,7 +85,7 @@ namespace Roguelike
             records = new List<RunRecord>();
             var watch = System.Diagnostics.Stopwatch.StartNew();
             foreach (BotStyle style in System.Enum.GetValues(typeof(BotStyle)))
-                for (int i = 0; i < bot.runsPerStyle; i++)
+                for (int i = 0; i < bot.runsPerStyle && style != BotStyle.Explore; i++)   // Explore needs a map; the pacing bot plays the arena
                     records.Add(Play(config, bot, style, bot.firstSeed + i));
             watch.Stop();
 
@@ -113,6 +113,7 @@ namespace Roguelike
             foreach (BotStyle style in System.Enum.GetValues(typeof(BotStyle)))
             {
                 var runs = records.FindAll(r => r.style == style);
+                if (runs.Count == 0) continue;
                 int deaths = runs.FindAll(r => r.died).Count;
                 sb.AppendLine($"## {style}");
                 sb.AppendLine();

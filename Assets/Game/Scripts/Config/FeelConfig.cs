@@ -11,6 +11,16 @@ namespace Roguelike
         [Tooltip("Spark size at its biggest, metres.")]
         [Min(0)] public float hitSparkSize = 0.5f;
         [Min(0.01f)] public float hitSparkDuration = 0.08f;
+        [Tooltip("Puff where a bullet hits rock or ground, so missed shots read.")]
+        public Color wallHitColor = new(0.95f, 0.8f, 0.65f);
+        [Min(0)] public float wallHitSize = 0.35f;
+
+        [Header("Hit markers")]
+        [Tooltip("The crosshair flashes a marker for this long when a shot hits, and longer and red on a kill, seconds.")]
+        [Min(0)] public float hitMarkerDuration = 0.12f;
+        [Min(0)] public float killMarkerDuration = 0.25f;
+        public Color hitMarkerColor = Color.white;
+        public Color killMarkerColor = new(1f, 0.3f, 0.25f);
 
         [Header("Death bursts")]
         [Tooltip("Shards thrown out when an enemy dies. 0 = none.")]

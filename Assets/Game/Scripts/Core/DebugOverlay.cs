@@ -28,7 +28,7 @@ namespace Roguelike
             ApplyAutopilot();
         }
 
-        /// <summary>F11 cycles: off, Kite, Casual, off.</summary>
+        /// <summary>F11 cycles: off, Kite, Casual, Explore, off.</summary>
         void CycleAutopilot()
         {
             if (run.Config.bot == null)
@@ -40,6 +40,7 @@ namespace Roguelike
             {
                 null => BotStyle.Kite,
                 BotStyle.Kite => BotStyle.Casual,
+                BotStyle.Casual => BotStyle.Explore,
                 _ => null,
             };
             ApplyAutopilot();
@@ -49,7 +50,7 @@ namespace Roguelike
         {
             var cfg = run.Config;
             run.Player.Autopilot = autopilot is BotStyle style && cfg.bot != null
-                ? new BotPlayer(style, cfg.bot, cfg.player, run.Horde, cfg.arena.size * 0.5f, System.Environment.TickCount)
+                ? new BotPlayer(style, cfg.bot, cfg.player, run.Horde, cfg.arena.size * 0.5f, System.Environment.TickCount) { Territory = run.Sim.Territory }
                 : null;
             // The bot can't aim, so while it drives the gun aims and fires itself.
             bool auto = run.Player.Autopilot != null;

@@ -107,13 +107,47 @@ namespace Roguelike
             if (Cursor.lockState != CursorLockMode.Locked)
                 GUI.Label(new Rect(24, ReferenceHeight - 52, 900, 32), "Click the game view to capture the mouse.", label);
 
-            if (run.ShowCrosshair) DrawCrosshair(w * 0.5f, ReferenceHeight * 0.5f, run.GunInput.aimEnemy >= 0);
+            if (run.ShowCrosshair)
+            {
+                DrawCrosshair(w * 0.5f, ReferenceHeight * 0.5f, run.GunInput.aimEnemy >= 0);
+                DrawHitMarker(w * 0.5f, ReferenceHeight * 0.5f);
+            }
 
             void Line(string text)
             {
                 GUI.Label(new Rect(24, y, 900, 32), text, label);
                 y += 30;
             }
+        }
+
+        // A diagonal X around the crosshair when a shot lands; bigger, longer and red on a kill.
+        void DrawHitMarker(float cx, float cy)
+        {
+            var feel = run.Config.feel;
+            if (feel == null) return;
+            float sinceKill = Time.time - run.LastKillTime, sinceHit = Time.time - run.LastHitTime;
+            bool kill = sinceKill < feel.killMarkerDuration;
+            if (!kill && sinceHit >= feel.hitMarkerDuration) return;
+            float k = kill ? 1f - sinceKill / Mathf.Max(0.01f, feel.killMarkerDuration) : 1f - sinceHit / Mathf.Max(0.01f, feel.hitMarkerDuration);
+            Color c = kill ? feel.killMarkerColor : feel.hitMarkerColor;
+            float gap = kill ? 10f : 8f, len = kill ? 12f : 9f, thick = kill ? 4f : 3f;
+
+            var prevMatrix = GUI.matrix;
+            var prevColor = GUI.color;
+            GUIUtility.RotateAroundPivot(45f, new Vector2(cx, cy));
+            for (int pass = 0; pass < 2; pass++)
+            {
+                float o = pass == 0 ? 1.5f : 0f;
+                GUI.color = pass == 0 ? new Color(0f, 0f, 0f, 0.6f * k) : new Color(c.r, c.g, c.b, c.a * k);
+                Bar(cx - gap - len - o, cy - thick * 0.5f - o, len + o * 2f, thick + o * 2f);
+                Bar(cx + gap - o, cy - thick * 0.5f - o, len + o * 2f, thick + o * 2f);
+                Bar(cx - thick * 0.5f - o, cy - gap - len - o, thick + o * 2f, len + o * 2f);
+                Bar(cx - thick * 0.5f - o, cy + gap - o, thick + o * 2f, len + o * 2f);
+            }
+            GUI.matrix = prevMatrix;
+            GUI.color = prevColor;
+
+            static void Bar(float x, float y, float w, float h) => GUI.DrawTexture(new Rect(x, y, w, h), Texture2D.whiteTexture);
         }
 
         // Placeholder crosshair: four ticks around a dot, dark-outlined so it reads on sand and sky.
