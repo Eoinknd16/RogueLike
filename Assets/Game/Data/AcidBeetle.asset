@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 509be07a68e58ae42b5b3fa49aa5df11, type: 3}
+  m_Name: AcidBeetle
+  m_EditorClassIdentifier: Roguelike.Game::Roguelike.EnemyFamilyConfig
+  displayName: Acid Beetle
+  uiColor: {r: 0.5, g: 1, b: 0.3, a: 1}
+  radius: 0.55
+  parts:
+  - name: Body
+    shape: 0
+    offset: {x: 0, y: 0.55, z: 0}
+    scale: {x: 1.1, y: 1.1, z: 1.1}
+    color: {r: 0.5, g: 1, b: 0.3, a: 1}
+  model:
+    mesh: {fileID: 4300000, guid: 92b92365589115840989ee82907bf805, type: 2}
+    materials:
+    - {fileID: 2100000, guid: ff5cc3ce538506e42bd62c34eb743cc5, type: 2}
+    - {fileID: 2100000, guid: da6bb87fb817ca54f85193a7aa39aafb, type: 2}
+    - {fileID: 2100000, guid: c64d58a392a8b424382daab05a84e598, type: 2}
+    - {fileID: 2100000, guid: aa0b7bc2973443a46ab870f9a7a9a436, type: 2}
+    - {fileID: 2100000, guid: 169762247f50faa4087842eb62ec02d5, type: 2}
+    - {fileID: 2100000, guid: 5db7e35b27961934fbcf29297cb6e582, type: 2}
+    - {fileID: 2100000, guid: f57550b9b00c8cf4995ea08700f08796, type: 2}
+    - {fileID: 2100000, guid: 3c8369a37a2b5fc458413b819e6a1947, type: 2}
+    - {fileID: 2100000, guid: db5bf4d602dcf544190e93e7b5433e11, type: 2}
+    - {fileID: 2100000, guid: cf532846fc112aa4b814b4afdb3f9afe, type: 2}
+    - {fileID: 2100000, guid: 9ebf415a42e24b44b8d7ce8cc4e333bb, type: 2}
+    scale: 0.66375875
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+  maxHealth: 16
+  damageTakenMultiplier: 1
+  contactDamage: 8
+  contactCooldown: 0.9
+  movement: 0
+  moveSpeed: 2.4
+  chargeSpeedMultiplier: 2.2
+  chargeRange: 7
+  hopInterval: 0
+  hopDuration: 0.1
+  hopHeight: 0
+  hopSpeed: 0
+  floatHeight: 0
+  bobHeight: 0
+  bobSpeed: 0
+  explodes: 0
+  fuseRange: 0
+  fuseTime: 0
+  fuseMoveMultiplier: 1
+  explosionRadius: 0
+  explosionPlayerDamage: 0
+  explosionEnemyDamage: 0

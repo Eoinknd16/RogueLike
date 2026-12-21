@@ -1,0 +1,782 @@
+[
+  {
+    "name": "Scavenger",
+    "category": "Characters",
+    "triangles": 1544,
+    "mesh_objects": 1,
+    "file": "FBX/Characters/Scavenger.fbx",
+    "sockets": [
+      "Socket_Weapon_R",
+      "Socket_Backpack",
+      "Socket_Head"
+    ],
+    "rig_type": "generic_rigid_skin",
+    "bones": 16,
+    "clips": [
+      "Idle",
+      "Move",
+      "Attack"
+    ],
+    "tongue_separate": false
+  },
+  {
+    "name": "Scrapper",
+    "category": "Characters",
+    "triangles": 1656,
+    "mesh_objects": 1,
+    "file": "FBX/Characters/Scrapper.fbx",
+    "sockets": [
+      "Socket_Weapon_R",
+      "Socket_Backpack",
+      "Socket_Head"
+    ],
+    "rig_type": "generic_rigid_skin",
+    "bones": 16,
+    "clips": [
+      "Idle",
+      "Move",
+      "Attack"
+    ],
+    "tongue_separate": false
+  },
+  {
+    "name": "Stalker",
+    "category": "Characters",
+    "triangles": 1832,
+    "mesh_objects": 1,
+    "file": "FBX/Characters/Stalker.fbx",
+    "sockets": [
+      "Socket_Weapon_R",
+      "Socket_Backpack",
+      "Socket_Head"
+    ],
+    "rig_type": "generic_rigid_skin",
+    "bones": 16,
+    "clips": [
+      "Idle",
+      "Move",
+      "Attack"
+    ],
+    "tongue_separate": false
+  },
+  {
+    "name": "Demolitionist",
+    "category": "Characters",
+    "triangles": 1852,
+    "mesh_objects": 1,
+    "file": "FBX/Characters/Demolitionist.fbx",
+    "sockets": [
+      "Socket_Weapon_R",
+      "Socket_Backpack",
+      "Socket_Head"
+    ],
+    "rig_type": "generic_rigid_skin",
+    "bones": 16,
+    "clips": [
+      "Idle",
+      "Move",
+      "Attack"
+    ],
+    "tongue_separate": false
+  },
+  {
+    "name": "Hivekeeper",
+    "category": "Characters",
+    "triangles": 1648,
+    "mesh_objects": 1,
+    "file": "FBX/Characters/Hivekeeper.fbx",
+    "sockets": [
+      "Socket_Weapon_R",
+      "Socket_Backpack",
+      "Socket_Head"
+    ],
+    "rig_type": "generic_rigid_skin",
+    "bones": 18,
+    "clips": [
+      "Idle",
+      "Move",
+      "Attack"
+    ],
+    "tongue_separate": false
+  },
+  {
+    "name": "Alchemist",
+    "category": "Characters",
+    "triangles": 1992,
+    "mesh_objects": 1,
+    "file": "FBX/Characters/Alchemist.fbx",
+    "sockets": [
+      "Socket_Weapon_R",
+      "Socket_Backpack",
+      "Socket_Head"
+    ],
+    "rig_type": "generic_rigid_skin",
+    "bones": 16,
+    "clips": [
+      "Idle",
+      "Move",
+      "Attack"
+    ],
+    "tongue_separate": false
+  },
+  {
+    "name": "Starter_Gun",
+    "category": "Weapons",
+    "triangles": 892,
+    "mesh_objects": 19,
+    "file": "FBX/Weapons/Starter_Gun.fbx",
+    "sockets": [
+      "Socket_Muzzle",
+      "Socket_Top",
+      "Socket_Left",
+      "Socket_Right",
+      "Socket_Stock",
+      "Socket_Grip"
+    ],
+    "rig_type": "generic_rigid_skin",
+    "bones": 4,
+    "clips": [
+      "Idle",
+      "Attack"
+    ],
+    "tongue_separate": false
+  },
+  {
+    "name": "Frog_Blaster",
+    "category": "Weapons",
+    "triangles": 2796,
+    "mesh_objects": 50,
+    "file": "FBX/Weapons/Frog_Blaster.fbx",
+    "sockets": [
+      "Socket_Muzzle",
+      "Socket_Top",
+      "Socket_Left",
+      "Socket_Right",
+      "Socket_Stock",
+      "Socket_Grip"
+    ],
+    "rig_type": "generic_rigid_skin",
+    "bones": 9,
+    "clips": [
+      "Idle",
+      "Attack"
+    ],
+    "tongue_separate": true
+  },
+  {
+    "name": "Crab_Shotgun",
+    "category": "Weapons",
+    "triangles": 2332,
+    "mesh_objects": 49,
+    "file": "FBX/Weapons/Crab_Shotgun.fbx",
+    "sockets": [
+      "Socket_Muzzle",
+      "Socket_Top",
+      "Socket_Left",
+      "Socket_Right",
+      "Socket_Stock",
+      "Socket_Grip"
+    ],
+    "rig_type": "generic_rigid_skin",
+    "bones": 6,
+    "clips": [
+      "Idle",
+      "Attack"
+    ],
+    "tongue_separate": false
+  },
+  {
+    "name": "Bone_Sniper",
+    "category": "Weapons",
+    "triangles": 912,
+    "mesh_objects": 24,
+    "file": "FBX/Weapons/Bone_Sniper.fbx",
+    "sockets": [
+      "Socket_Muzzle",
+      "Socket_Top",
+      "Socket_Left",
+      "Socket_Right",
+      "Socket_Stock",
+      "Socket_Grip"
+    ],
+    "rig_type": "generic_rigid_skin",
+    "bones": 4,
+    "clips": [
+      "Idle",
+      "Attack"
+    ],
+    "tongue_separate": false
+  },
+  {
+    "name": "Puffer_Launcher",
+    "category": "Weapons",
+    "triangles": 1184,
+    "mesh_objects": 27,
+    "file": "FBX/Weapons/Puffer_Launcher.fbx",
+    "sockets": [
+      "Socket_Muzzle",
+      "Socket_Top",
+      "Socket_Left",
+      "Socket_Right",
+      "Socket_Stock",
+      "Socket_Grip"
+    ],
+    "rig_type": "generic_rigid_skin",
+    "bones": 4,
+    "clips": [
+      "Idle",
+      "Attack"
+    ],
+    "tongue_separate": false
+  },
+  {
+    "name": "Mantis_Carbine",
+    "category": "Weapons",
+    "triangles": 2012,
+    "mesh_objects": 39,
+    "file": "FBX/Weapons/Mantis_Carbine.fbx",
+    "sockets": [
+      "Socket_Muzzle",
+      "Socket_Top",
+      "Socket_Left",
+      "Socket_Right",
+      "Socket_Stock",
+      "Socket_Grip"
+    ],
+    "rig_type": "generic_rigid_skin",
+    "bones": 6,
+    "clips": [
+      "Idle",
+      "Attack"
+    ],
+    "tongue_separate": false
+  },
+  {
+    "name": "Squid_Cannon",
+    "category": "Weapons",
+    "triangles": 1824,
+    "mesh_objects": 30,
+    "file": "FBX/Weapons/Squid_Cannon.fbx",
+    "sockets": [
+      "Socket_Muzzle",
+      "Socket_Top",
+      "Socket_Left",
+      "Socket_Right",
+      "Socket_Stock",
+      "Socket_Grip"
+    ],
+    "rig_type": "generic_rigid_skin",
+    "bones": 10,
+    "clips": [
+      "Idle",
+      "Attack"
+    ],
+    "tongue_separate": false
+  },
+  {
+    "name": "Spore_Thrower",
+    "category": "Weapons",
+    "triangles": 1276,
+    "mesh_objects": 26,
+    "file": "FBX/Weapons/Spore_Thrower.fbx",
+    "sockets": [
+      "Socket_Muzzle",
+      "Socket_Top",
+      "Socket_Left",
+      "Socket_Right",
+      "Socket_Stock",
+      "Socket_Grip"
+    ],
+    "rig_type": "generic_rigid_skin",
+    "bones": 4,
+    "clips": [
+      "Idle",
+      "Attack"
+    ],
+    "tongue_separate": false
+  },
+  {
+    "name": "Mouth_Minigun",
+    "category": "Weapons",
+    "triangles": 3556,
+    "mesh_objects": 97,
+    "file": "FBX/Weapons/Mouth_Minigun.fbx",
+    "sockets": [
+      "Socket_Muzzle",
+      "Socket_Top",
+      "Socket_Left",
+      "Socket_Right",
+      "Socket_Stock",
+      "Socket_Grip"
+    ],
+    "rig_type": "generic_rigid_skin",
+    "bones": 5,
+    "clips": [
+      "Idle",
+      "Attack"
+    ],
+    "tongue_separate": false
+  },
+  {
+    "name": "Mutation_Tongue",
+    "category": "Mutations",
+    "triangles": 444,
+    "mesh_objects": 13,
+    "file": "FBX/Mutations/Mutation_Tongue.fbx",
+    "sockets": [],
+    "rig_type": "generic_rigid_skin",
+    "bones": 4,
+    "clips": [
+      "Idle",
+      "Attack"
+    ],
+    "tongue_separate": true
+  },
+  {
+    "name": "Mutation_Bomb_Sacs",
+    "category": "Mutations",
+    "triangles": 716,
+    "mesh_objects": 7,
+    "file": "FBX/Mutations/Mutation_Bomb_Sacs.fbx",
+    "sockets": [],
+    "rig_type": "generic_rigid_skin",
+    "bones": 3,
+    "clips": [
+      "Idle",
+      "Attack"
+    ],
+    "tongue_separate": false
+  },
+  {
+    "name": "Mutation_Crab_Claw",
+    "category": "Mutations",
+    "triangles": 76,
+    "mesh_objects": 3,
+    "file": "FBX/Mutations/Mutation_Crab_Claw.fbx",
+    "sockets": [],
+    "rig_type": "generic_rigid_skin",
+    "bones": 3,
+    "clips": [
+      "Idle",
+      "Attack"
+    ],
+    "tongue_separate": false
+  },
+  {
+    "name": "Mutation_Carapace",
+    "category": "Mutations",
+    "triangles": 124,
+    "mesh_objects": 2,
+    "file": "FBX/Mutations/Mutation_Carapace.fbx",
+    "sockets": [],
+    "rig_type": "generic_rigid_skin",
+    "bones": 3,
+    "clips": [
+      "Idle",
+      "Attack"
+    ],
+    "tongue_separate": false
+  },
+  {
+    "name": "Mutation_Eye",
+    "category": "Mutations",
+    "triangles": 260,
+    "mesh_objects": 4,
+    "file": "FBX/Mutations/Mutation_Eye.fbx",
+    "sockets": [],
+    "rig_type": "generic_rigid_skin",
+    "bones": 3,
+    "clips": [
+      "Idle",
+      "Attack"
+    ],
+    "tongue_separate": false
+  },
+  {
+    "name": "Mutation_Venom_Sacs",
+    "category": "Mutations",
+    "triangles": 716,
+    "mesh_objects": 7,
+    "file": "FBX/Mutations/Mutation_Venom_Sacs.fbx",
+    "sockets": [],
+    "rig_type": "generic_rigid_skin",
+    "bones": 3,
+    "clips": [
+      "Idle",
+      "Attack"
+    ],
+    "tongue_separate": false
+  },
+  {
+    "name": "Mutation_Shock_Tentacle",
+    "category": "Mutations",
+    "triangles": 80,
+    "mesh_objects": 2,
+    "file": "FBX/Mutations/Mutation_Shock_Tentacle.fbx",
+    "sockets": [],
+    "rig_type": "generic_rigid_skin",
+    "bones": 3,
+    "clips": [
+      "Idle",
+      "Attack"
+    ],
+    "tongue_separate": false
+  },
+  {
+    "name": "Mutation_Spore_Cap",
+    "category": "Mutations",
+    "triangles": 108,
+    "mesh_objects": 2,
+    "file": "FBX/Mutations/Mutation_Spore_Cap.fbx",
+    "sockets": [],
+    "rig_type": "generic_rigid_skin",
+    "bones": 2,
+    "clips": [
+      "Idle",
+      "Attack"
+    ],
+    "tongue_separate": false
+  },
+  {
+    "name": "Frog_Enemy",
+    "category": "Enemies",
+    "triangles": 1964,
+    "mesh_objects": 2,
+    "file": "FBX/Enemies/Frog_Enemy.fbx",
+    "sockets": [],
+    "rig_type": "generic_rigid_skin",
+    "bones": 9,
+    "clips": [
+      "Idle",
+      "Move",
+      "Attack"
+    ],
+    "tongue_separate": true
+  },
+  {
+    "name": "Walking_Bomb",
+    "category": "Enemies",
+    "triangles": 688,
+    "mesh_objects": 1,
+    "file": "FBX/Enemies/Walking_Bomb.fbx",
+    "sockets": [],
+    "rig_type": "generic_rigid_skin",
+    "bones": 7,
+    "clips": [
+      "Idle",
+      "Move",
+      "Attack"
+    ],
+    "tongue_separate": false
+  },
+  {
+    "name": "Armoured_Crab",
+    "category": "Enemies",
+    "triangles": 1280,
+    "mesh_objects": 1,
+    "file": "FBX/Enemies/Armoured_Crab.fbx",
+    "sockets": [],
+    "rig_type": "generic_rigid_skin",
+    "bones": 10,
+    "clips": [
+      "Idle",
+      "Move",
+      "Attack"
+    ],
+    "tongue_separate": false
+  },
+  {
+    "name": "Mushroom_Crawler",
+    "category": "Enemies",
+    "triangles": 840,
+    "mesh_objects": 1,
+    "file": "FBX/Enemies/Mushroom_Crawler.fbx",
+    "sockets": [],
+    "rig_type": "generic_rigid_skin",
+    "bones": 8,
+    "clips": [
+      "Idle",
+      "Move",
+      "Attack"
+    ],
+    "tongue_separate": false
+  },
+  {
+    "name": "Sandworm",
+    "category": "Enemies",
+    "triangles": 1300,
+    "mesh_objects": 1,
+    "file": "FBX/Enemies/Sandworm.fbx",
+    "sockets": [],
+    "rig_type": "generic_rigid_skin",
+    "bones": 5,
+    "clips": [
+      "Idle",
+      "Move",
+      "Attack"
+    ],
+    "tongue_separate": false
+  },
+  {
+    "name": "Cactus_Hopper",
+    "category": "Enemies",
+    "triangles": 1140,
+    "mesh_objects": 1,
+    "file": "FBX/Enemies/Cactus_Hopper.fbx",
+    "sockets": [],
+    "rig_type": "generic_rigid_skin",
+    "bones": 8,
+    "clips": [
+      "Idle",
+      "Move",
+      "Attack"
+    ],
+    "tongue_separate": false
+  },
+  {
+    "name": "Shock_Jellyfish",
+    "category": "Enemies",
+    "triangles": 884,
+    "mesh_objects": 1,
+    "file": "FBX/Enemies/Shock_Jellyfish.fbx",
+    "sockets": [],
+    "rig_type": "generic_rigid_skin",
+    "bones": 12,
+    "clips": [
+      "Idle",
+      "Move",
+      "Attack"
+    ],
+    "tongue_separate": false
+  },
+  {
+    "name": "Acid_Beetle",
+    "category": "Enemies",
+    "triangles": 1184,
+    "mesh_objects": 1,
+    "file": "FBX/Enemies/Acid_Beetle.fbx",
+    "sockets": [],
+    "rig_type": "generic_rigid_skin",
+    "bones": 12,
+    "clips": [
+      "Idle",
+      "Move",
+      "Attack"
+    ],
+    "tongue_separate": false
+  },
+  {
+    "name": "Razorbird",
+    "category": "Enemies",
+    "triangles": 820,
+    "mesh_objects": 1,
+    "file": "FBX/Enemies/Razorbird.fbx",
+    "sockets": [],
+    "rig_type": "generic_rigid_skin",
+    "bones": 11,
+    "clips": [
+      "Idle",
+      "Move",
+      "Attack"
+    ],
+    "tongue_separate": false
+  },
+  {
+    "name": "Stone_Mimic",
+    "category": "Enemies",
+    "triangles": 640,
+    "mesh_objects": 1,
+    "file": "FBX/Enemies/Stone_Mimic.fbx",
+    "sockets": [],
+    "rig_type": "generic_rigid_skin",
+    "bones": 8,
+    "clips": [
+      "Idle",
+      "Move",
+      "Attack"
+    ],
+    "tongue_separate": false
+  },
+  {
+    "name": "Pufferbeast",
+    "category": "Enemies",
+    "triangles": 948,
+    "mesh_objects": 1,
+    "file": "FBX/Enemies/Pufferbeast.fbx",
+    "sockets": [],
+    "rig_type": "generic_rigid_skin",
+    "bones": 6,
+    "clips": [
+      "Idle",
+      "Move",
+      "Attack"
+    ],
+    "tongue_separate": false
+  },
+  {
+    "name": "Armoured_Snail",
+    "category": "Enemies",
+    "triangles": 1036,
+    "mesh_objects": 1,
+    "file": "FBX/Enemies/Armoured_Snail.fbx",
+    "sockets": [],
+    "rig_type": "generic_rigid_skin",
+    "bones": 6,
+    "clips": [
+      "Idle",
+      "Move",
+      "Attack"
+    ],
+    "tongue_separate": false
+  },
+  {
+    "name": "Dead_Gun_Boss",
+    "category": "Bosses",
+    "triangles": 3580,
+    "mesh_objects": 2,
+    "file": "FBX/Bosses/Dead_Gun_Boss.fbx",
+    "sockets": [
+      "Socket_Boss_Muzzle"
+    ],
+    "rig_type": "generic_rigid_skin",
+    "bones": 16,
+    "clips": [
+      "Idle",
+      "Move",
+      "Attack"
+    ],
+    "tongue_separate": true
+  },
+  {
+    "name": "Wall_2m",
+    "category": "Environment",
+    "triangles": 396,
+    "mesh_objects": 9,
+    "file": "FBX/Environment/Wall_2m.fbx",
+    "sockets": [],
+    "rig_type": "static_transform",
+    "clips": [],
+    "bones": 0
+  },
+  {
+    "name": "Broken_Wall",
+    "category": "Environment",
+    "triangles": 396,
+    "mesh_objects": 9,
+    "file": "FBX/Environment/Broken_Wall.fbx",
+    "sockets": [],
+    "rig_type": "static_transform",
+    "clips": [],
+    "bones": 0
+  },
+  {
+    "name": "Stone_Arch",
+    "category": "Environment",
+    "triangles": 660,
+    "mesh_objects": 15,
+    "file": "FBX/Environment/Stone_Arch.fbx",
+    "sockets": [],
+    "rig_type": "static_transform",
+    "clips": [],
+    "bones": 0
+  },
+  {
+    "name": "Stone_Pillar",
+    "category": "Environment",
+    "triangles": 308,
+    "mesh_objects": 7,
+    "file": "FBX/Environment/Stone_Pillar.fbx",
+    "sockets": [],
+    "rig_type": "static_transform",
+    "clips": [],
+    "bones": 0
+  },
+  {
+    "name": "Rock_Cluster",
+    "category": "Environment",
+    "triangles": 60,
+    "mesh_objects": 3,
+    "file": "FBX/Environment/Rock_Cluster.fbx",
+    "sockets": [],
+    "rig_type": "static_transform",
+    "clips": [],
+    "bones": 0
+  },
+  {
+    "name": "Boulder",
+    "category": "Environment",
+    "triangles": 40,
+    "mesh_objects": 2,
+    "file": "FBX/Environment/Boulder.fbx",
+    "sockets": [],
+    "rig_type": "static_transform",
+    "clips": [],
+    "bones": 0
+  },
+  {
+    "name": "Desert_Succulent",
+    "category": "Environment",
+    "triangles": 144,
+    "mesh_objects": 12,
+    "file": "FBX/Environment/Desert_Succulent.fbx",
+    "sockets": [],
+    "rig_type": "static_transform",
+    "clips": [],
+    "bones": 0
+  },
+  {
+    "name": "Desert_Cactus",
+    "category": "Environment",
+    "triangles": 160,
+    "mesh_objects": 6,
+    "file": "FBX/Environment/Desert_Cactus.fbx",
+    "sockets": [],
+    "rig_type": "static_transform",
+    "clips": [],
+    "bones": 0
+  },
+  {
+    "name": "Clay_Urn",
+    "category": "Environment",
+    "triangles": 428,
+    "mesh_objects": 4,
+    "file": "FBX/Environment/Clay_Urn.fbx",
+    "sockets": [],
+    "rig_type": "static_transform",
+    "clips": [],
+    "bones": 0
+  },
+  {
+    "name": "Supply_Crate",
+    "category": "Environment",
+    "triangles": 264,
+    "mesh_objects": 6,
+    "file": "FBX/Environment/Supply_Crate.fbx",
+    "sockets": [],
+    "rig_type": "static_transform",
+    "clips": [],
+    "bones": 0
+  },
+  {
+    "name": "Ruined_Floor_Tile",
+    "category": "Environment",
+    "triangles": 440,
+    "mesh_objects": 10,
+    "file": "FBX/Environment/Ruined_Floor_Tile.fbx",
+    "sockets": [],
+    "rig_type": "static_transform",
+    "clips": [],
+    "bones": 0
+  },
+  {
+    "name": "Rubble_Pile",
+    "category": "Environment",
+    "triangles": 160,
+    "mesh_objects": 8,
+    "file": "FBX/Environment/Rubble_Pile.fbx",
+    "sockets": [],
+    "rig_type": "static_transform",
+    "clips": [],
+    "bones": 0
+  }
+]

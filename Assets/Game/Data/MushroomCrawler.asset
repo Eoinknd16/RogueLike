@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 509be07a68e58ae42b5b3fa49aa5df11, type: 3}
+  m_Name: MushroomCrawler
+  m_EditorClassIdentifier: Roguelike.Game::Roguelike.EnemyFamilyConfig
+  displayName: Mushroom Crawler
+  uiColor: {r: 0.75, g: 0.55, b: 0.95, a: 1}
+  radius: 0.6
+  parts:
+  - name: Body
+    shape: 0
+    offset: {x: 0, y: 0.6, z: 0}
+    scale: {x: 1.2, y: 1.2, z: 1.2}
+    color: {r: 0.75, g: 0.55, b: 0.95, a: 1}
+  model:
+    mesh: {fileID: 4300000, guid: fb1df8fe0f46be849838584bdcf47436, type: 2}
+    materials:
+    - {fileID: 2100000, guid: 4a26da7b8b2970a4e808e8e5d153575b, type: 2}
+    - {fileID: 2100000, guid: 2aefd609a3874f24488e022b316aa158, type: 2}
+    - {fileID: 2100000, guid: 3a3d73e82c3b3814f9013259bcb6ef3b, type: 2}
+    - {fileID: 2100000, guid: e81948fcc520c5c4a9d0b6e548cbf086, type: 2}
+    - {fileID: 2100000, guid: 6cbaa1a3a32fa7942a0c85a42abbd6cb, type: 2}
+    - {fileID: 2100000, guid: 3652ad92571774144a9636efa68c12cb, type: 2}
+    - {fileID: 2100000, guid: 61cb418f5952c854d99d0b132dee1a84, type: 2}
+    - {fileID: 2100000, guid: 968f4d7f030298841a3cf47dfe5ab6b9, type: 2}
+    - {fileID: 2100000, guid: eeee13446301b9347b6c2c195ced9ef8, type: 2}
+    - {fileID: 2100000, guid: 730326fc4e490e74fa8d7208adc23ceb, type: 2}
+    - {fileID: 2100000, guid: 622fcad7b900c5843832cfaf637ee343, type: 2}
+    scale: 0.8201149
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+  maxHealth: 25
+  damageTakenMultiplier: 1
+  contactDamage: 6
+  contactCooldown: 0.9
+  movement: 0
+  moveSpeed: 1.6
+  chargeSpeedMultiplier: 1
+  chargeRange: 0
+  hopInterval: 0
+  hopDuration: 0.1
+  hopHeight: 0
+  hopSpeed: 0
+  floatHeight: 0
+  bobHeight: 0
+  bobSpeed: 0
+  explodes: 0
+  fuseRange: 0
+  fuseTime: 0
+  fuseMoveMultiplier: 1
+  explosionRadius: 0
+  explosionPlayerDamage: 0
+  explosionEnemyDamage: 0

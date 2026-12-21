@@ -1,0 +1,76 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 509be07a68e58ae42b5b3fa49aa5df11, type: 3}
+  m_Name: Bomb
+  m_EditorClassIdentifier: 
+  displayName: Bomb
+  uiColor: {r: 1, g: 0.55, b: 0.2, a: 1}
+  radius: 0.5
+  parts:
+  - name: Body
+    shape: 0
+    offset: {x: 0, y: 0.5, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    color: {r: 0.24, g: 0.15, b: 0.2, a: 1}
+  - name: Fuse
+    shape: 3
+    offset: {x: 0, y: 1.08, z: 0}
+    scale: {x: 0.12, y: 0.22, z: 0.12}
+    color: {r: 1, g: 0.6, b: 0.15, a: 1}
+  - name: EyeL
+    shape: 0
+    offset: {x: -0.18, y: 0.6, z: 0.42}
+    scale: {x: 0.16, y: 0.2, z: 0.16}
+    color: {r: 1, g: 0.85, b: 0.2, a: 1}
+  - name: EyeR
+    shape: 0
+    offset: {x: 0.18, y: 0.6, z: 0.42}
+    scale: {x: 0.16, y: 0.2, z: 0.16}
+    color: {r: 1, g: 0.85, b: 0.2, a: 1}
+  model:
+    mesh: {fileID: 4300000, guid: a15a913e0f86bf54ead1b05d196be36a, type: 2}
+    materials:
+    - {fileID: 2100000, guid: c711aa586b06b934a8878e5a4fb52b4d, type: 2}
+    - {fileID: 2100000, guid: b18d7ab422d8a914a862bf28a87dea0f, type: 2}
+    - {fileID: 2100000, guid: 5e69b676bbe1f574badfc0e44c347822, type: 2}
+    - {fileID: 2100000, guid: d604c29aeae1389449919440dedea922, type: 2}
+    - {fileID: 2100000, guid: 679fe5225d8af60419dbebf85ed79f3f, type: 2}
+    - {fileID: 2100000, guid: abd00f2d99c5b5e418fd232791b68d04, type: 2}
+    - {fileID: 2100000, guid: 6eafb9447e0e2fd458096f6ac2e56f86, type: 2}
+    - {fileID: 2100000, guid: b67db7fd8e3338e4bad846a40882de84, type: 2}
+    - {fileID: 2100000, guid: a06bff3f96b8416489db1ae988b0444f, type: 2}
+    - {fileID: 2100000, guid: ada55ea8993944c46aa23a841818d005, type: 2}
+    scale: 0.89078087
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+  maxHealth: 8
+  damageTakenMultiplier: 1
+  contactDamage: 0
+  contactCooldown: 1
+  movement: 0
+  moveSpeed: 3.2
+  chargeSpeedMultiplier: 1
+  chargeRange: 0
+  hopInterval: 0
+  hopDuration: 0.1
+  hopHeight: 0
+  hopSpeed: 0
+  floatHeight: 0
+  bobHeight: 0
+  bobSpeed: 0
+  explodes: 1
+  fuseRange: 3
+  fuseTime: 1
+  fuseMoveMultiplier: 0.5
+  explosionRadius: 3.5
+  explosionPlayerDamage: 20
+  explosionEnemyDamage: 30

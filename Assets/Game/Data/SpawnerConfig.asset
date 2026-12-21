@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 516991cb6f391e347940b4ca111bb750, type: 3}
+  m_Name: SpawnerConfig
+  m_EditorClassIdentifier: 
+  startDelay: 1
+  spawnRateStart: 1.2
+  spawnRateEnd: 7
+  rampSeconds: 300
+  maxAlive: 600
+  spawnDistanceMin: 26
+  spawnDistanceMax: 36
+  outOfViewAttempts: 8
+  entries:
+  - family: {fileID: 11400000, guid: 3691ef4e252046f78bf3abfe9befc632, type: 2}
+    weightStart: 1
+    weightEnd: 1
+  - family: {fileID: 11400000, guid: 7b22e9036df54ac59eef30c44a8f646a, type: 2}
+    weightStart: 0.3
+    weightEnd: 0.8
+  - family: {fileID: 11400000, guid: 3218f2b6f563421c89ec87a90b2e69aa, type: 2}
+    weightStart: 0.2
+    weightEnd: 0.6
+  - family: {fileID: 11400000, guid: 39f60a2f687e4de4ebfa7f45eaa6c3ab, type: 2}
+    weightStart: 0.1
+    weightEnd: 0.5
+  - family: {fileID: 11400000, guid: c1f44e6cb8e33e6488c136cb09102341, type: 2}
+    weightStart: 0.1
+    weightEnd: 0.5
+  - family: {fileID: 11400000, guid: 274fba8355c61044f81e7430e7b75a5e, type: 2}
+    weightStart: 0.1
+    weightEnd: 0.5
+  - family: {fileID: 11400000, guid: 57f7a6d1d0aa21041afe194ec3f57f9e, type: 2}
+    weightStart: 0.1
+    weightEnd: 0.5

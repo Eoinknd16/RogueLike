@@ -1,0 +1,140 @@
+using UnityEngine;
+
+namespace Roguelike
+{
+    /// <summary>
+    /// Entry point for the stage 1 scene. Builds the whole world from GameConfig at runtime,
+    /// and restarts by tearing that world down and rebuilding it, so restarting doesn't
+    /// depend on the scene list in Build Settings.
+    /// </summary>
+    public class Bootstrap : MonoBehaviour
+    {
+        [SerializeField] GameConfig config;
+
+        GameInput input;
+        MaterialFactory materials;
+        Transform world;
+        PlayerHealth playerHealth;
+        PlayerController playerController;
+
+        void Awake()
+        {
+            if (!ConfigIsComplete())
+            {
+                enabled = false;
+                return;
+            }
+
+            input = new GameInput();
+            materials = new MaterialFactory(config.arena.surfaceSmoothness);
+            BuildWorld();
+            SetCursorCaptured(true);
+        }
+
+        bool ConfigIsComplete()
+        {
+            if (config != null && config.player != null && config.camera != null && config.arena != null
+                && config.gun != null && config.horde != null && config.spawner != null
+                && config.families.Count > 0 && !config.families.Contains(null)
+                && config.tongue != null && config.bombSacs != null && config.crabPlates != null) return true;
+            Debug.LogError("Bootstrap needs a GameConfig with every config and at least one enemy family assigned.", this);
+            return false;
+        }
+
+        void BuildWorld()
+        {
+            world = new GameObject("World").transform;
+
+            ArenaBuilder.Build(config.arena, materials, world);
+
+            // Player: a CharacterController with a capsule body and a nose block that shows facing.
+            var pc = config.player;
+            var playerGo = new GameObject("Player");
+            playerGo.transform.SetParent(world, false);
+            var controller = playerGo.AddComponent<CharacterController>();
+            controller.skinWidth = pc.capsuleRadius * 0.1f;
+
+            var bodyModel = pc.model.Spawn(playerGo.transform, "Body Model");
+            Animator bodyAnimator = null;
+            if (bodyModel != null && pc.animatorController != null)
+            {
+                bodyAnimator = bodyModel.GetComponentInChildren<Animator>();
+                if (bodyAnimator == null) bodyAnimator = bodyModel.AddComponent<Animator>();
+                bodyAnimator.runtimeAnimatorController = pc.animatorController;
+                bodyAnimator.applyRootMotion = false;
+                bodyAnimator.enabled = true;
+            }
+            if (bodyModel == null)
+            {
+                var body = materials.Primitive(PrimitiveType.Capsule, pc.color, playerGo.transform, "Body", keepCollider: false).transform;
+                body.localScale = new Vector3(pc.capsuleRadius * 2f, pc.capsuleHeight * 0.5f, pc.capsuleRadius * 2f);
+                body.localPosition = Vector3.up * (pc.capsuleHeight * 0.5f);
+
+                var nose = materials.Primitive(PrimitiveType.Cube, Color.Lerp(pc.color, Color.black, 0.5f), playerGo.transform, "Facing", keepCollider: false).transform;
+                nose.localScale = Vector3.one * (pc.capsuleRadius * 0.6f);
+                nose.localPosition = new Vector3(0f, pc.capsuleHeight * 0.7f, pc.capsuleRadius);
+            }
+
+            playerHealth = playerGo.AddComponent<PlayerHealth>();
+            playerHealth.Init(pc.maxHealth);
+            playerController = playerGo.AddComponent<PlayerController>();
+            playerController.Animator = bodyAnimator;
+            playerHealth.Died += () => playerController.ControlEnabled = false;
+
+            // Camera.
+            var camGo = new GameObject("Main Camera") { tag = "MainCamera" };
+            camGo.transform.SetParent(world, false);
+            var cam = camGo.AddComponent<Camera>();
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.backgroundColor = config.arena.skyColor;
+            camGo.AddComponent<AudioListener>();
+            var follow = camGo.AddComponent<ThirdPersonCamera>();
+
+            playerController.Init(pc, input, follow);
+            follow.Init(config.camera, input, playerGo.transform);
+
+            // The run: enemies, spawner, gun, bullets, eating.
+            var runGo = new GameObject("Run");
+            runGo.transform.SetParent(world, false);
+            var run = runGo.AddComponent<RunController>();
+            run.Init(config, playerController, playerHealth, cam, materials);
+
+            var hud = new GameObject("HUD").AddComponent<Hud>();
+            hud.transform.SetParent(world, false);
+            hud.Init(playerHealth, playerController, run);
+
+            var debug = new GameObject("Debug Overlay").AddComponent<DebugOverlay>();
+            debug.transform.SetParent(world, false);
+            debug.Init(input, run);
+        }
+
+        void Restart()
+        {
+            // Destroy is deferred to end of frame, so detach first to keep this frame's lookups clean.
+            world.gameObject.SetActive(false);
+            Destroy(world.gameObject);
+            BuildWorld();
+        }
+
+        void Update()
+        {
+            if (input.RestartPressed) Restart();
+
+            if (input.ReleaseCursorPressed) SetCursorCaptured(false);
+            else if (input.CaptureCursorPressed && Cursor.lockState != CursorLockMode.Locked) SetCursorCaptured(true);
+        }
+
+        static void SetCursorCaptured(bool captured)
+        {
+            Cursor.lockState = captured ? CursorLockMode.Locked : CursorLockMode.None;
+            Cursor.visible = !captured;
+        }
+
+        void OnDestroy()
+        {
+            input?.Dispose();
+            materials?.Dispose();
+            SetCursorCaptured(false);
+        }
+    }
+}

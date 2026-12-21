@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 509be07a68e58ae42b5b3fa49aa5df11, type: 3}
+  m_Name: Pufferbeast
+  m_EditorClassIdentifier: Roguelike.Game::Roguelike.EnemyFamilyConfig
+  displayName: Pufferbeast
+  uiColor: {r: 1, g: 0.75, b: 0.3, a: 1}
+  radius: 0.6
+  parts:
+  - name: Body
+    shape: 0
+    offset: {x: 0, y: 0.6, z: 0}
+    scale: {x: 1.2, y: 1.2, z: 1.2}
+    color: {r: 1, g: 0.75, b: 0.3, a: 1}
+  model:
+    mesh: {fileID: 4300000, guid: 15ca8e3d300bb984cb42dc6abe659ace, type: 2}
+    materials:
+    - {fileID: 2100000, guid: b7ca6d0871f6016459eec8a93d042ce3, type: 2}
+    - {fileID: 2100000, guid: 5d325f71096f63d4285905d7a2b07e5e, type: 2}
+    - {fileID: 2100000, guid: b8b97cd1ff503144eb69c655fd96e377, type: 2}
+    - {fileID: 2100000, guid: 4b89da8dcd88aac40a67c40c17233285, type: 2}
+    - {fileID: 2100000, guid: 35cfa3ee05e3ff74fbdb8c10a8bb43a3, type: 2}
+    - {fileID: 2100000, guid: 1d1bb80535ffba540a68479bc5f8ecb0, type: 2}
+    - {fileID: 2100000, guid: e55b13acfd1f9d245a6030ad2ca09598, type: 2}
+    - {fileID: 2100000, guid: 4296d30799f9d5d4b8316f5e5cc2189f, type: 2}
+    - {fileID: 2100000, guid: 0fdbb0d014f47d44b87712f63dac3d12, type: 2}
+    - {fileID: 2100000, guid: 51032154c8419c3448d23e6d49244463, type: 2}
+    - {fileID: 2100000, guid: 9355ebb22f7df7d45811f026fe2ab4c6, type: 2}
+    scale: 0.8314651
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+  maxHealth: 20
+  damageTakenMultiplier: 1
+  contactDamage: 8
+  contactCooldown: 0.9
+  movement: 0
+  moveSpeed: 1.8
+  chargeSpeedMultiplier: 1
+  chargeRange: 0
+  hopInterval: 0
+  hopDuration: 0.1
+  hopHeight: 0
+  hopSpeed: 0
+  floatHeight: 0
+  bobHeight: 0
+  bobSpeed: 0
+  explodes: 0
+  fuseRange: 0
+  fuseTime: 0
+  fuseMoveMultiplier: 1
+  explosionRadius: 0
+  explosionPlayerDamage: 0
+  explosionEnemyDamage: 0

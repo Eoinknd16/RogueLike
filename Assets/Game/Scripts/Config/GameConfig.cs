@@ -1,0 +1,35 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Roguelike
+{
+    /// <summary>Top-level config. The Bootstrap reads everything through this asset.</summary>
+    [CreateAssetMenu(menuName = "Roguelike/Game Config", fileName = "GameConfig")]
+    public class GameConfig : ScriptableObject
+    {
+        public PlayerConfig player;
+        public CameraConfig camera;
+        public ArenaConfig arena;
+        public GunConfig gun;
+        public HordeConfig horde;
+        public SpawnerConfig spawner;
+        [Tooltip("Optional. Leave empty for no sparks, shake, flashes or kicks.")]
+        public FeelConfig feel;
+        [Tooltip("Every enemy family in the game. Order sets the HUD order.")]
+        public List<EnemyFamilyConfig> families = new();
+
+        [Header("Mutations")]
+        public TongueMutationConfig tongue;
+        public BombSacsMutationConfig bombSacs;
+        public CrabPlatesMutationConfig crabPlates;
+        public TongueBombComboConfig tongueBombCombo;
+        [Tooltip("Optional. Leave empty to play without it.")]
+        public PufferSpikesMutationConfig pufferSpikes;
+        [Tooltip("Optional. Leave empty to play without it.")]
+        public ShockTentacleMutationConfig shockTentacle;
+        [Tooltip("Optional. Leave empty to play without it.")]
+        public SporeCapMutationConfig sporeCap;
+        [Tooltip("Optional. Leave empty to play without it.")]
+        public VenomSacsMutationConfig venomSacs;
+    }
+}

@@ -1,0 +1,75 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 509be07a68e58ae42b5b3fa49aa5df11, type: 3}
+  m_Name: Frog
+  m_EditorClassIdentifier: 
+  displayName: Frog
+  uiColor: {r: 0.45, g: 0.85, b: 0.3, a: 1}
+  radius: 0.55
+  parts:
+  - name: Body
+    shape: 0
+    offset: {x: 0, y: 0.45, z: 0}
+    scale: {x: 1.1, y: 0.8, z: 1.2}
+    color: {r: 0.45, g: 0.74, b: 0.27, a: 1}
+  - name: Belly
+    shape: 0
+    offset: {x: 0, y: 0.38, z: 0.14}
+    scale: {x: 0.85, y: 0.55, z: 0.95}
+    color: {r: 0.88, g: 0.86, b: 0.55, a: 1}
+  - name: EyeL
+    shape: 0
+    offset: {x: -0.25, y: 0.82, z: 0.3}
+    scale: {x: 0.26, y: 0.26, z: 0.26}
+    color: {r: 1, g: 0.85, b: 0.2, a: 1}
+  - name: EyeR
+    shape: 0
+    offset: {x: 0.25, y: 0.82, z: 0.3}
+    scale: {x: 0.26, y: 0.26, z: 0.26}
+    color: {r: 1, g: 0.85, b: 0.2, a: 1}
+  model:
+    mesh: {fileID: 4300000, guid: 2d2cb266f68939e4eaf2eaca987f7579, type: 2}
+    materials:
+    - {fileID: 2100000, guid: d7a3141b197391b41b88acc1e04e9846, type: 2}
+    - {fileID: 2100000, guid: 3a07845bf2e898040980eb16e14e79d6, type: 2}
+    - {fileID: 2100000, guid: 412fe30823fe5b8418b3d6f658e16376, type: 2}
+    - {fileID: 2100000, guid: c9c3ef535e33f924394e666f3ca92643, type: 2}
+    - {fileID: 2100000, guid: 06708c56f598377438f62ed9779d3b0c, type: 2}
+    - {fileID: 2100000, guid: aaaa458912c4ef84ba8b86ba683c8d0b, type: 2}
+    - {fileID: 2100000, guid: ab410a55d51afdd478fb66c9eab6ab32, type: 2}
+    - {fileID: 2100000, guid: 6784e6c835fb32a448e4b95c654c8aa2, type: 2}
+    - {fileID: 2100000, guid: 97f18fe2931d4a44da8727605acb24e3, type: 2}
+    scale: 0.6244288
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+  maxHealth: 12
+  damageTakenMultiplier: 1
+  contactDamage: 6
+  contactCooldown: 0.8
+  movement: 1
+  moveSpeed: 0
+  chargeSpeedMultiplier: 1
+  chargeRange: 0
+  hopInterval: 0.9
+  hopDuration: 0.45
+  hopHeight: 1
+  hopSpeed: 7
+  floatHeight: 0
+  bobHeight: 0
+  bobSpeed: 0
+  explodes: 0
+  fuseRange: 0
+  fuseTime: 0
+  fuseMoveMultiplier: 1
+  explosionRadius: 0
+  explosionPlayerDamage: 0
+  explosionEnemyDamage: 0

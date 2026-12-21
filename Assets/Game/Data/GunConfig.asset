@@ -1,0 +1,78 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3ab366a7941c3134bb3242e43ba1bb86, type: 3}
+  m_Name: GunConfig
+  m_EditorClassIdentifier: 
+  range: 18
+  fireInterval: 0.3
+  bulletSpeed: 40
+  bulletDamage: 6
+  bulletRadius: 0.15
+  bulletLifetime: 1
+  bulletCapacity: 512
+  bulletColor: {r: 1, g: 0.75, b: 0.25, a: 1}
+  holdOffset: {x: 0.45, y: 1.05, z: 0.25}
+  aimTurnSpeed: 900
+  parts:
+  - name: Barrel
+    shape: 3
+    offset: {x: 0, y: 0, z: 0.1}
+    scale: {x: 0.28, y: 0.28, z: 0.85}
+    color: {r: 0.45, g: 0.28, b: 0.18, a: 1}
+  - name: Mouth
+    shape: 3
+    offset: {x: 0, y: 0, z: 0.55}
+    scale: {x: 0.34, y: 0.34, z: 0.1}
+    color: {r: 0.3, g: 0.18, b: 0.12, a: 1}
+  - name: AmmoWindow
+    shape: 3
+    offset: {x: 0.145, y: 0, z: 0.05}
+    scale: {x: 0.02, y: 0.14, z: 0.45}
+    color: {r: 1, g: 0.6, b: 0.15, a: 1}
+  - name: Eye
+    shape: 0
+    offset: {x: 0, y: 0.2, z: 0.3}
+    scale: {x: 0.16, y: 0.16, z: 0.16}
+    color: {r: 1, g: 0.85, b: 0.2, a: 1}
+  - name: Grip
+    shape: 3
+    offset: {x: 0, y: -0.2, z: -0.1}
+    scale: {x: 0.12, y: 0.25, z: 0.14}
+    color: {r: 0.8, g: 0.7, b: 0.5, a: 1}
+  model:
+    prefab: {fileID: 919132149155446097, guid: e35df18d3fdfb814f9e5ad70ac0e2880, type: 3}
+    scale: 0.45
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  sockets:
+  - name: Muzzle
+    localPosition: {x: 0, y: 0, z: 0.62}
+  - name: Top
+    localPosition: {x: 0, y: 0.2, z: 0.05}
+  - name: Underside
+    localPosition: {x: 0, y: -0.18, z: 0.2}
+  - name: Stock
+    localPosition: {x: 0, y: 0, z: -0.35}
+  - name: Left
+    localPosition: {x: -0.17, y: 0, z: 0.1}
+  - name: Right
+    localPosition: {x: 0.17, y: 0, z: 0.1}
+  muzzleSocket: Muzzle
+  idleClip: {fileID: -3100369314251171874, guid: e35df18d3fdfb814f9e5ad70ac0e2880, type: 3}
+  tongueBone: Tongue
+  tongueThickness: 2.5
+  jawUpperBone: JawUpper
+  jawLowerBone: JawLower
+  jawOpenDegrees: 25
+  jawOpenSpeed: 10
+  growthPerLevel: 0.12

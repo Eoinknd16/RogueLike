@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ae1a3ac9ebd6415f8e59c456e38f0c28, type: 3}
+  m_Name: Tongue
+  m_EditorClassIdentifier: 
+  displayName: Tongue
+  family: {fileID: 11400000, guid: 3691ef4e252046f78bf3abfe9befc632, type: 2}
+  thresholds: 0f0000002d00000064000000i
+  parts:
+  - level: 1
+    lastLevel: 0
+    bodyModule: Jaw_Mesh
+    socket: Muzzle
+    part:
+      name: UpperTeeth
+      shape: 3
+      offset: {x: 0, y: 0.13, z: 0.02}
+      scale: {x: 0.36, y: 0.07, z: 0.14}
+      color: {r: 0.95, g: 0.9, b: 0.75, a: 1}
+    model:
+      prefab: {fileID: 0}
+      scale: 0
+      offset: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: 0, z: 0}
+      mirror: 0
+  - level: 1
+    lastLevel: 0
+    bodyModule: Tongue_Mesh
+    socket: Muzzle
+    part:
+      name: LowerTeeth
+      shape: 3
+      offset: {x: 0, y: -0.13, z: 0.02}
+      scale: {x: 0.36, y: 0.07, z: 0.14}
+      color: {r: 0.95, g: 0.9, b: 0.75, a: 1}
+    model:
+      prefab: {fileID: 0}
+      scale: 0
+      offset: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: 0, z: 0}
+      mirror: 0
+  cooldown:
+  - 3
+  - 2
+  - 1.2
+  range:
+  - 10
+  - 12
+  - 14
+  lashSpeed: 45
+  pullSpeed: 30
+  eatDistance: 0.6
+  tongueWidth: 0.16
+  tongueColor: {r: 1, g: 0.45, b: 0.6, a: 1}

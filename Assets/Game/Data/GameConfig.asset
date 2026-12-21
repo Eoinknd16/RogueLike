@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e1bc375d3664caba636a836f836975d, type: 3}
+  m_Name: GameConfig
+  m_EditorClassIdentifier: 
+  player: {fileID: 11400000, guid: 59136db7923b4a1ba398697ac66f2d24, type: 2}
+  camera: {fileID: 11400000, guid: 8c0feae57c924a77a7b2607f95392798, type: 2}
+  arena: {fileID: 11400000, guid: 2e94832584aa4a95be17f94927b43ac7, type: 2}
+  gun: {fileID: 11400000, guid: 131b384cb7424845b0dfe45dc50a776a, type: 2}
+  horde: {fileID: 11400000, guid: d44f8d4542344c9882193f424cf19129, type: 2}
+  spawner: {fileID: 11400000, guid: 5e8f023f8a84498184589cbc3a9f0990, type: 2}
+  feel: {fileID: 11400000, guid: 45ea700edb44d5749b20f74667318d17, type: 2}
+  families:
+  - {fileID: 11400000, guid: 3691ef4e252046f78bf3abfe9befc632, type: 2}
+  - {fileID: 11400000, guid: 7b22e9036df54ac59eef30c44a8f646a, type: 2}
+  - {fileID: 11400000, guid: 3218f2b6f563421c89ec87a90b2e69aa, type: 2}
+  - {fileID: 11400000, guid: 39f60a2f687e4de4ebfa7f45eaa6c3ab, type: 2}
+  - {fileID: 11400000, guid: c1f44e6cb8e33e6488c136cb09102341, type: 2}
+  - {fileID: 11400000, guid: 274fba8355c61044f81e7430e7b75a5e, type: 2}
+  - {fileID: 11400000, guid: 57f7a6d1d0aa21041afe194ec3f57f9e, type: 2}
+  tongue: {fileID: 11400000, guid: bd4a7e97de294a5fa38a0e91e2e98671, type: 2}
+  bombSacs: {fileID: 11400000, guid: 5ad63035790745c1a0ea35d4c337eafd, type: 2}
+  crabPlates: {fileID: 11400000, guid: 18261c575bf344ef8bdf60562a018431, type: 2}
+  tongueBombCombo: {fileID: 11400000, guid: d42b86147f324efbb369addf2e60b41f, type: 2}
+  pufferSpikes: {fileID: 11400000, guid: 59b74f98c4030d041ac6c083fb0df997, type: 2}
+  shockTentacle: {fileID: 11400000, guid: 2e5ad64474a54e04abc0c9f246daa9fb, type: 2}
+  sporeCap: {fileID: 11400000, guid: 2be50f34be69b794b822321229857a27, type: 2}
+  venomSacs: {fileID: 11400000, guid: 7727afde3df61e54cb06dbfdba8267d5, type: 2}

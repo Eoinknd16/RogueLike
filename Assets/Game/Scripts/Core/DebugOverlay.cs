@@ -1,0 +1,103 @@
+using UnityEngine;
+
+namespace Roguelike
+{
+    /// <summary>
+    /// F1 debug overlay: FPS, enemy count, eaten counts, mutation levels.
+    /// The debug keys work whether or not the overlay is showing.
+    /// </summary>
+    public class DebugOverlay : MonoBehaviour
+    {
+        const float ReferenceHeight = 1080f;
+        const float PanelWidth = 430f;
+        // Debug-only burst size from the stage 1 spec.
+        const int BurstSize = 100;
+
+        GameInput input;
+        RunController run;
+        GUIStyle label;
+        bool visible;
+        float smoothedDelta;
+
+        public void Init(GameInput gameInput, RunController runController)
+        {
+            input = gameInput;
+            run = runController;
+        }
+
+        void Update()
+        {
+            if (run == null) return;
+            smoothedDelta = Mathf.Lerp(smoothedDelta <= 0f ? Time.unscaledDeltaTime : smoothedDelta, Time.unscaledDeltaTime, 0.05f);
+
+            if (input.DebugTogglePressed) visible = !visible;
+            if (input.DebugSpawnPressed) run.SpawnBurst(BurstSize);
+            if (input.DebugTonguePressed) GrantLevel(run.Config.tongue);
+            if (input.DebugBombSacsPressed) GrantLevel(run.Config.bombSacs);
+            if (input.DebugCrabPlatesPressed) GrantLevel(run.Config.crabPlates);
+            if (input.DebugInvinciblePressed) run.PlayerHealth.Invincible = !run.PlayerHealth.Invincible;
+            if (input.DebugPufferPressed) GrantLevel(run.Config.pufferSpikes);
+            if (input.DebugShockPressed) GrantLevel(run.Config.shockTentacle);
+            if (input.DebugSporesPressed) GrantLevel(run.Config.sporeCap);
+            if (input.DebugVenomPressed) GrantLevel(run.Config.venomSacs);
+        }
+
+        void GrantLevel(MutationConfig mutation)
+        {
+            if (mutation == null) return;
+            int m = run.Mutations.IndexOf(mutation);
+            if (m < 0) return;
+            int next = run.Mutations.Level(m) + 1;
+            // Past max level, wrap back to 0 so every level can be tested.
+            run.Mutations.SetLevel(m, next > mutation.MaxLevel ? 0 : next);
+        }
+
+        void OnGUI()
+        {
+            if (!visible || run == null) return;
+            label ??= new GUIStyle(GUI.skin.label) { fontSize = 20, richText = true };
+
+            float s = Screen.height / ReferenceHeight;
+            GUI.matrix = Matrix4x4.Scale(new Vector3(s, s, 1f));
+            float x = Screen.width / s - PanelWidth - 20f;
+            float y = 20f;
+
+            int lines = 13 + run.Eating.FamilyCount + run.Mutations.Count + (run.TongueBombComboActive ? 1 : 0);
+            GUI.Box(new Rect(x - 10, 10, PanelWidth + 20, lines * 26 + 40), GUIContent.none);
+
+            float fps = smoothedDelta > 0f ? 1f / smoothedDelta : 0f;
+            Line($"<b>DEBUG</b>  (F1 to hide)");
+            Line($"FPS {fps:0}   ({smoothedDelta * 1000f:0.0} ms)");
+            Line($"Enemies {run.Horde.Count} / {run.Horde.Capacity}");
+            Line($"Bullets {run.Bullets.Count}   Spawn ramp {run.Spawner.Ramp * 100f:0}%");
+            Line($"Invincible {(run.PlayerHealth.Invincible ? "ON" : "off")}");
+
+            y += 8;
+            Line("<b>Eaten</b>");
+            for (int f = 0; f < run.Eating.FamilyCount; f++)
+                Line($"  {run.Config.families[f].displayName}: {run.Eating.Count(f)}");
+
+            y += 8;
+            Line("<b>Mutations</b>");
+            for (int m = 0; m < run.Mutations.Count; m++)
+            {
+                var c = run.Mutations.Config(m);
+                Line($"  {c.displayName}: Lv {run.Mutations.Level(m)} / {c.MaxLevel}");
+            }
+            if (run.TongueBombComboActive) Line($"  Combo: {run.Config.tongueBombCombo.displayName}");
+
+            y += 8;
+            Line("<b>Keys</b>");
+            Line($"  F2 spawn {BurstSize}   F6 invincible");
+            Line("  F3 tongue   F4 bomb sacs   F5 crab plates");
+            Line("  F7 puffer   F8 shock   F9 spores   F10 venom");
+
+            void Line(string text)
+            {
+                GUI.Label(new Rect(x, y, PanelWidth, 28), text, label);
+                y += 26;
+            }
+        }
+    }
+}
+

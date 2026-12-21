@@ -1,0 +1,35 @@
+using System;
+using UnityEngine;
+
+namespace Roguelike
+{
+    public class PlayerHealth : MonoBehaviour
+    {
+        public float Max { get; private set; }
+        public float Current { get; private set; }
+        public bool IsDead => Current <= 0f;
+        /// <summary>Debug toggle. Blocks all damage.</summary>
+        public bool Invincible { get; set; }
+        /// <summary>Multiplier on incoming damage. Crab plates lower it.</summary>
+        public float DamageMultiplier { get; set; } = 1f;
+
+        /// <summary>Damage actually taken, after multipliers.</summary>
+        public event Action<float> Damaged;
+        public event Action Died;
+
+        public void Init(float maxHealth)
+        {
+            Max = maxHealth;
+            Current = maxHealth;
+        }
+
+        public void TakeDamage(float amount)
+        {
+            if (IsDead || Invincible || amount <= 0f) return;
+            float taken = Mathf.Min(Current, amount * DamageMultiplier);
+            Current -= taken;
+            Damaged?.Invoke(taken);
+            if (IsDead) Died?.Invoke();
+        }
+    }
+}

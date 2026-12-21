@@ -1,0 +1,47 @@
+using UnityEngine;
+
+namespace Roguelike
+{
+    /// <summary>Settings shared by every enemy: capacity, spacing and hit feedback.</summary>
+    [CreateAssetMenu(menuName = "Roguelike/Horde Config", fileName = "HordeConfig")]
+    public class HordeConfig : ScriptableObject
+    {
+        [Tooltip("Maximum enemies alive at once. Slots are preallocated.")]
+        [Min(1)] public int capacity;
+        [Tooltip("Seed for spawn positions and hop timing, so runs can be replayed.")]
+        public int randomSeed;
+
+        [Header("Spacing")]
+        [Tooltip("Enemies try to keep (radius A + radius B) x this apart.")]
+        [Min(0)] public float separationSpacing;
+        [Tooltip("How hard enemies push apart, m/s at full overlap.")]
+        [Min(0)] public float separationStrength;
+        [Tooltip("Spatial grid cell size, metres. Keep it at least twice the largest enemy radius.")]
+        [Min(0.1f)] public float gridCellSize;
+
+        [Header("Contact")]
+        [Tooltip("Extra reach beyond touching for contact damage, metres.")]
+        [Min(0)] public float contactReach;
+
+        [Header("Feedback")]
+        [Min(0)] public float hitFlashDuration;
+        [Tooltip("Extra scale at the moment of a hit.")]
+        [Min(0)] public float hitFlashScale;
+        [Tooltip("Vertical stretch at the top of a hop.")]
+        [Min(0)] public float hopStretch;
+        [Tooltip("Random spread on hop rest time, as a fraction of hopInterval.")]
+        [Range(0, 1)] public float hopIntervalJitter;
+        [Min(0)] public float fusePulseScale;
+        [Tooltip("Fuse pulses per second.")]
+        [Min(0)] public float fusePulseSpeed;
+
+        [Header("Effects")]
+        [Tooltip("Death pop size as a multiple of the enemy's radius.")]
+        [Min(0)] public float deathPopScale;
+        [Min(0.01f)] public float deathPopDuration;
+        public Color explosionColor;
+        [Min(0.01f)] public float explosionFxDuration;
+        [Tooltip("Opacity of effect spheres (explosions, death pops, claw snaps). 1 = solid.")]
+        [Range(0.05f, 1f)] public float effectOpacity = 0.35f;
+    }
+}

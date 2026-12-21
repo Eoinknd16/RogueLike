@@ -1,0 +1,59 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 509be07a68e58ae42b5b3fa49aa5df11, type: 3}
+  m_Name: ShockJellyfish
+  m_EditorClassIdentifier: Roguelike.Game::Roguelike.EnemyFamilyConfig
+  displayName: Shock Jellyfish
+  uiColor: {r: 0.4, g: 0.9, b: 1, a: 1}
+  radius: 0.5
+  parts:
+  - name: Body
+    shape: 0
+    offset: {x: 0, y: 0.5, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    color: {r: 0.4, g: 0.9, b: 1, a: 1}
+  model:
+    mesh: {fileID: 4300000, guid: 70d7b98c4a650bd41b028af0abd1a620, type: 2}
+    materials:
+    - {fileID: 2100000, guid: 4dbab15d74d0cb34884e7f65c93f4d21, type: 2}
+    - {fileID: 2100000, guid: d38f602c88026834d81010b42fa5508c, type: 2}
+    - {fileID: 2100000, guid: 9b57b3746106766479a4c0c8bdd3e5f8, type: 2}
+    - {fileID: 2100000, guid: 9f08155617514714ab12ee32223f7908, type: 2}
+    - {fileID: 2100000, guid: 0e23ddb918ca2b04b88019a8ae4a511b, type: 2}
+    - {fileID: 2100000, guid: 777352c0a3929504fa60c38b41ff2605, type: 2}
+    - {fileID: 2100000, guid: 978f67917e710334b8050c5dca745134, type: 2}
+    - {fileID: 2100000, guid: e0600915b22fa5642ba88b87bb7f79dc, type: 2}
+    scale: 0.7451983
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+  maxHealth: 10
+  damageTakenMultiplier: 1
+  contactDamage: 7
+  contactCooldown: 0.9
+  movement: 2
+  moveSpeed: 2.6
+  chargeSpeedMultiplier: 1
+  chargeRange: 0
+  hopInterval: 0
+  hopDuration: 0.1
+  hopHeight: 0
+  hopSpeed: 0
+  floatHeight: 0.6
+  bobHeight: 0.25
+  bobSpeed: 0.6
+  explodes: 0
+  fuseRange: 0
+  fuseTime: 0
+  fuseMoveMultiplier: 1
+  explosionRadius: 0
+  explosionPlayerDamage: 0
+  explosionEnemyDamage: 0

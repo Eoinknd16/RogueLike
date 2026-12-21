@@ -1,0 +1,172 @@
+# Handoff: 3D action roguelike (working title "Roguelike")
+
+This is the full plan agreed in planning so far. Read it before writing any code. The concept art is in `docs/concept/`. Open the images; they are the art target.
+
+## 1. Project facts
+
+- Solo project by Eoin. Target: a paid Steam game, around $10.
+- Engine: **Unity 6 LTS**, **Universal Render Pipeline (URP)**, Windows first. Linux and Steam Deck later.
+- Project root: `E:\Unity\FPS\RogueLike`. (Originally planned as `E:\Unity\Roguelike`; that folder only holds the first copy of these docs.)
+- Test PCs:
+  - Main: RTX 4070 + Ryzen 9800X3D (development).
+  - Second: GTX 1080 + i5 8600K. **This is the minimum-spec target.** The game must hold 60fps here.
+- Unity's AI package is installed in the project. Leave its files alone and don't write into folders it uses.
+- Genre reference: Megabonk, a 3D Vampire Survivors-like made solo in Unity. Weapons fire automatically, the player moves, a run lasts 15-20 minutes, and you level up into absurd power.
+
+## 2. The core idea: the gun eats
+
+This is the hook. Every system serves it.
+
+**During a run**
+- The player's gun is a living creature. Kills feed it.
+- Each enemy type belongs to a **family**. The gun keeps a separate "eaten" count per family.
+- Reaching a family's threshold grows that family's **mutation** on the gun (a new visible part plus a behaviour).
+- Mutations combine. Example: frog tongue + bomb sacs = the tongue yanks an enemy in and it detonates.
+- So the player builds by choosing **who to hunt**, not only by picking from menus. The test of success: players chase specific enemies across the map without being told to.
+- The gun visibly grows over the run (see `gun-growth-stages.png`). By minute 15 it should be huge and ridiculous.
+
+**Between runs: the dead gun**
+- When the player dies, the gun survives, takes over the body, and is saved as a boss with the player's exact mutations.
+- It appears in a later run. Beating it lets the player rip off one of its parts to start the next run with.
+- Stronger build = nastier boss = better prize. A loss still gives a reason to play again.
+- The boss copies the gun's **behaviour**, not its raw numbers. Its health and damage are capped and scaled so a broken build can't make an unbeatable boss.
+- Later idea (not now): friends' dead guns invading your runs via a small shared save file. No live multiplayer.
+
+## 3. Content cap and scope guard
+
+The design must not sprawl. Rules:
+- **8 enemy families maximum, one mutation each.**
+- About **12 hand-made special combos**. Everything else comes from effects stacking naturally.
+- **Single-player is the main mode.** Eoin decided on 2026-12-21 that co-op will exist in other, secondary modes. Co-op is not part of stages 1-3; its details are parked in `docs/V2_IDEAS.md`. Don't build anything that only matters for co-op until Eoin says so.
+- Any new idea that isn't on this page goes in `docs/V2_IDEAS.md`, not into the game. Ask Eoin before changing anything in this section.
+- **All tunable numbers live in data** (ScriptableObjects or JSON), never hard-coded. Balancing must never require editing code.
+
+## 4. What the concept art establishes
+
+| File | What it shows |
+|---|---|
+| `horde-key-art.png` | Main gameplay target: third-person camera behind and above the hero, hundreds of enemies, desert ruins at golden hour. The three confirmed horde enemies: **green frogs, walking bombs with lit fuses, purple-shelled crabs**. |
+| `gun-growth-stages.png` | The gun's growth from small plain gun to giant creature: tongue, then orange glowing sacs, then crab armour and claws. |
+| `gun-family-sheet.png` | 8 gun variants, which suggest the 8 families: frog/tongue, crab, bone scope, pufferfish, insect wings, octopus tentacles, mushroom spores, many-mouthed gatling. |
+| `character-lineup.png` | 6 playable characters, each holding a starter gun from one family: scavenger (frog), mechanic (crab), scope/bone, heavy (pufferfish), insect hood, medic (octopus). |
+| `dead-gun-boss.png` | The dead-gun boss: the giant gun walking on crab legs with the old hero dangling from it, facing a new hero. |
+
+Visual rules taken from the art:
+- **Shared gun body:** rusty riveted brown barrel, glowing ammo window, wrapped grip. Every mutation is a separate part that **snaps onto set attachment points** on this body. Build the gun as a base plus sockets from day one.
+- **Yellow slit eyes** on guns and creatures are the signature detail.
+- Palette: warm sand-orange ground, purple-pink sky, teal agave plants, rust-brown metal, glowing orange ammo.
+- Chunky stylised low-poly shapes, but with soft painted gradients, bevelled edges and surface wear. Needs a custom toon-style URP shader with soft shading and rim light, not flat unlit colour.
+- Capes and scarves need a few extra bones with simple wobble physics so the characters don't look stiff.
+
+**Not settled yet:** the bomb enemy is confirmed in the horde art but isn't obviously one of the 8 gun-sheet families, and the exact mutation for each family isn't designed beyond frog, bomb and crab. Don't invent the other five; ask Eoin.
+
+*Update 2026-12-21:* Eoin approved four more families, using Living Arsenal models. That makes 7 of the 8 allowed:
+| Family | Mutation | What the mutation does |
+|---|---|---|
+| Pufferbeast | Puffer Spikes | Bullet hits burst into a ring of spines |
+| Shock Jellyfish | Shock Tentacle | Lightning hits an enemy, then chains between nearby enemies |
+| Mushroom Crawler | Spore Cap | Drops damaging spore clouds behind the player |
+| Acid Beetle | Venom Sacs | Bullet hits poison enemies over time |
+
+He also asked for game feel work: hit sparks, death bursts, screen shake and a hurt flash. Stage 1 playtesting waits until he has time.
+
+*Built 2026-12-21:* all four are in the game with their mutations. They are optional fields in GameConfig, and their debug keys are F7 to F10. The spawner phases them in over the run. Jellyfish use a new **Float** movement type (hover plus bob), and beetles **charge** when close (`chargeRange`, `chargeSpeedMultiplier` on the family). Spines are "secondary" bullets, so they never make more spines or bomb blasts. Poison and spore damage don't flash the enemy. Game feel is built too, with every number in `FeelConfig`: hit sparks, death shards, screen shake (on hurt and explosions), hurt flash, dash FOV kick and a gun "gulp" when it eats. Damage numbers were left out as likely noise.
+
+*Living Arsenal v0.4 (2026-12-21):* this master pack replaces v0.1. Its FBX files overwrote v0.1 in `Assets/Game/Art/LivingArsenal/`, keeping the .meta files so references held. Living_Gun_Stage3/4/5 are new in `Weapons/`. The Blender files, references, Stage 5 module FBX files and manifest are in `ArtSource/LivingArsenal_v0.4/`. All six regular enemies were rebaked from v0.4 at their old on-screen sizes. The crab, gun and player stay on the Flagship v0.2 models: side by side, Flagship was as good or better, and its gun is already rigged for the tongue. Gun module lookup now ignores Blender ".005"-style suffixes, so the v0.4 stage guns can be dropped in later.
+
+## 5. Build order
+
+| Stage | What gets built | Move on when |
+|---|---|---|
+| **1. Toy** | Plain shapes only. Movement, auto-fire, 3 enemy families, eating and 3 mutations, flat arena. | Moving and eating is fun with no menus or upgrades. |
+| **2. Horde test** | Performance work. | 500+ enemies hold 60fps on the GTX 1080 PC. |
+| **3. One full run** | About 10 weapons/mutations, 20 items, 5 enemy families, 1 boss, balance bot. | Friends ask for another go. |
+| **4. Steam page and demo** | Real art for the first map, trailer, store page, demo. | Strangers finish runs. |
+| **5. Content** | 3 maps, 6 characters, achievements, cloud saves, Steam Deck. | The content list is done. Nothing gets added. |
+
+**Steam timing:** aim for **Steam Next Fest, October 2027** (a game can only enter Next Fest once). The February 2027 edition is cancelled. The June 2027 registration deadline is 25 April, which is too tight. The store page goes up during stage 4 so wishlists build for months.
+
+## 6. Stage 1 spec (start here)
+
+Use primitives (capsules, cubes, spheres) with flat colours. **No art assets.**
+
+*Update 2026-12-21:* Eoin is making models in Blender now and wants them in the game early. Every visual has an optional model slot; when the slot is empty, the primitives are used:
+- **Enemies** (`EnemyFamilyConfig > Model`): drawn GPU-instanced. Right-click the FBX and pick **Roguelike > Bake Model For Instancing**, then assign the `_Baked` mesh and its materials.
+- **Player, gun body, mutation parts** (`Model` on PlayerConfig, GunConfig and each mutation part): drag the FBX in directly. In the gun model, empties named `Socket_<name>` move the matching socket.
+- Source `.blend` files go in `ArtSource/`, outside `Assets/`.
+- **Living Arsenal pack v0.1** (Eoin's, 2026-12-21): FBX in `Assets/Game/Art/LivingArsenal/`, Blender files, previews, scripts and its README in `ArtSource/LivingArsenal/`. Import rules are in `Assets/Game/Editor/LivingArsenalImport.cs` (Generic rigs, Idle and Move loop). In use: Frog_Enemy, Walking_Bomb, Armoured_Crab, Scavenger (player, with `Assets/Game/Art/Characters/Player.controller`), Starter_Gun, and the Tongue, Bomb Sacs, Carapace and Crab Claw mutations. Gun sockets are named to match the pack: Muzzle, Top, Left, Right, Stock, plus Underside from data.
+- **Flagship upgrade v0.2** (2026-12-21): FBX in `Assets/Game/Art/LivingArsenal/Flagship/`, everything else in `ArtSource/Flagship/`. In use: Scavenger_Refined (player), Armoured_Crab_Refined (crab, 4,808 tris, over the horde budget; needs an LOD before stage 2), and Living_Gun_Refined. The Living Gun's base is Chassis + Eye. Mutations switch its other modules on through **Body Module** on each mutation part: Tongue → Jaw_Mesh + Tongue_Mesh, Bomb Sacs → BombSacs_Mesh, Crab Plates → Shell_Mesh (level 1), Claws_Mesh (level 2). The gun's `Socket_Grip` is lined up with the hold offset automatically.
+- **Gun rig** (GunConfig > Rig): the gun plays its Idle clip. While the tongue is out, the jaw bones swing open and the Tongue bone is aimed and stretched to the tongue tip in code, so it reaches any distance; the pack's fixed-length Attack clip isn't used. The tongue shoots out at `lashSpeed` (Tongue data) before it grabs.
+- **Performance:** Eoin decided on 2026-12-21 not to hold back on detail for low-spec machines for now. A performance pass with lower-quality versions comes later, if any machine struggles.
+
+**Player**
+- Third-person character with the camera behind and above, matching the angle in `horde-key-art.png`.
+- Move, dash with a cooldown, and jump.
+- New Input System. **Keyboard/mouse and gamepad both work from the start.**
+- Health, death, and a restart key.
+
+**Gun**
+- Fires automatically at the nearest enemy in range. The player never aims the base gun.
+- Built as a **base body with named attachment sockets**. Mutations attach a visible primitive part to a socket.
+- The gun scales up slightly with each mutation, so growth is visible.
+
+**Enemies (3 families)**
+- **Frog** (green): hops toward the player.
+- **Bomb** (dark round body, lit fuse): walks to the player and explodes near them.
+- **Crab** (purple/red): slower, tougher, armoured.
+- A spawner that ramps up over time and spawns around the player, out of view.
+- Use object pooling from the start. No Rigidbody per enemy. Simple steering with separation so enemies don't stack into one blob.
+
+**Eating and mutations**
+- Each kill adds to that family's eaten count. Show counts on screen.
+- Thresholds unlock the mutation, with further thresholds giving levels 2 and 3. Values live in data.
+- **Tongue** (frog): every few seconds, lashes out, yanks an enemy to the gun and eats it instantly.
+- **Bomb sacs** (bomb): bullets explode in a small area.
+- **Crab plates** (crab): damage reduction, plus claws that hit enemies that touch the player.
+- One combo to prove combos work: **tongue + bomb sacs** = yanked enemies detonate at the gun's mouth, damaging everything nearby.
+
+**Debug overlay** (toggle with F1)
+- FPS, active enemy count, eaten counts per family, active mutations.
+- Keys to spawn 100 enemies, grant each mutation, and toggle invincibility.
+
+**Out of scope for stage 1:** level-up card menus, items, meta progression, the dead-gun boss, art, audio, menus, saves and Steam.
+
+**Done when** Eoin can play a 5-minute session, the gun visibly changes, and he finds himself chasing a specific enemy type to unlock a mutation.
+
+## 7. Technical direction
+
+- Keep the gameplay simulation (spawning, movement, damage, eating, mutation logic) separate from rendering and MonoBehaviours where reasonable. The **balance bot** in stage 3 needs to run hundreds of runs headless and fast through Unity's batch mode, and flag items or mutations that are broken or useless.
+- Plan for horde scale: pooled enemies, a spatial hash or grid for neighbour and target queries, and no per-enemy physics. Jobs/Burst and GPU instancing are expected in stage 2, so don't design anything that blocks them.
+- Horde enemies won't use skinned skeletons. They animate with shader or transform wobble, hops and squash and stretch.
+- Folder layout: `Assets/Game/Scripts`, `Assets/Game/Data`, `Assets/Game/Prefabs`, `Assets/Game/Scenes`, `Assets/Game/Editor`.
+- Add Unity Test Framework edit-mode tests for the eating, threshold and combo logic.
+- **Unity's batch mode can't open the project while the editor has it open.** Ask Eoin to close the editor before running command-line builds or tests, or work file-only while it's open.
+
+## 8. Art pipeline (stage 4, not now)
+
+Recorded so it's not lost:
+1. Generate a clean four-view model sheet per asset from the concept art (GPT image generation), in an orthographic neutral pose.
+2. Convert to 3D with **Tripo or Meshy on a paid plan**. Free-tier output has attribution or ownership limits.
+3. **Don't use downloadable Hunyuan3D weights.** The licence excludes the EU, and Eoin is in Ireland.
+4. Clean up in Blender with scripts: scale, pivots, poly count, and snapping colours to one shared palette.
+5. Look-dev in Unity: shared toon shader, golden-hour lighting, fog, colour grading, bloom. Recreate the key-art shot with the same camera and compare side by side.
+6. Rocks, ruins and effects are built in Unity with editor tools, not generated.
+
+Budgets: horde enemy 500-1,500 tris, hero 5,000-8,000, gun part 1,000-2,000.
+
+**Steam:** AI-generated art that players see must be declared in the Steamworks Content Survey, and the store page will show a note.
+
+## 9. Working rules
+
+- **Git:** Eoin must be the only contributor. Every commit is authored as `Eoinknd16 <42419154+Eoinknd16@users.noreply.github.com>`. **No Claude author, no `Co-Authored-By` or Claude-Session trailers, no bot identities.** Set this in the repo's local git config before the first commit.
+- Use a Unity `.gitignore` (Library, Temp, Logs, obj, Build, UserSettings). Use Git LFS for art and audio files later.
+- The GitHub repo will be private on the Eoinknd16 account. Ask for the name.
+- Copy in games and on the store page: plain, descriptive headings. No dramatic slogan formats like "Not just X, it's Y".
+- Work in small steps. After each one, tell Eoin exactly what to press in Unity to test it.
+
+## 10. Open questions for Eoin
+
+- Game name.
+- GitHub repo name.
+- The mutations for the other five families, and whether the bomb counts as one of the 8.
+- Whether level-up card picks exist alongside eating. Stage 1 tests eating alone.

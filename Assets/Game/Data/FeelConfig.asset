@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 42ab3225089ff904396e02fdbf4be10f, type: 3}
+  m_Name: FeelConfig
+  m_EditorClassIdentifier: Roguelike.Game::Roguelike.FeelConfig
+  hitSparkColor: {r: 1, g: 0.95, b: 0.6, a: 1}
+  hitSparkSize: 0.5
+  hitSparkDuration: 0.08
+  deathShards: 5
+  shardSize: 0.35
+  shardSpeed: 6
+  shardLift: 4
+  shardGravity: 20
+  shardDuration: 0.45
+  shakeMaxOffset: 0.35
+  shakeMaxRoll: 2
+  shakeFrequency: 25
+  shakeDecay: 2.5
+  shakePerDamage: 0.04
+  shakeExplosion: 0.45
+  shakeExplosionRange: 18
+  hurtFlashColor: {r: 0.9, g: 0.05, b: 0.05, a: 0.35}
+  hurtFlashDuration: 0.25
+  dashFovKick: 8
+  fovReturnSharpness: 8
+  gulpScale: 0.18
+  gulpDuration: 0.18

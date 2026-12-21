@@ -1,0 +1,82 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 509be07a68e58ae42b5b3fa49aa5df11, type: 3}
+  m_Name: Crab
+  m_EditorClassIdentifier: 
+  displayName: Crab
+  uiColor: {r: 0.75, g: 0.4, b: 0.85, a: 1}
+  radius: 0.75
+  parts:
+  - name: Body
+    shape: 0
+    offset: {x: 0, y: 0.45, z: 0}
+    scale: {x: 1.5, y: 0.6, z: 1.1}
+    color: {r: 0.5, g: 0.26, b: 0.52, a: 1}
+  - name: Shell
+    shape: 0
+    offset: {x: 0, y: 0.6, z: -0.05}
+    scale: {x: 1.2, y: 0.4, z: 0.9}
+    color: {r: 0.38, g: 0.18, b: 0.42, a: 1}
+  - name: ClawL
+    shape: 3
+    offset: {x: -0.75, y: 0.4, z: 0.55}
+    scale: {x: 0.45, y: 0.35, z: 0.55}
+    color: {r: 0.82, g: 0.32, b: 0.27, a: 1}
+  - name: ClawR
+    shape: 3
+    offset: {x: 0.75, y: 0.4, z: 0.55}
+    scale: {x: 0.45, y: 0.35, z: 0.55}
+    color: {r: 0.82, g: 0.32, b: 0.27, a: 1}
+  - name: EyeL
+    shape: 0
+    offset: {x: -0.2, y: 0.85, z: 0.42}
+    scale: {x: 0.2, y: 0.2, z: 0.2}
+    color: {r: 1, g: 0.85, b: 0.2, a: 1}
+  - name: EyeR
+    shape: 0
+    offset: {x: 0.2, y: 0.85, z: 0.42}
+    scale: {x: 0.2, y: 0.2, z: 0.2}
+    color: {r: 1, g: 0.85, b: 0.2, a: 1}
+  model:
+    mesh: {fileID: 4300000, guid: 5f79c00f38a7189438c1e9f99509e764, type: 2}
+    materials:
+    - {fileID: 2100000, guid: d5ae6cacf54dcdd4d9ea1b9aa9f221c9, type: 2}
+    - {fileID: 2100000, guid: aa47628933e52984aa8cc478784e4204, type: 2}
+    - {fileID: 2100000, guid: c76f6b5c4c0a7e04a87c7d715f116dd1, type: 2}
+    - {fileID: 2100000, guid: 1e1cbc9850a3be146a22345f82135c7a, type: 2}
+    - {fileID: 2100000, guid: 6e4c90fc7bbbb7c44956d35ade75e665, type: 2}
+    - {fileID: 2100000, guid: 5fcf25cadf3003e42a5266ff7efa4639, type: 2}
+    - {fileID: 2100000, guid: 96f46f750ddeff9458b14416d517e612, type: 2}
+    - {fileID: 2100000, guid: 13ab37d0d6d6f8144876f3ccadadf9b6, type: 2}
+    - {fileID: 2100000, guid: cab3d96ce4e762c4e9c0ac8f8e5fe933, type: 2}
+    - {fileID: 2100000, guid: 3728400577ea0b046a4d760d84404f60, type: 2}
+    - {fileID: 2100000, guid: 924e28fb74363c941849460d31d3f9ae, type: 2}
+    scale: 0.55
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+  maxHealth: 45
+  damageTakenMultiplier: 0.6
+  contactDamage: 10
+  contactCooldown: 1
+  movement: 0
+  moveSpeed: 2.2
+  hopInterval: 0
+  hopDuration: 0.1
+  hopHeight: 0
+  hopSpeed: 0
+  explodes: 0
+  fuseRange: 0
+  fuseTime: 0
+  fuseMoveMultiplier: 1
+  explosionRadius: 0
+  explosionPlayerDamage: 0
+  explosionEnemyDamage: 0

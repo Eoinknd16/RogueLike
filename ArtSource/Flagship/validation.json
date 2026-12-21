@@ -1,0 +1,123 @@
+[
+  {
+    "name": "Scavenger_Refined",
+    "triangles": 7107,
+    "mesh_objects": 1,
+    "bones": 16,
+    "actions": [
+      "Scavenger_Refined_Rig|Attack",
+      "Scavenger_Refined_Rig|Idle",
+      "Scavenger_Refined_Rig|Move",
+      "Scavenger_Refined_Root|Attack",
+      "Scavenger_Refined_Root|Idle",
+      "Scavenger_Refined_Root|Move",
+      "Socket_Backpack|Attack",
+      "Socket_Backpack|Idle",
+      "Socket_Backpack|Move",
+      "Socket_Head|Attack",
+      "Socket_Head|Idle",
+      "Socket_Head|Move",
+      "Socket_Weapon_R|Attack",
+      "Socket_Weapon_R|Idle",
+      "Socket_Weapon_R|Move"
+    ],
+    "verified": true
+  },
+  {
+    "name": "Living_Gun_Refined",
+    "triangles": 6936,
+    "mesh_objects": 7,
+    "bones": 13,
+    "actions": [
+      "Living_Gun_Refined_Rig|Attack",
+      "Living_Gun_Refined_Rig|Idle",
+      "Living_Gun_Refined_Root|Attack",
+      "Living_Gun_Refined_Root|Idle",
+      "Socket_Claws|Attack",
+      "Socket_Claws|Idle",
+      "Socket_Eye|Attack",
+      "Socket_Eye|Idle",
+      "Socket_Grip|Attack",
+      "Socket_Grip|Idle",
+      "Socket_Left|Attack",
+      "Socket_Left|Idle",
+      "Socket_Muzzle|Attack",
+      "Socket_Muzzle|Idle",
+      "Socket_Right|Attack",
+      "Socket_Right|Idle",
+      "Socket_Stock|Attack",
+      "Socket_Stock|Idle",
+      "Socket_Top|Attack",
+      "Socket_Top|Idle"
+    ],
+    "verified": true,
+    "tongue_scale": {
+      "1": 1.0,
+      "11": 6.25,
+      "31": 1.0
+    }
+  },
+  {
+    "name": "Armoured_Crab_Refined",
+    "triangles": 4808,
+    "mesh_objects": 4,
+    "bones": 24,
+    "actions": [
+      "Armoured_Crab_Refined_Rig|Attack",
+      "Armoured_Crab_Refined_Rig|Idle",
+      "Armoured_Crab_Refined_Rig|Move",
+      "Armoured_Crab_Refined_Root|Attack",
+      "Armoured_Crab_Refined_Root|Idle",
+      "Armoured_Crab_Refined_Root|Move",
+      "Socket_Drop|Attack",
+      "Socket_Drop|Idle",
+      "Socket_Drop|Move",
+      "Socket_Weakpoint|Attack",
+      "Socket_Weakpoint|Idle",
+      "Socket_Weakpoint|Move"
+    ],
+    "verified": true
+  },
+  {
+    "name": "Module/BombSacs.fbx",
+    "mesh_objects": 1,
+    "bones": 13,
+    "verified": true
+  },
+  {
+    "name": "Module/Chassis.fbx",
+    "mesh_objects": 1,
+    "bones": 13,
+    "verified": true
+  },
+  {
+    "name": "Module/Claws.fbx",
+    "mesh_objects": 1,
+    "bones": 13,
+    "verified": true
+  },
+  {
+    "name": "Module/Eye.fbx",
+    "mesh_objects": 1,
+    "bones": 13,
+    "verified": true
+  },
+  {
+    "name": "Module/Jaw.fbx",
+    "mesh_objects": 1,
+    "bones": 13,
+    "verified": true
+  },
+  {
+    "name": "Module/Shell.fbx",
+    "mesh_objects": 1,
+    "bones": 13,
+    "verified": true
+  },
+  {
+    "name": "Module/Tongue.fbx",
+    "mesh_objects": 1,
+    "bones": 13,
+    "verified": true
+  }
+]

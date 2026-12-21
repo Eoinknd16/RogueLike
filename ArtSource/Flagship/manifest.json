@@ -1,0 +1,133 @@
+[
+  {
+    "name": "Scavenger_Refined",
+    "category": "Character",
+    "file": "FBX/Scavenger_Refined.fbx",
+    "triangles": 7107,
+    "mesh_objects": 1,
+    "bones": [
+      "Root",
+      "Body",
+      "UpperArm_L",
+      "Forearm_L",
+      "Hand_L",
+      "UpperArm_R",
+      "Forearm_R",
+      "Hand_R",
+      "Head",
+      "ScarfTail",
+      "Thigh_L",
+      "Shin_L",
+      "Foot_L",
+      "Thigh_R",
+      "Shin_R",
+      "Foot_R"
+    ],
+    "clips": [
+      "Idle",
+      "Move",
+      "Attack"
+    ],
+    "sockets": [
+      "Socket_Weapon_R",
+      "Socket_Backpack",
+      "Socket_Head"
+    ],
+    "modules": [
+      "Character"
+    ]
+  },
+  {
+    "name": "Living_Gun_Refined",
+    "category": "Weapon",
+    "file": "FBX/Living_Gun_Refined.fbx",
+    "triangles": 6936,
+    "mesh_objects": 7,
+    "bones": [
+      "Root",
+      "Body",
+      "JawMount",
+      "JawUpper",
+      "JawLower",
+      "Tongue",
+      "Eye",
+      "BombSacs",
+      "Shell",
+      "CrabUpper_L",
+      "CrabLower_L",
+      "CrabUpper_R",
+      "CrabLower_R"
+    ],
+    "clips": [
+      "Idle",
+      "Attack"
+    ],
+    "sockets": [
+      "Socket_Muzzle",
+      "Socket_Right",
+      "Socket_Left",
+      "Socket_Top",
+      "Socket_Stock",
+      "Socket_Grip",
+      "Socket_Eye",
+      "Socket_Claws"
+    ],
+    "modules": [
+      "Chassis",
+      "Jaw",
+      "Eye",
+      "BombSacs",
+      "Shell",
+      "Claws",
+      "Tongue"
+    ]
+  },
+  {
+    "name": "Armoured_Crab_Refined",
+    "category": "Enemy",
+    "file": "FBX/Armoured_Crab_Refined.fbx",
+    "triangles": 4808,
+    "mesh_objects": 4,
+    "bones": [
+      "Root",
+      "Body",
+      "Eye_L",
+      "Eye_R",
+      "LegUpper_L0",
+      "LegLower_L0",
+      "LegUpper_L1",
+      "LegLower_L1",
+      "LegUpper_L2",
+      "LegLower_L2",
+      "ClawArm_L",
+      "ClawFore_L",
+      "PincerOuter_L",
+      "PincerInner_L",
+      "LegUpper_R0",
+      "LegLower_R0",
+      "LegUpper_R1",
+      "LegLower_R1",
+      "LegUpper_R2",
+      "LegLower_R2",
+      "ClawArm_R",
+      "ClawFore_R",
+      "PincerOuter_R",
+      "PincerInner_R"
+    ],
+    "clips": [
+      "Idle",
+      "Move",
+      "Attack"
+    ],
+    "sockets": [
+      "Socket_Weakpoint",
+      "Socket_Drop"
+    ],
+    "modules": [
+      "Carapace",
+      "Eyes",
+      "Legs",
+      "Claws"
+    ]
+  }
+]

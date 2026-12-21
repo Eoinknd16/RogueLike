@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 347b204e28e0438897ff982d0e5a1b7e, type: 3}
+  m_Name: BombSacs
+  m_EditorClassIdentifier: 
+  displayName: Bomb Sacs
+  family: {fileID: 11400000, guid: 7b22e9036df54ac59eef30c44a8f646a, type: 2}
+  thresholds: 08000000190000003c000000i
+  parts:
+  - level: 1
+    lastLevel: 0
+    bodyModule: BombSacs_Mesh
+    socket: Left
+    part:
+      name: SacBelow
+      shape: 0
+      offset: {x: 0, y: -0.08, z: 0}
+      scale: {x: 0.22, y: 0.2, z: 0.26}
+      color: {r: 1, g: 0.6, b: 0.15, a: 1}
+    model:
+      prefab: {fileID: 0}
+      scale: 0
+      offset: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: 0, z: 0}
+      mirror: 0
+  radius:
+  - 1.8
+  - 2.4
+  - 3
+  damage:
+  - 5
+  - 8
+  - 12

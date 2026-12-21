@@ -1,0 +1,1613 @@
+[
+  {
+    "name": "Spore_Thrower",
+    "category": "Weapon",
+    "file": "FBX/Weapons/Spore_Thrower.fbx",
+    "triangles": 7852,
+    "mesh_objects": 6,
+    "bones": [
+      "Root",
+      "Body",
+      "Valve",
+      "Reservoir",
+      "Fungi",
+      "Nozzle"
+    ],
+    "clips": [
+      "Idle",
+      "Attack"
+    ],
+    "sockets": [
+      "Socket_Grip",
+      "Socket_Muzzle",
+      "Socket_Top",
+      "Socket_Left",
+      "Socket_Right"
+    ],
+    "modules": [
+      "Chassis",
+      "Valve",
+      "Reservoir",
+      "Fungi",
+      "Nozzle",
+      "SporeBuds"
+    ]
+  },
+  {
+    "name": "Crab_Shotgun",
+    "category": "Weapon",
+    "file": "FBX/Weapons/Crab_Shotgun.fbx",
+    "triangles": 7272,
+    "mesh_objects": 6,
+    "bones": [
+      "Root",
+      "Body",
+      "Carapace",
+      "Antennae",
+      "Cells",
+      "Eye",
+      "JawUpper",
+      "JawLower"
+    ],
+    "clips": [
+      "Idle",
+      "Attack"
+    ],
+    "sockets": [
+      "Socket_Grip",
+      "Socket_Muzzle",
+      "Socket_Top",
+      "Socket_Left",
+      "Socket_Right"
+    ],
+    "modules": [
+      "Chassis",
+      "Carapace",
+      "Antennae",
+      "Cells",
+      "Eye",
+      "Jaw"
+    ]
+  },
+  {
+    "name": "Bone_Sniper",
+    "category": "Weapon",
+    "file": "FBX/Weapons/Bone_Sniper.fbx",
+    "triangles": 7064,
+    "mesh_objects": 7,
+    "bones": [
+      "Root",
+      "Body",
+      "Plasma",
+      "Carapace",
+      "Scope",
+      "Eye",
+      "Reservoir"
+    ],
+    "clips": [
+      "Idle",
+      "Attack"
+    ],
+    "sockets": [
+      "Socket_Grip",
+      "Socket_Muzzle",
+      "Socket_Top",
+      "Socket_Left",
+      "Socket_Right"
+    ],
+    "modules": [
+      "Chassis",
+      "Plasma",
+      "Bones",
+      "Carapace",
+      "Scope",
+      "Eye",
+      "Reservoir"
+    ]
+  },
+  {
+    "name": "Puffer_Launcher",
+    "category": "Weapon",
+    "file": "FBX/Weapons/Puffer_Launcher.fbx",
+    "triangles": 6308,
+    "mesh_objects": 5,
+    "bones": [
+      "Root",
+      "Body",
+      "Fin",
+      "Puffer",
+      "Muzzle",
+      "Eye"
+    ],
+    "clips": [
+      "Idle",
+      "Attack"
+    ],
+    "sockets": [
+      "Socket_Grip",
+      "Socket_Muzzle",
+      "Socket_Top",
+      "Socket_Left",
+      "Socket_Right"
+    ],
+    "modules": [
+      "Chassis",
+      "Fin",
+      "Puffer",
+      "Eye",
+      "Muzzle"
+    ]
+  },
+  {
+    "name": "Mantis_Carbine",
+    "category": "Weapon",
+    "file": "FBX/Weapons/Mantis_Carbine.fbx",
+    "triangles": 5824,
+    "mesh_objects": 7,
+    "bones": [
+      "Root",
+      "Body",
+      "Wings",
+      "Antennae",
+      "Cells",
+      "Eye",
+      "JawUpper",
+      "JawLower",
+      "Reservoir"
+    ],
+    "clips": [
+      "Idle",
+      "Attack"
+    ],
+    "sockets": [
+      "Socket_Grip",
+      "Socket_Muzzle",
+      "Socket_Top",
+      "Socket_Left",
+      "Socket_Right"
+    ],
+    "modules": [
+      "Chassis",
+      "Wings",
+      "Antennae",
+      "Cells",
+      "Eye",
+      "Jaw",
+      "Reservoir"
+    ]
+  },
+  {
+    "name": "Squid_Cannon",
+    "category": "Weapon",
+    "file": "FBX/Weapons/Squid_Cannon.fbx",
+    "triangles": 6612,
+    "mesh_objects": 6,
+    "bones": [
+      "Root",
+      "Body",
+      "SquidHead",
+      "Eye",
+      "Tentacle_0",
+      "Tentacle_1",
+      "Tentacle_2",
+      "Tentacle_3",
+      "Tentacle_4",
+      "Tentacle_5",
+      "Cells",
+      "Reservoir"
+    ],
+    "clips": [
+      "Idle",
+      "Attack"
+    ],
+    "sockets": [
+      "Socket_Grip",
+      "Socket_Muzzle",
+      "Socket_Top",
+      "Socket_Left",
+      "Socket_Right"
+    ],
+    "modules": [
+      "Chassis",
+      "SquidHead",
+      "Eye",
+      "Tentacles",
+      "Cells",
+      "Reservoir"
+    ]
+  },
+  {
+    "name": "Mouth_Minigun",
+    "category": "Weapon",
+    "file": "FBX/Weapons/Mouth_Minigun.fbx",
+    "triangles": 8380,
+    "mesh_objects": 5,
+    "bones": [
+      "Root",
+      "Body",
+      "BarrelRotor",
+      "Carapace",
+      "Eye_0",
+      "Eye_1",
+      "Eye_2",
+      "Reservoir"
+    ],
+    "clips": [
+      "Idle",
+      "Attack"
+    ],
+    "sockets": [
+      "Socket_Grip",
+      "Socket_Muzzle",
+      "Socket_Top",
+      "Socket_Left",
+      "Socket_Right"
+    ],
+    "modules": [
+      "Chassis",
+      "Barrels",
+      "Carapace",
+      "Eyes",
+      "Reservoir"
+    ]
+  },
+  {
+    "name": "Starter_Gun",
+    "category": "Weapon",
+    "file": "FBX/Weapons/Starter_Gun.fbx",
+    "triangles": 5684,
+    "mesh_objects": 2,
+    "bones": [
+      "Root",
+      "Body",
+      "Eye"
+    ],
+    "clips": [
+      "Idle",
+      "Attack"
+    ],
+    "sockets": [
+      "Socket_Grip",
+      "Socket_Muzzle",
+      "Socket_Top",
+      "Socket_Left",
+      "Socket_Right"
+    ],
+    "modules": [
+      "Chassis",
+      "Eye"
+    ]
+  },
+  {
+    "name": "Frog_Blaster",
+    "category": "Weapon",
+    "file": "FBX/Weapons/Frog_Blaster.fbx",
+    "triangles": 8808,
+    "mesh_objects": 5,
+    "bones": [
+      "Root",
+      "Body",
+      "Eye",
+      "JawMount",
+      "JawUpper",
+      "JawLower",
+      "Tongue",
+      "RearCloth"
+    ],
+    "clips": [
+      "Idle",
+      "Attack"
+    ],
+    "sockets": [
+      "Socket_Grip",
+      "Socket_Muzzle",
+      "Socket_Top",
+      "Socket_Left",
+      "Socket_Right"
+    ],
+    "modules": [
+      "Chassis",
+      "Eye",
+      "Jaw",
+      "Tongue",
+      "RearCloth"
+    ]
+  },
+  {
+    "name": "Living_Gun_Stage3",
+    "category": "Weapon",
+    "file": "FBX/Weapons/Living_Gun_Stage3.fbx",
+    "triangles": 12624,
+    "mesh_objects": 6,
+    "bones": [
+      "Root",
+      "Body",
+      "Eye",
+      "JawMount",
+      "JawUpper",
+      "JawLower",
+      "Tongue",
+      "BombSacs",
+      "RearCloth"
+    ],
+    "clips": [
+      "Idle",
+      "Attack"
+    ],
+    "sockets": [
+      "Socket_Grip",
+      "Socket_Muzzle",
+      "Socket_Top",
+      "Socket_Left",
+      "Socket_Right"
+    ],
+    "modules": [
+      "Chassis",
+      "Eye",
+      "Jaw",
+      "Tongue",
+      "BombSacs",
+      "RearCloth"
+    ]
+  },
+  {
+    "name": "Living_Gun_Stage4",
+    "category": "Weapon",
+    "file": "FBX/Weapons/Living_Gun_Stage4.fbx",
+    "triangles": 14866,
+    "mesh_objects": 8,
+    "bones": [
+      "Root",
+      "Body",
+      "Eye",
+      "JawMount",
+      "JawUpper",
+      "JawLower",
+      "Tongue",
+      "BombSacs",
+      "Shell",
+      "RearCloth",
+      "CrabUpper_0",
+      "CrabLower_0",
+      "CrabUpper_1",
+      "CrabLower_1",
+      "CrabUpper_2",
+      "CrabLower_2",
+      "CrabUpper_3",
+      "CrabLower_3"
+    ],
+    "clips": [
+      "Idle",
+      "Attack"
+    ],
+    "sockets": [
+      "Socket_Grip",
+      "Socket_Muzzle",
+      "Socket_Top",
+      "Socket_Left",
+      "Socket_Right"
+    ],
+    "modules": [
+      "Chassis",
+      "Eye",
+      "Jaw",
+      "Tongue",
+      "BombSacs",
+      "Shell",
+      "RearCloth",
+      "Claws"
+    ]
+  },
+  {
+    "name": "Living_Gun_Stage5",
+    "category": "Weapon",
+    "file": "FBX/Weapons/Living_Gun_Stage5.fbx",
+    "triangles": 14866,
+    "mesh_objects": 8,
+    "bones": [
+      "Root",
+      "Body",
+      "Eye",
+      "JawMount",
+      "JawUpper",
+      "JawLower",
+      "Tongue",
+      "BombSacs",
+      "Shell",
+      "RearCloth",
+      "CrabUpper_0",
+      "CrabLower_0",
+      "CrabUpper_1",
+      "CrabLower_1",
+      "CrabUpper_2",
+      "CrabLower_2",
+      "CrabUpper_3",
+      "CrabLower_3"
+    ],
+    "clips": [
+      "Idle",
+      "Attack"
+    ],
+    "sockets": [
+      "Socket_Grip",
+      "Socket_Muzzle",
+      "Socket_Top",
+      "Socket_Left",
+      "Socket_Right"
+    ],
+    "modules": [
+      "Chassis",
+      "Eye",
+      "Jaw",
+      "Tongue",
+      "BombSacs",
+      "Shell",
+      "RearCloth",
+      "Claws"
+    ]
+  },
+  {
+    "name": "Dead_Gun_Boss",
+    "category": "Boss",
+    "file": "FBX/Bosses/Dead_Gun_Boss.fbx",
+    "triangles": 23161,
+    "mesh_objects": 10,
+    "bones": [
+      "Root",
+      "Body",
+      "Eye",
+      "JawMount",
+      "JawUpper",
+      "JawLower",
+      "Tongue",
+      "BombSacs",
+      "Shell",
+      "RearCloth",
+      "CrabUpper_0",
+      "CrabLower_0",
+      "CrabUpper_1",
+      "CrabLower_1",
+      "CrabUpper_2",
+      "CrabLower_2",
+      "CrabUpper_3",
+      "CrabLower_3",
+      "LegUpper_L0",
+      "LegLower_L0",
+      "LegUpper_L1",
+      "LegLower_L1",
+      "LegUpper_R0",
+      "LegLower_R0",
+      "LegUpper_R1",
+      "LegLower_R1",
+      "Captive",
+      "DanglingArm_L",
+      "DanglingLeg_L",
+      "DanglingArm_R",
+      "DanglingLeg_R"
+    ],
+    "clips": [
+      "Idle",
+      "Move",
+      "Attack"
+    ],
+    "sockets": [
+      "Socket_Grip",
+      "Socket_Muzzle",
+      "Socket_Top",
+      "Socket_Left",
+      "Socket_Right",
+      "Socket_Captive",
+      "Socket_Weakpoint"
+    ],
+    "modules": [
+      "Chassis",
+      "Eye",
+      "Jaw",
+      "Tongue",
+      "BombSacs",
+      "Shell",
+      "RearCloth",
+      "Claws",
+      "Legs",
+      "Captive"
+    ]
+  },
+  {
+    "name": "Scavenger",
+    "category": "Character",
+    "file": "FBX/Characters/Scavenger.fbx",
+    "triangles": 7083,
+    "mesh_objects": 1,
+    "bones": [
+      "Root",
+      "Body",
+      "UpperArm_L",
+      "Forearm_L",
+      "Hand_L",
+      "UpperArm_R",
+      "Forearm_R",
+      "Hand_R",
+      "Head",
+      "ScarfTail",
+      "Thigh_L",
+      "Shin_L",
+      "Foot_L",
+      "Thigh_R",
+      "Shin_R",
+      "Foot_R"
+    ],
+    "clips": [
+      "Idle",
+      "Move",
+      "Attack"
+    ],
+    "sockets": [
+      "Socket_Weapon_R",
+      "Socket_Backpack",
+      "Socket_Head"
+    ],
+    "modules": [
+      "Character"
+    ]
+  },
+  {
+    "name": "Armoured_Crab",
+    "category": "Enemy",
+    "file": "FBX/Enemies/Armoured_Crab.fbx",
+    "triangles": 5336,
+    "mesh_objects": 4,
+    "bones": [
+      "Root",
+      "Body",
+      "Eye_L",
+      "Eye_R",
+      "LegUpper_L0",
+      "LegLower_L0",
+      "LegUpper_L1",
+      "LegLower_L1",
+      "LegUpper_L2",
+      "LegLower_L2",
+      "ClawArm_L",
+      "ClawFore_L",
+      "PincerOuter_L",
+      "PincerInner_L",
+      "LegUpper_R0",
+      "LegLower_R0",
+      "LegUpper_R1",
+      "LegLower_R1",
+      "LegUpper_R2",
+      "LegLower_R2",
+      "ClawArm_R",
+      "ClawFore_R",
+      "PincerOuter_R",
+      "PincerInner_R"
+    ],
+    "clips": [
+      "Idle",
+      "Move",
+      "Attack"
+    ],
+    "sockets": [
+      "Socket_Weakpoint",
+      "Socket_Drop"
+    ],
+    "modules": [
+      "Carapace",
+      "Eyes",
+      "Legs",
+      "Claws"
+    ]
+  },
+  {
+    "name": "Scrapper",
+    "category": "Character",
+    "file": "FBX/Characters/Scrapper.fbx",
+    "triangles": 4056,
+    "mesh_objects": 1,
+    "bones": [
+      "Root",
+      "Body",
+      "UpperArm_L",
+      "Forearm_L",
+      "Hand_L",
+      "UpperArm_R",
+      "Forearm_R",
+      "Hand_R",
+      "Head",
+      "Thigh_L",
+      "Shin_L",
+      "Foot_L",
+      "Thigh_R",
+      "Shin_R",
+      "Foot_R"
+    ],
+    "clips": [
+      "Idle",
+      "Move",
+      "Attack"
+    ],
+    "sockets": [
+      "Socket_Weapon_R",
+      "Socket_Backpack",
+      "Socket_Head"
+    ],
+    "modules": [
+      "Character"
+    ]
+  },
+  {
+    "name": "Stalker",
+    "category": "Character",
+    "file": "FBX/Characters/Stalker.fbx",
+    "triangles": 5422,
+    "mesh_objects": 1,
+    "bones": [
+      "Root",
+      "Body",
+      "UpperArm_L",
+      "Forearm_L",
+      "Hand_L",
+      "UpperArm_R",
+      "Forearm_R",
+      "Hand_R",
+      "Head",
+      "Thigh_L",
+      "Shin_L",
+      "Foot_L",
+      "Thigh_R",
+      "Shin_R",
+      "Foot_R"
+    ],
+    "clips": [
+      "Idle",
+      "Move",
+      "Attack"
+    ],
+    "sockets": [
+      "Socket_Weapon_R",
+      "Socket_Backpack",
+      "Socket_Head"
+    ],
+    "modules": [
+      "Character"
+    ]
+  },
+  {
+    "name": "Demolitionist",
+    "category": "Character",
+    "file": "FBX/Characters/Demolitionist.fbx",
+    "triangles": 4984,
+    "mesh_objects": 1,
+    "bones": [
+      "Root",
+      "Body",
+      "UpperArm_L",
+      "Forearm_L",
+      "Hand_L",
+      "UpperArm_R",
+      "Forearm_R",
+      "Hand_R",
+      "Head",
+      "Thigh_L",
+      "Shin_L",
+      "Foot_L",
+      "Thigh_R",
+      "Shin_R",
+      "Foot_R"
+    ],
+    "clips": [
+      "Idle",
+      "Move",
+      "Attack"
+    ],
+    "sockets": [
+      "Socket_Weapon_R",
+      "Socket_Backpack",
+      "Socket_Head"
+    ],
+    "modules": [
+      "Character"
+    ]
+  },
+  {
+    "name": "Hivekeeper",
+    "category": "Character",
+    "file": "FBX/Characters/Hivekeeper.fbx",
+    "triangles": 5138,
+    "mesh_objects": 1,
+    "bones": [
+      "Root",
+      "Body",
+      "UpperArm_L",
+      "Forearm_L",
+      "Hand_L",
+      "UpperArm_R",
+      "Forearm_R",
+      "Hand_R",
+      "Head",
+      "Antenna_L",
+      "Antenna_R",
+      "Wing_L",
+      "Wing_R",
+      "Thigh_L",
+      "Shin_L",
+      "Foot_L",
+      "Thigh_R",
+      "Shin_R",
+      "Foot_R"
+    ],
+    "clips": [
+      "Idle",
+      "Move",
+      "Attack"
+    ],
+    "sockets": [
+      "Socket_Weapon_R",
+      "Socket_Backpack",
+      "Socket_Head"
+    ],
+    "modules": [
+      "Character"
+    ]
+  },
+  {
+    "name": "Alchemist",
+    "category": "Character",
+    "file": "FBX/Characters/Alchemist.fbx",
+    "triangles": 5790,
+    "mesh_objects": 1,
+    "bones": [
+      "Root",
+      "Body",
+      "UpperArm_L",
+      "Forearm_L",
+      "Hand_L",
+      "UpperArm_R",
+      "Forearm_R",
+      "Hand_R",
+      "Head",
+      "Thigh_L",
+      "Shin_L",
+      "Foot_L",
+      "Thigh_R",
+      "Shin_R",
+      "Foot_R"
+    ],
+    "clips": [
+      "Idle",
+      "Move",
+      "Attack"
+    ],
+    "sockets": [
+      "Socket_Weapon_R",
+      "Socket_Backpack",
+      "Socket_Head"
+    ],
+    "modules": [
+      "Character"
+    ]
+  },
+  {
+    "name": "Frog_Enemy",
+    "category": "Enemy",
+    "file": "FBX/Enemies/Frog_Enemy.fbx",
+    "triangles": 3904,
+    "mesh_objects": 4,
+    "bones": [
+      "Root",
+      "Body",
+      "LegUpper_L0",
+      "LegLower_L0",
+      "LegUpper_L1",
+      "LegLower_L1",
+      "Eye_L",
+      "LegUpper_R0",
+      "LegLower_R0",
+      "LegUpper_R1",
+      "LegLower_R1",
+      "Eye_R",
+      "Tongue"
+    ],
+    "clips": [
+      "Idle",
+      "Move",
+      "Attack"
+    ],
+    "sockets": [
+      "Socket_Weakpoint",
+      "Socket_Drop"
+    ],
+    "modules": [
+      "Body",
+      "Legs",
+      "Eyes",
+      "Tongue"
+    ]
+  },
+  {
+    "name": "Walking_Bomb",
+    "category": "Enemy",
+    "file": "FBX/Enemies/Walking_Bomb.fbx",
+    "triangles": 2072,
+    "mesh_objects": 4,
+    "bones": [
+      "Root",
+      "Body",
+      "LegUpper_L0",
+      "LegLower_L0",
+      "LegUpper_R0",
+      "LegLower_R0",
+      "Fuse",
+      "Spark"
+    ],
+    "clips": [
+      "Idle",
+      "Move",
+      "Attack"
+    ],
+    "sockets": [
+      "Socket_Weakpoint",
+      "Socket_Drop"
+    ],
+    "modules": [
+      "Body",
+      "Legs",
+      "Fuse",
+      "Spark"
+    ]
+  },
+  {
+    "name": "Mushroom_Crawler",
+    "category": "Enemy",
+    "file": "FBX/Enemies/Mushroom_Crawler.fbx",
+    "triangles": 2544,
+    "mesh_objects": 5,
+    "bones": [
+      "Root",
+      "Body",
+      "Cap",
+      "Cells",
+      "LegUpper_L0",
+      "LegLower_L0",
+      "LegUpper_L1",
+      "LegLower_L1",
+      "LegUpper_R0",
+      "LegLower_R0",
+      "LegUpper_R1",
+      "LegLower_R1"
+    ],
+    "clips": [
+      "Idle",
+      "Move",
+      "Attack"
+    ],
+    "sockets": [
+      "Socket_Weakpoint",
+      "Socket_Drop"
+    ],
+    "modules": [
+      "Body",
+      "Cap",
+      "Leaves",
+      "Cells",
+      "Legs"
+    ]
+  },
+  {
+    "name": "Sandworm",
+    "category": "Enemy",
+    "file": "FBX/Enemies/Sandworm.fbx",
+    "triangles": 3048,
+    "mesh_objects": 4,
+    "bones": [
+      "Root",
+      "Body",
+      "WormSegment_0",
+      "WormSegment_1",
+      "WormSegment_2",
+      "WormSegment_3",
+      "WormSegment_4",
+      "Head",
+      "Eye_L",
+      "Eye_R",
+      "Drill"
+    ],
+    "clips": [
+      "Idle",
+      "Move",
+      "Attack"
+    ],
+    "sockets": [
+      "Socket_Weakpoint",
+      "Socket_Drop"
+    ],
+    "modules": [
+      "Segments",
+      "Head",
+      "Eyes",
+      "Drill"
+    ]
+  },
+  {
+    "name": "Cactus_Hopper",
+    "category": "Enemy",
+    "file": "FBX/Enemies/Cactus_Hopper.fbx",
+    "triangles": 2664,
+    "mesh_objects": 6,
+    "bones": [
+      "Root",
+      "Body",
+      "Eye",
+      "Tongue",
+      "UpperArm_L",
+      "LegUpper_L0",
+      "LegLower_L0",
+      "UpperArm_R",
+      "LegUpper_R0",
+      "LegLower_R0",
+      "Flower"
+    ],
+    "clips": [
+      "Idle",
+      "Move",
+      "Attack"
+    ],
+    "sockets": [
+      "Socket_Weakpoint",
+      "Socket_Drop"
+    ],
+    "modules": [
+      "Body",
+      "Eyes",
+      "Tongue",
+      "Arms",
+      "Legs",
+      "Flower"
+    ]
+  },
+  {
+    "name": "Shock_Jellyfish",
+    "category": "Enemy",
+    "file": "FBX/Enemies/Shock_Jellyfish.fbx",
+    "triangles": 3376,
+    "mesh_objects": 3,
+    "bones": [
+      "Root",
+      "Body",
+      "Bell",
+      "Eye",
+      "Tentacle_0",
+      "Tentacle_1",
+      "Tentacle_2",
+      "Tentacle_3",
+      "Tentacle_4",
+      "Tentacle_5"
+    ],
+    "clips": [
+      "Idle",
+      "Move",
+      "Attack"
+    ],
+    "sockets": [
+      "Socket_Weakpoint",
+      "Socket_Drop"
+    ],
+    "modules": [
+      "Bell",
+      "Eyes",
+      "Tentacles"
+    ]
+  },
+  {
+    "name": "Acid_Beetle",
+    "category": "Enemy",
+    "file": "FBX/Enemies/Acid_Beetle.fbx",
+    "triangles": 3676,
+    "mesh_objects": 6,
+    "bones": [
+      "Root",
+      "Body",
+      "Head",
+      "JawUpper",
+      "JawLower",
+      "Eye_L",
+      "Antenna_L",
+      "Eye_R",
+      "Antenna_R",
+      "LegUpper_L0",
+      "LegLower_L0",
+      "LegUpper_L1",
+      "LegLower_L1",
+      "LegUpper_L2",
+      "LegLower_L2",
+      "LegUpper_R0",
+      "LegLower_R0",
+      "LegUpper_R1",
+      "LegLower_R1",
+      "LegUpper_R2",
+      "LegLower_R2"
+    ],
+    "clips": [
+      "Idle",
+      "Move",
+      "Attack"
+    ],
+    "sockets": [
+      "Socket_Muzzle",
+      "Socket_Weakpoint",
+      "Socket_Drop"
+    ],
+    "modules": [
+      "Body",
+      "Head",
+      "Jaw",
+      "Eyes",
+      "Antennae",
+      "Legs"
+    ]
+  },
+  {
+    "name": "Razorbird",
+    "category": "Enemy",
+    "file": "FBX/Enemies/Razorbird.fbx",
+    "triangles": 3488,
+    "mesh_objects": 8,
+    "bones": [
+      "Root",
+      "Body",
+      "Wing_L",
+      "LegUpper_L0",
+      "LegLower_L0",
+      "Wing_R",
+      "LegUpper_R0",
+      "LegLower_R0",
+      "Neck",
+      "Head",
+      "JawLower",
+      "Eye_L",
+      "Eye_R"
+    ],
+    "clips": [
+      "Idle",
+      "Move",
+      "Attack"
+    ],
+    "sockets": [
+      "Socket_Weakpoint",
+      "Socket_Drop"
+    ],
+    "modules": [
+      "Body",
+      "Wings",
+      "Legs",
+      "Neck",
+      "Head",
+      "Jaw",
+      "Eyes",
+      "Gear"
+    ]
+  },
+  {
+    "name": "Stone_Mimic",
+    "category": "Enemy",
+    "file": "FBX/Enemies/Stone_Mimic.fbx",
+    "triangles": 2012,
+    "mesh_objects": 4,
+    "bones": [
+      "Root",
+      "Body",
+      "Lid",
+      "UpperArm_L",
+      "Forearm_L",
+      "LegUpper_L0",
+      "LegLower_L0",
+      "UpperArm_R",
+      "Forearm_R",
+      "LegUpper_R0",
+      "LegLower_R0"
+    ],
+    "clips": [
+      "Idle",
+      "Move",
+      "Attack"
+    ],
+    "sockets": [
+      "Socket_Weakpoint",
+      "Socket_Drop"
+    ],
+    "modules": [
+      "Body",
+      "Lid",
+      "Arms",
+      "Legs"
+    ]
+  },
+  {
+    "name": "Pufferbeast",
+    "category": "Enemy",
+    "file": "FBX/Enemies/Pufferbeast.fbx",
+    "triangles": 2872,
+    "mesh_objects": 5,
+    "bones": [
+      "Root",
+      "Body",
+      "Eye",
+      "Muzzle",
+      "Tail",
+      "LegUpper_L0",
+      "LegLower_L0",
+      "LegUpper_R0",
+      "LegLower_R0"
+    ],
+    "clips": [
+      "Idle",
+      "Move",
+      "Attack"
+    ],
+    "sockets": [
+      "Socket_Weakpoint",
+      "Socket_Drop"
+    ],
+    "modules": [
+      "Body",
+      "Eyes",
+      "Muzzle",
+      "Tail",
+      "Legs"
+    ]
+  },
+  {
+    "name": "Armoured_Snail",
+    "category": "Enemy",
+    "file": "FBX/Enemies/Armoured_Snail.fbx",
+    "triangles": 3896,
+    "mesh_objects": 4,
+    "bones": [
+      "Root",
+      "Body",
+      "EyeStalk_L",
+      "Eye_-1",
+      "EyeStalk_R",
+      "Eye_1",
+      "Tongue"
+    ],
+    "clips": [
+      "Idle",
+      "Move",
+      "Attack"
+    ],
+    "sockets": [
+      "Socket_Weakpoint",
+      "Socket_Drop"
+    ],
+    "modules": [
+      "Body",
+      "EyeStalks",
+      "Eyes",
+      "Tongue"
+    ]
+  },
+  {
+    "name": "Mutation_Tongue",
+    "category": "Mutation",
+    "file": "FBX/Mutations/Mutation_Tongue.fbx",
+    "triangles": 812,
+    "mesh_objects": 1,
+    "bones": [
+      "Root",
+      "Body",
+      "Eye",
+      "JawMount",
+      "JawUpper",
+      "JawLower",
+      "Tongue",
+      "BombSacs",
+      "Shell",
+      "RearCloth",
+      "CrabUpper_0",
+      "CrabLower_0",
+      "CrabUpper_1",
+      "CrabLower_1",
+      "CrabUpper_2",
+      "CrabLower_2",
+      "CrabUpper_3",
+      "CrabLower_3"
+    ],
+    "clips": [
+      "Idle",
+      "Attack"
+    ],
+    "sockets": [
+      "Socket_Attach"
+    ],
+    "modules": [
+      "Tongue"
+    ]
+  },
+  {
+    "name": "Mutation_Bomb_Sacs",
+    "category": "Mutation",
+    "file": "FBX/Mutations/Mutation_Bomb_Sacs.fbx",
+    "triangles": 3816,
+    "mesh_objects": 1,
+    "bones": [
+      "Root",
+      "Body",
+      "Eye",
+      "JawMount",
+      "JawUpper",
+      "JawLower",
+      "Tongue",
+      "BombSacs",
+      "Shell",
+      "RearCloth",
+      "CrabUpper_0",
+      "CrabLower_0",
+      "CrabUpper_1",
+      "CrabLower_1",
+      "CrabUpper_2",
+      "CrabLower_2",
+      "CrabUpper_3",
+      "CrabLower_3"
+    ],
+    "clips": [
+      "Idle",
+      "Attack"
+    ],
+    "sockets": [
+      "Socket_Attach"
+    ],
+    "modules": [
+      "BombSacs"
+    ]
+  },
+  {
+    "name": "Mutation_Crab_Claw",
+    "category": "Mutation",
+    "file": "FBX/Mutations/Mutation_Crab_Claw.fbx",
+    "triangles": 1504,
+    "mesh_objects": 1,
+    "bones": [
+      "Root",
+      "Body",
+      "Eye",
+      "JawMount",
+      "JawUpper",
+      "JawLower",
+      "Tongue",
+      "BombSacs",
+      "Shell",
+      "RearCloth",
+      "CrabUpper_0",
+      "CrabLower_0",
+      "CrabUpper_1",
+      "CrabLower_1",
+      "CrabUpper_2",
+      "CrabLower_2",
+      "CrabUpper_3",
+      "CrabLower_3"
+    ],
+    "clips": [
+      "Idle",
+      "Attack"
+    ],
+    "sockets": [
+      "Socket_Attach"
+    ],
+    "modules": [
+      "Claws"
+    ]
+  },
+  {
+    "name": "Mutation_Carapace",
+    "category": "Mutation",
+    "file": "FBX/Mutations/Mutation_Carapace.fbx",
+    "triangles": 738,
+    "mesh_objects": 1,
+    "bones": [
+      "Root",
+      "Body",
+      "Eye",
+      "JawMount",
+      "JawUpper",
+      "JawLower",
+      "Tongue",
+      "BombSacs",
+      "Shell",
+      "RearCloth",
+      "CrabUpper_0",
+      "CrabLower_0",
+      "CrabUpper_1",
+      "CrabLower_1",
+      "CrabUpper_2",
+      "CrabLower_2",
+      "CrabUpper_3",
+      "CrabLower_3"
+    ],
+    "clips": [
+      "Idle",
+      "Attack"
+    ],
+    "sockets": [
+      "Socket_Attach"
+    ],
+    "modules": [
+      "Shell"
+    ]
+  },
+  {
+    "name": "Mutation_Eye",
+    "category": "Mutation",
+    "file": "FBX/Mutations/Mutation_Eye.fbx",
+    "triangles": 3296,
+    "mesh_objects": 1,
+    "bones": [
+      "Root",
+      "Body",
+      "Eye",
+      "JawMount",
+      "JawUpper",
+      "JawLower",
+      "Tongue",
+      "BombSacs",
+      "Shell",
+      "RearCloth",
+      "CrabUpper_0",
+      "CrabLower_0",
+      "CrabUpper_1",
+      "CrabLower_1",
+      "CrabUpper_2",
+      "CrabLower_2",
+      "CrabUpper_3",
+      "CrabLower_3"
+    ],
+    "clips": [
+      "Idle",
+      "Attack"
+    ],
+    "sockets": [
+      "Socket_Attach"
+    ],
+    "modules": [
+      "Eye"
+    ]
+  },
+  {
+    "name": "Mutation_Venom_Sacs",
+    "category": "Mutation",
+    "file": "FBX/Mutations/Mutation_Venom_Sacs.fbx",
+    "triangles": 1096,
+    "mesh_objects": 1,
+    "bones": [
+      "Root",
+      "Body",
+      "Wings",
+      "Antennae",
+      "Cells",
+      "Eye",
+      "JawUpper",
+      "JawLower",
+      "Reservoir"
+    ],
+    "clips": [
+      "Idle",
+      "Attack"
+    ],
+    "sockets": [
+      "Socket_Attach"
+    ],
+    "modules": [
+      "Cells"
+    ]
+  },
+  {
+    "name": "Mutation_Shock_Tentacle",
+    "category": "Mutation",
+    "file": "FBX/Mutations/Mutation_Shock_Tentacle.fbx",
+    "triangles": 2112,
+    "mesh_objects": 1,
+    "bones": [
+      "Root",
+      "Body",
+      "Bell",
+      "Eye",
+      "Tentacle_0",
+      "Tentacle_1",
+      "Tentacle_2",
+      "Tentacle_3",
+      "Tentacle_4",
+      "Tentacle_5"
+    ],
+    "clips": [
+      "Idle",
+      "Attack"
+    ],
+    "sockets": [
+      "Socket_Attach"
+    ],
+    "modules": [
+      "Tentacles"
+    ]
+  },
+  {
+    "name": "Mutation_Spore_Cap",
+    "category": "Mutation",
+    "file": "FBX/Mutations/Mutation_Spore_Cap.fbx",
+    "triangles": 3760,
+    "mesh_objects": 1,
+    "bones": [
+      "Root",
+      "Body",
+      "Valve",
+      "Reservoir",
+      "Fungi",
+      "Nozzle"
+    ],
+    "clips": [
+      "Idle",
+      "Attack"
+    ],
+    "sockets": [
+      "Socket_Attach"
+    ],
+    "modules": [
+      "Fungi"
+    ]
+  },
+  {
+    "name": "Wall_2m",
+    "category": "Environment",
+    "file": "FBX/Environment/Wall_2m.fbx",
+    "triangles": 792,
+    "mesh_objects": 1,
+    "bones": [],
+    "clips": [],
+    "sockets": [],
+    "modules": [
+      "Geometry"
+    ]
+  },
+  {
+    "name": "Broken_Wall",
+    "category": "Environment",
+    "file": "FBX/Environment/Broken_Wall.fbx",
+    "triangles": 660,
+    "mesh_objects": 1,
+    "bones": [],
+    "clips": [],
+    "sockets": [],
+    "modules": [
+      "Geometry"
+    ]
+  },
+  {
+    "name": "Stone_Arch",
+    "category": "Environment",
+    "file": "FBX/Environment/Stone_Arch.fbx",
+    "triangles": 924,
+    "mesh_objects": 1,
+    "bones": [],
+    "clips": [],
+    "sockets": [],
+    "modules": [
+      "Geometry"
+    ]
+  },
+  {
+    "name": "Stone_Pillar",
+    "category": "Environment",
+    "file": "FBX/Environment/Stone_Pillar.fbx",
+    "triangles": 396,
+    "mesh_objects": 1,
+    "bones": [],
+    "clips": [],
+    "sockets": [],
+    "modules": [
+      "Geometry"
+    ]
+  },
+  {
+    "name": "Rock_Cluster",
+    "category": "Environment",
+    "file": "FBX/Environment/Rock_Cluster.fbx",
+    "triangles": 240,
+    "mesh_objects": 1,
+    "bones": [],
+    "clips": [],
+    "sockets": [],
+    "modules": [
+      "Geometry"
+    ]
+  },
+  {
+    "name": "Boulder",
+    "category": "Environment",
+    "file": "FBX/Environment/Boulder.fbx",
+    "triangles": 240,
+    "mesh_objects": 1,
+    "bones": [],
+    "clips": [],
+    "sockets": [],
+    "modules": [
+      "Geometry"
+    ]
+  },
+  {
+    "name": "Desert_Succulent",
+    "category": "Environment",
+    "file": "FBX/Environment/Desert_Succulent.fbx",
+    "triangles": 272,
+    "mesh_objects": 1,
+    "bones": [],
+    "clips": [],
+    "sockets": [],
+    "modules": [
+      "Geometry"
+    ]
+  },
+  {
+    "name": "Desert_Cactus",
+    "category": "Environment",
+    "file": "FBX/Environment/Desert_Cactus.fbx",
+    "triangles": 612,
+    "mesh_objects": 1,
+    "bones": [],
+    "clips": [],
+    "sockets": [],
+    "modules": [
+      "Geometry"
+    ]
+  },
+  {
+    "name": "Clay_Urn",
+    "category": "Environment",
+    "file": "FBX/Environment/Clay_Urn.fbx",
+    "triangles": 856,
+    "mesh_objects": 1,
+    "bones": [],
+    "clips": [],
+    "sockets": [],
+    "modules": [
+      "Geometry"
+    ]
+  },
+  {
+    "name": "Supply_Crate",
+    "category": "Environment",
+    "file": "FBX/Environment/Supply_Crate.fbx",
+    "triangles": 820,
+    "mesh_objects": 1,
+    "bones": [],
+    "clips": [],
+    "sockets": [],
+    "modules": [
+      "Geometry"
+    ]
+  },
+  {
+    "name": "Ruined_Floor_Tile",
+    "category": "Environment",
+    "file": "FBX/Environment/Ruined_Floor_Tile.fbx",
+    "triangles": 440,
+    "mesh_objects": 1,
+    "bones": [],
+    "clips": [],
+    "sockets": [],
+    "modules": [
+      "Geometry"
+    ]
+  },
+  {
+    "name": "Rubble_Pile",
+    "category": "Environment",
+    "file": "FBX/Environment/Rubble_Pile.fbx",
+    "triangles": 220,
+    "mesh_objects": 1,
+    "bones": [],
+    "clips": [],
+    "sockets": [],
+    "modules": [
+      "Geometry"
+    ]
+  }
+]
