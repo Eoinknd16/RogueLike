@@ -73,6 +73,7 @@ namespace Roguelike
             if (input.DebugShockPressed) GrantLevel(run.Config.shockTentacle);
             if (input.DebugSporesPressed) GrantLevel(run.Config.sporeCap);
             if (input.DebugVenomPressed) GrantLevel(run.Config.venomSacs);
+            if (input.DebugHungerPressed && run.Sim.Hunger != null) run.Sim.Hunger.ForceStage((run.Sim.Hunger.StageIndex + 1) % run.Sim.Hunger.Config.stages.Count);
             if (input.DebugAutopilotPressed) CycleAutopilot();
         }
 
@@ -139,7 +140,7 @@ namespace Roguelike
             Line($"  F2 spawn {BurstSize}   F6 invincible");
             Line("  F3 tongue   F4 bomb sacs   F5 crab plates");
             Line("  F7 puffer   F8 shock   F9 spores   F10 venom");
-            Line("  F11 autopilot (off / Kite / Casual)");
+            Line("  F11 autopilot (off / Kite / Casual / Explore)   F12 next hunger stage");
 
             void Line(string text)
             {

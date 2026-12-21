@@ -29,6 +29,8 @@ namespace Roguelike
         /// <summary>Null when the config has no spore cap.</summary>
         public SporeCapSim Spores { get; }
         public PlayerHealth Health { get; }
+        /// <summary>Pip's hunger. Null when the config has no hunger settings.</summary>
+        public HungerSim Hunger { get; }
 
         /// <summary>Seconds of run time simulated so far.</summary>
         public float Time { get; private set; }
@@ -86,12 +88,17 @@ namespace Roguelike
             if (config.shockTentacle != null) Shock = new ShockTentacleSim(config.shockTentacle, Horde);
             if (config.sporeCap != null) Spores = new SporeCapSim(config.sporeCap, Horde);
 
+            if (config.hunger != null && config.hunger.stages.Count > 0) Hunger = new HungerSim(config.hunger);
+
             Horde.Killed += OnEnemyKilled;
             // Every shot is loud: calm creatures nearby wake up.
             if (Territory != null) Gun.Fired += () => Horde.Noise(lastFeet, config.territory.shotNoiseRadius);
             Bullets.Hit += OnBulletHit;
             Mutations.LevelChanged += (m, level) =>
+            {
                 Health.DamageMultiplier = CrabPlates.DamageMultiplier(Mutations.Level(config.crabPlates));
+                Hunger?.SetLevels(Mutations.TotalLevels);
+            };
         }
 
         /// <summary>The player as the enemies see it, standing at <paramref name="feet"/>.</summary>
@@ -120,6 +127,7 @@ namespace Roguelike
             float damage = Horde.Tick(dt, player);
             if (damage > 0f) Health.TakeDamage(damage);
 
+            ApplyHunger();
             Gun.Tick(dt, alive, playerFeet, muzzle, gunInput ?? GunInput.None);
             Tongue.Tick(dt, alive ? Mutations.Level(Config.tongue) : 0, muzzle, playerFeet,
                 TongueBombComboActive ? Config.tongueBombCombo : null, player);
@@ -131,7 +139,7 @@ namespace Roguelike
             if (Morsels != null)
             {
                 int tongue = alive ? Mutations.Level(Config.tongue) : 0;
-                float reach = alive ? Config.eating.slurpRadius + Config.eating.slurpRadiusPerTongueLevel * tongue : 0f;
+                float reach = alive ? Config.eating.slurpRadius + Config.eating.slurpRadiusPerTongueLevel * tongue + (Hunger != null ? Hunger.Stage.slurpBonus : 0f) : 0f;
                 Morsels.Tick(dt, muzzle, reach);
             }
         }
@@ -164,6 +172,21 @@ namespace Roguelike
                 if (target > 0) worth = Mathf.Max(worth, thresholds[target - 1] - Eating.Count(family));
             }
             Eating.Eat(family, worth);
+            Hunger?.Eat(worth);
+        }
+
+        // The current hunger stage's bonuses and disobedience, handed to the gun and the tongue.
+        void ApplyHunger()
+        {
+            if (Hunger == null) return;
+            var s = Hunger.Stage;
+            Gun.DamageMultiplier = s.damageMultiplier;
+            Gun.FireRateMultiplier = s.fireRateMultiplier;
+            Gun.AssistAngle = s.assistAngle;
+            Gun.AutoFireRadius = s.autoFireRadius;
+            Gun.AutoFireCalm = s.attacksCalm;
+            Gun.HijackRadius = s.hijackRadius;
+            Tongue.CooldownMultiplier = s.tongueCooldownMultiplier;
         }
 
         void OnBulletHit(Vector3 at, int enemy, bool secondary)

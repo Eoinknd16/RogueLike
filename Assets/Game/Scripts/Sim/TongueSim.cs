@@ -12,6 +12,8 @@ namespace Roguelike
         readonly TongueMutationConfig cfg;
         readonly HordeSim horde;
         float cooldown;
+        /// <summary>Scales the cooldown between lashes (Pip's hunger makes it lash more often).</summary>
+        public float CooldownMultiplier { get; set; } = 1f;
         int grabbedGeneration;
 
         public TongueSim(TongueMutationConfig config, HordeSim hordeSim)
@@ -114,7 +116,7 @@ namespace Roguelike
             if (!horde.IsAlive(id) || horde.Generation[id] != grabbedGeneration)
             {
                 Grabbed = -1;
-                cooldown = MutationConfig.PerLevel(cfg.cooldown, level);
+                cooldown = MutationConfig.PerLevel(cfg.cooldown, level) * CooldownMultiplier;
                 return;
             }
 
@@ -129,7 +131,7 @@ namespace Roguelike
             horde.Kill(id, byPlayer: true, swallowed: true);
             if (combo != null)
                 horde.Explode(mouth, combo.radius, combo.damage, 0f, byPlayer: true, player);
-            cooldown = MutationConfig.PerLevel(cfg.cooldown, level);
+            cooldown = MutationConfig.PerLevel(cfg.cooldown, level) * CooldownMultiplier;
         }
 
         public void Release()

@@ -41,3 +41,4 @@ MonoBehaviour:
   shockTentacle: {fileID: 11400000, guid: 2e5ad64474a54e04abc0c9f246daa9fb, type: 2}
   sporeCap: {fileID: 11400000, guid: 2be50f34be69b794b822321229857a27, type: 2}
   venomSacs: {fileID: 11400000, guid: 7727afde3df61e54cb06dbfdba8267d5, type: 2}
+  hunger: {fileID: 11400000, guid: 59536cf8760b11940beee1e59a9bca26, type: 2}

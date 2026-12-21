@@ -295,7 +295,8 @@ namespace Roguelike
 
         /// <summary>Nearest live enemy to <paramref name="from"/> within range, or -1.</summary>
         /// <param name="includeElders">False for things that can't handle an elder, like the tongue.</param>
-        public int FindNearest(Vector3 from, float range, bool includeElders = true)
+        /// <param name="awakeOnly">Skip calm territory residents.</param>
+        public int FindNearest(Vector3 from, float range, bool includeElders = true, bool awakeOnly = false)
         {
             int best = -1;
             float bestSq = range * range;
@@ -303,7 +304,7 @@ namespace Roguelike
             for (int k = 0; k < pool.Count; k++)
             {
                 int id = live[k];
-                if (Grabbed[id] || (!includeElders && Elder[id] >= 0)) continue;
+                if (Grabbed[id] || (!includeElders && Elder[id] >= 0) || (awakeOnly && !Awake[id])) continue;
                 Vector3 d = Position[id] - from;
                 d.y = 0f;
                 float sq = d.sqrMagnitude;

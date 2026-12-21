@@ -57,6 +57,9 @@ namespace Roguelike
 
         public void Clear() => pool.Clear();
 
+        /// <summary>The damage bullet <paramref name="id"/> will deal.</summary>
+        public float DamageOf(int id) => damage[id];
+
         public void Tick(float dt, HordeSim horde)
         {
             int[] live = pool.Live;

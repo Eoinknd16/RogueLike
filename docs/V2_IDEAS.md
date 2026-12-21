@@ -22,7 +22,7 @@ Ideas that aren't in the plan in `HANDOFF.md`. Nothing here gets built until Eoi
 
 ## Living gun mutation system (design doc pasted by Eoin, 2026-12-21)
 
-Not adopted yet. It goes past the content cap in HANDOFF section 3 (8 families, one mutation each, about 12 combos), so Eoin has to decide what moves into the plan. Notes on how it fits what's built are in *italics*.
+**Adopted 2026-12-21:** the 12 families with their level behaviours, and Pip's hunger (now in HANDOFF sections 2 and 3). **Still V2:** the rare creatures and the eating rules (balance rules section). The text below is kept as the source design. Notes on how it fits what's built are in *italics*.
 
 **The gun has a name: Pip.** *Nothing in the game uses a name yet.*
 

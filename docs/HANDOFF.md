@@ -133,10 +133,33 @@ This is the hook. Every system serves it.
     - **The prize:** the tongue can't grab an elder. Its kill drops one big morsel that lasts `elderLifetime` (30 s). Eating it jumps that family's mutation `levelsGranted` (1) whole levels.
     - Tests: `ElderTests`.
 
+**Pip's hunger** (Eoin, 2026-12-21; from his design doc). The gun is called **Pip**. The stronger Pip grows, the less the scavenger controls him. This serves the villain lore and is how auto-aim and auto-fire arrive.
+- **Built:** `Data/HungerConfig.asset` on GameConfig `hunger` (leave it empty for a gun that always obeys). `Sim/HungerSim.cs` keeps the score; `RunSim.ApplyHunger` hands the current stage to the gun and the tongue.
+- **Hunger** rises by `perEaten` (0.12) for each creature eaten and `perLevel` (2.5) for each mutation level, up to 100. It never falls.
+- **Stages** (start, then what changes):
+
+| Stage | Start | Stronger | Less obedient |
+|---|---|---|---|
+| Docile | 0 | - | Obeys completely |
+| Hungry | 15 | Damage ×1.1, fire rate ×1.05, slurp +0.5 m | Shots bend to a creature within 6° of the crosshair |
+| Aggressive | 35 | ×1.2, ×1.15, +1 m, tongue cooldown ×0.9 | With the trigger up, shoots awake creatures within 10 m on his own |
+| Feral | 55 | ×1.35, ×1.25, +2 m, ×0.75 | Shoots within 16 m, calm creatures too (wakes dens); takes the player's shot for anything within 5 m |
+| Dominant | 78 | ×1.5, ×1.4, +3 m, ×0.6 | Shoots within 22 m; takes the shot for anything within 9 m |
+
+- **HUD:** "Pip" and the stage under the eaten counts, with a meter ticked at each stage. A banner in the stage's colour announces each new stage with its description. Banners now have a dark shadow so they read on red rock.
+- **Bot timing** (Explore, auto-aim on, full runs): Hungry about 3:00, Aggressive 5:00, Feral 6:30, Dominant 8:30. A player aiming by hand eats less, so later.
+- **Debug:** F12 jumps to the next stage.
+- **Not built yet:** Dominant's look (Pip physically wrapping around the scavenger's arm).
+
 ## 3. Content cap and scope guard
 
 The design must not sprawl. Rules:
-- **8 enemy families maximum, one mutation each.**
+- **12 enemy families maximum, one mutation each, three levels per mutation.** Eoin raised this from 8 on 2026-12-21, adopting his "living gun mutation system" design (full text in `docs/V2_IDEAS.md`):
+  - Built: Frog (Tongue), Walking Bomb (Bomb Sacs), Armoured Crab (Crab Plates), Pufferbeast (Puffer Spikes), Shock Jellyfish (Shock Tentacle), Mushroom Crawler (Spore Cap), Acid Beetle (Venom Sacs).
+  - To add: Armoured Snail (shell shield), Razorbird (wings: double jump, air dash, flight), Cactus Hopper (needle-splitting shots), Sandworm (jaws: eat more, vacuum enemies in), Stone Mimic (rock plates: resistance, knockback immunity, ground slam).
+  - Each level adds a new behaviour from the design, not just bigger numbers (for example the Tongue: one tongue, then longer and faster, then three tongues).
+  - The 10 rare creatures (Vampire Bat, Chameleon and so on) stay in V2.
+  - Adopted from the same design: Pip's hunger (section 2). Not adopted: the eating rules (eat below 20% health, 6-mutation cap, healing on eating).
 - About **12 hand-made special combos**. Everything else comes from effects stacking naturally.
 - **Single-player is the main mode.** Eoin decided on 2026-12-21 that co-op will exist in other, secondary modes. Co-op is not part of stages 1-3; its details are parked in `docs/V2_IDEAS.md`. Don't build anything that only matters for co-op until Eoin says so.
 - Any new idea that isn't on this page goes in `docs/V2_IDEAS.md`, not into the game. Ask Eoin before changing anything in this section.
@@ -159,7 +182,7 @@ Visual rules taken from the art:
 - Chunky stylised low-poly shapes, but with soft painted gradients, bevelled edges and surface wear. Needs a custom toon-style URP shader with soft shading and rim light, not flat unlit colour.
 - Capes and scarves need a few extra bones with simple wobble physics so the characters don't look stiff.
 
-**Not settled yet:** the bomb enemy is confirmed in the horde art but isn't obviously one of the 8 gun-sheet families, and the exact mutation for each family isn't designed beyond frog, bomb and crab. Don't invent the other five; ask Eoin.
+**Settled 2026-12-21:** the families and their mutations now come from Eoin's design doc (section 3).
 
 *Update 2026-12-21:* Eoin approved four more families, using Living Arsenal models. That makes 7 of the 8 allowed:
 | Family | Mutation | What the mutation does |
@@ -454,5 +477,5 @@ Budgets: horde enemy 500-1,500 tris, hero 5,000-8,000, gun part 1,000-2,000.
 
 - Game name.
 - GitHub repo name.
-- The mutations for the other five families, and whether the bomb counts as one of the 8.
+- Models for the five new families (Snail, Razorbird, Cactus Hopper, Sandworm, Stone Mimic). They use plain shapes until then.
 - Whether level-up card picks exist alongside eating. Stage 1 tests eating alone.

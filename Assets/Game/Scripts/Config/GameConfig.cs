@@ -43,5 +43,8 @@ namespace Roguelike
         public SporeCapMutationConfig sporeCap;
         [Tooltip("Optional. Leave empty to play without it.")]
         public VenomSacsMutationConfig venomSacs;
+
+        [Tooltip("Pip's hunger stages. Leave empty for a gun that always obeys.")]
+        public HungerConfig hunger;
     }
 }

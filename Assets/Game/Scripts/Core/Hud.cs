@@ -17,7 +17,10 @@ namespace Roguelike
         PlayerController player;
         RunController run;
         GUIStyle label, big, banner, bossName;
-        string bannerText;
+        string bannerText, bannerSub;
+        Color bannerColor;
+        HungerSim hunger;
+        GUIStyle bannerSubStyle;
         float bannerUntil;
         float hurtUntil;
 
@@ -27,6 +30,8 @@ namespace Roguelike
             player = controller;
             run = runController;
             run.Mutations.LevelChanged += OnLevelChanged;
+            hunger = run.Sim.Hunger;
+            if (hunger != null) hunger.StageChanged += OnHungerStage;
             health.Damaged += OnDamaged;
         }
 
@@ -40,11 +45,23 @@ namespace Roguelike
             if (level <= 0) return;
             var c = run.Mutations.Config(mutation);
             bannerText = level == 1 ? $"{c.displayName}!" : $"{c.displayName} level {level}!";
+            bannerSub = null;
+            bannerColor = new Color(1f, 0.82f, 0.29f);
             bannerUntil = Time.time + BannerSeconds;
+        }
+
+        void OnHungerStage(int stage)
+        {
+            var st = hunger.Stage;
+            bannerText = $"{hunger.Config.gunName} is {st.name}";
+            bannerSub = st.description;
+            bannerColor = st.color;
+            bannerUntil = Time.time + BannerSeconds * 1.4f;
         }
 
         void OnDestroy()
         {
+            if (hunger != null) hunger.StageChanged -= OnHungerStage;
             if (run != null && run.Mutations != null) run.Mutations.LevelChanged -= OnLevelChanged;
             if (health != null) health.Damaged -= OnDamaged;
         }
@@ -63,7 +80,7 @@ namespace Roguelike
             float w = Screen.width / s;
 
             // Dark backing panel so the text reads on any floor colour.
-            int lines = 4 + run.Eating.FamilyCount + (run.TongueBombComboActive ? 1 : 0);
+            int lines = 4 + (hunger != null ? 2 : 0) + run.Eating.FamilyCount + (run.TongueBombComboActive ? 1 : 0);
             var prev = GUI.color;
             GUI.color = new Color(0f, 0f, 0f, 0.55f);
             GUI.DrawTexture(new Rect(12, 12, 430, lines * 30 + 26), Texture2D.whiteTexture);
@@ -98,10 +115,19 @@ namespace Roguelike
             if (run.TongueBombComboActive)
                 Line($"<color=#FFB347>Combo: {run.Config.tongueBombCombo.displayName}</color>");
 
+            if (hunger != null) DrawHunger(ref y);
+
             if (run.BossBarElder >= 0) DrawBossBar(w, run.BossBarElder);
 
             if (Time.time < bannerUntil && !string.IsNullOrEmpty(bannerText))
-                GUI.Label(new Rect(0, ReferenceHeight * 0.22f, w, 90), $"<color=#FFD24A>{bannerText}</color>", banner);
+            {
+                ShadowLabel(new Rect(0, ReferenceHeight * 0.22f, w, 90), bannerText, bannerColor, banner, 3f);
+                if (!string.IsNullOrEmpty(bannerSub))
+                {
+                    bannerSubStyle ??= new GUIStyle(GUI.skin.label) { fontSize = 28, alignment = TextAnchor.MiddleCenter, richText = true };
+                    ShadowLabel(new Rect(0, ReferenceHeight * 0.22f + 80, w, 44), bannerSub, new Color(1f, 0.95f, 0.86f), bannerSubStyle, 2f);
+                }
+            }
 
             // With a menu, the run-over screen takes over after the death.
             if (health.IsDead && run.Config.menu == null)
@@ -121,6 +147,38 @@ namespace Roguelike
                 GUI.Label(new Rect(24, y, 900, 32), text, label);
                 y += 30;
             }
+        }
+
+        // Text with a dark shadow under it, so it reads on bright sand and red rock alike.
+        static void ShadowLabel(Rect r, string text, Color color, GUIStyle style, float offset)
+        {
+            string shadow = $"<color=#000000B0>{text}</color>";
+            for (int i = 0; i < 4; i++)
+            {
+                float dx = (i % 2 == 0 ? -1f : 1f) * offset * 0.6f, dy = (i < 2 ? -1f : 1f) * offset * 0.6f;
+                GUI.Label(new Rect(r.x + dx, r.y + dy + offset * 0.5f, r.width, r.height), shadow, style);
+            }
+            GUI.Label(r, $"<color=#{ColorUtility.ToHtmlStringRGB(color)}>{text}</color>", style);
+        }
+
+        // Pip's hunger: the stage name in its colour, and a meter with a tick where each stage starts.
+        void DrawHunger(ref float y)
+        {
+            var st = hunger.Stage;
+            y += 8;
+            GUI.Label(new Rect(24, y, 900, 32), $"<b>{hunger.Config.gunName}</b>  <color=#{ColorUtility.ToHtmlStringRGB(st.color)}>{st.name}</color>", label);
+            y += 32;
+            float bw = 380f, bh = 12f;
+            var prev = GUI.color;
+            GUI.color = new Color(0f, 0f, 0f, 0.7f);
+            GUI.DrawTexture(new Rect(24, y, bw, bh), Texture2D.whiteTexture);
+            GUI.color = st.color;
+            GUI.DrawTexture(new Rect(24, y, bw * Mathf.Clamp01(hunger.Fraction), bh), Texture2D.whiteTexture);
+            GUI.color = new Color(1f, 1f, 1f, 0.6f);
+            foreach (var s in hunger.Config.stages)
+                if (s.start > 0f) GUI.DrawTexture(new Rect(24 + bw * s.start / hunger.Config.max - 1f, y - 2f, 2f, bh + 4f), Texture2D.whiteTexture);
+            GUI.color = prev;
+            y += bh + 4;
         }
 
         // Top-centre boss bar for the nearest awake elder: its name and a health bar in its family's colour.
