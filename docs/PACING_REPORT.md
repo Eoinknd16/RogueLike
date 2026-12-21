@@ -1,14 +1,18 @@
 # Pacing report
 
-Generated 2026-12-21 11:10 by the pacing bot (Roguelike > Run Pacing Bot). 21 runs of up to 10 min at 30 steps/s, simulated in 6.4 s.
+Generated 2026-12-21 21:46 by the pacing bot (Roguelike > Run Pacing Bot). 35 runs of up to 10 min at 30 steps/s, simulated in 100.1 s.
 
-Styles: **Idle** stands still in the middle (worst case). **Casual** wanders, only notices enemies within a few metres, reacts slowly and dashes late, roughly a new player. **Kite** runs from every nearby enemy, circles and dashes, roughly a careful player. No style aims, since the gun aims itself.
+No bot aims: the gun aims and fires itself (the auto-aim and auto-fire upgrades), so every bot is stronger than a player aiming by hand.
 Times are medians across runs, as m:ss. "never" means fewer than half the runs got there.
+
+# Arena (everything hunts the player)
+
+Styles: **Idle** stands still in the middle (worst case). **Casual** wanders, only notices enemies within a few metres, reacts slowly and dashes late, roughly a new player. **Kite** runs from every nearby enemy, circles and dashes, roughly a careful player.
 
 ## Idle
 
-- Survived: median **0:39** (min 0:35, max 0:45); died in 7 of 7 runs.
-- Kills: median 26, peak enemies alive: median 21, damage taken: median 100.
+- Survived: median **0:40** (min 0:26, max 0:47); died in 7 of 7 runs.
+- Kills: median 25, peak enemies alive: median 23, damage taken: median 100.
 
 | Mutation | Lv 1 | Lv 2 | Lv 3 |
 |---|---|---|---|
@@ -20,61 +24,107 @@ Times are medians across runs, as m:ss. "never" means fewer than half the runs g
 | Spore Cap | never | never | never |
 | Venom Sacs | never | never | never |
 
-Eaten at the end (median): Frog 13, Bomb 4, Crab 2, Pufferbeast 1, Shock Jellyfish 0, Mushroom Crawler 1, Acid Beetle 2.
+Eaten at the end (median): Frog 3, Bomb 0, Crab 1, Pufferbeast 0, Shock Jellyfish 0, Mushroom Crawler 0, Acid Beetle 1.
 
 Most runs ended before the first minute.
 
-## Kite
-
-- Survived: median **8:39** (min 8:10, max 10:00); died in 6 of 7 runs.
-- Kills: median 2437, peak enemies alive: median 232, damage taken: median 100.
-
-| Mutation | Lv 1 | Lv 2 | Lv 3 |
-|---|---|---|---|
-| Tongue | 0:42 | 1:58 | 4:04 |
-| Bomb Sacs | 0:57 | 2:39 | 4:50 |
-| Crab Plates | 1:35 | 3:27 | 6:10 |
-| Puffer Spikes | 2:11 | 4:21 | 7:29 |
-| Shock Tentacle | 1:51 | 4:03 | 7:03 |
-| Spore Cap | 2:19 | 4:31 | 7:50 |
-| Venom Sacs | 1:50 | 4:07 | 7:11 |
-
-Eaten at the end (median): Frog 809, Bomb 447, Crab 306, Pufferbeast 224, Shock Jellyfish 238, Mushroom Crawler 243, Acid Beetle 249.
-
-| Minute | Enemies alive | Health | Mutation levels |
-|---|---|---|---|
-| 1 | 29 | 100 | 2 |
-| 2 | 51 | 100 | 5 |
-| 3 | 46 | 100 | 9 |
-| 4 | 71 | 94 | 11 |
-| 5 | 74 | 88 | 16 |
-| 6 | 115 | 82 | 16 |
-| 7 | 166 | 50 | 17 |
-| 8 | 197 | 25 | 21 |
-
 ## Casual
 
-- Survived: median **6:18** (min 2:40, max 7:54); died in 7 of 7 runs.
-- Kills: median 1366, peak enemies alive: median 97, damage taken: median 100.
+- Survived: median **1:55** (min 1:44, max 7:55); died in 7 of 7 runs.
+- Kills: median 153, peak enemies alive: median 72, damage taken: median 100.
 
 | Mutation | Lv 1 | Lv 2 | Lv 3 |
 |---|---|---|---|
-| Tongue | 0:41 | 1:56 | 4:05 |
-| Bomb Sacs | 0:58 | 2:35 | 4:45 |
-| Crab Plates | 1:17 | 3:12 | 6:03 |
-| Puffer Spikes | 2:12 | 4:04 | never |
-| Shock Tentacle | 1:55 | 4:12 | never |
-| Spore Cap | 2:07 | 4:25 | never |
-| Venom Sacs | 1:56 | 4:06 | never |
+| Tongue | 0:53 | never | never |
+| Bomb Sacs | 1:09 | never | never |
+| Crab Plates | 1:33 | never | never |
+| Puffer Spikes | never | never | never |
+| Shock Tentacle | 1:40 | never | never |
+| Spore Cap | never | never | never |
+| Venom Sacs | 1:51 | never | never |
 
-Eaten at the end (median): Frog 483, Bomb 230, Crab 174, Pufferbeast 119, Shock Jellyfish 133, Mushroom Crawler 123, Acid Beetle 112.
+Eaten at the end (median): Frog 79, Bomb 26, Crab 17, Pufferbeast 11, Shock Jellyfish 13, Mushroom Crawler 8, Acid Beetle 12.
 
 | Minute | Enemies alive | Health | Mutation levels |
 |---|---|---|---|
-| 1 | 33 | 92 | 2 |
-| 2 | 43 | 65 | 5 |
-| 3 | 45 | 66 | 9 |
-| 4 | 61 | 44 | 11 |
-| 5 | 69 | 44 | 16 |
-| 6 | 80 | 35 | 16 |
+| 1 | 36 | 58 | 1 |
+
+## Kite
+
+- Survived: median **2:11** (min 1:14, max 3:17); died in 7 of 7 runs.
+- Kills: median 133, peak enemies alive: median 132, damage taken: median 100.
+
+| Mutation | Lv 1 | Lv 2 | Lv 3 |
+|---|---|---|---|
+| Tongue | never | never | never |
+| Bomb Sacs | never | never | never |
+| Crab Plates | never | never | never |
+| Puffer Spikes | never | never | never |
+| Shock Tentacle | never | never | never |
+| Spore Cap | never | never | never |
+| Venom Sacs | never | never | never |
+
+Eaten at the end (median): Frog 12, Bomb 7, Crab 0, Pufferbeast 2, Shock Jellyfish 3, Mushroom Crawler 2, Acid Beetle 3.
+
+| Minute | Enemies alive | Health | Mutation levels |
+|---|---|---|---|
+| 1 | 38 | 100 | 0 |
+| 2 | 120 | 84 | 0 |
+
+# Main mode on SunfallMap
+
+Territories, dens and elders, plus hunters from out of view. The bot starts at the map's start. **Kite** stays near the start and only fights what comes to it. **Explore** heads for the nearest den it hasn't seen, kiting away whenever creatures get close, then moves on: roughly a player hunting for food.
+
+## Kite
+
+- Survived: median **5:54** (min 1:59, max 6:46); died in 7 of 7 runs.
+- Kills: median 367, peak enemies alive: median 297, damage taken: median 100.
+- Dens reached: median 0. Elders slain: median 0, first elder never.
+
+| Mutation | Lv 1 | Lv 2 | Lv 3 |
+|---|---|---|---|
+| Tongue | 2:03 | never | never |
+| Bomb Sacs | 2:49 | never | never |
+| Crab Plates | 3:43 | never | never |
+| Puffer Spikes | never | never | never |
+| Shock Tentacle | 5:06 | never | never |
+| Spore Cap | never | never | never |
+| Venom Sacs | 4:23 | never | never |
+
+Eaten at the end (median): Frog 54, Bomb 30, Crab 31, Pufferbeast 11, Shock Jellyfish 15, Mushroom Crawler 9, Acid Beetle 19.
+
+| Minute | Enemies alive | Health | Mutation levels |
+|---|---|---|---|
+| 1 | 263 | 100 | 0 |
+| 2 | 275 | 100 | 0 |
+| 3 | 275 | 87 | 2 |
+| 4 | 283 | 80 | 3 |
+| 5 | 288 | 59 | 5 |
+
+## Explore
+
+- Survived: median **6:29** (min 1:28, max 9:52); died in 7 of 7 runs.
+- Kills: median 431, peak enemies alive: median 320, damage taken: median 100.
+- Dens reached: median 9. Elders slain: median 0, first elder never.
+
+| Mutation | Lv 1 | Lv 2 | Lv 3 |
+|---|---|---|---|
+| Tongue | 1:46 | 5:13 | never |
+| Bomb Sacs | 2:55 | never | never |
+| Crab Plates | 3:26 | never | never |
+| Puffer Spikes | 4:08 | never | never |
+| Shock Tentacle | 3:57 | never | never |
+| Spore Cap | 4:21 | never | never |
+| Venom Sacs | 3:07 | never | never |
+
+Eaten at the end (median): Frog 116, Bomb 42, Crab 26, Pufferbeast 23, Shock Jellyfish 21, Mushroom Crawler 36, Acid Beetle 32.
+
+| Minute | Enemies alive | Health | Mutation levels |
+|---|---|---|---|
+| 1 | 267 | 100 | 1 |
+| 2 | 270 | 100 | 1 |
+| 3 | 281 | 100 | 3 |
+| 4 | 288 | 100 | 5 |
+| 5 | 316 | 94 | 6 |
+| 6 | 307 | 40 | 8 |
 

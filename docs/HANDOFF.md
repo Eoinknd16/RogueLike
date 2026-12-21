@@ -83,7 +83,16 @@ This is the hook. Every system serves it.
     - Regrown residents get the spawner's health ramp.
   - **Hunters:** the old spawner still sends hunters from out of view at `hunterRateScale` (0.3) of its rate. They're always awake.
   - **Debug:** the F1 overlay shows the awake count and the den count.
-  - **Pacing bot:** it still plays the flat arena in the old mode (`RunSim(territories: false)`), so its numbers don't cover main mode yet. Main mode's pacing is untuned: playtest it, then tune.
+  - **Pacing bot plays main mode too** (2026-12-21):
+    - **Roguelike > Run Pacing Bot** still plays the arena styles, then plays Kite and Explore on the config's map with territories, dens and elders.
+    - Outside play mode it builds the map in a throwaway scene to sample the ground (about 1 s). In play mode it reuses the running game's map.
+    - The report gains a "Main mode" section with dens reached, elders slain and the time of the first elder kill.
+    - **Bug fixed:** the headless bot never stood on the ground's height. Uphill, its gun was inside the hill and every bullet died in the dirt. It now follows `GroundMap.Height`.
+    - **First main-mode numbers** (auto-aim and auto-fire on, so stronger than a player aiming by hand):
+      - Kite near the start dies at a median of 5:54; Explore dies at 6:29 after reaching 9 dens. Every run died.
+      - Most mutations reach level 1 between 1:45 and 4:30. Only the Tongue reaches level 2 (Explore, 5:13). No bot killed an elder.
+      - Health holds near full for 4 to 5 minutes, then crashes within a minute, mostly from crabs once 40 to 70 creatures are awake around the player.
+    - Main mode's pacing is still untuned. Playtest it, then tune against these numbers.
   - **Perf:** about 178 fps in the editor with 252 creatures.
 - **Built (follow-ups):**
   - **Bullets stop at rock:**

@@ -64,6 +64,9 @@ namespace Roguelike
             rng = new System.Random(seed);
         }
 
+        /// <summary>Puts the bot somewhere, e.g. the map's start.</summary>
+        public void Place(Vector3 position) => Position = position;
+
         /// <summary>Where the gun's mouth would be, from the gun's hold offset.</summary>
         public Vector3 Muzzle(GunConfig gun)
         {
@@ -122,7 +125,11 @@ namespace Roguelike
             }
 
             Vector3 p = Position + velocity * dt;
-            if (horde.Ground != null) p = horde.Ground.Move(Position, p);
+            if (horde.Ground != null)
+            {
+                p = horde.Ground.Move(Position, p);
+                p.y = horde.Ground.Height(p);   // stand on the ground, or the gun ends up inside hills
+            }
             float lim = arenaHalf - pc.capsuleRadius;
             p.x = Mathf.Clamp(p.x, -lim, lim);
             p.z = Mathf.Clamp(p.z, -lim, lim);
