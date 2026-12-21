@@ -1,0 +1,47 @@
+[
+  {
+    "name": "Living_Gun_Stage5",
+    "category": "Weapon",
+    "triangles": 11980,
+    "meshes": 8,
+    "bones": 17,
+    "verified": true,
+    "tongue_scale": {
+      "1": 1.0,
+      "11": 6.25,
+      "31": 1.0
+    }
+  },
+  {
+    "name": "FBX/Modules/Living_Gun_Stage5/BombSacs.fbx",
+    "verified": true
+  },
+  {
+    "name": "FBX/Modules/Living_Gun_Stage5/Chassis.fbx",
+    "verified": true
+  },
+  {
+    "name": "FBX/Modules/Living_Gun_Stage5/CrabLegs.fbx",
+    "verified": true
+  },
+  {
+    "name": "FBX/Modules/Living_Gun_Stage5/Eyes.fbx",
+    "verified": true
+  },
+  {
+    "name": "FBX/Modules/Living_Gun_Stage5/JawLower.fbx",
+    "verified": true
+  },
+  {
+    "name": "FBX/Modules/Living_Gun_Stage5/JawUpper.fbx",
+    "verified": true
+  },
+  {
+    "name": "FBX/Modules/Living_Gun_Stage5/Tail.fbx",
+    "verified": true
+  },
+  {
+    "name": "FBX/Modules/Living_Gun_Stage5/Tongue.fbx",
+    "verified": true
+  }
+]

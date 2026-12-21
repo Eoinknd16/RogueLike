@@ -98,7 +98,17 @@ He also asked for game feel work: hit sparks, death bursts, screen shake and a h
   - Scenery within 7 m of the camera dithers away (`sceneryNearFade`), so walls never hide the player.
 - **Post-processing:** a runtime volume with Neutral tonemapping, bloom, colour grading and a vignette, plus SMAA.
 - **Cost:** about 4.8 ms a frame in the editor in a 4-minute fight. 38/38 tests still pass.
-- **Not done:** the frog's source material is a yellow-lime (BFCD24), so frogs read more yellow than the key art's green. That's for the art pass. The key art's low chase camera wasn't copied; the gameplay camera is unchanged.
+- **Not done:** the frog's source material is a yellow-lime (BFCD24), so frogs read more yellow than the key art's green. That's for the art pass.
+
+*Cartoon pass and chase camera (2026-12-21):* Eoin's feedback on the first pass: the arena is flat and nothing like the concepts, and the camera is too top-down. He wants a very cartoony look and a third-person camera at the concept's angle. He also wants movement that feels great with a high skill ceiling; that's still to be designed.
+- **Camera:** a low chase view, 5.5 m back at 12°. Mouse Y and the right stick now tilt it between -5° and 50° (`minPitch`, `maxPitch`, `invertY` in CameraConfig). It never dips below the sand.
+- **Cel shading:** hard two-tone bands with hard shadow edges, a crisp cartoon highlight on characters, enemies and the gun (never on scenery), and a hard rim band.
+- **Ink outlines:** `Shaders/Outline.shader` runs as the "Toon Outline" Full Screen Pass feature on PC_Renderer and Mobile_Renderer. Lines come from depth (silhouettes) and normals (creases), are tinted by the colour under them and fade with distance. All the settings are in VisualConfig's Outlines section. With toon shading off, the strength is 0, so nothing is drawn.
+- **Scenery fade:** the near-camera fade is now 3 m to suit the closer camera.
+- **Gun:** now Living Gun V5 (`Art/LivingArsenal/Gun_v0.5/Living_Gun_Stage5.fbx`, sources in `ArtSource/Living_Gun_v0.5/`). The chassis, eye, jaws and teal tail always show; the sheet's base frog-mouth gun has the tail.
+  - Mutations switch on built-in meshes: Tongue → `Tongue_Mesh`, Bomb Sacs → `BombSacs_Mesh` (the glowing honey sacs), Crab Plates → `CrabLegs_Mesh`.
+  - The other mutations still attach their socket parts.
+  - The Flagship gun's Shell and Claws entries were replaced, because V5 has crab legs instead.
 
 ## 5. Build order
 

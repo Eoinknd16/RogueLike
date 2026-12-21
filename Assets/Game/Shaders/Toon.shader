@@ -23,6 +23,8 @@ Shader "Roguelike/Toon"
         _NoiseScale ("Noise Scale (1/m)", Float) = 0.08
         _NoiseStrength ("Noise Strength", Range(0, 1)) = 0
 
+        _SpecSize ("Highlight Size", Range(0, 0.5)) = 0.06
+        _SpecStrength ("Highlight Strength", Range(0, 2)) = 0
         _NearFade ("Near Camera Fade (m, 0 = off)", Float) = 0
     }
 
@@ -48,6 +50,8 @@ Shader "Roguelike/Toon"
             float _NoiseScale;
             float _NoiseStrength;
             float _NearFade;
+            float _SpecSize;
+            float _SpecStrength;
         CBUFFER_END
 
         // Screen-door fade for scenery close to the camera, so walls and rocks never hide the player.
@@ -143,16 +147,26 @@ Shader "Roguelike/Toon"
                 }
 
                 Light sun = GetMainLight(TransformWorldToShadowCoord(i.positionWS));
-                // Half-Lambert through a soft step gives the two-tone look without a hard cartoon edge.
+                // Cel bands: half-Lambert through a narrow step. Shadows snap to the same band.
                 float halfLambert = dot(n, sun.direction) * 0.5 + 0.5;
                 float lit = smoothstep(_ShadeThreshold - _ShadeSoftness, _ShadeThreshold + _ShadeSoftness, halfLambert);
-                lit *= sun.shadowAttenuation;
+                lit *= smoothstep(0.4, 0.6, sun.shadowAttenuation);
                 float3 shade = lerp(_ShadowTint.rgb, 1.0, lit);
 
                 float3 color = albedo * shade * sun.color;
                 color += albedo * SampleSH(n) * _AmbientStrength;
 
-                float rim = pow(saturate(1.0 - dot(n, v)), _RimPower) * _RimStrength;
+                // Hard cartoon highlight: a crisp blob, only on the lit side.
+                if (_SpecStrength > 0)
+                {
+                    float nh = saturate(dot(n, normalize(sun.direction + v)));
+                    float spec = smoothstep(1.0 - _SpecSize - 0.01, 1.0 - _SpecSize + 0.01, nh);
+                    color += sun.color * spec * _SpecStrength * lit;
+                }
+
+                // Hard rim band round the silhouette, brighter on the lit side.
+                float rimRaw = pow(saturate(1.0 - dot(n, v)), _RimPower);
+                float rim = smoothstep(0.45, 0.55, rimRaw) * _RimStrength;
                 color += _RimColor.rgb * rim * (0.35 + 0.65 * lit);
 
                 color += _EmissionColor.rgb;

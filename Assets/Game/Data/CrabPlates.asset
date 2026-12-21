@@ -18,7 +18,7 @@ MonoBehaviour:
   parts:
   - level: 1
     lastLevel: 0
-    bodyModule: Shell_Mesh
+    bodyModule: CrabLegs_Mesh
     socket: Top
     part:
       name: ShellPlate
@@ -26,22 +26,6 @@ MonoBehaviour:
       offset: {x: 0, y: 0.04, z: -0.05}
       scale: {x: 0.38, y: 0.08, z: 0.55}
       color: {r: 0.5, g: 0.26, b: 0.52, a: 1}
-    model:
-      prefab: {fileID: 0}
-      scale: 0
-      offset: {x: 0, y: 0, z: 0}
-      rotation: {x: 0, y: 0, z: 0}
-      mirror: 0
-  - level: 2
-    lastLevel: 0
-    bodyModule: Claws_Mesh
-    socket: Left
-    part:
-      name: ClawLeft
-      shape: 3
-      offset: {x: -0.09, y: -0.04, z: 0.18}
-      scale: {x: 0.12, y: 0.12, z: 0.32}
-      color: {r: 0.82, g: 0.32, b: 0.27, a: 1}
     model:
       prefab: {fileID: 0}
       scale: 0

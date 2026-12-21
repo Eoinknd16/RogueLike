@@ -136,6 +136,7 @@ namespace Roguelike
         {
             input?.Dispose();
             materials?.Dispose();
+            LookBuilder.ClearGlobals();
             SetCursorCaptured(false);
         }
     }

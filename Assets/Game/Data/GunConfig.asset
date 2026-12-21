@@ -49,9 +49,9 @@ MonoBehaviour:
     scale: {x: 0.12, y: 0.25, z: 0.14}
     color: {r: 0.8, g: 0.7, b: 0.5, a: 1}
   model:
-    prefab: {fileID: 919132149155446097, guid: e35df18d3fdfb814f9e5ad70ac0e2880, type: 3}
-    scale: 0.45
-    offset: {x: 0, y: 0, z: 0}
+    prefab: {fileID: 919132149155446097, guid: 932e6c5a1f2f55a4e95c400c290c590e, type: 3}
+    scale: 0.4
+    offset: {x: 0, y: 0.15, z: 0.03}
     rotation: {x: 0, y: 0, z: 0}
     mirror: 0
   sockets:
@@ -68,7 +68,7 @@ MonoBehaviour:
   - name: Right
     localPosition: {x: 0.17, y: 0, z: 0.1}
   muzzleSocket: Muzzle
-  idleClip: {fileID: -3100369314251171874, guid: e35df18d3fdfb814f9e5ad70ac0e2880, type: 3}
+  idleClip: {fileID: -3100369314251171874, guid: 932e6c5a1f2f55a4e95c400c290c590e, type: 3}
   tongueBone: Tongue
   tongueThickness: 2.5
   jawUpperBone: JawUpper

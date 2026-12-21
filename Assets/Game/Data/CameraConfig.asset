@@ -12,10 +12,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4958acffc91344749ad75c08c5c0d442, type: 3}
   m_Name: CameraConfig
   m_EditorClassIdentifier: 
-  distance: 11
-  pivotHeight: 1.4
-  pitch: 34
-  fieldOfView: 55
+  distance: 5.5
+  pivotHeight: 1.9
+  pitch: 12
+  minPitch: -5
+  maxPitch: 50
+  invertY: 0
+  shoulderOffset: 0
+  groundClearance: 0.4
+  fieldOfView: 60
   mouseSensitivity: 0.12
   stickYawSpeed: 180
+  stickPitchSpeed: 120
   followSharpness: 14

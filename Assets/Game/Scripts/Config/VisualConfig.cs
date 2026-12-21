@@ -59,6 +59,24 @@ namespace Roguelike
         public Color rimColor = new(1f, 0.85f, 0.7f);
         [Range(0.5f, 8)] public float rimPower = 3f;
         [Range(0, 2)] public float rimStrength = 0.35f;
+        [Tooltip("Size of the hard cartoon highlight on characters, enemies and the gun.")]
+        [Range(0, 0.5f)] public float highlightSize = 0.06f;
+        [Tooltip("Highlight brightness. Scenery and ground never get one.")]
+        [Range(0, 2)] public float highlightStrength = 0.35f;
+
+        [Header("Outlines")]
+        [Tooltip("0 = no ink lines. The Toon Outline feature on PC_Renderer reads these.")]
+        [Range(0, 1)] public float outlineStrength = 0.85f;
+        [Tooltip("Line width in pixels.")]
+        [Range(0.5f, 4)] public float outlineThickness = 1.5f;
+        [Tooltip("Lines multiply the colour under them by this, so they stay tinted, not black.")]
+        public Color outlineColor = new(0.22f, 0.12f, 0.16f);
+        [Tooltip("Silhouette sensitivity. Lower draws more lines.")]
+        [Min(0.001f)] public float outlineDepthThreshold = 0.25f;
+        [Tooltip("Crease sensitivity (1 - cosine of the angle). Lower draws more inner lines.")]
+        [Range(0, 2)] public float outlineNormalThreshold = 0.5f;
+        [Tooltip("Lines fade out between these distances, metres.")]
+        public Vector2 outlineFade = new(35f, 80f);
         [Tooltip("Materials whose name contains any of these glow (bomb sacs, fuses, ammo windows).")]
         public List<string> glowNameKeys = new() { "glow", "Glow" };
         [Tooltip("Glow brightness as a multiple of the material colour. Above 1 feeds the bloom.")]

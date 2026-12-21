@@ -14,17 +14,26 @@ MonoBehaviour:
   m_EditorClassIdentifier: Roguelike.Game::Roguelike.VisualConfig
   useToon: 1
   toonShader: {fileID: 4800000, guid: 9723d21375afa534d99fa8f832f0ac2f, type: 3}
-  shadowTint: {r: 0.5, g: 0.4, b: 0.6, a: 1}
-  shadeThreshold: 0.45
-  shadeSoftness: 0.12
-  ambientStrength: 0.45
+  shadowTint: {r: 0.5, g: 0.42, b: 0.72, a: 1}
+  shadeThreshold: 0.5
+  shadeSoftness: 0.015
+  ambientStrength: 0.5
   rimColor: {r: 1, g: 0.85, b: 0.7, a: 1}
-  rimPower: 3
-  rimStrength: 0.35
+  rimPower: 2.5
+  rimStrength: 0.25
+  highlightSize: 0.06
+  highlightStrength: 0.35
+  outlineStrength: 0.85
+  outlineThickness: 1.5
+  outlineColor: {r: 0.22, g: 0.12, b: 0.16, a: 1}
+  outlineDepthThreshold: 0.25
+  outlineNormalThreshold: 0.5
+  outlineFade: {x: 35, y: 80}
   glowNameKeys:
   - glow
   - Glow
-  glowIntensity: 2.5
+  - honey
+  glowIntensity: 1.4
   sceneryColorSwaps:
   - materialName: sandyL
     color: {r: 0.8509804, g: 0.627451, b: 0.41568628, a: 1}
@@ -61,7 +70,7 @@ MonoBehaviour:
   farBand: {x: 22, y: 70}
   backdropBand: {x: 110, y: 190}
   insideClearRadius: 8
-  sceneryNearFade: 7
+  sceneryNearFade: 3
   scenery:
   - prefab: {fileID: 919132149155446097, guid: 546470a18d094804b9d93ff123d58a01, type: 3}
     zone: 0
@@ -168,8 +177,8 @@ MonoBehaviour:
   bloomThreshold: 1
   bloomScatter: 0.7
   postExposure: 0
-  contrast: 15
-  saturation: 15
+  contrast: 10
+  saturation: 10
   colorFilter: {r: 1, g: 0.98, b: 0.95, a: 1}
   vignetteIntensity: 0.22
   antialiasing: 1

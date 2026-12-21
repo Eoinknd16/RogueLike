@@ -21,6 +21,13 @@ namespace Roguelike
         static readonly int SunSizeId = Shader.PropertyToID("_SunSize");
         static readonly int SunGlowId = Shader.PropertyToID("_SunGlow");
         static readonly int SunGlowStrengthId = Shader.PropertyToID("_SunGlowStrength");
+        static readonly int OutlineStrengthId = Shader.PropertyToID("_OutlineStrength");
+        static readonly int OutlineThicknessId = Shader.PropertyToID("_OutlineThickness");
+        static readonly int OutlineColorId = Shader.PropertyToID("_OutlineColor");
+        static readonly int OutlineDepthId = Shader.PropertyToID("_OutlineDepthThreshold");
+        static readonly int OutlineNormalId = Shader.PropertyToID("_OutlineNormalThreshold");
+        static readonly int OutlineFadeStartId = Shader.PropertyToID("_OutlineFadeStart");
+        static readonly int OutlineFadeEndId = Shader.PropertyToID("_OutlineFadeEnd");
 
         public static void Build(VisualConfig look, ArenaConfig arena, MaterialFactory mats, Transform root, Light sun)
         {
@@ -36,7 +43,23 @@ namespace Roguelike
             BuildScenery(look, arena, mats, dress, rng);
 
             BuildVolume(look, dress);
+            SetOutlines(look);
         }
+
+        /// <summary>Feeds the outline pass (Roguelike/Outline on PC_Renderer). Off without toon shading.</summary>
+        static void SetOutlines(VisualConfig look)
+        {
+            Shader.SetGlobalFloat(OutlineStrengthId, look.useToon ? look.outlineStrength : 0f);
+            Shader.SetGlobalFloat(OutlineThicknessId, look.outlineThickness);
+            Shader.SetGlobalColor(OutlineColorId, look.outlineColor);
+            Shader.SetGlobalFloat(OutlineDepthId, look.outlineDepthThreshold);
+            Shader.SetGlobalFloat(OutlineNormalId, look.outlineNormalThreshold);
+            Shader.SetGlobalFloat(OutlineFadeStartId, look.outlineFade.x);
+            Shader.SetGlobalFloat(OutlineFadeEndId, look.outlineFade.y);
+        }
+
+        /// <summary>Turns the outlines off again, so they don't linger in the editor after play.</summary>
+        public static void ClearGlobals() => Shader.SetGlobalFloat(OutlineStrengthId, 0f);
 
         /// <summary>Turns on post-processing and anti-aliasing and shows the sky behind everything.</summary>
         public static void SetupCamera(VisualConfig look, Camera cam)

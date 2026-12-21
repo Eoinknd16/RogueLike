@@ -3,8 +3,8 @@ using UnityEngine;
 namespace Roguelike
 {
     /// <summary>
-    /// Camera behind and above the player, as in horde-key-art.png. Mouse X or the
-    /// right stick turns it. The pitch is fixed and set in CameraConfig.
+    /// Low third-person chase camera behind the player, as in horde-key-art.png. The mouse or the
+    /// right stick turns and tilts it, within CameraConfig's pitch limits.
     /// </summary>
     [RequireComponent(typeof(Camera))]
     public class ThirdPersonCamera : MonoBehaviour
@@ -20,6 +20,7 @@ namespace Roguelike
         float noiseTime;
 
         public float Yaw { get; private set; }
+        public float Pitch { get; private set; }
 
         public void Init(CameraConfig config, GameInput gameInput, Transform followTarget)
         {
@@ -27,6 +28,7 @@ namespace Roguelike
             input = gameInput;
             target = followTarget;
             Yaw = target.eulerAngles.y;
+            Pitch = cfg.pitch;
             cam = GetComponent<Camera>();
             cam.fieldOfView = cfg.fieldOfView;
             smoothedPivot = target.position;
@@ -58,6 +60,12 @@ namespace Roguelike
             Yaw += input.LookStick.x * cfg.stickYawSpeed * dt;
             Yaw = Mathf.Repeat(Yaw, 360f);
 
+            float ySign = cfg.invertY ? 1f : -1f;
+            if (Cursor.lockState == CursorLockMode.Locked)
+                Pitch += input.LookMouse.y * cfg.mouseSensitivity * ySign;
+            Pitch += input.LookStick.y * cfg.stickPitchSpeed * dt * ySign;
+            Pitch = Mathf.Clamp(Pitch, Mathf.Min(cfg.minPitch, cfg.maxPitch), Mathf.Max(cfg.minPitch, cfg.maxPitch));
+
             float t = 1f - Mathf.Exp(-cfg.followSharpness * dt);
             smoothedPivot = Vector3.Lerp(smoothedPivot, target.position, t);
             Apply();
@@ -83,9 +91,12 @@ namespace Roguelike
 
         void Apply()
         {
-            Quaternion rot = Quaternion.Euler(cfg.pitch, Yaw, 0f);
-            Vector3 pivot = smoothedPivot + Vector3.up * cfg.pivotHeight;
-            transform.SetPositionAndRotation(pivot - rot * Vector3.forward * cfg.distance, rot);
+            Quaternion rot = Quaternion.Euler(Pitch, Yaw, 0f);
+            Vector3 pivot = smoothedPivot + Vector3.up * cfg.pivotHeight + Quaternion.Euler(0f, Yaw, 0f) * Vector3.right * cfg.shoulderOffset;
+            Vector3 pos = pivot - rot * Vector3.forward * cfg.distance;
+            // Looking up from low down would put the camera under the sand.
+            pos.y = Mathf.Max(pos.y, smoothedPivot.y + cfg.groundClearance);
+            transform.SetPositionAndRotation(pos, rot);
         }
     }
 }

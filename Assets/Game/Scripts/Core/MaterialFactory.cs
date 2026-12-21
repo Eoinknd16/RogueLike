@@ -27,6 +27,8 @@ namespace Roguelike
         static readonly int NoiseScaleId = Shader.PropertyToID("_NoiseScale");
         static readonly int NoiseStrengthId = Shader.PropertyToID("_NoiseStrength");
         static readonly int NearFadeId = Shader.PropertyToID("_NearFade");
+        static readonly int SpecSizeId = Shader.PropertyToID("_SpecSize");
+        static readonly int SpecStrengthId = Shader.PropertyToID("_SpecStrength");
 
         readonly Shader litShader;
         readonly float smoothness;
@@ -106,6 +108,7 @@ namespace Roguelike
                     if (swap.materialName == source.name) { color = swap.color; break; }
             mat = NewToon(source.name + (scenery ? " (Scenery Toon)" : " (Toon)"), color);
             if (scenery) mat.SetFloat(NearFadeId, look.sceneryNearFade);
+            else mat.SetFloat(SpecStrengthId, look.highlightStrength);
             if (source.HasProperty(BaseMapId) && source.GetTexture(BaseMapId) != null)
             {
                 mat.SetTexture(BaseMapId, source.GetTexture(BaseMapId));
@@ -177,6 +180,8 @@ namespace Roguelike
             mat.SetFloat(RimPowerId, look.rimPower);
             mat.SetFloat(RimStrengthId, look.rimStrength);
             mat.SetFloat(NoiseStrengthId, 0f);
+            mat.SetFloat(SpecSizeId, look.highlightSize);
+            mat.SetFloat(SpecStrengthId, 0f);
             mat.SetColor(EmissionId, Color.black);
             return mat;
         }

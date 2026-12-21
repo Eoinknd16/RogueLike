@@ -1,0 +1,48 @@
+[
+  {
+    "name": "Living_Gun_Stage5",
+    "category": "Weapon",
+    "file": "FBX/Weapons/Living_Gun_Stage5.fbx",
+    "triangles": 11980,
+    "mesh_objects": 8,
+    "bones": [
+      "Root",
+      "Body",
+      "Tail",
+      "BombSacs",
+      "Eye_L",
+      "CrabUpper_L0",
+      "CrabLower_L0",
+      "CrabUpper_L1",
+      "CrabLower_L1",
+      "Eye_R",
+      "CrabUpper_R0",
+      "CrabLower_R0",
+      "CrabUpper_R1",
+      "CrabLower_R1",
+      "JawUpper",
+      "JawLower",
+      "Tongue"
+    ],
+    "clips": [
+      "Idle",
+      "Attack"
+    ],
+    "sockets": [
+      "Socket_Muzzle",
+      "Socket_Grip",
+      "Socket_Top",
+      "Socket_Tongue"
+    ],
+    "modules": [
+      "Chassis",
+      "Tail",
+      "BombSacs",
+      "Eyes",
+      "CrabLegs",
+      "JawUpper",
+      "JawLower",
+      "Tongue"
+    ]
+  }
+]
