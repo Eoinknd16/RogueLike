@@ -289,8 +289,23 @@ namespace Roguelike
             if (gun == null) return;
             // The gun's origin is the hand point (the model's grip is lined up there, then the body slides off it).
             Vector3 grip = gun.position;
+            if (gripUpper.Valid && gripFore.Valid && gripHand.Valid)
+            {
+                // The hand never lets go: when the hold point is out of the arm's reach (the aim swung
+                // faster than the hips turned, or a dash pose pulled the shoulder away), the gun comes
+                // to the hand instead of floating off it.
+                Vector3 shoulder = gripUpper.t.position;
+                float reach = ((gripFore.t.position - shoulder).magnitude + (gripHand.t.position - gripFore.t.position).magnitude) * 0.98f;
+                Vector3 toGrip = grip - shoulder;
+                if (toGrip.sqrMagnitude > reach * reach)
+                {
+                    Vector3 held = shoulder + toGrip.normalized * reach;
+                    gun.position += held - grip;
+                    grip = held;
+                }
+                TwoBoneIK(gripUpper.t, gripFore.t, gripHand.t, grip, Hint(gripUpper.t, 1f));
+            }
             Vector3 support = gun.TransformPoint(cfg.supportGrip);
-            if (gripUpper.Valid && gripFore.Valid && gripHand.Valid) TwoBoneIK(gripUpper.t, gripFore.t, gripHand.t, grip, Hint(gripUpper.t, 1f));
             if (!supUpper.Valid || !supFore.Valid || !supHand.Valid) return;
             if (cfg.supportHandOnGun) TwoBoneIK(supUpper.t, supFore.t, supHand.t, support, Hint(supUpper.t, -1f));
             else PoseFreeArm();

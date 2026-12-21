@@ -22,7 +22,7 @@ namespace Roguelike
         public Color bulletColor;
 
         [Header("Holding")]
-        [Tooltip("Where the gun sits relative to the player's feet, in the player's local space.")]
+        [Tooltip("Where the right hand holds the gun, relative to the player's feet, in the player's local space. Keep it within arm's reach (about 0.43 m from the shoulder) or the hand comes off the handle.")]
         public Vector3 holdOffset;
         [Tooltip("How fast the gun swings to aim, degrees per second.")]
         [Min(0)] public float aimTurnSpeed;
@@ -33,7 +33,7 @@ namespace Roguelike
         [Tooltip("Optional real model, barrel along +Z. Replaces the placeholder parts. Child objects named " +
                  "\"Socket_<name>\" (e.g. Socket_Mouth) move the matching socket to their position.")]
         public PrefabModel model;
-        [Tooltip("Moves the gun body away from the hand, in the gun's local space. +X puts the body to the right of the hand, so the hand holds its lower-left side and the gun grows outwards, never into the player.")]
+        [Tooltip("Moves the gun body relative to the hand, in the gun's local space, after the model's Socket_Grip is lined up with the hand. The Stage 5 gun's real handle is the arch on its top, so this lifts that handle into the palm and the body hangs below the hand.")]
         public Vector3 bodyOffsetFromHand;
         [Tooltip("Named attachment points. Mutation parts snap onto these.")]
         public List<SocketDef> sockets = new();

@@ -191,6 +191,13 @@ He also asked for game feel work: hit sparks, death bursts, screen shake and a h
   - There are no drifting dust motes yet (the pack has a Built-in version that would need porting).
   - Frame time hasn't been profiled on the GTX 1080 (the editor ran about 250 fps here).
 
+*Gun held by its handle (2026-12-21):* Eoin saw the gun floating beside the hand with no handle.
+- **Cause:** the Stage 5 gun has no grip underneath. Its handle is the arch on top at the back, at gun-space (0.30, 0.62, 0.04). `Socket_Grip` sits low on the chassis, and `bodyOffsetFromHand` (0.3, 0.25, 0.1) then slid the body away from the hand.
+- **The hold now:**
+  - `bodyOffsetFromHand` is (0.05, −0.42, 0.09), which lifts the top handle into the fist. The gun hangs below the hand like a carried case.
+  - `holdOffset` is (0.56, 1.18, 0.3): the arm is raised up and out, so the gun sits at chest-to-shoulder height beside the body, clear of the hood.
+- **The hand never lets go:** the arm is about 0.43 m long. When the hips lag a fast aim swing, the hold point was up to 0.8 m from the shoulder, and the gun floated off the hand. `CharacterAnimator.SolveArms` now pulls the gun to the farthest point the hand can reach. Under the autopilot the hand-to-handle gap measured 0.00 every frame.
+
 ## 5. Build order
 
 | Stage | What gets built | Move on when |

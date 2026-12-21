@@ -20,7 +20,7 @@ MonoBehaviour:
   bulletLifetime: 1
   bulletCapacity: 512
   bulletColor: {r: 1, g: 0.75, b: 0.25, a: 1}
-  holdOffset: {x: 0.47, y: 0.9, z: 0.3}
+  holdOffset: {x: 0.56, y: 1.18, z: 0.3}
   aimTurnSpeed: 900
   parts:
   - name: Barrel
@@ -54,7 +54,7 @@ MonoBehaviour:
     offset: {x: 0, y: 0.15, z: 0.03}
     rotation: {x: 0, y: 0, z: 0}
     mirror: 0
-  bodyOffsetFromHand: {x: 0.3, y: 0.25, z: 0.1}
+  bodyOffsetFromHand: {x: 0.05, y: -0.42, z: 0.09}
   sockets:
   - name: Muzzle
     localPosition: {x: 0, y: 0, z: 0.62}
