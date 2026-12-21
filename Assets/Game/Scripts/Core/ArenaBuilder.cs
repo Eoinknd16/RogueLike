@@ -3,27 +3,26 @@ using UnityEngine.Rendering;
 
 namespace Roguelike
 {
-    /// <summary>Builds the stage 1 arena: a flat checkered square with walls, a low sun and fog.</summary>
+    /// <summary>Builds the stage 1 arena: a flat floor with walls, a low sun and fog.</summary>
     public static class ArenaBuilder
     {
-        public static void Build(ArenaConfig cfg, MaterialFactory mats, Transform root)
+        /// <summary>
+        /// Builds the arena. With a VisualConfig, the checker floor is left out and the walls keep
+        /// only their colliders, because LookBuilder dresses the arena instead.
+        /// </summary>
+        public static void Build(ArenaConfig cfg, MaterialFactory mats, Transform root, VisualConfig look = null)
         {
             var arena = new GameObject("Arena").transform;
             arena.SetParent(root, false);
 
+            bool dressed = look != null;
+            var sun = BuildLighting(cfg, root);
+            if (dressed) LookBuilder.Build(look, cfg, mats, root, sun);
+
             // Checker tiles. Each tile is a thin cube whose top sits at y = 0.
-            int tiles = Mathf.Max(1, Mathf.RoundToInt(cfg.size / cfg.tileSize));
-            float tile = cfg.size / tiles;
+            int tiles = dressed ? 0 : Mathf.Max(1, Mathf.RoundToInt(cfg.size / cfg.tileSize));
             float half = cfg.size * 0.5f;
-            for (int x = 0; x < tiles; x++)
-            for (int z = 0; z < tiles; z++)
-            {
-                Color c = ((x + z) & 1) == 0 ? cfg.groundColorA : cfg.groundColorB;
-                var t = mats.Primitive(PrimitiveType.Cube, c, arena, $"Tile {x},{z}").transform;
-                t.localScale = new Vector3(tile, 1f, tile);
-                t.localPosition = new Vector3(-half + tile * (x + 0.5f), -0.5f, -half + tile * (z + 0.5f));
-                t.gameObject.isStatic = true;
-            }
+            if (!dressed) BuildTiles(cfg, mats, arena, tiles, half);
 
             // Walls on the four edges, outside the playable square.
             float w = cfg.wallThickness;
@@ -41,12 +40,25 @@ namespace Roguelike
                 t.localPosition = pos;
                 t.localScale = scale;
                 t.gameObject.isStatic = true;
+                if (dressed) t.GetComponent<Renderer>().enabled = false;
             }
-
-            BuildLighting(cfg, root);
         }
 
-        static void BuildLighting(ArenaConfig cfg, Transform root)
+        static void BuildTiles(ArenaConfig cfg, MaterialFactory mats, Transform arena, int tiles, float half)
+        {
+            float tile = cfg.size / tiles;
+            for (int x = 0; x < tiles; x++)
+            for (int z = 0; z < tiles; z++)
+            {
+                Color c = ((x + z) & 1) == 0 ? cfg.groundColorA : cfg.groundColorB;
+                var t = mats.Primitive(PrimitiveType.Cube, c, arena, $"Tile {x},{z}").transform;
+                t.localScale = new Vector3(tile, 1f, tile);
+                t.localPosition = new Vector3(-half + tile * (x + 0.5f), -0.5f, -half + tile * (z + 0.5f));
+                t.gameObject.isStatic = true;
+            }
+        }
+
+        static Light BuildLighting(ArenaConfig cfg, Transform root)
         {
             var sunGo = new GameObject("Sun");
             sunGo.transform.SetParent(root, false);
@@ -67,6 +79,7 @@ namespace Roguelike
             RenderSettings.fogMode = FogMode.ExponentialSquared;
             RenderSettings.fogColor = cfg.fogColor;
             RenderSettings.fogDensity = cfg.fogDensity;
+            return sun;
         }
     }
 }

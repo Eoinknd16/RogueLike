@@ -15,6 +15,8 @@ namespace Roguelike
         public SpawnerConfig spawner;
         [Tooltip("Optional. Leave empty for no sparks, shake, flashes or kicks.")]
         public FeelConfig feel;
+        [Tooltip("Optional. The look: toon shading, sky, ground, scenery, post-processing. Empty = plain stage 1 look.")]
+        public VisualConfig visual;
         [Tooltip("Optional. Settings for the pacing bot and the F11 debug autopilot.")]
         public BotConfig bot;
         [Tooltip("Every enemy family in the game. Order sets the HUD order.")]

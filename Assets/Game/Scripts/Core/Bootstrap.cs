@@ -26,7 +26,7 @@ namespace Roguelike
             }
 
             input = new GameInput();
-            materials = new MaterialFactory(config.arena.surfaceSmoothness);
+            materials = new MaterialFactory(config.arena.surfaceSmoothness, config.visual);
             BuildWorld();
             SetCursorCaptured(true);
         }
@@ -45,7 +45,7 @@ namespace Roguelike
         {
             world = new GameObject("World").transform;
 
-            ArenaBuilder.Build(config.arena, materials, world);
+            ArenaBuilder.Build(config.arena, materials, world, config.visual);
 
             // Player: a CharacterController with a capsule body and a nose block that shows facing.
             var pc = config.player;
@@ -55,6 +55,7 @@ namespace Roguelike
             controller.skinWidth = pc.capsuleRadius * 0.1f;
 
             var bodyModel = pc.model.Spawn(playerGo.transform, "Body Model");
+            materials.Convert(bodyModel);
             Animator bodyAnimator = null;
             if (bodyModel != null && pc.animatorController != null)
             {
@@ -87,6 +88,7 @@ namespace Roguelike
             var cam = camGo.AddComponent<Camera>();
             cam.clearFlags = CameraClearFlags.SolidColor;
             cam.backgroundColor = config.arena.skyColor;
+            if (config.visual != null) LookBuilder.SetupCamera(config.visual, cam);
             camGo.AddComponent<AudioListener>();
             var follow = camGo.AddComponent<ThirdPersonCamera>();
 

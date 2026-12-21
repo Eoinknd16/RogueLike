@@ -5,42 +5,75 @@ using UnityEngine;
 namespace Roguelike
 {
     /// <summary>
-    /// Flat-colour URP Lit materials for the stage 1 placeholder shapes. One shared material
-    /// per colour, so identical shapes batch together.
+    /// Every material the game makes at runtime. Flat colours for placeholder shapes, see-through effect
+    /// colours, and, when VisualConfig turns toon shading on, toon versions of imported model materials.
+    /// Everything is cached, so identical things share one material and batch together.
     /// </summary>
     public sealed class MaterialFactory : IDisposable
     {
         static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+        static readonly int ColorId = Shader.PropertyToID("_Color");
+        static readonly int BaseMapId = Shader.PropertyToID("_BaseMap");
         static readonly int SmoothnessId = Shader.PropertyToID("_Smoothness");
+        static readonly int EmissionId = Shader.PropertyToID("_EmissionColor");
+        static readonly int ShadowTintId = Shader.PropertyToID("_ShadowTint");
+        static readonly int ShadeThresholdId = Shader.PropertyToID("_ShadeThreshold");
+        static readonly int ShadeSoftnessId = Shader.PropertyToID("_ShadeSoftness");
+        static readonly int AmbientId = Shader.PropertyToID("_AmbientStrength");
+        static readonly int RimColorId = Shader.PropertyToID("_RimColor");
+        static readonly int RimPowerId = Shader.PropertyToID("_RimPower");
+        static readonly int RimStrengthId = Shader.PropertyToID("_RimStrength");
+        static readonly int NoiseColorId = Shader.PropertyToID("_NoiseColor");
+        static readonly int NoiseScaleId = Shader.PropertyToID("_NoiseScale");
+        static readonly int NoiseStrengthId = Shader.PropertyToID("_NoiseStrength");
+        static readonly int NearFadeId = Shader.PropertyToID("_NearFade");
 
-        readonly Shader shader;
+        readonly Shader litShader;
         readonly float smoothness;
+        readonly VisualConfig look;
         readonly Dictionary<Color, Material> cache = new();
+        readonly Dictionary<Color, Material> transparentCache = new();
+        readonly Dictionary<Material, Material> toonCache = new();
+        readonly Dictionary<Material, Material> sceneryCache = new();
+        readonly List<Material> extra = new();
+        Material groundMat, skyMat;
 
-        public MaterialFactory(float surfaceSmoothness)
+        /// <param name="visual">Turns on toon shading when set and enabled. Null keeps URP Lit.</param>
+        public MaterialFactory(float surfaceSmoothness, VisualConfig visual = null)
         {
-            shader = Shader.Find("Universal Render Pipeline/Lit");
-            if (shader == null) Debug.LogError("URP Lit shader not found. Is URP the active render pipeline?");
+            litShader = Shader.Find("Universal Render Pipeline/Lit");
+            if (litShader == null) Debug.LogError("URP Lit shader not found. Is URP the active render pipeline?");
             smoothness = surfaceSmoothness;
+            look = visual;
+            if (look != null && look.useToon && look.toonShader == null)
+                Debug.LogError("VisualConfig has toon shading on but no toon shader assigned. Using URP Lit.");
         }
 
+        public bool Toon => look != null && look.useToon && look.toonShader != null;
+
+        /// <summary>An opaque flat colour, toon-shaded when toon shading is on.</summary>
         public Material Get(Color color)
         {
             if (cache.TryGetValue(color, out var mat)) return mat;
-            mat = new Material(shader) { name = $"Flat {ColorUtility.ToHtmlStringRGB(color)}", enableInstancing = true };
-            mat.SetColor(BaseColorId, color);
-            mat.SetFloat(SmoothnessId, smoothness);
+            if (Toon)
+            {
+                mat = NewToon($"Toon {ColorUtility.ToHtmlStringRGB(color)}", color);
+            }
+            else
+            {
+                mat = new Material(litShader) { name = $"Flat {ColorUtility.ToHtmlStringRGB(color)}", enableInstancing = true };
+                mat.SetColor(BaseColorId, color);
+                mat.SetFloat(SmoothnessId, smoothness);
+            }
             cache[color] = mat;
             return mat;
         }
-
-        readonly Dictionary<Color, Material> transparentCache = new();
 
         /// <summary>A see-through flat colour (URP Lit, alpha blended). Alpha comes from the colour.</summary>
         public Material GetTransparent(Color color)
         {
             if (transparentCache.TryGetValue(color, out var mat)) return mat;
-            mat = new Material(shader) { name = $"Fx {ColorUtility.ToHtmlStringRGBA(color)}", enableInstancing = true };
+            mat = new Material(litShader) { name = $"Fx {ColorUtility.ToHtmlStringRGBA(color)}", enableInstancing = true };
             mat.SetColor(BaseColorId, color);
             mat.SetFloat(SmoothnessId, smoothness);
             mat.SetFloat("_Surface", 1f);  // Transparent
@@ -52,6 +85,99 @@ namespace Roguelike
             mat.SetOverrideTag("RenderType", "Transparent");
             mat.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
             transparentCache[color] = mat;
+            return mat;
+        }
+
+        /// <summary>
+        /// The toon version of an imported material, keeping its colour and texture. Materials named like
+        /// "...Glow" get emission. Returns the original when toon shading is off or it's see-through.
+        /// </summary>
+        public Material Convert(Material source, bool scenery = false)
+        {
+            if (!Toon || source == null || source.renderQueue >= (int)UnityEngine.Rendering.RenderQueue.Transparent) return source;
+            if (source.shader == look.toonShader) return source;
+            var cache = scenery ? sceneryCache : toonCache;
+            if (cache.TryGetValue(source, out var mat)) return mat;
+
+            Color color = source.HasProperty(BaseColorId) ? source.GetColor(BaseColorId)
+                        : source.HasProperty(ColorId) ? source.GetColor(ColorId) : Color.white;
+            if (scenery)
+                foreach (var swap in look.sceneryColorSwaps)
+                    if (swap.materialName == source.name) { color = swap.color; break; }
+            mat = NewToon(source.name + (scenery ? " (Scenery Toon)" : " (Toon)"), color);
+            if (scenery) mat.SetFloat(NearFadeId, look.sceneryNearFade);
+            if (source.HasProperty(BaseMapId) && source.GetTexture(BaseMapId) != null)
+            {
+                mat.SetTexture(BaseMapId, source.GetTexture(BaseMapId));
+                mat.SetTextureScale(BaseMapId, source.GetTextureScale(BaseMapId));
+                mat.SetTextureOffset(BaseMapId, source.GetTextureOffset(BaseMapId));
+            }
+            if (IsGlow(source.name))
+                mat.SetColor(EmissionId, color * look.glowIntensity);
+            else if (source.IsKeywordEnabled("_EMISSION") && source.HasProperty(EmissionId))
+                mat.SetColor(EmissionId, source.GetColor(EmissionId));
+            cache[source] = mat;
+            return mat;
+        }
+
+        /// <summary>
+        /// Swaps every renderer under <paramref name="root"/> to toon materials. Does nothing when toon is off.
+        /// Scenery also gets VisualConfig's colour swaps.
+        /// </summary>
+        public void Convert(GameObject root, bool scenery = false)
+        {
+            if (!Toon || root == null) return;
+            foreach (var r in root.GetComponentsInChildren<Renderer>(true))
+            {
+                var mats = r.sharedMaterials;
+                for (int i = 0; i < mats.Length; i++) mats[i] = Convert(mats[i], scenery);
+                r.sharedMaterials = mats;
+            }
+        }
+
+        /// <summary>Sand with world-space colour variation. Falls back to a flat colour without toon shading.</summary>
+        public Material Ground()
+        {
+            if (!Toon) return Get(look != null ? look.groundColor : Color.gray);
+            if (groundMat != null) return groundMat;
+            var mat = groundMat = NewToon("Ground (Toon)", look.groundColor);
+            mat.SetColor(NoiseColorId, look.groundNoiseColor);
+            mat.SetFloat(NoiseScaleId, look.groundNoiseScale);
+            mat.SetFloat(NoiseStrengthId, look.groundNoiseStrength);
+            extra.Add(mat);
+            return mat;
+        }
+
+        /// <summary>The gradient sky material, or null without a sky shader. Made once and reused across restarts.</summary>
+        public Material Sky()
+        {
+            if (look == null || look.skyShader == null) return null;
+            if (skyMat != null) return skyMat;
+            skyMat = new Material(look.skyShader) { name = "Sky" };
+            extra.Add(skyMat);
+            return skyMat;
+        }
+
+        bool IsGlow(string materialName)
+        {
+            foreach (var key in look.glowNameKeys)
+                if (!string.IsNullOrEmpty(key) && materialName.Contains(key)) return true;
+            return false;
+        }
+
+        Material NewToon(string name, Color color)
+        {
+            var mat = new Material(look.toonShader) { name = name, enableInstancing = true };
+            mat.SetColor(BaseColorId, color);
+            mat.SetColor(ShadowTintId, look.shadowTint);
+            mat.SetFloat(ShadeThresholdId, look.shadeThreshold);
+            mat.SetFloat(ShadeSoftnessId, look.shadeSoftness);
+            mat.SetFloat(AmbientId, look.ambientStrength);
+            mat.SetColor(RimColorId, look.rimColor);
+            mat.SetFloat(RimPowerId, look.rimPower);
+            mat.SetFloat(RimStrengthId, look.rimStrength);
+            mat.SetFloat(NoiseStrengthId, 0f);
+            mat.SetColor(EmissionId, Color.black);
             return mat;
         }
 
@@ -73,6 +199,12 @@ namespace Roguelike
             cache.Clear();
             foreach (var mat in transparentCache.Values) UnityEngine.Object.Destroy(mat);
             transparentCache.Clear();
+            foreach (var mat in toonCache.Values) UnityEngine.Object.Destroy(mat);
+            toonCache.Clear();
+            foreach (var mat in sceneryCache.Values) UnityEngine.Object.Destroy(mat);
+            sceneryCache.Clear();
+            foreach (var mat in extra) UnityEngine.Object.Destroy(mat);
+            extra.Clear();
         }
     }
 }

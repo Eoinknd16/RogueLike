@@ -33,6 +33,7 @@ namespace Roguelike
             materials = mats;
 
             var model = cfg.model.Spawn(transform, "Body Model");
+            mats.Convert(model);
             bodyModel = model;
             if (model != null)
             {
@@ -234,6 +235,7 @@ namespace Roguelike
                         continue;
                     }
                     var go = mp.model.Spawn(socket, mp.part.name);
+                    materials.Convert(go);
                     if (go == null)
                     {
                         go = materials.Primitive(mp.part.shape, mp.part.color, socket, mp.part.name, keepCollider: false);

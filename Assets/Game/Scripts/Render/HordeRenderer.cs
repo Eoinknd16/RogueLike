@@ -44,7 +44,7 @@ namespace Roguelike
                         Debug.LogWarning($"{fam.name}: model has {model.mesh.subMeshCount} submeshes but {model.materials.Length} materials. Drawing {subs}.");
                     batches[f] = new InstancedBatch[subs];
                     for (int s = 0; s < subs; s++)
-                        batches[f][s] = new InstancedBatch(model.mesh, model.materials[s], horde.Capacity, true, s);
+                        batches[f][s] = new InstancedBatch(model.mesh, mats.Convert(model.materials[s]), horde.Capacity, true, s);
                 }
                 else
                 {

@@ -86,6 +86,20 @@ He also asked for game feel work: hit sparks, death bursts, screen shake and a h
   - Gun growth is 0.06 per level, capped at 2× (`maxScale`). At 0.12 per level, 21 levels made the gun cover the player.
 - **Result:** Casual dies at about 6 min, Kite at about 8.5 min. The first mutation comes at about 0:40, the rarer families reach level 1 between 1:50 and 2:20, and level 3s land between 4 and 8 min. These are bot numbers and need checking against a real playtest.
 
+*Visuals pass (2026-12-21):* Eoin asked for a look pass ahead of stage 4, aimed at `horde-key-art.png`. Every number is in `Data/VisualConfig.asset` (optional on GameConfig; without it the old checker arena comes back).
+- **Toon shader** `Shaders/Toon.shader`: a soft two-tone sun ramp with a purple-tinted shadow side, sky ambient, a rim light, emission for "glow" materials, and world-space noise for the sand. `MaterialFactory.Convert` swaps every imported model (player, gun, horde, mutation parts, scenery) onto it at runtime. The source materials aren't touched. Untick **Use Toon** to compare against plain URP Lit.
+- **Sky** `Shaders/SkyGradient.shader`: lavender overhead to a peach horizon, with a sun glow. Fog and ambient take their colours from the sky.
+- **Arena dressing** (`Core/LookBuilder.cs`):
+  - One sand slab out to the horizon.
+  - The cube walls keep their colliders but are hidden behind a stone boundary built from the V4 environment kit.
+  - Scenery in four bands from a fixed seed: pebbles and floor tiles inside, rocks, agaves, cacti and urns just outside, arches and pillars further out, and giant silhouettes on the horizon.
+  - Scenery colliders are removed, so the arena itself is unchanged.
+  - `sceneryColorSwaps` retints the kit's pale stone to terracotta, for scenery only.
+  - Scenery within 7 m of the camera dithers away (`sceneryNearFade`), so walls never hide the player.
+- **Post-processing:** a runtime volume with Neutral tonemapping, bloom, colour grading and a vignette, plus SMAA.
+- **Cost:** about 4.8 ms a frame in the editor in a 4-minute fight. 38/38 tests still pass.
+- **Not done:** the frog's source material is a yellow-lime (BFCD24), so frogs read more yellow than the key art's green. That's for the art pass. The key art's low chase camera wasn't copied; the gameplay camera is unchanged.
+
 ## 5. Build order
 
 | Stage | What gets built | Move on when |
