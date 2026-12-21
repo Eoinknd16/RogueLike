@@ -32,6 +32,17 @@ MonoBehaviour:
       offset: {x: 0, y: 0, z: 0}
       rotation: {x: 0, y: 0, z: 0}
       mirror: 0
+    bones:
+    - BombSacs
+    growthPerLevel: 0.25
+    motion:
+      pulse: 0.09
+      pulseRate: 1.4
+      sway: 0
+      swayRate: 0
+      swayAxis: {x: 0, y: 0, z: 0}
+      fireKick: 0.06
+      actionKick: 0
   radius:
   - 1.8
   - 2.4

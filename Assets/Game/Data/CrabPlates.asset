@@ -32,6 +32,20 @@ MonoBehaviour:
       offset: {x: 0, y: 0, z: 0}
       rotation: {x: 0, y: 0, z: 0}
       mirror: 0
+    bones:
+    - CrabUpper_L0
+    - CrabUpper_L1
+    - CrabUpper_R0
+    - CrabUpper_R1
+    growthPerLevel: 0.15
+    motion:
+      pulse: 0
+      pulseRate: 0
+      sway: 7
+      swayRate: 2.3
+      swayAxis: {x: 0, y: 0, z: 1}
+      fireKick: 0
+      actionKick: 0.4
   damageReduction:
   - 0.2
   - 0.35

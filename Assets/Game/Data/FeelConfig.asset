@@ -31,6 +31,18 @@ MonoBehaviour:
   hurtFlashColor: {r: 0.9, g: 0.05, b: 0.05, a: 0.35}
   hurtFlashDuration: 0.25
   dashFovKick: 8
+  slideFovKick: 5
   fovReturnSharpness: 8
   gulpScale: 0.18
   gulpDuration: 0.18
+  unlockGulpScale: 0.35
+  unlockGulpDuration: 0.45
+  unlockBurstSize: 1.6
+  unlockBurstDuration: 0.4
+  unlockShards: 16
+  unlockShardSize: 0.12
+  unlockShardSpeed: 5
+  unlockShake: 0.35
+  unlockFovKick: 5
+  unlockSlowMo: 0.3
+  unlockSlowMoSeconds: 0.5

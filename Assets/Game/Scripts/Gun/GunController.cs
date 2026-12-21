@@ -132,6 +132,7 @@ namespace Roguelike
             if (cfg == null) return;
             jawVel += cfg.spitJaw * Mathf.Sqrt(cfg.jawStiffness);
             punchVel += cfg.spitRecoil * Mathf.Sqrt(cfg.recoilStiffness);
+            KickParts(-1, true);
         }
 
         void Swallow()
@@ -157,6 +158,7 @@ namespace Roguelike
             modelRestPos = root.localPosition;
             modelRestRot = root.localRotation;
             modelRestScale = root.localScale;
+            foreach (var t in root.GetComponentsInChildren<Transform>(true)) boneRest[t] = (t.localScale, t.localRotation);
             if (tongue == null) return;
 
             if (!MeasureTongue(root, tongue, out Vector3 basePoint, out Vector3 dir, out float length))
@@ -366,12 +368,103 @@ namespace Roguelike
         /// <summary>Where the grip sits relative to the player, before any torso twist or bob.</summary>
         public Vector3 HoldOffset => cfg.holdOffset;
 
+        // ---------- living mutation parts ----------
+
+        // A part on the gun: the transforms that carry it (a socket part's root, or a module's bones),
+        // their rest pose, and a size spring it grows in on, swells on level-ups and bristles on.
+        sealed class LivePart
+        {
+            public int mutation, index;
+            public Transform[] targets;
+            public Vector3[] restScale;
+            public Quaternion[] restRot;
+            public float size = 1f, pop = 1f, popVel, phase;
+            public PartMotion motion;
+        }
+        readonly List<LivePart> liveParts = new();
+        // Rest pose of every bone in the gun model, taken before anything moves them.
+        readonly Dictionary<Transform, (Vector3 scale, Quaternion rot)> boneRest = new();
+        int[] shownLevels;
+
+        void ResetParts()
+        {
+            foreach (var p in liveParts)
+                for (int i = 0; i < p.targets.Length; i++)
+                {
+                    if (p.targets[i] == null) continue;
+                    p.targets[i].localScale = p.restScale[i];
+                    p.targets[i].localRotation = p.restRot[i];
+                }
+        }
+
+        // On top of the rest pose (and the idle clip): size spring × growth × breathing, plus sway.
+        void AnimateParts(float dt)
+        {
+            float k = cfg.partStiffness, d = cfg.partDamping;
+            foreach (var p in liveParts)
+            {
+                if (dt > 0f)
+                {
+                    p.popVel += ((1f - p.pop) * k - p.popVel * d) * dt;
+                    p.pop += p.popVel * dt;
+                    p.phase += dt;
+                }
+                var mo = p.motion;
+                float breathe = mo.pulse > 0f ? 1f + mo.pulse * Mathf.Sin(p.phase * mo.pulseRate * Mathf.PI * 2f) : 1f;
+                float s = Mathf.Max(0.001f, p.size * p.pop * breathe);
+                Quaternion sway = Quaternion.identity;
+                if (mo.sway > 0f)
+                {
+                    Vector3 axis = mo.swayAxis.sqrMagnitude > 1e-6f ? mo.swayAxis.normalized : Vector3.forward;
+                    sway = Quaternion.AngleAxis(Mathf.Sin(p.phase * mo.swayRate * Mathf.PI * 2f) * mo.sway, axis);
+                }
+                foreach (var t in p.targets)
+                {
+                    if (t == null) continue;
+                    t.localScale *= s;
+                    t.localRotation *= sway;
+                }
+            }
+        }
+
+        void KickParts(int mutation, bool onFire)
+        {
+            float v = Mathf.Sqrt(cfg.partStiffness);
+            foreach (var p in liveParts)
+                if (mutation < 0 || p.mutation == mutation)
+                    p.popVel += (onFire ? p.motion.fireKick : p.motion.actionKick) * v;
+        }
+
+        /// <summary>A mutation just did its thing (claw snap, bolt, spore drop): its parts flinch.</summary>
+        public void OnMutationActed(int mutation) { if (cfg != null) KickParts(mutation, false); }
+
+        /// <summary>Middle of a mutation's parts on the gun, or the muzzle if it shows none.</summary>
+        public Vector3 PartCenter(int mutation)
+        {
+            Vector3 sum = Vector3.zero; int n = 0;
+            foreach (var p in liveParts)
+                if (p.mutation == mutation)
+                    foreach (var t in p.targets)
+                        if (t != null) { sum += t.position; n++; }
+            return n > 0 ? sum / n : muzzle.position;
+        }
+
         /// <summary>
         /// Rebuilds the mutation parts on the sockets and resizes the gun for the current levels.
-        /// Called whenever any mutation level changes.
+        /// Called whenever any mutation level changes. Parts of a mutation that just went up grow in
+        /// (new) or swell (bigger). Returns true if any mutation went up since the last call.
         /// </summary>
-        public void ApplyMutations(MutationSystem mutations)
+        public bool ApplyMutations(MutationSystem mutations)
         {
+            // Bones are shared with the model, so put them back to rest before the parts are rebuilt.
+            ResetParts();
+            var previous = new Dictionary<(int, int), LivePart>();
+            foreach (var p in liveParts) previous[(p.mutation, p.index)] = p;
+            liveParts.Clear();
+            bool first = shownLevels == null || shownLevels.Length != mutations.Count;
+            if (first) shownLevels = new int[mutations.Count];
+            bool grewAny = false;
+
             foreach (var go in mutationParts) Destroy(go);
             mutationParts.Clear();
 
@@ -385,16 +478,37 @@ namespace Roguelike
             for (int m = 0; m < mutations.Count; m++)
             {
                 int level = mutations.Level(m);
+                int before = first ? level : shownLevels[m];
+                shownLevels[m] = level;
+                bool grew = level > before;
+                grewAny |= grew;
                 if (level <= 0) continue;
                 foreach (var mp in mutations.Config(m).parts)
                     if (!string.IsNullOrEmpty(cfg.tongueModule) && mp.bodyModule == cfg.tongueModule) tongueLevel = Mathf.Max(tongueLevel, level);
-                foreach (var mp in mutations.Config(m).parts)
+                var parts = mutations.Config(m).parts;
+                for (int i = 0; i < parts.Count; i++)
                 {
+                    var mp = parts[i];
                     if (mp.level > level || (mp.lastLevel > 0 && level > mp.lastLevel)) continue;
+                    var live = new LivePart
+                    {
+                        mutation = m, index = i, motion = mp.motion,
+                        size = 1f + mp.growthPerLevel * (level - mp.level),
+                        phase = i * 1.7f + m * 0.9f,
+                    };
+                    if (previous.TryGetValue((m, i), out var old)) { live.pop = old.pop; live.popVel = old.popVel; live.phase = old.phase; }
+                    if (grew) { live.pop = before < mp.level ? 0f : cfg.partLevelUpDip; live.popVel = 0f; }
+
                     if (!string.IsNullOrEmpty(mp.bodyModule))
                     {
                         var module = FindModule(mp.bodyModule);
-                        if (module != null) { module.SetActive(true); continue; }
+                        if (module != null)
+                        {
+                            module.SetActive(true);
+                            AddBones(live, mp.bones);
+                            liveParts.Add(live);
+                            continue;
+                        }
                         Debug.LogWarning($"{mutations.Config(m).displayName}: gun model has no part named '{mp.bodyModule}'. Using the socket part instead.");
                     }
                     var socket = GetSocket(mp.socket);
@@ -412,11 +526,37 @@ namespace Roguelike
                         go.transform.localScale = mp.part.scale;
                     }
                     mutationParts.Add(go);
+                    live.targets = new[] { go.transform };
+                    live.restScale = new[] { go.transform.localScale };
+                    live.restRot = new[] { go.transform.localRotation };
+                    liveParts.Add(live);
                 }
             }
 
             baseScale = Mathf.Min(1f + cfg.growthPerLevel * mutations.TotalLevels, cfg.maxScale);
             transform.localScale = Vector3.one * baseScale;
+            return grewAny && !first;
+        }
+
+        void AddBones(LivePart live, string[] boneNames)
+        {
+            var found = new List<Transform>();
+            if (boneNames != null && bodyModel != null)
+                foreach (var name in boneNames)
+                {
+                    var b = FindChild(bodyModel.transform, name);
+                    if (b != null) found.Add(b);
+                    else Debug.LogWarning($"Gun model has no bone named '{name}' for a mutation part.");
+                }
+            live.targets = found.ToArray();
+            live.restScale = new Vector3[found.Count];
+            live.restRot = new Quaternion[found.Count];
+            for (int i = 0; i < found.Count; i++)
+            {
+                if (!boneRest.TryGetValue(found[i], out var rest)) rest = (found[i].localScale, found[i].localRotation);
+                live.restScale[i] = rest.scale;
+                live.restRot[i] = rest.rot;
+            }
         }
 
         /// <summary>Swings the gun toward GunSim's target, or back to facing forward when it has none.</summary>
@@ -435,11 +575,14 @@ namespace Roguelike
         }
 
         /// <summary>Swells the gun for a moment, as if swallowing.</summary>
-        public void Gulp(float extraScale, float duration)
+        /// <param name="force">Restart even mid-gulp (a mutation unlock outranks a kill).</param>
+        public void Gulp(float extraScale, float duration, bool force = false)
         {
+            if (force) chompsLeft = 0;
             Swallow();
             // Mid-gulp, ignore new ones so a stream of kills reads as gulps, not a jitter.
-            if (gulpLeft > duration * 0.5f) return;
+            if (!force && gulpLeft > duration * 0.5f) return;
+            if (force) gulpAmount = 0f;
             gulpAmount = Mathf.Max(gulpAmount, extraScale);
             gulpDuration = duration;
             gulpLeft = duration;
@@ -465,7 +608,9 @@ namespace Roguelike
                 lastGunPos = p; hasLastGunPos = true;
             }
             UpdatePose(Time.deltaTime);
+            ResetParts();   // before the idle clip, so bones it doesn't key don't stack up
             AnimateRig(Time.deltaTime);
+            AnimateParts(Time.deltaTime);
         }
 
         // Follows the player in LateUpdate, after movement, so it doesn't lag a frame behind.

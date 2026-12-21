@@ -21,6 +21,30 @@ namespace Roguelike
         public PartDef part;
         [Tooltip("Optional real model, placed relative to the socket. Replaces the placeholder shape.")]
         public PrefabModel model;
+        [Tooltip("Bones in the gun model that carry this part (e.g. BombSacs). Built-in module meshes are skinned, " +
+                 "so their growth and motion go on these bones. Leave empty for socket parts, which move as a whole.")]
+        public string[] bones;
+        [Tooltip("Extra size for each mutation level above the one the part appears at. 0.25 = a quarter bigger per level.")]
+        [Min(0)] public float growthPerLevel;
+        [Tooltip("How the part moves on its own, so it reads as alive.")]
+        public PartMotion motion;
+    }
+
+    /// <summary>Procedural life on a mutation part: breathing, swaying and flinching when it acts.</summary>
+    [Serializable]
+    public struct PartMotion
+    {
+        [Tooltip("Breathing: share of its size it swells by, and breaths per second.")]
+        [Min(0)] public float pulse;
+        [Min(0)] public float pulseRate;
+        [Tooltip("Sway: degrees it rocks either way about Sway Axis (its own local axis), and swings per second.")]
+        [Min(0)] public float sway;
+        [Min(0)] public float swayRate;
+        public Vector3 swayAxis;
+        [Tooltip("How hard it bristles on each shot, as a share of its size. Springs back on the gun's part spring.")]
+        [Min(0)] public float fireKick;
+        [Tooltip("How hard it flinches when its mutation acts (a claw snap, a bolt, a spore drop).")]
+        [Min(0)] public float actionKick;
     }
 
     /// <summary>

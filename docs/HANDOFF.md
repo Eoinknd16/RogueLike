@@ -217,6 +217,24 @@ He also asked for game feel work: hit sparks, death bursts, screen shake and a h
 - **Perf:** the editor ran at about 225 fps with everything on (it was about 250 before).
 - **Next ideas:** wind sway on plants and hanging vines. The map's plants are merged chunks, so this needs per-vertex height data from the Blender export, or a sway mask painted in vertex colour.
 
+*Gun and mutation feel (2026-12-21):* this pass makes each mutation read on the gun. Before it, levels 2 and 3 only changed the gun's overall size, and an unlock was just a HUD banner.
+- **Living parts** (GunController, set per part in each mutation's `parts` list):
+  - Every part rides a size spring (GunConfig `partStiffness` 170, `partDamping` 9).
+  - `growthPerLevel` makes a part bigger at each level after it appears: 0.25 for the sacs, 0.15 for the crab legs and 0.2 for the rest.
+  - `motion` sets how the part moves on its own:
+    - Bomb and venom sacs breathe (`pulse`).
+    - The tentacle and crab legs sway.
+    - Puffer spikes bristle on each shot (`fireKick`).
+    - Crab legs, the tentacle and the spore cap flinch when their mutation acts: a claw snap, a bolt, a spore drop (`actionKick`).
+  - The built-in modules (BombSacs_Mesh, CrabLegs_Mesh) are skinned to the shared gun rig, so their motion goes on the bones named in `bones` (BombSacs, CrabUpper_*). A socket part moves its whole root.
+- **Unlock moment** (RunController.OnMutationLevelChanged, FeelConfig "Mutation unlock"):
+  - A new part grows in from nothing and overshoots. An existing part dips to `partLevelUpDip` (0.55) and springs past its new size.
+  - The gun gulps hard (0.35, 0.45 s) and chomps.
+  - A burst and 16 shards in the family's colour come off the part.
+  - The camera shakes (0.35) and the FOV kicks (+5).
+  - Slow-mo: 0.3× for 0.5 real seconds, easing back over the second half.
+  - The unlock only fires when a level goes up, never on the first build or when a level drops (debug).
+
 ## 5. Build order
 
 | Stage | What gets built | Move on when |

@@ -114,5 +114,13 @@ namespace Roguelike
         [Min(0)] public float growthPerLevel;
         [Tooltip("Largest the gun gets, as a multiple of its base size, however many levels it has.")]
         [Min(1)] public float maxScale = 2f;
+
+        [Header("Mutation parts")]
+        [Tooltip("Spring every mutation part's size rides on. A new part grows in from nothing on it and overshoots; " +
+                 "low damping makes it wobble more.")]
+        [Min(0)] public float partStiffness = 170f;
+        [Min(0)] public float partDamping = 9f;
+        [Tooltip("When a part gains a level, it dips to this share of its new size, then springs out past it.")]
+        [Range(0, 1)] public float partLevelUpDip = 0.55f;
     }
 }

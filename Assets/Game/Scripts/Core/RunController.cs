@@ -25,6 +25,8 @@ namespace Roguelike
         int[] deathPopColor;
         int explosionColor, clawColor, sporeColor, sparkColor;
         FeelConfig feel;
+        int crabIndex = -1, shockIndex = -1, sporeIndex = -1;
+        float slowMoLeft;
         ThirdPersonCamera follow;
         // Visual-only randomness, kept apart from the sim's seeded RNG so effects never change a replay.
         readonly System.Random fxRng = new();
@@ -79,7 +81,10 @@ namespace Roguelike
             Horde.Killed += OnEnemyKilled;
             Horde.Exploded += (at, radius) =>
                 Fx.Spawn(at, radius * 0.5f, radius * 2f, config.horde.explosionFxDuration, explosionColor);
-            Mutations.LevelChanged += (m, level) => gun.ApplyMutations(Mutations);
+            Mutations.LevelChanged += OnMutationLevelChanged;
+            crabIndex = config.crabPlates != null ? Mutations.IndexOf(config.crabPlates) : -1;
+            shockIndex = config.shockTentacle != null ? Mutations.IndexOf(config.shockTentacle) : -1;
+            sporeIndex = config.sporeCap != null ? Mutations.IndexOf(config.sporeCap) : -1;
 
             // Game feel.
             feel = config.feel;
@@ -114,6 +119,44 @@ namespace Roguelike
             }
         }
 
+        // A mutation gained a level: the part grows in on the gun (GunController), the gun gulps
+        // hard, a burst of the family's colour pops off the part and time slows for a beat.
+        void OnMutationLevelChanged(int m, int level)
+        {
+            if (!gun.ApplyMutations(Mutations) || feel == null) return;
+            gun.Gulp(feel.unlockGulpScale, feel.unlockGulpDuration, force: true);
+            int family = config.families.IndexOf(Mutations.Config(m).family);
+            int color = family >= 0 ? deathPopColor[family] : sparkColor;
+            Vector3 at = gun.PartCenter(m);
+            Fx.Spawn(at, feel.unlockBurstSize * 0.2f, feel.unlockBurstSize, feel.unlockBurstDuration, color);
+            for (int i = 0; i < feel.unlockShards; i++)
+            {
+                var dir = new Vector3((float)fxRng.NextDouble() * 2f - 1f, (float)fxRng.NextDouble(), (float)fxRng.NextDouble() * 2f - 1f).normalized;
+                float speed = feel.unlockShardSpeed * (0.5f + 0.5f * (float)fxRng.NextDouble());
+                Fx.SpawnShard(at, dir * speed, feel.shardGravity, feel.unlockShardSize, feel.unlockBurstDuration * 1.5f, color);
+            }
+            if (follow != null)
+            {
+                follow.AddShake(feel.unlockShake);
+                follow.KickFov(feel.unlockFovKick);
+            }
+            slowMoLeft = feel.unlockSlowMoSeconds;
+        }
+
+        // Unlock slow-mo, in real seconds: holds for the first half, then eases back to full speed.
+        void UpdateSlowMo()
+        {
+            if (slowMoLeft <= 0f) return;
+            slowMoLeft -= Time.unscaledDeltaTime;
+            float total = Mathf.Max(1e-3f, feel.unlockSlowMoSeconds);
+            Time.timeScale = slowMoLeft <= 0f ? 1f : Mathf.Lerp(1f, feel.unlockSlowMo, Mathf.Clamp01(slowMoLeft / total * 2f));
+        }
+
+        void OnDestroy()
+        {
+            if (slowMoLeft > 0f) Time.timeScale = 1f;
+        }
+
         void ShakeForExplosion(Vector3 at, float radius)
         {
             float dist = Vector3.Distance(at, player.transform.position);
@@ -132,6 +175,7 @@ namespace Roguelike
         void Update()
         {
             if (config == null) return;
+            UpdateSlowMo();
             float dt = Time.deltaTime;
 
             Sim.Tick(dt, player.transform.position, gun.MuzzlePosition, isVisible);
@@ -142,12 +186,16 @@ namespace Roguelike
             {
                 float reach = (config.player.capsuleRadius + config.crabPlates.clawReach) * 2f;
                 Fx.Spawn(at + Vector3.up * 0.3f, reach * 0.6f, reach, config.crabPlates.clawFxDuration, clawColor);
+                gun.OnMutationActed(crabIndex);
             }
             if (Sim.Shock != null)
-                foreach (var (a, b) in Sim.Shock.BoltsThisTick) boltRenderer.Add(a, b);
+                foreach (var (a, b) in Sim.Shock.BoltsThisTick) { boltRenderer.Add(a, b); gun.OnMutationActed(shockIndex); }
             if (Sim.Spores != null)
                 foreach (var (at, radius, duration) in Sim.Spores.DroppedThisTick)
+                {
                     Fx.Spawn(at, radius, radius * 2f, duration, sporeColor, config.sporeCap.cloudHeight);
+                    gun.OnMutationActed(sporeIndex);
+                }
 
             Fx.Tick(dt);
             boltRenderer?.Tick(dt);

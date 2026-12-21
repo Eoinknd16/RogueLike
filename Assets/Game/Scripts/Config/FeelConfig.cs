@@ -56,5 +56,22 @@ namespace Roguelike
         [Tooltip("Extra gun scale the moment it eats.")]
         [Min(0)] public float gulpScale = 0.18f;
         [Min(0.01f)] public float gulpDuration = 0.18f;
+
+        [Header("Mutation unlock")]
+        [Tooltip("The gun's big swell when a mutation gains a level.")]
+        [Min(0)] public float unlockGulpScale = 0.35f;
+        [Min(0.01f)] public float unlockGulpDuration = 0.45f;
+        [Tooltip("Burst of the family's colour where the part grows: size at its biggest, metres, and how long it lasts.")]
+        [Min(0)] public float unlockBurstSize = 1.6f;
+        [Min(0.01f)] public float unlockBurstDuration = 0.4f;
+        [Tooltip("Shards thrown off the part, their size, metres, and launch speed, m/s.")]
+        [Min(0)] public int unlockShards = 16;
+        [Min(0)] public float unlockShardSize = 0.12f;
+        [Min(0)] public float unlockShardSpeed = 5f;
+        public float unlockShake = 0.35f;
+        public float unlockFovKick = 5f;
+        [Tooltip("Game speed during the unlock moment, and how long it lasts in real seconds. It eases back over the second half.")]
+        [Range(0.05f, 1)] public float unlockSlowMo = 0.3f;
+        [Min(0)] public float unlockSlowMoSeconds = 0.5f;
     }
 }
