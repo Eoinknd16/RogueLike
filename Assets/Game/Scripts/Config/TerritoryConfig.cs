@@ -69,6 +69,14 @@ namespace Roguelike
         [Tooltip("The normal spawner still sends hunters that come for the player from out of view, at this share of its rate. 0 = only dens.")]
         [Min(0)] public float hunterRateScale = 0.3f;
 
+        [Header("Elders")]
+        [Tooltip("One elder per entry, in the heart of the furthest of its family's territories from the start. Elders don't regrow.")]
+        public System.Collections.Generic.List<ElderDef> elders = new();
+        [Tooltip("The boss health bar shows for an awake elder within this distance of the player, metres.")]
+        [Min(0)] public float elderBarRange = 45f;
+        [Tooltip("The ring that shows where an elder's slam will land.")]
+        public Color slamWarningColor = new(1f, 0.25f, 0.15f);
+
         [Header("Feedback")]
         [Tooltip("Flash over a creature's head the moment it wakes up.")]
         public Color alertColor = new(1f, 0.85f, 0.2f);

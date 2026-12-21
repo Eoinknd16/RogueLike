@@ -68,7 +68,7 @@ namespace Roguelike
             if (config.eating != null)
             {
                 Morsels = new MorselSim(config.eating) { Ground = ground };
-                Morsels.Eaten += (family, worth, at) => Eating.Eat(family, worth);
+                Morsels.Eaten += (family, worth, levels, at) => Feed(family, worth, levels);
             }
 
             var mutationList = new List<MutationConfig> { config.tongue, config.bombSacs, config.crabPlates };
@@ -142,8 +142,23 @@ namespace Roguelike
             if (!byPlayer) return;
             // Swallowed whole by the tongue, or no morsels in this config: eaten now. Otherwise it
             // drops a morsel the gun has to go and slurp up.
-            if (Morsels == null || Horde.KillSwallowed) Eating.Eat(family);
-            else Morsels.Drop(family, at + Vector3.up * Horde.FamilyConfig(family).radius, 1, Horde.NextRandom);
+            int levels = Horde.KillElder >= 0 && Territory != null ? Config.territory.elders[Horde.KillElder].levelsGranted : 0;
+            if (Morsels == null || Horde.KillSwallowed) Feed(family, 1, levels);
+            else Morsels.Drop(family, at + Vector3.up * Horde.KillRadius, 1, Horde.NextRandom, levels);
+        }
+
+        // Feeds the gun: worth counts towards the family's mutation, and each level granted (an elder)
+        // tops the count up to the next level's threshold, so the mutation jumps a whole level.
+        void Feed(int family, int worth, int levels)
+        {
+            int m = Mutations.MutationForFamily(family);
+            if (levels > 0 && m >= 0)
+            {
+                int[] thresholds = Mutations.Config(m).thresholds;
+                int target = Mathf.Min(thresholds.Length, Mutations.Level(m) + levels);
+                if (target > 0) worth = Mathf.Max(worth, thresholds[target - 1] - Eating.Count(family));
+            }
+            Eating.Eat(family, worth);
         }
 
         void OnBulletHit(Vector3 at, int enemy, bool secondary)
@@ -163,7 +178,7 @@ namespace Roguelike
             if (Config.pufferSpikes != null)
             {
                 int puffer = Mutations.Level(Config.pufferSpikes);
-                if (puffer > 0) FireSpines(at, Horde.FamilyConfig(Horde.Family[enemy]).radius, puffer);
+                if (puffer > 0) FireSpines(at, Horde.Radius(enemy), puffer);
             }
 
             int level = Mutations.Level(Config.bombSacs);

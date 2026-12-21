@@ -70,7 +70,7 @@ namespace Roguelike
 
                 // Body scale: hit squash, hop stretch, fuse pulse.
                 float flash = 1f + horde.HitFlash[id] * cfg.hitFlashScale;
-                Vector3 s = new Vector3(flash, flash, flash);
+                Vector3 s = new Vector3(flash, flash, flash) * horde.Scale[id];
                 if (horde.HopTime[id] >= 0f)
                 {
                     float h = Mathf.Sin(Mathf.PI * Mathf.Clamp01(horde.HopTime[id] / fam.hopDuration)) * cfg.hopStretch;
@@ -86,7 +86,7 @@ namespace Roguelike
 
                 if (poisonBatch != null && horde.PoisonLeft[id] > 0f)
                 {
-                    float d = fam.radius * 2f * poisonBubbleScale;
+                    float d = horde.Radius(id) * 2f * poisonBubbleScale;
                     poisonBatch.Add(Matrix4x4.TRS(horde.Center(id), Quaternion.identity, new Vector3(d, d, d)));
                 }
 

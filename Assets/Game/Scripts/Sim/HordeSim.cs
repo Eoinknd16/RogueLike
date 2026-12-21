@@ -41,6 +41,13 @@ namespace Roguelike
         public readonly float[] HomeRadius;
         readonly Vector3[] wanderTarget;
         readonly float[] wanderWait, lostFor;
+        /// <summary>Size multiple of this one creature (1 normally, big for an elder).</summary>
+        public readonly float[] Scale;
+        /// <summary>Index into Territory.elders for an elder, or -1.</summary>
+        public readonly int[] Elder;
+        /// <summary>Seconds left of an elder's slam wind-up (it stands still), or below 0 when not winding up.</summary>
+        public readonly float[] SlamWindup;
+        readonly float[] slamCooldown;
 
         readonly HordeConfig cfg;
         readonly EnemyFamilyConfig[] families;
@@ -48,10 +55,11 @@ namespace Roguelike
         readonly SpatialGrid grid;
         readonly float arenaHalf;
         readonly System.Random rng;
-        readonly float maxRadius;
+        float maxRadius;
         readonly List<int> pendingExplode = new();
         readonly List<int> queryScratch = new();
         readonly List<int> pendingPoisonKill = new();
+        readonly List<int> pendingSlam = new();
         List<Vector3> pendingAlerts = new(), alertsNow = new();
         float elapsed;
 
@@ -61,6 +69,8 @@ namespace Roguelike
         public event Action<Vector3, float> Exploded;
         /// <summary>A calm creature just woke up and is coming for the player. Its id.</summary>
         public event Action<int> Woke;
+        /// <summary>An elder started its slam wind-up: id, slam radius, wind-up seconds. For the warning ring.</summary>
+        public event Action<int, float, float> SlamStarted;
 
         /// <summary>Sight, alert and wander settings for calm creatures. Null: everything is always awake.</summary>
         public TerritoryConfig Territory { get; set; }
@@ -96,6 +106,10 @@ namespace Roguelike
             wanderTarget = new Vector3[n];
             wanderWait = new float[n];
             lostFor = new float[n];
+            Scale = new float[n];
+            Elder = new int[n];
+            SlamWindup = new float[n];
+            slamCooldown = new float[n];
 
             pool = new SlotPool(n);
             arenaHalf = arenaHalfExtent;
@@ -148,6 +162,9 @@ namespace Roguelike
             Awake[id] = true;
             HomeRadius[id] = 0f;
             lostFor[id] = 0f;
+            Scale[id] = 1f;
+            Elder[id] = -1;
+            SlamWindup[id] = -1f;
             if (fam.movement == EnemyMovement.Float) Position[id].y += fam.floatHeight;
             Generation[id]++;
             return id;
@@ -168,6 +185,24 @@ namespace Roguelike
             wanderWait[id] = Territory != null ? Mathf.Lerp(Territory.wanderPauseMin, Territory.wanderPauseMax, NextRandom()) : 1f;
             return id;
         }
+
+        /// <summary>Spawns a family's elder, calm in its lair. elderIndex points into Territory.elders.</summary>
+        public int SpawnElder(int elderIndex, int familyIndex, Vector3 lair, float healthMultiplier = 1f)
+        {
+            var def = Territory.elders[elderIndex];
+            int id = SpawnResident(familyIndex, lair, lair, def.guardRadius, healthMultiplier * def.healthMultiplier);
+            if (id < 0) return -1;
+            Scale[id] = def.scale;
+            Elder[id] = elderIndex;
+            slamCooldown[id] = 0f;
+            maxRadius = Mathf.Max(maxRadius, Radius(id));
+            Position[id].y = GroundHeight(Position[id]) + (families[familyIndex].movement == EnemyMovement.Float ? families[familyIndex].floatHeight * def.scale : 0f);
+            return id;
+        }
+
+        /// <summary>Max health of a creature as spawned, for health bars. Elders scale it up.</summary>
+        public float MaxHealth(int id) =>
+            families[Family[id]].maxHealth * (Elder[id] >= 0 && Territory != null ? Territory.elders[Elder[id]].healthMultiplier : 1f);
 
         /// <summary>Wakes a calm creature. It wakes its calm neighbours next tick, and they theirs.</summary>
         public void WakeUp(int id)
@@ -230,6 +265,9 @@ namespace Roguelike
 
         /// <summary>True while the Killed event runs for a creature the gun swallowed whole (the tongue), so it doesn't drop a morsel.</summary>
         public bool KillSwallowed { get; private set; }
+        /// <summary>While the Killed event runs: the dead creature's body radius, and its elder index (-1 if not an elder).</summary>
+        public float KillRadius { get; private set; }
+        public int KillElder { get; private set; } = -1;
 
         /// <param name="swallowed">The gun ate it whole (the tongue): it's eaten now instead of dropping a morsel.</param>
         public void Kill(int id, bool byPlayer, bool swallowed = false)
@@ -237,19 +275,27 @@ namespace Roguelike
             if (!pool.IsLive(id)) return;
             int fam = Family[id];
             Vector3 pos = Position[id];
+            KillRadius = Radius(id);
+            KillElder = Elder[id];
             pool.Release(id);
             KillSwallowed = swallowed;
             Killed?.Invoke(fam, pos, byPlayer);
+            KillElder = -1;
             KillSwallowed = false;
         }
 
         public void Clear() => pool.Clear();
 
         /// <summary>Centre of the enemy's body, for aiming and hit tests.</summary>
-        public Vector3 Center(int id) => Position[id] + Vector3.up * families[Family[id]].radius;
+        public Vector3 Center(int id) => Position[id] + Vector3.up * Radius(id);
+
+        /// <summary>Body radius of this creature: its family's, times its own scale.</summary>
+        public float Radius(int id) => families[Family[id]].radius * Scale[id];
+        public bool IsElder(int id) => pool.IsLive(id) && Elder[id] >= 0;
 
         /// <summary>Nearest live enemy to <paramref name="from"/> within range, or -1.</summary>
-        public int FindNearest(Vector3 from, float range)
+        /// <param name="includeElders">False for things that can't handle an elder, like the tongue.</param>
+        public int FindNearest(Vector3 from, float range, bool includeElders = true)
         {
             int best = -1;
             float bestSq = range * range;
@@ -257,7 +303,7 @@ namespace Roguelike
             for (int k = 0; k < pool.Count; k++)
             {
                 int id = live[k];
-                if (Grabbed[id]) continue;
+                if (Grabbed[id] || (!includeElders && Elder[id] >= 0)) continue;
                 Vector3 d = Position[id] - from;
                 d.y = 0f;
                 float sq = d.sqrMagnitude;
@@ -283,7 +329,7 @@ namespace Roguelike
             {
                 int id = live[k];
                 if (Grabbed[id]) continue;
-                float r = families[Family[id]].radius;
+                float r = Radius(id);
                 Vector3 oc = Center(id) - origin;
                 float along = Vector3.Dot(oc, dir);
                 if (along < minDistance - r || along > hitDistance + r) continue;
@@ -316,7 +362,7 @@ namespace Roguelike
                 {
                     int id = grid.Item(k);
                     if (!pool.IsLive(id)) continue;
-                    float r = radius + families[Family[id]].radius;
+                    float r = radius + Radius(id);
                     Vector3 d = Position[id] - p;
                     d.y = 0f;
                     if (d.sqrMagnitude <= r * r) results.Add(id);
@@ -357,6 +403,7 @@ namespace Roguelike
                 flowTimer = cfg.flowFieldRefresh;
             }
             pendingExplode.Clear();
+            pendingSlam.Clear();
             pendingPoisonKill.Clear();
             SpreadAlerts();
             var terr = Territory;
@@ -419,6 +466,35 @@ namespace Roguelike
                     }
                 }
 
+                // Elders: slower and heavier, and when the player is close they rear up (standing
+                // still while a warning ring shows) then slam the ground.
+                bool elder = Elder[id] >= 0 && terr != null;
+                bool winding = false;
+                if (elder)
+                {
+                    var ed = terr.elders[Elder[id]];
+                    pace *= ed.speedMultiplier;
+                    slamCooldown[id] = Mathf.Max(0f, slamCooldown[id] - dt);
+                    if (SlamWindup[id] >= 0f)
+                    {
+                        winding = true;
+                        SlamWindup[id] -= dt;
+                        if (SlamWindup[id] < 0f)
+                        {
+                            SlamWindup[id] = -1f;
+                            slamCooldown[id] = ed.slamCooldown;
+                            pendingSlam.Add(id);
+                        }
+                    }
+                    else if (Awake[id] && slamCooldown[id] <= 0f && ed.slamDamage > 0f && dist <= ed.slamRange + Radius(id))
+                    {
+                        winding = true;
+                        SlamWindup[id] = ed.slamWindup;
+                        SlamStarted?.Invoke(id, ed.slamRadius, ed.slamWindup);
+                    }
+                    if (winding) { dir = Vector3.zero; HopTime[id] = -1f; }
+                }
+
                 // Steering.
                 Vector3 desired;
                 if (fam.movement == EnemyMovement.Hop)
@@ -454,11 +530,11 @@ namespace Roguelike
                     if (dir != Vector3.zero) Facing[id] = dir;
                 }
 
-                Vector3 move = desired + Separation(id, p, fam.radius) * cfg.separationStrength;
+                Vector3 move = desired + Separation(id, p, Radius(id)) * cfg.separationStrength;
                 p += move * dt;
 
                 // Keep out of the player's body.
-                float touch = fam.radius + player.radius;
+                float touch = Radius(id) + player.radius;
                 Vector3 fromPlayer = p - player.position;
                 fromPlayer.y = 0f;
                 float pd = fromPlayer.magnitude;
@@ -468,28 +544,28 @@ namespace Roguelike
                     pd = touch;
                 }
 
-                p = ClampToArena(p, fam.radius);
+                p = ClampToArena(p, Radius(id));
                 // On a map: no walking into walls or up cliffs, and stand on the ground.
                 if (Ground != null) p = Ground.Move(Position[id], p);
                 float ground = GroundHeight(p);
                 if (fam.movement == EnemyMovement.Float)
                     // Each enemy gets its own bob phase from its id so a swarm doesn't bob in step.
-                    p.y = ground + fam.floatHeight + Mathf.Sin((elapsed * fam.bobSpeed + id * 0.618f) * Mathf.PI * 2f) * fam.bobHeight;
+                    p.y = ground + (fam.floatHeight + Mathf.Sin((elapsed * fam.bobSpeed + id * 0.618f) * Mathf.PI * 2f) * fam.bobHeight) * Scale[id];
                 else
-                    p.y = ground + (HopTime[id] >= 0f ? Mathf.Sin(Mathf.PI * Mathf.Clamp01(HopTime[id] / fam.hopDuration)) * fam.hopHeight : 0f);
+                    p.y = ground + (HopTime[id] >= 0f ? Mathf.Sin(Mathf.PI * Mathf.Clamp01(HopTime[id] / fam.hopDuration)) * fam.hopHeight * Scale[id] : 0f);
                 Position[id] = p;
 
                 // Contact damage, skipped while the player is clear above the enemy.
-                bool playerAbove = player.position.y > p.y + fam.radius * 2f;
+                bool playerAbove = player.position.y > p.y + Radius(id) * 2f;
                 ContactCooldown[id] = Mathf.Max(0f, ContactCooldown[id] - dt);
                 if (fam.contactDamage > 0f && !playerAbove && pd <= touch + cfg.contactReach && ContactCooldown[id] <= 0f)
                 {
-                    damageToPlayer += fam.contactDamage;
+                    damageToPlayer += fam.contactDamage * (elder ? terr.elders[Elder[id]].damageMultiplier : 1f);
                     ContactCooldown[id] = fam.contactCooldown;
                 }
 
-                // Fuse.
-                if (fam.explodes)
+                // Fuse. An elder bomb doesn't blow itself up.
+                if (fam.explodes && !elder)
                 {
                     if (FuseLeft[id] < 0f && Awake[id] && pd <= fam.fuseRange) FuseLeft[id] = fam.fuseTime;
                     if (FuseLeft[id] >= 0f)
@@ -503,6 +579,14 @@ namespace Roguelike
             }
 
             foreach (int id in pendingPoisonKill) Kill(id, byPlayer: true);
+
+            // Elder slams land: they hurt the player only, so the elder doesn't flatten its own kin.
+            foreach (int id in pendingSlam)
+            {
+                if (!pool.IsLive(id) || Elder[id] < 0 || Territory == null) continue;
+                var ed = Territory.elders[Elder[id]];
+                damageToPlayer += Explode(Position[id], ed.slamRadius, 0f, ed.slamDamage, false, player);
+            }
 
             // Explosions run after the loop so removals can't disturb the iteration.
             foreach (int id in pendingExplode)
@@ -546,7 +630,7 @@ namespace Roguelike
                 {
                     int other = grid.Item(k);
                     if (other == self) continue;
-                    float want = (radius + families[Family[other]].radius) * cfg.separationSpacing;
+                    float want = (radius + Radius(other)) * cfg.separationSpacing;
                     Vector3 d = p - Position[other];
                     d.y = 0f;
                     float sq = d.sqrMagnitude;

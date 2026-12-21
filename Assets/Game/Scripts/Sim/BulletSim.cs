@@ -81,7 +81,7 @@ namespace Roguelike
                 foreach (int e in hits)
                 {
                     // Vertical check too, so bullets pass over enemies they're clearly above.
-                    float r = Radius[id] + horde.FamilyConfig(horde.Family[e]).radius;
+                    float r = Radius[id] + horde.Radius(e);
                     if ((horde.Center(e) - p).sqrMagnitude <= r * r)
                     {
                         target = e;

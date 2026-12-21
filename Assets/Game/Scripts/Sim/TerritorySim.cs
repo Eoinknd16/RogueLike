@@ -23,6 +23,8 @@ namespace Roguelike
         readonly TerritoryConfig cfg;
         readonly HordeSim horde;
         readonly int[] entryFamily;
+        readonly IList<EnemyFamilyConfig> familyList;
+        int FamilyIndex(EnemyFamilyConfig f) => familyList.IndexOf(f);
         readonly float halfExtent;
         readonly List<Den> dens = new();
         bool built;
@@ -31,12 +33,15 @@ namespace Roguelike
         /// <summary>Territory centres after the first tick, and the config entry (family) each belongs to.</summary>
         public Vector3[] Centers { get; private set; } = Array.Empty<Vector3>();
         public int[] CenterEntry { get; private set; } = Array.Empty<int>();
+        /// <summary>Horde ids of the elders spawned at the start (check IsElder, since slots get reused).</summary>
+        public int[] ElderIds { get; private set; } = Array.Empty<int>();
 
         public TerritorySim(TerritoryConfig config, HordeSim hordeSim, IList<EnemyFamilyConfig> families, float mapHalfExtent)
         {
             cfg = config;
             horde = hordeSim;
             halfExtent = mapHalfExtent;
+            familyList = families;
             entryFamily = new int[cfg.entries.Count];
             for (int i = 0; i < entryFamily.Length; i++)
             {
@@ -113,6 +118,28 @@ namespace Roguelike
                     dens.Add(den);
                 }
             }
+
+            // Elders: one per entry, in the heart of the furthest of its family's territories, so
+            // they're met later in a run. They don't regrow.
+            var elderIds = new List<int>();
+            for (int i = 0; i < cfg.elders.Count; i++)
+            {
+                var def = cfg.elders[i];
+                int family = def.family != null ? FamilyIndex(def.family) : -1;
+                if (family < 0) continue;
+                Vector3 lair = default; float far = -1f;
+                for (int c = 0; c < centers.Count; c++)
+                {
+                    if (entryFamily[owner[c]] != family) continue;
+                    float d = Flat(centers[c] - start);
+                    if (d > far) { far = d; lair = centers[c]; }
+                }
+                if (far < 0f) continue;
+                if (horde.Ground != null && !horde.Ground.Walkable(lair) && horde.Ground.TryNearestWalkable(lair, 20, out Vector3 near)) lair = near;
+                int id = horde.SpawnElder(i, family, lair);
+                if (id >= 0) elderIds.Add(id);
+            }
+            ElderIds = elderIds.ToArray();
         }
 
         bool PlaceDen(Vector3 territory, Vector3 start, out Vector3 at)

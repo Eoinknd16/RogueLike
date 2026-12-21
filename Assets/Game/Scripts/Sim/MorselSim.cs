@@ -14,6 +14,8 @@ namespace Roguelike
         public readonly int[] Family;
         /// <summary>How many eaten counts the morsel is worth (1 for a normal kill).</summary>
         public readonly int[] Worth;
+        /// <summary>Whole mutation levels the morsel grants (an elder's), on top of its worth.</summary>
+        public readonly int[] Levels;
         public readonly float[] Life;
         public readonly bool[] Slurping;
 
@@ -22,8 +24,8 @@ namespace Roguelike
         readonly float[] born;
         float time;
 
-        /// <summary>family, worth, where it was eaten</summary>
-        public event Action<int, int, Vector3> Eaten;
+        /// <summary>family, worth, levels granted, where it was eaten</summary>
+        public event Action<int, int, int, Vector3> Eaten;
 
         public GroundMap Ground { get; set; }
         public int Count => pool.Count;
@@ -38,16 +40,18 @@ namespace Roguelike
             Velocity = new Vector3[n];
             Family = new int[n];
             Worth = new int[n];
+            Levels = new int[n];
             Life = new float[n];
             Slurping = new bool[n];
             born = new float[n];
             pool = new SlotPool(n);
         }
 
-        public float Size(int id) => cfg.size + cfg.sizePerWorth * (Worth[id] - 1);
+        public float Size(int id) => cfg.size + cfg.sizePerWorth * (Worth[id] - 1) + cfg.sizePerLevel * Levels[id];
 
         /// <param name="random01">For the throw direction. Pass the horde's seeded random so runs replay.</param>
-        public int Drop(int family, Vector3 at, int worth, Func<float> random01)
+        /// <param name="levels">Whole mutation levels it grants when eaten (an elder's morsel).</param>
+        public int Drop(int family, Vector3 at, int worth, Func<float> random01, int levels = 0)
         {
             int id = pool.Allocate();
             if (id < 0)
@@ -68,7 +72,8 @@ namespace Roguelike
             Velocity[id] = new Vector3(Mathf.Cos(a) * cfg.popSpeed * 0.35f, cfg.popSpeed, Mathf.Sin(a) * cfg.popSpeed * 0.35f);
             Family[id] = family;
             Worth[id] = Mathf.Max(1, worth);
-            Life[id] = cfg.lifetime;
+            Levels[id] = Mathf.Max(0, levels);
+            Life[id] = levels > 0 ? cfg.elderLifetime : cfg.lifetime;
             Slurping[id] = false;
             born[id] = time;
             return id;
@@ -98,9 +103,9 @@ namespace Roguelike
                     float dist = toMouth.magnitude;
                     if (dist <= cfg.eatDistance)
                     {
-                        int fam = Family[id], worth = Worth[id];
+                        int fam = Family[id], worth = Worth[id], levels = Levels[id];
                         pool.Release(id);
-                        Eaten?.Invoke(fam, worth, mouth);
+                        Eaten?.Invoke(fam, worth, levels, mouth);
                         continue;
                     }
                     // Homes in on the mouth, speeding up, so it can't orbit.

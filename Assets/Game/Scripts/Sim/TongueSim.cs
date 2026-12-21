@@ -59,7 +59,7 @@ namespace Roguelike
             cooldown -= dt;
             if (cooldown > 0f) return;
 
-            int target = horde.FindNearest(playerPos, MutationConfig.PerLevel(cfg.range, level));
+            int target = horde.FindNearest(playerPos, MutationConfig.PerLevel(cfg.range, level), includeElders: false);   // too big to reel in
             if (target < 0) return;
 
             if (cfg.lashSpeed <= 0f)
@@ -118,7 +118,7 @@ namespace Roguelike
                 return;
             }
 
-            float r = horde.FamilyConfig(horde.Family[id]).radius;
+            float r = horde.Radius(id);
             Vector3 center = Vector3.MoveTowards(horde.Center(id), mouth, cfg.pullSpeed * dt);
             horde.Position[id] = center - Vector3.up * r;
             Tip = center;

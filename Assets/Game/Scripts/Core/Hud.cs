@@ -16,7 +16,7 @@ namespace Roguelike
         PlayerHealth health;
         PlayerController player;
         RunController run;
-        GUIStyle label, big, banner;
+        GUIStyle label, big, banner, bossName;
         string bannerText;
         float bannerUntil;
         float hurtUntil;
@@ -98,6 +98,8 @@ namespace Roguelike
             if (run.TongueBombComboActive)
                 Line($"<color=#FFB347>Combo: {run.Config.tongueBombCombo.displayName}</color>");
 
+            if (run.BossBarElder >= 0) DrawBossBar(w, run.BossBarElder);
+
             if (Time.time < bannerUntil && !string.IsNullOrEmpty(bannerText))
                 GUI.Label(new Rect(0, ReferenceHeight * 0.22f, w, 90), $"<color=#FFD24A>{bannerText}</color>", banner);
 
@@ -118,6 +120,23 @@ namespace Roguelike
                 GUI.Label(new Rect(24, y, 900, 32), text, label);
                 y += 30;
             }
+        }
+
+        // Top-centre boss bar for the nearest awake elder: its name and a health bar in its family's colour.
+        void DrawBossBar(float w, int id)
+        {
+            var h = run.Horde;
+            var def = run.Config.territory.elders[h.Elder[id]];
+            float frac = Mathf.Clamp01(h.Health[id] / Mathf.Max(1f, h.MaxHealth(id)));
+            float bw = 620f, bh = 22f, x = (w - bw) * 0.5f, y = 40f;
+            var prev = GUI.color;
+            GUI.color = new Color(0f, 0f, 0f, 0.65f);
+            GUI.DrawTexture(new Rect(x - 4, y - 4, bw + 8, bh + 8), Texture2D.whiteTexture);
+            GUI.color = def.family != null ? def.family.uiColor : Color.red;
+            GUI.DrawTexture(new Rect(x, y, bw * frac, bh), Texture2D.whiteTexture);
+            GUI.color = prev;
+            bossName ??= new GUIStyle(GUI.skin.label) { fontSize = 28, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter, richText = true };
+            GUI.Label(new Rect(0, y + bh + 4, w, 36), $"<color=#FFE6C8>{def.displayName}</color>", bossName);
         }
 
         // A diagonal X around the crosshair when a shot lands; bigger, longer and red on a kill.

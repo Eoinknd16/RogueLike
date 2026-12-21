@@ -27,7 +27,7 @@ namespace Roguelike.Tests
         {
             var m = new MorselSim(cfg);
             int eaten = 0;
-            m.Eaten += (f, w, at) => eaten++;
+            m.Eaten += (f, w, l, at) => eaten++;
             m.Drop(0, new Vector3(10, 0.5f, 0), 1, Half);
             for (int i = 0; i < 70; i++) m.Tick(0.05f, Vector3.zero, cfg.slurpRadius);
             Assert.AreEqual(0, eaten);
@@ -39,7 +39,7 @@ namespace Roguelike.Tests
         {
             var m = new MorselSim(cfg);
             int family = -1, worth = 0;
-            m.Eaten += (f, w, at) => { family = f; worth = w; };
+            m.Eaten += (f, w, l, at) => { family = f; worth = w; };
             m.Drop(3, new Vector3(1.5f, 0.5f, 0), 5, Half);
             for (int i = 0; i < 60 && worth == 0; i++) m.Tick(1f / 60f, new Vector3(0, 0.5f, 0), cfg.slurpRadius);
             Assert.AreEqual(3, family);

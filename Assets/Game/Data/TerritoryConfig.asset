@@ -29,6 +29,100 @@ MonoBehaviour:
   refillSeconds: 30
   refillMinDistance: 40
   hunterRateScale: 0.3
+  elders:
+  - family: {fileID: 11400000, guid: 3691ef4e252046f78bf3abfe9befc632, type: 2}
+    displayName: Frog Elder
+    scale: 3.5
+    healthMultiplier: 40
+    damageMultiplier: 2.5
+    speedMultiplier: 0.8
+    guardRadius: 12
+    levelsGranted: 1
+    slamRange: 6
+    slamRadius: 7
+    slamWindup: 0.9
+    slamDamage: 30
+    slamCooldown: 4
+  - family: {fileID: 11400000, guid: 7b22e9036df54ac59eef30c44a8f646a, type: 2}
+    displayName: Bomb Elder
+    scale: 3
+    healthMultiplier: 40
+    damageMultiplier: 2.5
+    speedMultiplier: 0.8
+    guardRadius: 12
+    levelsGranted: 1
+    slamRange: 5
+    slamRadius: 7.5
+    slamWindup: 1.1
+    slamDamage: 40
+    slamCooldown: 4
+  - family: {fileID: 11400000, guid: 3218f2b6f563421c89ec87a90b2e69aa, type: 2}
+    displayName: Crab Elder
+    scale: 3
+    healthMultiplier: 55
+    damageMultiplier: 2.5
+    speedMultiplier: 0.7
+    guardRadius: 12
+    levelsGranted: 1
+    slamRange: 5
+    slamRadius: 6
+    slamWindup: 0.9
+    slamDamage: 30
+    slamCooldown: 4
+  - family: {fileID: 11400000, guid: 39f60a2f687e4de4ebfa7f45eaa6c3ab, type: 2}
+    displayName: Pufferbeast Elder
+    scale: 3
+    healthMultiplier: 40
+    damageMultiplier: 2.5
+    speedMultiplier: 0.8
+    guardRadius: 12
+    levelsGranted: 1
+    slamRange: 5
+    slamRadius: 6
+    slamWindup: 0.9
+    slamDamage: 30
+    slamCooldown: 4
+  - family: {fileID: 11400000, guid: c1f44e6cb8e33e6488c136cb09102341, type: 2}
+    displayName: Shock Jellyfish Elder
+    scale: 3
+    healthMultiplier: 40
+    damageMultiplier: 2.5
+    speedMultiplier: 0.8
+    guardRadius: 12
+    levelsGranted: 1
+    slamRange: 5
+    slamRadius: 6
+    slamWindup: 0.9
+    slamDamage: 30
+    slamCooldown: 4
+  - family: {fileID: 11400000, guid: 274fba8355c61044f81e7430e7b75a5e, type: 2}
+    displayName: Mushroom Crawler Elder
+    scale: 3
+    healthMultiplier: 40
+    damageMultiplier: 2.5
+    speedMultiplier: 0.8
+    guardRadius: 12
+    levelsGranted: 1
+    slamRange: 5
+    slamRadius: 6
+    slamWindup: 0.9
+    slamDamage: 30
+    slamCooldown: 4
+  - family: {fileID: 11400000, guid: 57f7a6d1d0aa21041afe194ec3f57f9e, type: 2}
+    displayName: Acid Beetle Elder
+    scale: 3
+    healthMultiplier: 40
+    damageMultiplier: 2.5
+    speedMultiplier: 0.8
+    guardRadius: 12
+    levelsGranted: 1
+    slamRange: 5
+    slamRadius: 6
+    slamWindup: 0.9
+    slamDamage: 30
+    slamCooldown: 4
+  elderBarRange: 45
+  slamWarningColor: {r: 1, g: 0.25, b: 0.15, a: 1}
   alertColor: {r: 1, g: 0.85, b: 0.2, a: 1}
   alertFxSize: 0.6
   alertFxDuration: 0.3

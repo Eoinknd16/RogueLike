@@ -16,6 +16,10 @@ namespace Roguelike
         [Tooltip("Size of a morsel, metres, and the extra size per point of worth above 1 (an elder's is big).")]
         [Min(0.05f)] public float size = 0.35f;
         [Min(0)] public float sizePerWorth = 0.04f;
+        [Tooltip("Extra size per mutation level an elder's morsel grants, metres.")]
+        [Min(0)] public float sizePerLevel = 0.5f;
+        [Tooltip("Seconds an elder's morsel lasts before it rots.")]
+        [Min(0.5f)] public float elderLifetime = 30f;
         [Tooltip("How hard a morsel is thrown up out of the body, m/s, and the pull of gravity on it, m/s².")]
         [Min(0)] public float popSpeed = 4f;
         [Min(0)] public float gravity = 20f;

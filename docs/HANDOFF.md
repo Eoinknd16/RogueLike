@@ -111,6 +111,13 @@ This is the hook. Every system serves it.
   - A morsel has a `worth`, so an elder's big morsel can count as many.
   - The bots walk to morsels within `BotConfig.morselSeekRadius` (12 m) when they're safe.
 - **Bosses: an elder per family.** Each family has one huge elder guarding the heart of one of its territories. In the lore, it's the oldest creature defending its kin. Eating it gives a big jump in that family's mutation. It's built so the dead-gun boss can reuse the same boss system.
+  - **Built:** `Config/ElderDef.cs`, listed in `TerritoryConfig.elders` (one per family, 7 in all).
+    - Each elder lives in its family's territory furthest from the start (`TerritorySim.ElderIds`). It's calm until woken, like the residents.
+    - It's `scale` times bigger (3, frog 3.5) with `healthMultiplier` times the health (40, crab 55). It hits `damageMultiplier` (2.5) times harder and moves at `speedMultiplier` (0.8). Elders never fuse.
+    - **Ground slam:** in `slamRange` it stands still for `slamWindup` (0.9 s) while a red ring shows the blast (`slamWarningColor`). Then it slams for `slamDamage` (30) in `slamRadius` (6 m), with a `slamCooldown` of 4 s. Step out of the ring to dodge it.
+    - **Boss bar:** the name and a health bar at the top centre, for the nearest awake elder within `elderBarRange` (45 m).
+    - **The prize:** the tongue can't grab an elder. Its kill drops one big morsel that lasts `elderLifetime` (30 s). Eating it jumps that family's mutation `levelsGranted` (1) whole levels.
+    - Tests: `ElderTests`.
 
 ## 3. Content cap and scope guard
 

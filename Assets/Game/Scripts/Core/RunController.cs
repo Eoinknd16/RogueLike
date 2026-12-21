@@ -87,9 +87,13 @@ namespace Roguelike
             {
                 int wakeColor = fxRenderer.ColorIndex(config.territory.alertColor);
                 // A flash over its head the moment a calm creature notices you.
+                int slamColor = fxRenderer.ColorIndex(config.territory.slamWarningColor);
+                // A flat ring on the ground that grows to where an elder's slam will land, over its wind-up.
+                Horde.SlamStarted += (id, radius, windup) =>
+                    Fx.Spawn(Horde.Position[id] + Vector3.up * 0.1f, radius * 0.3f, radius * 2f, windup, slamColor, 0.03f);
                 Horde.Woke += id =>
                 {
-                    Vector3 head = Horde.Center(id) + Vector3.up * (Horde.FamilyConfig(Horde.Family[id]).radius * 1.6f);
+                    Vector3 head = Horde.Center(id) + Vector3.up * (Horde.Radius(id) * 1.6f);
                     if (IsOnScreen(head)) Fx.Spawn(head, config.territory.alertFxSize * 0.3f, config.territory.alertFxSize, config.territory.alertFxDuration, wakeColor);
                 };
             }
@@ -126,10 +130,11 @@ namespace Roguelike
 
         void OnEnemyKilled(int family, Vector3 at, bool byPlayer)
         {
-            float r = config.families[family].radius;
+            float r = Horde.KillRadius;   // the creature's own size (elders are big)
             Fx.Spawn(at + Vector3.up * r, r, r * config.horde.deathPopScale, config.horde.deathPopDuration, deathPopColor[family]);
             if (feel == null) return;
             if (byPlayer) LastKillTime = Time.time;
+            if (Horde.KillElder >= 0) follow?.AddShake(feel.unlockShake * 1.5f);
             for (int i = 0; i < feel.deathShards; i++)
             {
                 float a = (float)fxRng.NextDouble() * Mathf.PI * 2f;
@@ -181,6 +186,22 @@ namespace Roguelike
         public GunInput GunInput { get; private set; } = GunInput.None;
         /// <summary>Time.time of the last bullet hit and the last kill by the player, for the HUD's hit markers.</summary>
         public float LastHitTime { get; private set; } = -100f;
+        /// <summary>The awake elder nearest the player within the territory's bar range, for the HUD's boss bar, or -1.</summary>
+        public int BossBarElder { get; private set; } = -1;
+
+        int FindBossBarElder()
+        {
+            var t = Sim.Territory;
+            if (t == null) return -1;
+            int best = -1; float bestSq = config.territory.elderBarRange * config.territory.elderBarRange;
+            foreach (int id in t.ElderIds)
+            {
+                if (!Horde.IsElder(id) || !Horde.Awake[id]) continue;
+                float sq = (Horde.Position[id] - player.transform.position).sqrMagnitude;
+                if (sq < bestSq) { bestSq = sq; best = id; }
+            }
+            return best;
+        }
         public float LastKillTime { get; private set; } = -100f;
         /// <summary>True when the player aims by hand (no autopilot, alive), so the crosshair is drawn.</summary>
         public bool ShowCrosshair => player.Autopilot == null && !Sim.Health.IsDead && !(Sim.Gun.AutoAim && Sim.Gun.AutoFire);
@@ -238,6 +259,7 @@ namespace Roguelike
         {
             if (config == null) return;
             UpdateSlowMo();
+            BossBarElder = FindBossBarElder();
             float dt = Time.deltaTime;
 
             GunInput = BuildGunInput();

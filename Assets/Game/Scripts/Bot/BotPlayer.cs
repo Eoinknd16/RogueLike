@@ -229,7 +229,7 @@ namespace Roguelike
             {
                 Vector3 d = Position - horde.Position[id];
                 d.y = 0f;
-                float dist = Mathf.Max(0.3f, d.magnitude - horde.FamilyConfig(horde.Family[id]).radius);
+                float dist = Mathf.Max(0.3f, d.magnitude - horde.Radius(id));
                 nearestDistance = Mathf.Min(nearestDistance, dist);
                 away += d.normalized / (dist * dist);
             }
