@@ -20,7 +20,7 @@ MonoBehaviour:
   bulletLifetime: 1
   bulletCapacity: 512
   bulletColor: {r: 1, g: 0.75, b: 0.25, a: 1}
-  holdOffset: {x: 0.45, y: 1.05, z: 0.25}
+  holdOffset: {x: 0.32, y: 0.82, z: 0.42}
   aimTurnSpeed: 900
   parts:
   - name: Barrel
@@ -50,7 +50,7 @@ MonoBehaviour:
     color: {r: 0.8, g: 0.7, b: 0.5, a: 1}
   model:
     prefab: {fileID: 919132149155446097, guid: 932e6c5a1f2f55a4e95c400c290c590e, type: 3}
-    scale: 0.4
+    scale: 0.32
     offset: {x: 0, y: 0.15, z: 0.03}
     rotation: {x: 0, y: 0, z: 0}
     mirror: 0
@@ -70,7 +70,7 @@ MonoBehaviour:
   muzzleSocket: Muzzle
   idleClip: {fileID: -3100369314251171874, guid: 932e6c5a1f2f55a4e95c400c290c590e, type: 3}
   tongueBone: Tongue
-  tongueThickness: 2.5
+  tongueThickness: 4
   jawUpperBone: JawUpper
   jawLowerBone: JawLower
   jawOpenDegrees: 25

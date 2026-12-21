@@ -1,0 +1,103 @@
+using UnityEngine;
+
+namespace Roguelike
+{
+    /// <summary>
+    /// Procedural, cartoony animation for the player: bouncy run, squash and stretch, jump,
+    /// land, dash and slide poses, a scarf that flaps, and both hands on the gun.
+    /// Angles are degrees, distances metres. Bone names match the Scavenger rig.
+    /// </summary>
+    [CreateAssetMenu(menuName = "Roguelike/Character Anim Config", fileName = "CharacterAnimConfig")]
+    public class CharacterAnimConfig : ScriptableObject
+    {
+        [Header("Bones")]
+        public string body = "Body";
+        public string head = "Head";
+        public string scarf = "ScarfTail";
+        public string thighL = "Thigh_L", shinL = "Shin_L";
+        public string thighR = "Thigh_R", shinR = "Shin_R";
+        [Tooltip("The arm whose hand holds the grip. On this rig, the _L arm is on the gun's side.")]
+        public string gripUpperArm = "UpperArm_L", gripForearm = "Forearm_L", gripHand = "Hand_L";
+        public string supportUpperArm = "UpperArm_R", supportForearm = "Forearm_R", supportHand = "Hand_R";
+
+        [Header("Run")]
+        [Tooltip("Metres travelled per full stride (two steps).")]
+        [Min(0.1f)] public float strideLength = 1.5f;
+        public float legSwing = 40f;
+        public float kneeBend = 65f;
+        [Tooltip("Hop height per step at run speed. The bounce is what makes it whimsical.")]
+        [Min(0)] public float bobHeight = 0.1f;
+        [Tooltip("Squash kick on each footfall.")]
+        [Min(0)] public float stepSquash = 0.9f;
+        [Tooltip("Forward lean per m/s of speed, and the most it leans.")]
+        public float leanPerSpeed = 2.2f;
+        public float maxLean = 24f;
+        [Tooltip("Roll into turns per m/s² of sideways acceleration, and the most it rolls.")]
+        public float turnRollPerAccel = 0.5f;
+        public float maxTurnRoll = 16f;
+        [Tooltip("Body sway side to side per step.")]
+        public float stepSway = 6f;
+
+        [Header("Idle")]
+        public float breathRate = 1.6f;
+        [Min(0)] public float breathSquash = 0.025f;
+        public float idleSway = 3f;
+
+        [Header("Air")]
+        public float airThigh = 50f;
+        public float airShin = 85f;
+        [Tooltip("Stretch kick on take-off.")]
+        [Min(0)] public float jumpStretch = 2.6f;
+        [Tooltip("Squash kick on landing per m/s of fall speed.")]
+        [Min(0)] public float landSquashPerSpeed = 0.28f;
+
+        [Header("Dash")]
+        [Tooltip("Stretch along the dash while it lasts.")]
+        [Min(0)] public float dashStretch = 0.18f;
+        public float dashLean = 30f;
+        public float dashLegSpread = 45f;
+
+        [Header("Slide")]
+        [Tooltip("How far the body leans back while sliding.")]
+        public float slideLean = 32f;
+        [Tooltip("How far the body drops while sliding.")]
+        [Min(0)] public float slideDrop = 0.28f;
+        public float slideLeadThigh = 75f;
+        public float slideTuckThigh = 20f, slideTuckShin = 100f;
+
+        [Header("Squash and stretch spring")]
+        [Min(0)] public float springStiffness = 170f;
+        [Min(0)] public float springDamping = 11f;
+        [Tooltip("Most the body squashes or stretches either way, as a share of its height.")]
+        [Range(0, 0.6f)] public float maxSquash = 0.3f;
+        [Tooltip("How fast poses (air, slide, dash) blend in and out, per second.")]
+        [Min(0.1f)] public float poseBlendSpeed = 12f;
+
+        [Header("Head and scarf")]
+        [Tooltip("Share of the body lean the head undoes, so it keeps looking ahead.")]
+        [Range(0, 1)] public float headCounterLean = 0.6f;
+        [Tooltip("Share of the aim the head turns towards, on top of the torso.")]
+        [Range(0, 1)] public float headAimFollow = 0.4f;
+        public float scarfLiftPerSpeed = 7f;
+        public float scarfMaxLift = 70f;
+        public float scarfFlap = 14f;
+        public float scarfFlapRate = 11f;
+
+        [Header("Holding the gun")]
+        [Tooltip("Most the torso twists towards where the gun aims. The gun turns the rest on its own.")]
+        public float maxTwist = 75f;
+        [Tooltip("How fast the torso twist follows the aim, degrees per second.")]
+        [Min(0)] public float twistSpeed = 540f;
+        [Tooltip("Where the support hand grips, in the gun's local space (before gun growth).")]
+        public Vector3 supportGrip = new(-0.3f, 0f, 0.1f);
+        [Tooltip("Elbows bend towards this, relative to the shoulder in body space: out, down and back.")]
+        public Vector3 elbowHint = new(0.6f, -0.6f, -0.5f);
+        [Tooltip("How much the gun follows the body's bob.")]
+        [Range(0, 1.5f)] public float gunBobFollow = 0.8f;
+        [Tooltip("How far the gun swings back per m/s² of acceleration, and the most.")]
+        public float gunLagPerAccel = 0.006f;
+        public float maxGunLag = 0.18f;
+        [Min(0)] public float gunSpringStiffness = 140f;
+        [Min(0)] public float gunSpringDamping = 9f;
+    }
+}

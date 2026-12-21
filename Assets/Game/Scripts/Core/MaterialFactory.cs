@@ -103,9 +103,8 @@ namespace Roguelike
 
             Color color = source.HasProperty(BaseColorId) ? source.GetColor(BaseColorId)
                         : source.HasProperty(ColorId) ? source.GetColor(ColorId) : Color.white;
-            if (scenery)
-                foreach (var swap in look.sceneryColorSwaps)
-                    if (swap.materialName == source.name) { color = swap.color; break; }
+            foreach (var swap in scenery ? look.sceneryColorSwaps : look.modelColorSwaps)
+                if (swap.materialName == source.name) { color = swap.color; break; }
             mat = NewToon(source.name + (scenery ? " (Scenery Toon)" : " (Toon)"), color);
             if (scenery) mat.SetFloat(NearFadeId, look.sceneryNearFade);
             else mat.SetFloat(SpecStrengthId, look.highlightStrength);

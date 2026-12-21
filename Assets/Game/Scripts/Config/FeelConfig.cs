@@ -47,6 +47,8 @@ namespace Roguelike
         [Header("Dash")]
         [Tooltip("Field of view added the moment a dash starts, degrees.")]
         public float dashFovKick = 8f;
+        [Tooltip("Field of view added the moment a slide starts, degrees.")]
+        public float slideFovKick = 5f;
         [Tooltip("How fast the field of view returns. Higher is snappier.")]
         [Min(0)] public float fovReturnSharpness = 8f;
 

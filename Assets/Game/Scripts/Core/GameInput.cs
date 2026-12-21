@@ -11,7 +11,7 @@ namespace Roguelike
     public sealed class GameInput : IDisposable
     {
         readonly InputActionMap map;
-        readonly InputAction move, lookMouse, lookStick, jump, dash, restart, debugToggle, releaseCursor, captureCursor;
+        readonly InputAction move, lookMouse, lookStick, jump, dash, slide, restart, debugToggle, releaseCursor, captureCursor;
         readonly InputAction debugSpawn, debugTongue, debugBombSacs, debugCrabPlates, debugInvincible;
         readonly InputAction debugPuffer, debugShock, debugSpores, debugVenom;
         readonly InputAction debugAutopilot;
@@ -41,6 +41,11 @@ namespace Roguelike
             dash.AddBinding("<Mouse>/rightButton");
             dash.AddBinding("<Gamepad>/buttonEast");
             dash.AddBinding("<Gamepad>/rightShoulder");
+
+            slide = map.AddAction("Slide", InputActionType.Button);
+            slide.AddBinding("<Keyboard>/leftCtrl");
+            slide.AddBinding("<Keyboard>/c");
+            slide.AddBinding("<Gamepad>/buttonWest");
 
             restart = map.AddAction("Restart", InputActionType.Button);
             restart.AddBinding("<Keyboard>/r");
@@ -75,6 +80,7 @@ namespace Roguelike
         public Vector2 LookStick => lookStick.ReadValue<Vector2>();
         public bool JumpPressed => jump.WasPressedThisFrame();
         public bool DashPressed => dash.WasPressedThisFrame();
+        public bool SlidePressed => slide.WasPressedThisFrame();
         public bool RestartPressed => restart.WasPressedThisFrame();
         public bool DebugTogglePressed => debugToggle.WasPressedThisFrame();
         public bool ReleaseCursorPressed => releaseCursor.WasPressedThisFrame();

@@ -24,7 +24,7 @@ MonoBehaviour:
   highlightSize: 0.06
   highlightStrength: 0.35
   outlineStrength: 0.85
-  outlineThickness: 1.5
+  outlineThickness: 2
   outlineColor: {r: 0.22, g: 0.12, b: 0.16, a: 1}
   outlineDepthThreshold: 0.25
   outlineNormalThreshold: 0.5
@@ -41,6 +41,39 @@ MonoBehaviour:
     color: {r: 0.7529412, g: 0.47843137, b: 0.30588236, a: 1}
   - materialName: sandyD
     color: {r: 0.5568628, g: 0.33333334, b: 0.21960784, a: 1}
+  modelColorSwaps:
+  - materialName: metal
+    color: {r: 0.65882355, g: 0.39215687, b: 0.22745098, a: 1}
+  - materialName: metalDark
+    color: {r: 0.44313726, g: 0.24705882, b: 0.13333334, a: 1}
+  - materialName: metalLight
+    color: {r: 0.8156863, g: 0.56078434, b: 0.33333334, a: 1}
+  - materialName: rustDark
+    color: {r: 0.5568628, g: 0.26666668, b: 0.13725491, a: 1}
+  - materialName: face
+    color: {r: 0.2901961, g: 0.14901961, b: 0.09411765, a: 1}
+  - materialName: mouth
+    color: {r: 0.70980394, g: 0.13725491, b: 0.2901961, a: 1}
+  - materialName: tongue
+    color: {r: 1, g: 0.36078432, b: 0.5882353, a: 1}
+  - materialName: tooth
+    color: {r: 1, g: 0.9490196, b: 0.8, a: 1}
+  - materialName: teal
+    color: {r: 0.12156863, g: 0.7490196, b: 0.68235296, a: 1}
+  - materialName: tealDark
+    color: {r: 0.07058824, g: 0.52156866, b: 0.4862745, a: 1}
+  - materialName: tealLight
+    color: {r: 0.3882353, g: 0.9019608, b: 0.8235294, a: 1}
+  - materialName: red
+    color: {r: 0.9490196, g: 0.3529412, b: 0.22745098, a: 1}
+  - materialName: redDark
+    color: {r: 0.7607843, g: 0.21176471, b: 0.16470589, a: 1}
+  - materialName: amber
+    color: {r: 1, g: 0.7607843, b: 0.101960786, a: 1}
+  - materialName: eyeInner
+    color: {r: 1, g: 0.8352941, b: 0.18039216, a: 1}
+  - materialName: white
+    color: {r: 1, g: 0.9843137, b: 0.91764706, a: 1}
   sunIntensity: 1.25
   sunColor: {r: 1, g: 0.93, b: 0.82, a: 1}
   skyShader: {fileID: 4800000, guid: dd03d171d4e66f24ea537e0aa825524e, type: 3}

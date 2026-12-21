@@ -22,6 +22,42 @@ namespace Roguelike
         [Tooltip("Seconds from the start of one dash until the next is allowed.")]
         [Min(0)] public float dashCooldown;
 
+        [Header("Slide")]
+        [Tooltip("Slowest you can be moving and still start a slide, m/s. Sliding out of a dash always works.")]
+        [Min(0)] public float slideMinSpeed = 4f;
+        [Tooltip("Speed added when a slide starts, m/s, if the boost is off cooldown.")]
+        [Min(0)] public float slideBoost = 4f;
+        [Tooltip("Seconds before another slide gets the boost. Stops slide-spamming for speed.")]
+        [Min(0)] public float slideBoostCooldown = 1f;
+        [Tooltip("Fastest a slide can start, m/s. Caps dash-into-slide.")]
+        [Min(0)] public float slideMaxSpeed = 15f;
+        [Tooltip("How fast a slide loses speed, m/s per second.")]
+        [Min(0)] public float slideFriction = 7f;
+        [Tooltip("The slide ends when it slows to this, m/s.")]
+        [Min(0)] public float slideEndSpeed = 5f;
+        [Tooltip("Longest a slide lasts, seconds.")]
+        [Min(0.05f)] public float slideMaxTime = 1.2f;
+        [Tooltip("How fast the stick steers a slide, degrees per second.")]
+        [Min(0)] public float slideSteerSpeed = 110f;
+        [Tooltip("Extra speed when jumping out of a slide, m/s.")]
+        [Min(0)] public float slideJumpBoost = 0.5f;
+        [Tooltip("A slide pressed this long before landing still happens on landing, seconds.")]
+        [Min(0)] public float slideBufferTime = 0.15f;
+
+        [Header("Momentum")]
+        [Tooltip("Speed above run speed bleeds off this fast on the ground, m/s per second.")]
+        [Min(0)] public float groundOverspeedDecel = 10f;
+        [Tooltip("Speed above run speed bleeds off this fast in the air, m/s per second.")]
+        [Min(0)] public float airOverspeedDecel = 1.5f;
+        [Tooltip("How fast the stick turns you while above run speed on the ground, degrees per second.")]
+        [Min(0)] public float overspeedTurnSpeed = 360f;
+        [Tooltip("How fast the stick turns you while above run speed in the air, degrees per second.")]
+        [Min(0)] public float airTurnSpeed = 140f;
+        [Tooltip("Share of normal acceleration you get in the air at normal speeds.")]
+        [Range(0, 1)] public float airControl = 0.7f;
+        [Tooltip("Hard cap on carried speed outside a dash, m/s.")]
+        [Min(0)] public float maxCarrySpeed = 18f;
+
         [Header("Jump")]
         [Tooltip("Peak jump height in metres.")]
         [Min(0)] public float jumpHeight;
@@ -46,5 +82,7 @@ namespace Roguelike
         public PrefabModel model;
         [Tooltip("Animator controller for the model. Receives a \"Speed\" float: 0 standing, 1 at run speed.")]
         public RuntimeAnimatorController animatorController;
+        [Tooltip("Procedural cartoon animation and two-handed gun hold. Replaces the animator's clips when set.")]
+        public CharacterAnimConfig animation;
     }
 }

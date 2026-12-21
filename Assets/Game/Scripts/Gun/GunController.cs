@@ -77,10 +77,14 @@ namespace Roguelike
         // ---------- rig: idle clip, tongue and jaw ----------
 
         Transform tongue, jawUpper, jawLower;
-        Quaternion tongueRestRot, jawUpperRestRot, jawLowerRestRot;
-        Vector3 tongueRestScale;
-        float tongueRestLength;      // world length at rest, at the gun's scale when measured
-        float tongueRestLossy;       // tongue bone's lossy scale when measured
+        Quaternion jawUpperRestRot, jawLowerRestRot;
+        // The tongue bone is re-parented under this pivot, placed at the base of the tongue mesh
+        // with +Z along it, so stretching only ever pushes the tongue forward out of the mouth.
+        Transform tonguePivot;
+        Quaternion tonguePivotRestRot;
+        float tongueRestLength;      // world length at rest, at the scale when measured
+        float tongueRestLossy;       // pivot parent's lossy scale when measured
+        float tongueWobbleTime;
         bool tongueOut;
         Vector3 tongueTip;
         float jawOpen;               // 0 closed .. 1 open
@@ -104,19 +108,27 @@ namespace Roguelike
             if (jawLower != null) jawLowerRestRot = jawLower.localRotation;
             if (tongue == null) return;
 
-            tongueRestRot = tongue.localRotation;
-            tongueRestScale = tongue.localScale;
-            tongueRestLossy = tongue.lossyScale.y;
-            tongueRestLength = MeasureBoneLength(root, tongue);
-            if (tongueRestLength <= 0f)
+            if (!MeasureTongue(root, tongue, out Vector3 basePoint, out Vector3 dir, out float length))
+            {
                 Debug.LogWarning($"Gun model: no vertices are weighted to the '{cfg.tongueBone}' bone, so the tongue can't stretch.");
+                return;
+            }
+            tonguePivot = new GameObject("Tongue Pivot").transform;
+            tonguePivot.SetParent(tongue.parent, false);
+            tonguePivot.SetPositionAndRotation(basePoint, Quaternion.LookRotation(dir, transform.up));
+            tongue.SetParent(tonguePivot, true);
+            tonguePivotRestRot = tonguePivot.localRotation;
+            tongueRestLength = length;
+            tongueRestLossy = tonguePivot.parent.lossyScale.x;
         }
 
-        // Longest distance along the bone's Y axis from its head to any vertex mostly weighted to it.
-        static float MeasureBoneLength(Transform root, Transform bone)
+        // Finds which way the tongue mesh actually points: from the bone to its farthest vertex.
+        // The base is the rearmost vertex along that line, the length is the span to the tip.
+        // Doesn't trust the bone's axes; Blender rigs point them anywhere.
+        static bool MeasureTongue(Transform root, Transform bone, out Vector3 basePoint, out Vector3 dir, out float length)
         {
-            float best = 0f;
-            Vector3 axis = bone.up;
+            basePoint = bone.position; dir = Vector3.forward; length = 0f;
+            var points = new System.Collections.Generic.List<Vector3>();
             foreach (var smr in root.GetComponentsInChildren<SkinnedMeshRenderer>(true))
             {
                 if (smr.sharedMesh == null || !smr.sharedMesh.isReadable) continue;
@@ -124,17 +136,33 @@ namespace Roguelike
                 if (boneIndex < 0) continue;
                 var weights = smr.sharedMesh.boneWeights;
                 var posed = new Mesh();
-                smr.BakeMesh(posed, false);   // world size in the renderer's rotated frame
+                smr.BakeMesh(posed, true);
                 var verts = posed.vertices;
-                var toWorld = Matrix4x4.TRS(smr.transform.position, smr.transform.rotation, Vector3.one);
+                var toWorld = smr.transform.localToWorldMatrix;
                 for (int v = 0; v < verts.Length && v < weights.Length; v++)
-                {
-                    if (weights[v].boneIndex0 != boneIndex || weights[v].weight0 < 0.5f) continue;
-                    best = Mathf.Max(best, Vector3.Dot(toWorld.MultiplyPoint3x4(verts[v]) - bone.position, axis));
-                }
+                    if (weights[v].boneIndex0 == boneIndex && weights[v].weight0 >= 0.5f)
+                        points.Add(toWorld.MultiplyPoint3x4(verts[v]));
                 Destroy(posed);
             }
-            return best;
+            if (points.Count == 0) return false;
+
+            Vector3 far = bone.position; float farDist = 0f;
+            foreach (var p in points)
+            {
+                float d = (p - bone.position).sqrMagnitude;
+                if (d > farDist) { farDist = d; far = p; }
+            }
+            if (farDist < 1e-8f) return false;
+            dir = (far - bone.position).normalized;
+            float lo = float.MaxValue, hi = float.MinValue;
+            foreach (var p in points)
+            {
+                float t = Vector3.Dot(p - bone.position, dir);
+                lo = Mathf.Min(lo, t); hi = Mathf.Max(hi, t);
+            }
+            basePoint = bone.position + dir * lo;
+            length = hi - lo;
+            return length > 1e-4f;
         }
 
         void AnimateRig(float dt)
@@ -142,7 +170,7 @@ namespace Roguelike
             if (bodyModel == null) return;
 
             // Back to rest, then the idle clip, then gameplay overrides on top.
-            if (tongue != null) { tongue.localRotation = tongueRestRot; tongue.localScale = tongueRestScale; }
+            if (tonguePivot != null) { tonguePivot.localRotation = tonguePivotRestRot; tonguePivot.localScale = Vector3.one; }
             if (jawUpper != null) jawUpper.localRotation = jawUpperRestRot;
             if (jawLower != null) jawLower.localRotation = jawLowerRestRot;
             if (cfg.idleClip != null && cfg.idleClip.length > 0f)
@@ -159,17 +187,22 @@ namespace Roguelike
 
             if (tongueOut && HasTongueRig)
             {
-                Vector3 d = tongueTip - tongue.position;
+                Vector3 d = tongueTip - tonguePivot.position;
                 float dist = d.magnitude;
                 if (dist > 1e-3f)
                 {
-                    tongue.rotation = Quaternion.FromToRotation(tongue.up, d / dist) * tongue.rotation;
-                    float restNow = tongueRestLength * (tongue.lossyScale.y / tongueRestLossy);
+                    // A little whip-like wiggle while it's out, so it reads as alive, not a stick.
+                    tongueWobbleTime += dt;
+                    float wobble = Mathf.Sin(tongueWobbleTime * 28f) * 6f;
+                    tonguePivot.rotation = Quaternion.LookRotation(d / dist, transform.up) * Quaternion.Euler(0f, wobble, wobble * 0.5f);
+                    // The pivot's parent is scaled (rig units, gun growth), so undo that for the length.
+                    float restNow = tongueRestLength * (tonguePivot.parent.lossyScale.x / tongueRestLossy);
                     float stretch = Mathf.Max(1f, dist / restNow);
                     float thick = cfg.tongueThickness;
-                    tongue.localScale = Vector3.Scale(tongueRestScale, new Vector3(thick, stretch, thick));
+                    tonguePivot.localScale = new Vector3(thick, thick, stretch);
                 }
             }
+            else tongueWobbleTime = 0f;
         }
 
         GameObject FindModule(string moduleName)
@@ -199,6 +232,8 @@ namespace Roguelike
         public Transform GetSocket(string socketName) => sockets.TryGetValue(socketName, out var t) ? t : null;
 
         public Vector3 MuzzlePosition => muzzle.position;
+        /// <summary>Where the grip sits relative to the player, before any torso twist or bob.</summary>
+        public Vector3 HoldOffset => cfg.holdOffset;
 
         /// <summary>
         /// Rebuilds the mutation parts on the sockets and resizes the gun for the current levels.

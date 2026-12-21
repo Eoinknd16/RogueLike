@@ -19,6 +19,22 @@ MonoBehaviour:
   dashSpeed: 24
   dashDuration: 0.16
   dashCooldown: 1.2
+  slideMinSpeed: 4
+  slideBoost: 4
+  slideBoostCooldown: 1
+  slideMaxSpeed: 15
+  slideFriction: 7
+  slideEndSpeed: 5
+  slideMaxTime: 1.2
+  slideSteerSpeed: 110
+  slideJumpBoost: 0.5
+  slideBufferTime: 0.15
+  groundOverspeedDecel: 10
+  airOverspeedDecel: 1.5
+  overspeedTurnSpeed: 360
+  airTurnSpeed: 140
+  airControl: 0.7
+  maxCarrySpeed: 18
   jumpHeight: 1.4
   gravity: 32
   groundStickVelocity: 2
@@ -35,3 +51,4 @@ MonoBehaviour:
     rotation: {x: 0, y: 0, z: 0}
     mirror: 0
   animatorController: {fileID: 9100000, guid: e8a6cef4ad65ba44e8d982b5f3717fad, type: 2}
+  animation: {fileID: 11400000, guid: e108eccef0efb6b45813feb593cb0672, type: 2}

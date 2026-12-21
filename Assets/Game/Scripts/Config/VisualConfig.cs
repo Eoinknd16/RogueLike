@@ -83,6 +83,8 @@ namespace Roguelike
         [Min(0)] public float glowIntensity = 2.5f;
         [Tooltip("Scenery materials with these exact names get a new colour, to retint the kit to the palette.")]
         public List<ColorSwap> sceneryColorSwaps = new();
+        [Tooltip("Player, gun and enemy materials with these exact names get a new colour: the cartoon palette.")]
+        public List<ColorSwap> modelColorSwaps = new();
         [Tooltip("Sun brightness with this look. Overrides ArenaConfig.sunIntensity.")]
         [Min(0)] public float sunIntensity = 1.2f;
         [Tooltip("Sun colour with this look. Overrides ArenaConfig.sunColor. Too warm and green enemies turn yellow.")]

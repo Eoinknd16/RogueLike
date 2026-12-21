@@ -110,6 +110,22 @@ He also asked for game feel work: hit sparks, death bursts, screen shake and a h
   - The other mutations still attach their socket parts.
   - The Flagship gun's Shell and Claws entries were replaced, because V5 has crab legs instead.
 
+*Movement, animation and gun pass (2026-12-21):*
+- **Movement** (Eoin's pick: slide, slide cancels and chaining, slide with momentum):
+  - The rules are in plain C# `Player/PlayerMotor.cs`, with 9 EditMode tests. `PlayerController` just feeds it input.
+  - **Slide** is on Left Ctrl, C or the gamepad's west button. It starts from a run (at least `slideMinSpeed`) or out of a dash. It gets a speed boost on a cooldown, so spamming it doesn't stack speed, then slowly loses speed and can be steered a little.
+  - **Cancels:** jump out of a slide (keeps its speed), dash out of a slide, slide out of a dash (capped at `slideMaxSpeed`), slide again to stand up.
+  - **Momentum:** speed above run speed bleeds off gradually, slowly on the ground and very slowly in the air. A slide pressed just before landing is buffered.
+  - All the numbers are in PlayerConfig's Slide and Momentum sections.
+- **Animation** (`Player/CharacterAnimator.cs`, numbers in `Data/CharacterAnimConfig.asset`): the Animator clips are switched off and replaced by procedural cartoon animation:
+  - A bouncy hop-run with squash and stretch on a spring, leaning into speed and turns.
+  - Leg tuck in the air, a stretch on take-off, a squash on landing scaled by fall speed, a scissor stretch for the dash and a lean-back slide pose.
+  - A flapping scarf, and a head that nods and looks towards the aim.
+  - The torso twists towards the aim, up to 75°. The gun is carried in front of the torso, riding the bob and swinging on a spring. Two-bone IK puts the right hand on `Socket_Grip` and the left hand on the side of the gun.
+- **Tongue fix:** the V5 tongue bone's +Y points backwards, so the old "stretch along Y" code shot the tongue out of the back of the gun and stretched it to absurd lengths. The rig now finds the tongue's real direction and base from its vertices and stretches it from an aim pivot at the base. It works for any rig, and the tongue wiggles a little while it's out.
+- **Gun look:** `modelColorSwaps` in VisualConfig gives the gun and player a warmer, more saturated palette: warm brown wood, bright teal, hot pink tongue, crimson mouth. Gun scale is now 0.32, the "honey" sacs glow, and outlines are 2 px.
+- **Debug:** `PlayerController.InputOverride` lets tests and debug scripts drive the player.
+
 ## 5. Build order
 
 | Stage | What gets built | Move on when |

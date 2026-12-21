@@ -91,6 +91,7 @@ namespace Roguelike
                 {
                     follow.SetFeel(feel);
                     player.Dashed += () => follow.KickFov(feel.dashFovKick);
+                    player.Slid += () => follow.KickFov(feel.slideFovKick);
                     health.Damaged += taken => follow.AddShake(taken * feel.shakePerDamage);
                     Horde.Exploded += ShakeForExplosion;
                 }

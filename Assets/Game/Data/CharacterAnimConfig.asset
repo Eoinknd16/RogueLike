@@ -1,0 +1,71 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: af03884fad1258c44b2b8301366e8568, type: 3}
+  m_Name: CharacterAnimConfig
+  m_EditorClassIdentifier: Roguelike.Game::Roguelike.CharacterAnimConfig
+  body: Body
+  head: Head
+  scarf: ScarfTail
+  thighL: Thigh_L
+  shinL: Shin_L
+  thighR: Thigh_R
+  shinR: Shin_R
+  gripUpperArm: UpperArm_L
+  gripForearm: Forearm_L
+  gripHand: Hand_L
+  supportUpperArm: UpperArm_R
+  supportForearm: Forearm_R
+  supportHand: Hand_R
+  strideLength: 1.5
+  legSwing: 40
+  kneeBend: 65
+  bobHeight: 0.1
+  stepSquash: 0.9
+  leanPerSpeed: 2.2
+  maxLean: 24
+  turnRollPerAccel: 0.5
+  maxTurnRoll: 16
+  stepSway: 6
+  breathRate: 1.6
+  breathSquash: 0.025
+  idleSway: 3
+  airThigh: 50
+  airShin: 85
+  jumpStretch: 2.6
+  landSquashPerSpeed: 0.28
+  dashStretch: 0.18
+  dashLean: 30
+  dashLegSpread: 45
+  slideLean: 32
+  slideDrop: 0.28
+  slideLeadThigh: 75
+  slideTuckThigh: 20
+  slideTuckShin: 100
+  springStiffness: 170
+  springDamping: 11
+  maxSquash: 0.3
+  poseBlendSpeed: 12
+  headCounterLean: 0.6
+  headAimFollow: 0.4
+  scarfLiftPerSpeed: 7
+  scarfMaxLift: 70
+  scarfFlap: 14
+  scarfFlapRate: 11
+  maxTwist: 75
+  twistSpeed: 540
+  supportGrip: {x: -0.36, y: 0.2, z: -0.1}
+  elbowHint: {x: 0.6, y: -0.6, z: -0.5}
+  gunBobFollow: 0.8
+  gunLagPerAccel: 0.006
+  maxGunLag: 0.18
+  gunSpringStiffness: 140
+  gunSpringDamping: 9

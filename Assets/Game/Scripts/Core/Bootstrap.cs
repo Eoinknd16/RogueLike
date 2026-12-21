@@ -105,6 +105,9 @@ namespace Roguelike
             hud.transform.SetParent(world, false);
             hud.Init(playerHealth, playerController, run);
 
+            if (pc.animation != null && bodyModel != null)
+                playerGo.AddComponent<CharacterAnimator>().Init(pc.animation, playerController, pc, bodyModel.transform, run.Gun);
+
             var debug = new GameObject("Debug Overlay").AddComponent<DebugOverlay>();
             debug.transform.SetParent(world, false);
             debug.Init(input, run);

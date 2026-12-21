@@ -3,8 +3,9 @@ using UnityEngine;
 namespace Roguelike
 {
     /// <summary>
-    /// Third-person movement: run relative to the camera, dash on a cooldown, jump.
-    /// The body turns to face where it's moving. The gun aims on its own, so the
+    /// Third-person movement: run relative to the camera, dash, slide and jump, with momentum
+    /// that carries between them (the rules live in <see cref="PlayerMotor"/>). The body turns
+    /// to face where it's moving; CharacterAnimator does the rest of the animation. The gun aims on its own, so the
     /// player never needs to face enemies.
     /// </summary>
     [RequireComponent(typeof(CharacterController))]
@@ -15,30 +16,28 @@ namespace Roguelike
         ThirdPersonCamera cam;
         CharacterController cc;
 
-        Vector3 planarVelocity;
-        float verticalVelocity;
-        float dashTimeLeft;
-        float dashCooldownLeft;
-        Vector3 dashDirection;
-        float timeSinceGrounded;
-        float timeSinceJumpPressed = float.MaxValue;
-
+        public PlayerMotor Motor { get; private set; }
         public bool ControlEnabled { get; set; } = true;
-        public bool IsDashing => dashTimeLeft > 0f;
+        public bool IsDashing => Motor != null && Motor.State == MoveState.Dash;
+        public bool IsSliding => Motor != null && Motor.State == MoveState.Slide;
         /// <summary>Raised the moment a dash starts.</summary>
         public event System.Action Dashed;
+        /// <summary>Raised the moment a slide starts.</summary>
+        public event System.Action Slid;
         /// <summary>1 right after a dash, 0 when the dash is ready.</summary>
-        public float DashCooldown01 => cfg.dashCooldown > 0f ? dashCooldownLeft / cfg.dashCooldown : 0f;
-        public Vector3 Velocity => planarVelocity + Vector3.up * verticalVelocity;
+        public float DashCooldown01 => Motor != null ? Motor.DashCooldown01 : 0f;
+        public Vector3 Velocity => Motor != null ? Motor.Velocity : Vector3.zero;
 
         /// <summary>
         /// The body model's animator, if any. Gets a "Speed" float: 0 standing, 1 at run speed,
-        /// above 1 while dashing.
+        /// above 1 while dashing. 0 while sliding, so the body holds still as it leans.
         /// </summary>
         public Animator Animator { get; set; }
 
         /// <summary>Debug: when set, this bot moves and dashes the player instead of the input.</summary>
         public BotPlayer Autopilot { get; set; }
+        /// <summary>Debug and tests: when set, replaces player input entirely.</summary>
+        public System.Func<MotorInput> InputOverride { get; set; }
         static readonly int SpeedParam = Animator.StringToHash("Speed");
 
         public void Init(PlayerConfig config, GameInput gameInput, ThirdPersonCamera followCamera)
@@ -50,6 +49,11 @@ namespace Roguelike
             cc.height = cfg.capsuleHeight;
             cc.radius = cfg.capsuleRadius;
             cc.center = Vector3.up * (cfg.capsuleHeight * 0.5f);
+
+            Motor = new PlayerMotor(cfg);
+            Motor.Dashed += () => Dashed?.Invoke();
+            Motor.Slid += () => Slid?.Invoke();
+
         }
 
         void Update()
@@ -59,66 +63,32 @@ namespace Roguelike
 
             // Input direction on the ground plane, relative to the camera's yaw.
             Vector2 stick = ControlEnabled ? input.Move : Vector2.zero;
-            Vector3 wishDir = Quaternion.Euler(0f, cam.Yaw, 0f) * new Vector3(stick.x, 0f, stick.y);
-            bool dashPressed = ControlEnabled && input.DashPressed;
+            var frame = new MotorInput
+            {
+                wishDir = Quaternion.Euler(0f, cam.Yaw, 0f) * new Vector3(stick.x, 0f, stick.y),
+                dashPressed = ControlEnabled && input.DashPressed,
+                jumpPressed = ControlEnabled && input.JumpPressed,
+                slidePressed = ControlEnabled && input.SlidePressed,
+            };
 
             // Debug autopilot: the pacing bot steers instead of the player.
-            dashCooldownLeft = Mathf.Max(0f, dashCooldownLeft - dt);
             if (Autopilot != null && ControlEnabled)
             {
-                var (move, dash) = Autopilot.Steer(dt, transform.position, dashCooldownLeft <= 0f);
-                wishDir = move;
-                dashPressed = dash;
+                var (move, dash) = Autopilot.Steer(dt, transform.position, Motor.DashReady);
+                frame.wishDir = move;
+                frame.dashPressed = dash;
             }
 
-            // Dash.
-            if (dashPressed && dashCooldownLeft <= 0f)
-            {
-                dashDirection = wishDir.sqrMagnitude > 0.01f ? wishDir.normalized : transform.forward;
-                dashTimeLeft = cfg.dashDuration;
-                dashCooldownLeft = cfg.dashCooldown;
-                Dashed?.Invoke();
-            }
-
-            if (dashTimeLeft > 0f)
-            {
-                dashTimeLeft -= dt;
-                // Leave the dash at run speed so it flows straight back into running.
-                planarVelocity = dashDirection * (dashTimeLeft > 0f ? cfg.dashSpeed : cfg.moveSpeed);
-            }
-            else
-            {
-                Vector3 target = wishDir * cfg.moveSpeed;
-                float rate = target.sqrMagnitude >= planarVelocity.sqrMagnitude ? cfg.acceleration : cfg.deceleration;
-                planarVelocity = Vector3.MoveTowards(planarVelocity, target, rate * dt);
-            }
-
-            // Jump with coyote time and a short input buffer, so jumps don't get eaten.
-            bool grounded = cc.isGrounded;
-            timeSinceGrounded = grounded ? 0f : timeSinceGrounded + dt;
-            timeSinceJumpPressed = ControlEnabled && input.JumpPressed ? 0f : timeSinceJumpPressed + dt;
-
-            if (grounded && verticalVelocity < 0f)
-                verticalVelocity = -cfg.groundStickVelocity;
-
-            if (timeSinceJumpPressed <= cfg.jumpBufferTime && timeSinceGrounded <= cfg.coyoteTime && verticalVelocity <= 0f)
-            {
-                verticalVelocity = Mathf.Sqrt(2f * cfg.gravity * cfg.jumpHeight);
-                timeSinceJumpPressed = float.MaxValue;
-                timeSinceGrounded = float.MaxValue;
-            }
-
-            verticalVelocity -= cfg.gravity * dt;
-
-            CollisionFlags flags = cc.Move((planarVelocity + Vector3.up * verticalVelocity) * dt);
-            if ((flags & CollisionFlags.Above) != 0 && verticalVelocity > 0f)
-                verticalVelocity = 0f;
+            if (InputOverride != null) frame = InputOverride();
+            Motor.Tick(dt, frame, cc.isGrounded, transform.forward);
+            CollisionFlags flags = cc.Move(Motor.Velocity * dt);
+            if ((flags & CollisionFlags.Above) != 0) Motor.HitCeiling();
 
             if (Animator != null)
-                Animator.SetFloat(SpeedParam, cfg.moveSpeed > 0f ? planarVelocity.magnitude / cfg.moveSpeed : 0f);
+                Animator.SetFloat(SpeedParam, IsSliding || cfg.moveSpeed <= 0f ? 0f : Motor.Speed / cfg.moveSpeed);
 
             // Face the direction of travel.
-            Vector3 face = planarVelocity;
+            Vector3 face = Motor.Planar;
             if (face.sqrMagnitude > 0.01f)
             {
                 Quaternion targetRot = Quaternion.LookRotation(face, Vector3.up);
