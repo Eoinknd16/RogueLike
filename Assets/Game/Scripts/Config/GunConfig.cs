@@ -99,6 +99,10 @@ namespace Roguelike
         [Header("Waiting tongue")]
         [Tooltip("Gun model part that is the tongue. While a mutation shows it, the tongue hangs out of the mouth, ready to strike.")]
         public string tongueModule = "Tongue_Mesh";
+        [Tooltip("The tongue is part of the creature: it always hangs out of the mouth, even before the Tongue mutation. The mutation makes it lash out and grab, and grows it.")]
+        public bool tongueAlwaysOut = true;
+        [Tooltip("Length of the hanging tongue before the Tongue mutation, as a multiple of its rest length. It grows to Loll Stretch on unlock.")]
+        [Min(0.1f)] public float lollStretchLocked = 5f;
         [Tooltip("Length of the hanging tongue as a multiple of its rest length, plus extra per tongue level above 1.")]
         [Min(0.1f)] public float lollStretch = 7.5f;
         [Min(0)] public float lollStretchPerLevel = 1f;

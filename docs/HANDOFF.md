@@ -293,6 +293,8 @@ He also asked for game feel work: hit sparks, death bursts, screen shake and a h
 - **R** no longer restarts mid-run, only on the run-over screen.
 - **Debug keys** (F1 to F11) only work in the editor and development builds (`GameInput.DebugAllowed`).
 - `RunSim` counts `Kills` and `EldersSlain`.
+- **The tongue is always out** (Eoin, 2026-12-21): it's part of the creature, as in every concept image. `GunConfig.tongueAlwaysOut` keeps the Tongue_Mesh module showing and the waiting tongue hanging from the start of a run, at `lollStretchLocked` (5). Eating 15 frogs unlocks the Tongue mutation: the lash starts grabbing enemies and the tongue grows to `lollStretch` (7.5), plus 1 per level.
+- **Builds:** Graphics Settings > Instancing Variants is Keep All. Enemies, morsels and effects are drawn instanced with materials made at runtime, so "Strip Unused" removed their shader variants and they were invisible in builds. The gun's idle clip now runs through a hand-evaluated PlayableGraph, since `AnimationClip.SampleAnimation` only works in the editor.
 
 *Gun held by a grip underneath (2026-12-21):* Eoin saw the gun floating beside the hand with no handle. A first fix hung it from the arch on top like a carried case, and Eoin rejected that: the concepts hold it by a grip under the body.
 - **Cause:** the Stage 5 gun has no grip mesh. It only has a `Socket_Grip` marker under the back of the chassis.

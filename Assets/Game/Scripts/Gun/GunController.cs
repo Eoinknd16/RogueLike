@@ -215,6 +215,7 @@ namespace Roguelike
         // The waiting tongue: hangs out of the mouth whenever a mutation shows it, swinging on a
         // 2D spring (pitch down, yaw right, degrees) that trails the gun's movement.
         int tongueLevel;
+        bool ShowsWaitingTongue => (tongueLevel > 0 || cfg.tongueAlwaysOut) && HasTongueRig;
         float lollPitch, lollYaw, lollPitchVel, lollYawVel, lollLength, lollTime;
         Vector3 lastGunPos, gunVel;
         bool hasLastGunPos;
@@ -378,7 +379,7 @@ namespace Roguelike
             else
             {
                 tongueWobbleTime = 0f;
-                if (tongueLevel > 0 && HasTongueRig) AnimateWaitingTongue(dt);
+                if (ShowsWaitingTongue) AnimateWaitingTongue(dt);
             }
             if (tongueOut) lollLength = 1f;   // after a strike it grows back out from the mouth
         }
@@ -402,7 +403,7 @@ namespace Roguelike
             lollPitch += lollPitchVel * dt;
             lollYaw += lollYawVel * dt;
 
-            float lengthTarget = cfg.lollStretch + cfg.lollStretchPerLevel * (tongueLevel - 1);
+            float lengthTarget = tongueLevel > 0 ? cfg.lollStretch + cfg.lollStretchPerLevel * (tongueLevel - 1) : cfg.lollStretchLocked;
             lollLength = Mathf.MoveTowards(lollLength, lengthTarget, cfg.lollRegrow * dt);
             // A slow ripple along it, so it never sits dead still.
             float roll = Mathf.Sin(lollTime * cfg.lollFloatRate * 1.9f * Mathf.PI * 2f) * cfg.lollFloat * 0.5f;
@@ -430,7 +431,7 @@ namespace Roguelike
                 }
             }
 
-            float jawTarget = tongueReaching ? cfg.reachJaw : tongueOut ? cfg.pullJaw : tongueLevel > 0 && HasTongueRig ? cfg.lollJaw : 0f;
+            float jawTarget = tongueReaching ? cfg.reachJaw : tongueOut ? cfg.pullJaw : ShowsWaitingTongue ? cfg.lollJaw : 0f;
             jawVel += ((jawTarget - jaw) * cfg.jawStiffness - jawVel * cfg.jawDamping) * dt;
             jaw += jawVel * dt;
             // The jaws bite shut and bounce, rather than passing through each other.
@@ -599,6 +600,8 @@ namespace Roguelike
             for (int m = 0; m < mutations.Count; m++)
                 foreach (var mp in mutations.Config(m).parts)
                     if (FindModule(mp.bodyModule) is { } hidden) hidden.SetActive(false);
+            // The tongue belongs to the creature, so it stays even while its mutation is locked.
+            if (cfg.tongueAlwaysOut && FindModule(cfg.tongueModule) is { } ownTongue) ownTongue.SetActive(true);
 
             tongueLevel = 0;
             for (int m = 0; m < mutations.Count; m++)
