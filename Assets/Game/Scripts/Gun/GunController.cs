@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Playables;
 
 namespace Roguelike
 {
@@ -175,6 +176,27 @@ namespace Roguelike
         void OnDestroy()
         {
             foreach (var m in spikeMeshes.Values) Destroy(m);
+            if (idleGraph.IsValid()) idleGraph.Destroy();
+        }
+
+        // The idle clip runs through a hand-driven playable graph. AnimationClip.SampleAnimation only
+        // works in the editor for these clips; in a build it does nothing and logs a warning every frame.
+        UnityEngine.Playables.PlayableGraph idleGraph;
+        UnityEngine.Animations.AnimationClipPlayable idlePlayable;
+
+        void InitIdle(Transform root)
+        {
+            if (cfg.idleClip == null || cfg.idleClip.length <= 0f) return;
+            var animator = root.GetComponent<Animator>();
+            if (animator == null) animator = root.gameObject.AddComponent<Animator>();
+            animator.applyRootMotion = false;
+            animator.enabled = true;
+            idleGraph = UnityEngine.Playables.PlayableGraph.Create("Gun Idle");
+            idleGraph.SetTimeUpdateMode(UnityEngine.Playables.DirectorUpdateMode.Manual);
+            idlePlayable = UnityEngine.Animations.AnimationClipPlayable.Create(idleGraph, cfg.idleClip);
+            idlePlayable.SetApplyFootIK(false);
+            var output = UnityEngine.Animations.AnimationPlayableOutput.Create(idleGraph, "Idle", animator);
+            output.SetSourcePlayable(idlePlayable);
         }
 
         // ---------- rig: idle clip, tongue and jaw ----------
@@ -259,6 +281,7 @@ namespace Roguelike
             modelRestRot = root.localRotation;
             modelRestScale = root.localScale;
             foreach (var t in root.GetComponentsInChildren<Transform>(true)) boneRest[t] = (t.localScale, t.localRotation);
+            InitIdle(root);
             if (tongue == null) return;
 
             if (!MeasureTongue(root, tongue, out Vector3 basePoint, out Vector3 dir, out float length))
@@ -326,8 +349,11 @@ namespace Roguelike
             if (tonguePivot != null) { tonguePivot.localRotation = tonguePivotRestRot; tonguePivot.localScale = Vector3.one; }
             if (jawUpper != null) jawUpper.localRotation = jawUpperRestRot;
             if (jawLower != null) jawLower.localRotation = jawLowerRestRot;
-            if (cfg.idleClip != null && cfg.idleClip.length > 0f)
-                cfg.idleClip.SampleAnimation(bodyModel, Time.time % cfg.idleClip.length);
+            if (idleGraph.IsValid())
+            {
+                idlePlayable.SetTime(Time.time % cfg.idleClip.length);
+                idleGraph.Evaluate();
+            }
 
             AnimateMouth(dt);
 
