@@ -115,3 +115,4 @@ InitTestScene*.unity*
 
 # Local player builds
 /TestBuild/
+/[Bb]uild[0-9]*/
