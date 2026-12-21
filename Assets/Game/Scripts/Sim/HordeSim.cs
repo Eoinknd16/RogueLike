@@ -189,6 +189,34 @@ namespace Roguelike
         }
 
         /// <summary>
+        /// First live enemy body (a sphere at Center) along a ray, between minDistance and maxDistance.
+        /// Returns its id and the distance to where the ray enters it, or -1.
+        /// </summary>
+        public int Raycast(Vector3 origin, Vector3 dir, float minDistance, float maxDistance, out float hitDistance)
+        {
+            int best = -1;
+            hitDistance = maxDistance;
+            int[] live = pool.Live;
+            for (int k = 0; k < pool.Count; k++)
+            {
+                int id = live[k];
+                if (Grabbed[id]) continue;
+                float r = families[Family[id]].radius;
+                Vector3 oc = Center(id) - origin;
+                float along = Vector3.Dot(oc, dir);
+                if (along < minDistance - r || along > hitDistance + r) continue;
+                float missSq = oc.sqrMagnitude - along * along;
+                if (missSq > r * r) continue;
+                float t = along - Mathf.Sqrt(r * r - missSq);
+                if (t < minDistance) t = along;   // the ray starts inside it: count its middle
+                if (t < minDistance || t >= hitDistance) continue;
+                hitDistance = t;
+                best = id;
+            }
+            return best;
+        }
+
+        /// <summary>
         /// Adds live enemies whose body overlaps the XZ circle at p to results.
         /// Uses the grid from the last Tick, so it's slightly conservative.
         /// </summary>

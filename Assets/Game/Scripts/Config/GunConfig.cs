@@ -8,8 +8,15 @@ namespace Roguelike
     public class GunConfig : ScriptableObject
     {
         [Header("Firing")]
-        [Tooltip("Only enemies within this distance of the player are targeted, metres.")]
+        [Tooltip("The player aims and fires by hand. These start the run with the gun's own aiming or firing " +
+                 "switched on; normally they're upgrades earned later. The pacing bot always uses both.")]
+        public bool startAutoAim;
+        public bool startAutoFire;
+        [Tooltip("Auto-aim only targets enemies within this distance of the player, metres. Also how far the crosshair " +
+                 "looks for something to hit.")]
         [Min(0)] public float range;
+        [Tooltip("While the fire button is held, and for this many seconds after, the scavenger turns to face where the camera looks.")]
+        [Min(0)] public float aimFaceHold = 0.6f;
         [Tooltip("Seconds between shots.")]
         [Min(0.01f)] public float fireInterval;
         [Min(0)] public float bulletSpeed;

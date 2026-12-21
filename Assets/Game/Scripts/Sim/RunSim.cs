@@ -83,7 +83,8 @@ namespace Roguelike
         /// <summary>Advances the run one step, in a fixed order.</summary>
         /// <param name="muzzle">Where the gun's mouth is. Bullets and the tongue start here.</param>
         /// <param name="isVisible">Returns true if a world point is on screen, so spawns avoid it. Null headless.</param>
-        public void Tick(float dt, Vector3 playerFeet, Vector3 muzzle, Func<Vector3, bool> isVisible)
+        /// <param name="gunInput">Trigger and crosshair. Null: no trigger (headless runs use AutoAim and AutoFire).</param>
+        public void Tick(float dt, Vector3 playerFeet, Vector3 muzzle, Func<Vector3, bool> isVisible, GunInput? gunInput = null)
         {
             Time += dt;
             bool alive = !Health.IsDead;
@@ -95,7 +96,7 @@ namespace Roguelike
             float damage = Horde.Tick(dt, player);
             if (damage > 0f) Health.TakeDamage(damage);
 
-            Gun.Tick(dt, alive, playerFeet, muzzle);
+            Gun.Tick(dt, alive, playerFeet, muzzle, gunInput ?? GunInput.None);
             Tongue.Tick(dt, alive ? Mutations.Level(Config.tongue) : 0, muzzle, playerFeet,
                 TongueBombComboActive ? Config.tongueBombCombo : null, player);
             CrabPlates.Tick(dt, alive ? Mutations.Level(Config.crabPlates) : 0, player);

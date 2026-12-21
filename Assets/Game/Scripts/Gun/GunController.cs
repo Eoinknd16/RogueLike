@@ -559,13 +559,24 @@ namespace Roguelike
             }
         }
 
-        /// <summary>Swings the gun toward GunSim's target, or back to facing forward when it has none.</summary>
+        /// <summary>While set, the gun points at the crosshair's aim point (the player is aiming by hand).</summary>
+        public bool AimAtCrosshair { get; set; }
+
+        /// <summary>
+        /// Swings the gun toward GunSim's own target (auto-aim), or the crosshair while the player
+        /// aims, or back to facing forward.
+        /// </summary>
         public void UpdateAim(float dt)
         {
             int target = sim.Target;
             if (target >= 0 && horde.IsAlive(target))
             {
                 Vector3 to = horde.Center(target) - transform.position;
+                if (to.sqrMagnitude > 1e-4f) aimDirection = to.normalized;
+            }
+            else if (AimAtCrosshair)
+            {
+                Vector3 to = sim.AimPoint - transform.position;
                 if (to.sqrMagnitude > 1e-4f) aimDirection = to.normalized;
             }
             else

@@ -32,6 +32,40 @@ This is the hook. Every system serves it.
 - The boss copies the gun's **behaviour**, not its raw numbers. Its health and damage are capped and scaled so a broken build can't make an unbeatable boss.
 - Later idea (not now): friends' dead guns invading your runs via a small shared save file. No live multiplayer.
 
+**Lore: the player is the villain** (Eoin, 2026-12-21)
+- The gun is a sentient being. It was once a small, trusting creature. The scavenger (the player) found it and surgically turned it into a gun.
+- Every other creature attacks the player because they're horrified by what was done. The player's greed for power has no limit: they keep mutating the gun and destroying more creatures for their own gain.
+- The player **slowly realises they are the villain**. The reveal is gradual and never stated up front.
+- Enemies are never framed as evil invaders. They are defending against the player.
+- Gun animation, enemy behaviour, mutation text and later story beats should all serve this.
+
+**Direction change: aiming and difficulty** (Eoin, 2026-12-21)
+- **The player aims and fires by hand at the start of a run.** Auto-aim and auto-fire by the gun come later as upgrades the player earns. This replaces "the player never aims the base gun" in the stage 1 spec.
+- **Main mode:** enemies are everywhere on the map and attack from anywhere, all the time. Exploring finds more creatures to eat. It should be very easy to get overwhelmed. **This is a hard game.**
+- There will be a few modes. Which ones is still open.
+- **Eoin's picks:**
+  - An over-the-shoulder crosshair.
+  - Hold to fire.
+  - Main mode: each family has **territories** and **aggros on sight**. Creatures stay home until they see you or hear a fight, then the area swarms.
+- **Built (manual aim):**
+  - **Aiming:**
+    - `RunController.BuildGunInput` casts a ray from the screen centre. It starts level with the player and runs the gun's `range`.
+    - The aim point is the first map hit or enemy body (`HordeSim.Raycast`), whichever comes first.
+    - `CameraConfig.shoulderOffset` is 0.8, so the scavenger sits left of the crosshair.
+  - **Firing:**
+    - Hold left mouse or the right trigger and `GunSim` fires from the muzzle to the aim point.
+    - A click that captures the mouse doesn't fire.
+  - **Facing:**
+    - While firing, and for `aimFaceHold` (0.6 s) after, the scavenger faces the camera's direction and the gun points at the crosshair.
+    - Otherwise the scavenger faces travel, as before.
+    - Strafing still plays the forward run clip.
+  - **Upgrades later:**
+    - `GunSim.AutoAim` (picks the enemy nearest the player) and `AutoFire` (shoots whenever it has a target or an enemy under the crosshair) are ready for later upgrades.
+    - `GunConfig.startAutoAim` and `startAutoFire` are off.
+    - The pacing bot and the F11 autopilot switch both on, since they can't aim.
+  - **Crosshair:** the HUD crosshair turns red over an enemy. It's hidden while the autopilot drives.
+  - **Known gap:** bullets still pass through cliffs. They only die below the ground height.
+
 ## 3. Content cap and scope guard
 
 The design must not sprawl. Rules:
@@ -267,7 +301,7 @@ Use primitives (capsules, cubes, spheres) with flat colours. **No art assets.**
 - Health, death, and a restart key.
 
 **Gun**
-- Fires automatically at the nearest enemy in range. The player never aims the base gun.
+- ~~Fires automatically at the nearest enemy in range. The player never aims the base gun.~~ *Changed 2026-12-21: the player aims and fires by hand. Auto-aim and auto-fire are later upgrades (see section 2).*
 - Built as a **base body with named attachment sockets**. Mutations attach a visible primitive part to a socket.
 - The gun scales up slightly with each mutation, so growth is visible.
 

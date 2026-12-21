@@ -12,7 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3ab366a7941c3134bb3242e43ba1bb86, type: 3}
   m_Name: GunConfig
   m_EditorClassIdentifier: 
+  startAutoAim: 0
+  startAutoFire: 0
   range: 18
+  aimFaceHold: 0.6
   fireInterval: 0.25
   bulletSpeed: 40
   bulletDamage: 6

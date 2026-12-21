@@ -157,6 +157,45 @@ namespace Roguelike
             if (slowMoLeft > 0f) Time.timeScale = 1f;
         }
 
+        /// <summary>This frame's trigger and crosshair. The HUD tints the crosshair when an enemy is under it.</summary>
+        public GunInput GunInput { get; private set; } = GunInput.None;
+        /// <summary>True when the player aims by hand (no autopilot, alive), so the crosshair is drawn.</summary>
+        public bool ShowCrosshair => player.Autopilot == null && !Sim.Health.IsDead && !(Sim.Gun.AutoAim && Sim.Gun.AutoFire);
+        float aimFaceLeft;
+        readonly RaycastHit[] aimHits = new RaycastHit[16];
+
+        // Over-the-shoulder aiming: a ray from the middle of the screen. The aim point is the first
+        // enemy or piece of map it meets past the player, or the end of the gun's range.
+        GunInput BuildGunInput()
+        {
+            var gi = GunInput.None;
+            if (!player.ControlEnabled || player.Autopilot != null || player.Input == null) return gi;
+            bool locked = Cursor.lockState == CursorLockMode.Locked;
+            var pad = UnityEngine.InputSystem.Gamepad.current;
+            bool padTrigger = pad != null && pad.rightTrigger.isPressed;
+            // A click that captures the mouse isn't a shot.
+            gi.trigger = player.Input.FireHeld && (locked || padTrigger);
+
+            Ray ray = cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
+            Vector3 chest = player.transform.position + Vector3.up * (config.player.capsuleHeight * 0.6f);
+            // Start level with the player, so nothing between the camera and the player is aimed at.
+            float start = Mathf.Max(0f, Vector3.Dot(chest - ray.origin, ray.direction));
+            float end = start + config.gun.range;
+            float dist = end;
+            int n = Physics.RaycastNonAlloc(ray.origin + ray.direction * start, ray.direction, aimHits, end - start, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++)
+            {
+                var h = aimHits[i];
+                if (h.collider.transform.IsChildOf(player.transform)) continue;
+                dist = Mathf.Min(dist, start + h.distance);
+            }
+            int enemy = Horde.Raycast(ray.origin, ray.direction, start, dist, out float enemyDist);
+            if (enemy >= 0) dist = enemyDist;
+            gi.aimEnemy = enemy;
+            gi.aimPoint = ray.origin + ray.direction * dist;
+            return gi;
+        }
+
         void ShakeForExplosion(Vector3 at, float radius)
         {
             float dist = Vector3.Distance(at, player.transform.position);
@@ -178,7 +217,13 @@ namespace Roguelike
             UpdateSlowMo();
             float dt = Time.deltaTime;
 
-            Sim.Tick(dt, player.transform.position, gun.MuzzlePosition, isVisible);
+            GunInput = BuildGunInput();
+            aimFaceLeft = GunInput.trigger ? config.gun.aimFaceHold : Mathf.Max(0f, aimFaceLeft - dt);
+            bool aiming = aimFaceLeft > 0f && !Sim.Health.IsDead;
+            player.FaceAim = aiming;
+            gun.AimAtCrosshair = aiming;
+
+            Sim.Tick(dt, player.transform.position, gun.MuzzlePosition, isVisible, GunInput);
 
             gun.UpdateAim(dt);
             gun.SetTongue(Sim.Tongue.IsOut, Sim.Tongue.Tip, Sim.Tongue.Reaching >= 0);   // the gun's rig applies it in LateUpdate

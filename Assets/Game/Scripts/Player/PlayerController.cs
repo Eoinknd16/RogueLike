@@ -5,8 +5,8 @@ namespace Roguelike
     /// <summary>
     /// Third-person movement: run relative to the camera, dash, slide and jump, with momentum
     /// that carries between them (the rules live in <see cref="PlayerMotor"/>). The body turns
-    /// to face where it's moving; CharacterAnimator does the rest of the animation. The gun aims on its own, so the
-    /// player never needs to face enemies.
+    /// to face where it's moving; CharacterAnimator does the rest of the animation. While the player aims, the body
+    /// faces the camera's direction instead.
     /// </summary>
     [RequireComponent(typeof(CharacterController))]
     public class PlayerController : MonoBehaviour
@@ -36,6 +36,9 @@ namespace Roguelike
 
         /// <summary>Debug: when set, this bot moves and dashes the player instead of the input.</summary>
         public BotPlayer Autopilot { get; set; }
+        public GameInput Input => input;
+        /// <summary>While set, the body turns to face where the camera looks (aiming) instead of where it moves.</summary>
+        public bool FaceAim { get; set; }
         /// <summary>Debug and tests: when set, replaces player input entirely.</summary>
         public System.Func<MotorInput> InputOverride { get; set; }
         static readonly int SpeedParam = Animator.StringToHash("Speed");
@@ -87,8 +90,8 @@ namespace Roguelike
             if (Animator != null)
                 Animator.SetFloat(SpeedParam, IsSliding || cfg.moveSpeed <= 0f ? 0f : Motor.Speed / cfg.moveSpeed);
 
-            // Face the direction of travel.
-            Vector3 face = Motor.Planar;
+            // Face where the camera looks while aiming, otherwise the direction of travel.
+            Vector3 face = FaceAim && Autopilot == null ? Quaternion.Euler(0f, cam.Yaw, 0f) * Vector3.forward : Motor.Planar;
             if (face.sqrMagnitude > 0.01f)
             {
                 Quaternion targetRot = Quaternion.LookRotation(face, Vector3.up);

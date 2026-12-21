@@ -107,11 +107,34 @@ namespace Roguelike
             if (Cursor.lockState != CursorLockMode.Locked)
                 GUI.Label(new Rect(24, ReferenceHeight - 52, 900, 32), "Click the game view to capture the mouse.", label);
 
+            if (run.ShowCrosshair) DrawCrosshair(w * 0.5f, ReferenceHeight * 0.5f, run.GunInput.aimEnemy >= 0);
+
             void Line(string text)
             {
                 GUI.Label(new Rect(24, y, 900, 32), text, label);
                 y += 30;
             }
+        }
+
+        // Placeholder crosshair: four ticks around a dot, dark-outlined so it reads on sand and sky.
+        // Turns red with the ticks pulled in while an enemy is under it.
+        static void DrawCrosshair(float cx, float cy, bool onEnemy)
+        {
+            var prev = GUI.color;
+            float gap = onEnemy ? 5f : 8f, len = 9f, thick = 3f;
+            for (int pass = 0; pass < 2; pass++)
+            {
+                float o = pass == 0 ? 1.5f : 0f;   // outline pass is a little bigger
+                GUI.color = pass == 0 ? new Color(0f, 0f, 0f, 0.6f) : onEnemy ? new Color(1f, 0.25f, 0.2f) : Color.white;
+                Bar(cx - gap - len - o, cy - thick * 0.5f - o, len + o * 2f, thick + o * 2f);
+                Bar(cx + gap - o, cy - thick * 0.5f - o, len + o * 2f, thick + o * 2f);
+                Bar(cx - thick * 0.5f - o, cy - gap - len - o, thick + o * 2f, len + o * 2f);
+                Bar(cx - thick * 0.5f - o, cy + gap - o, thick + o * 2f, len + o * 2f);
+                Bar(cx - 1.5f - o, cy - 1.5f - o, 3f + o * 2f, 3f + o * 2f);
+            }
+            GUI.color = prev;
+
+            static void Bar(float x, float y, float w, float h) => GUI.DrawTexture(new Rect(x, y, w, h), Texture2D.whiteTexture);
         }
 
         void DrawHurtFlash()

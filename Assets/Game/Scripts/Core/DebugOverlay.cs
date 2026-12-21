@@ -51,6 +51,10 @@ namespace Roguelike
             run.Player.Autopilot = autopilot is BotStyle style && cfg.bot != null
                 ? new BotPlayer(style, cfg.bot, cfg.player, run.Horde, cfg.arena.size * 0.5f, System.Environment.TickCount)
                 : null;
+            // The bot can't aim, so while it drives the gun aims and fires itself.
+            bool auto = run.Player.Autopilot != null;
+            run.Sim.Gun.AutoAim = auto || cfg.gun.startAutoAim;
+            run.Sim.Gun.AutoFire = auto || cfg.gun.startAutoFire;
         }
 
         void Update()

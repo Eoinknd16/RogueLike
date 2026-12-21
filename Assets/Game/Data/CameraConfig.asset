@@ -18,10 +18,13 @@ MonoBehaviour:
   minPitch: -5
   maxPitch: 50
   invertY: 0
-  shoulderOffset: 0
+  shoulderOffset: 0.8
   groundClearance: 0.4
   fieldOfView: 60
   mouseSensitivity: 0.12
   stickYawSpeed: 180
   stickPitchSpeed: 120
   followSharpness: 14
+  collisionRadius: 0.3
+  collisionReturnSharpness: 5
+  collisionMinDistance: 0.6
