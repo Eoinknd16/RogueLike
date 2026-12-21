@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: GunConfig
   m_EditorClassIdentifier: 
   range: 18
-  fireInterval: 0.3
+  fireInterval: 0.25
   bulletSpeed: 40
   bulletDamage: 6
   bulletRadius: 0.15
@@ -75,4 +75,5 @@ MonoBehaviour:
   jawLowerBone: JawLower
   jawOpenDegrees: 25
   jawOpenSpeed: 10
-  growthPerLevel: 0.12
+  growthPerLevel: 0.06
+  maxScale: 2

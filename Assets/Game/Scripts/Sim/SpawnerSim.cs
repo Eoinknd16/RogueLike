@@ -37,6 +37,9 @@ namespace Roguelike
         /// <summary>0 at the start of the run, 1 once the ramp is complete.</summary>
         public float Ramp => Mathf.Clamp01((elapsed - cfg.startDelay) / cfg.rampSeconds);
 
+        /// <summary>Health multiplier for enemies spawned now.</summary>
+        public float HealthMultiplier => Mathf.Lerp(1f, cfg.healthMultiplierEnd, Mathf.Pow(Ramp, cfg.healthRampPower));
+
         /// <param name="isVisible">Returns true if a world point is on screen. Null for headless runs.</param>
         public void Tick(float dt, Vector3 playerPos, Func<Vector3, bool> isVisible)
         {
@@ -49,7 +52,7 @@ namespace Roguelike
                 budget -= 1f;
                 if (horde.Count >= cfg.maxAlive) { budget = 0f; break; }
                 int family = PickFamily();
-                if (family >= 0) horde.Spawn(family, PickPosition(playerPos, isVisible));
+                if (family >= 0) horde.Spawn(family, PickPosition(playerPos, isVisible), HealthMultiplier);
             }
         }
 
@@ -59,7 +62,7 @@ namespace Roguelike
             for (int i = 0; i < count; i++)
             {
                 int f = family >= 0 ? family : PickFamily();
-                if (f < 0 || horde.Spawn(f, PickPosition(playerPos, isVisible)) < 0) break;
+                if (f < 0 || horde.Spawn(f, PickPosition(playerPos, isVisible), HealthMultiplier) < 0) break;
             }
         }
 

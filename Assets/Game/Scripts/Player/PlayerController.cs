@@ -36,6 +36,9 @@ namespace Roguelike
         /// above 1 while dashing.
         /// </summary>
         public Animator Animator { get; set; }
+
+        /// <summary>Debug: when set, this bot moves and dashes the player instead of the input.</summary>
+        public BotPlayer Autopilot { get; set; }
         static readonly int SpeedParam = Animator.StringToHash("Speed");
 
         public void Init(PlayerConfig config, GameInput gameInput, ThirdPersonCamera followCamera)
@@ -57,10 +60,19 @@ namespace Roguelike
             // Input direction on the ground plane, relative to the camera's yaw.
             Vector2 stick = ControlEnabled ? input.Move : Vector2.zero;
             Vector3 wishDir = Quaternion.Euler(0f, cam.Yaw, 0f) * new Vector3(stick.x, 0f, stick.y);
+            bool dashPressed = ControlEnabled && input.DashPressed;
+
+            // Debug autopilot: the pacing bot steers instead of the player.
+            dashCooldownLeft = Mathf.Max(0f, dashCooldownLeft - dt);
+            if (Autopilot != null && ControlEnabled)
+            {
+                var (move, dash) = Autopilot.Steer(dt, transform.position, dashCooldownLeft <= 0f);
+                wishDir = move;
+                dashPressed = dash;
+            }
 
             // Dash.
-            dashCooldownLeft = Mathf.Max(0f, dashCooldownLeft - dt);
-            if (ControlEnabled && input.DashPressed && dashCooldownLeft <= 0f)
+            if (dashPressed && dashCooldownLeft <= 0f)
             {
                 dashDirection = wishDir.sqrMagnitude > 0.01f ? wishDir.normalized : transform.forward;
                 dashTimeLeft = cfg.dashDuration;

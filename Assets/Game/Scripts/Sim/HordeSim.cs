@@ -52,7 +52,8 @@ namespace Roguelike
         /// <summary>position, radius</summary>
         public event Action<Vector3, float> Exploded;
 
-        public HordeSim(HordeConfig config, IReadOnlyList<EnemyFamilyConfig> familyConfigs, float arenaHalfExtent)
+        /// <param name="seedOverride">Replaces the config's random seed, e.g. so a bot can play many different runs.</param>
+        public HordeSim(HordeConfig config, IReadOnlyList<EnemyFamilyConfig> familyConfigs, float arenaHalfExtent, int? seedOverride = null)
         {
             cfg = config;
             families = new EnemyFamilyConfig[familyConfigs.Count];
@@ -80,7 +81,7 @@ namespace Roguelike
             pool = new SlotPool(n);
             arenaHalf = arenaHalfExtent;
             grid = new SpatialGrid(arenaHalfExtent, cfg.gridCellSize, n);
-            rng = new System.Random(cfg.randomSeed);
+            rng = new System.Random(seedOverride ?? cfg.randomSeed);
         }
 
         public int Count => pool.Count;
@@ -92,7 +93,8 @@ namespace Roguelike
         public bool IsAlive(int id) => pool.IsLive(id);
         public float NextRandom() => (float)rng.NextDouble();
 
-        public int Spawn(int familyIndex, Vector3 feet)
+        /// <param name="healthMultiplier">Scales the family's max health, e.g. from the spawner's ramp.</param>
+        public int Spawn(int familyIndex, Vector3 feet, float healthMultiplier = 1f)
         {
             int id = pool.Allocate();
             if (id < 0) return -1;
@@ -100,7 +102,7 @@ namespace Roguelike
             Family[id] = familyIndex;
             Position[id] = ClampToArena(new Vector3(feet.x, 0f, feet.z), fam.radius);
             Facing[id] = Vector3.forward;
-            Health[id] = fam.maxHealth;
+            Health[id] = fam.maxHealth * healthMultiplier;
             HopTime[id] = -1f;
             RestTime[id] = fam.hopInterval * NextRandom();   // stagger so hoppers don't sync up
             FuseLeft[id] = -1f;

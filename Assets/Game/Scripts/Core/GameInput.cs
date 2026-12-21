@@ -14,6 +14,7 @@ namespace Roguelike
         readonly InputAction move, lookMouse, lookStick, jump, dash, restart, debugToggle, releaseCursor, captureCursor;
         readonly InputAction debugSpawn, debugTongue, debugBombSacs, debugCrabPlates, debugInvincible;
         readonly InputAction debugPuffer, debugShock, debugSpores, debugVenom;
+        readonly InputAction debugAutopilot;
 
         public GameInput()
         {
@@ -62,6 +63,7 @@ namespace Roguelike
             debugShock = map.AddAction("DebugGrantShockTentacle", InputActionType.Button, "<Keyboard>/f8");
             debugSpores = map.AddAction("DebugGrantSporeCap", InputActionType.Button, "<Keyboard>/f9");
             debugVenom = map.AddAction("DebugGrantVenomSacs", InputActionType.Button, "<Keyboard>/f10");
+            debugAutopilot = map.AddAction("DebugAutopilot", InputActionType.Button, "<Keyboard>/f11");
 
             map.Enable();
         }
@@ -86,6 +88,7 @@ namespace Roguelike
         public bool DebugShockPressed => debugShock.WasPressedThisFrame();
         public bool DebugSporesPressed => debugSpores.WasPressedThisFrame();
         public bool DebugVenomPressed => debugVenom.WasPressedThisFrame();
+        public bool DebugAutopilotPressed => debugAutopilot.WasPressedThisFrame();
 
         public void Dispose()
         {

@@ -74,6 +74,18 @@ He also asked for game feel work: hit sparks, death bursts, screen shake and a h
 
 *Living Arsenal v0.4 (2026-12-21):* this master pack replaces v0.1. Its FBX files overwrote v0.1 in `Assets/Game/Art/LivingArsenal/`, keeping the .meta files so references held. Living_Gun_Stage3/4/5 are new in `Weapons/`. The Blender files, references, Stage 5 module FBX files and manifest are in `ArtSource/LivingArsenal_v0.4/`. All six regular enemies were rebaked from v0.4 at their old on-screen sizes. The crab, gun and player stay on the Flagship v0.2 models: side by side, Flagship was as good or better, and its gun is already rigged for the tongue. Gun module lookup now ignores Blender ".005"-style suffixes, so the v0.4 stage guns can be dropped in later.
 
+*Pacing pass (2026-12-21):* Eoin hadn't playtested yet, so pacing was tuned with a bot.
+- **Structure:** all gameplay now runs in plain C# `RunSim` (`Scripts/Sim/RunSim.cs`). `RunController` only feeds it the player and gun positions and draws the results. The gun's firing moved to `GunSim`, and `PlayerHealth` is plain C#.
+- **Pacing bot:** lives in `Scripts/Bot/`; run it from the menu **Roguelike > Run Pacing Bot**. It plays 7 runs each of Idle, Casual and Kite headless in about 6 seconds and writes `docs/PACING_REPORT.md`. Its settings are in `Data/BotConfig.asset`. **F11** hands the live player to the same bot (Kite, then Casual, then off), so a run can be watched hands-off.
+- **Before tuning:** a careful bot never got hit and maxed every mutation by 3:45.
+- **Changes:**
+  - Level 1 thresholds stay low; levels 2 and 3 are pushed out.
+  - The spawn ramp runs over 10 minutes and ends at 10 spawns per second.
+  - New enemy health ramp to 5× on a squared curve (`healthMultiplierEnd`, `healthRampPower` in SpawnerConfig).
+  - Base fire interval went from 0.3 s to 0.25 s.
+  - Gun growth is 0.06 per level, capped at 2× (`maxScale`). At 0.12 per level, 21 levels made the gun cover the player.
+- **Result:** Casual dies at about 6 min, Kite at about 8.5 min. The first mutation comes at about 0:40, the rarer families reach level 1 between 1:50 and 2:20, and level 3s land between 4 and 8 min. These are bot numbers and need checking against a real playtest.
+
 ## 5. Build order
 
 | Stage | What gets built | Move on when |

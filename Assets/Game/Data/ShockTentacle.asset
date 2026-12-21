@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Roguelike.Game::Roguelike.ShockTentacleMutationConfig
   displayName: Shock Tentacle
   family: {fileID: 11400000, guid: c1f44e6cb8e33e6488c136cb09102341, type: 2}
-  thresholds: 08000000190000003c000000i
+  thresholds: 0c0000003200000096000000i
   parts:
   - level: 1
     lastLevel: 0

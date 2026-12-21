@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   displayName: Tongue
   family: {fileID: 11400000, guid: 3691ef4e252046f78bf3abfe9befc632, type: 2}
-  thresholds: 0f0000002d00000064000000i
+  thresholds: 0f00000050000000fa000000i
   parts:
   - level: 1
     lastLevel: 0

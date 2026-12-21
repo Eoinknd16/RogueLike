@@ -27,6 +27,10 @@ namespace Roguelike
         [Min(0.01f)] public float rampSeconds;
         [Tooltip("The spawner pauses while this many enemies are alive.")]
         [Min(0)] public int maxAlive;
+        [Tooltip("Enemy health multiplier once the ramp is complete (1 at the start). Keeps late enemies a threat to a grown gun.")]
+        [Min(0.1f)] public float healthMultiplierEnd = 1f;
+        [Tooltip("Shape of the health ramp. 1 = straight line; 2 = gentle early, steep late.")]
+        [Min(0.1f)] public float healthRampPower = 1f;
 
         [Header("Placement")]
         [Min(0)] public float spawnDistanceMin;

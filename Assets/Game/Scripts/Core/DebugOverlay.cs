@@ -15,14 +15,42 @@ namespace Roguelike
 
         GameInput input;
         RunController run;
-        GUIStyle label;
+        GUIStyle label, autopilotLabel;
         bool visible;
         float smoothedDelta;
+        // Static so the autopilot stays on across restarts (R), for watching run after run.
+        static BotStyle? autopilot;
 
         public void Init(GameInput gameInput, RunController runController)
         {
             input = gameInput;
             run = runController;
+            ApplyAutopilot();
+        }
+
+        /// <summary>F11 cycles: off, Kite, Casual, off.</summary>
+        void CycleAutopilot()
+        {
+            if (run.Config.bot == null)
+            {
+                Debug.LogWarning("Autopilot needs a Bot Config on the GameConfig.");
+                return;
+            }
+            autopilot = autopilot switch
+            {
+                null => BotStyle.Kite,
+                BotStyle.Kite => BotStyle.Casual,
+                _ => null,
+            };
+            ApplyAutopilot();
+        }
+
+        void ApplyAutopilot()
+        {
+            var cfg = run.Config;
+            run.Player.Autopilot = autopilot is BotStyle style && cfg.bot != null
+                ? new BotPlayer(style, cfg.bot, cfg.player, run.Horde, cfg.arena.size * 0.5f, System.Environment.TickCount)
+                : null;
         }
 
         void Update()
@@ -40,6 +68,7 @@ namespace Roguelike
             if (input.DebugShockPressed) GrantLevel(run.Config.shockTentacle);
             if (input.DebugSporesPressed) GrantLevel(run.Config.sporeCap);
             if (input.DebugVenomPressed) GrantLevel(run.Config.venomSacs);
+            if (input.DebugAutopilotPressed) CycleAutopilot();
         }
 
         void GrantLevel(MutationConfig mutation)
@@ -54,15 +83,23 @@ namespace Roguelike
 
         void OnGUI()
         {
-            if (!visible || run == null) return;
-            label ??= new GUIStyle(GUI.skin.label) { fontSize = 20, richText = true };
-
+            if (run == null) return;
             float s = Screen.height / ReferenceHeight;
             GUI.matrix = Matrix4x4.Scale(new Vector3(s, s, 1f));
+
+            // Always shown, so nobody mistakes the bot's play for their own.
+            if (autopilot is BotStyle style)
+            {
+                autopilotLabel ??= new GUIStyle(GUI.skin.label) { fontSize = 26, fontStyle = FontStyle.Bold, alignment = TextAnchor.UpperCenter, richText = true };
+                GUI.Label(new Rect(0, 14, Screen.width / s, 40), $"<color=#ffd84a>AUTOPILOT: {style}</color>  (F11)", autopilotLabel);
+            }
+
+            if (!visible) return;
+            label ??= new GUIStyle(GUI.skin.label) { fontSize = 20, richText = true };
             float x = Screen.width / s - PanelWidth - 20f;
             float y = 20f;
 
-            int lines = 13 + run.Eating.FamilyCount + run.Mutations.Count + (run.TongueBombComboActive ? 1 : 0);
+            int lines = 14 + run.Eating.FamilyCount + run.Mutations.Count + (run.TongueBombComboActive ? 1 : 0);
             GUI.Box(new Rect(x - 10, 10, PanelWidth + 20, lines * 26 + 40), GUIContent.none);
 
             float fps = smoothedDelta > 0f ? 1f / smoothedDelta : 0f;
@@ -91,6 +128,7 @@ namespace Roguelike
             Line($"  F2 spawn {BurstSize}   F6 invincible");
             Line("  F3 tongue   F4 bomb sacs   F5 crab plates");
             Line("  F7 puffer   F8 shock   F9 spores   F10 venom");
+            Line("  F11 autopilot (off / Kite / Casual)");
 
             void Line(string text)
             {

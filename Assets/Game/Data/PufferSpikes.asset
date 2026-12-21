@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Roguelike.Game::Roguelike.PufferSpikesMutationConfig
   displayName: Puffer Spikes
   family: {fileID: 11400000, guid: 39f60a2f687e4de4ebfa7f45eaa6c3ab, type: 2}
-  thresholds: 08000000190000003c000000i
+  thresholds: 0c0000003200000096000000i
   parts:
   - level: 1
     lastLevel: 0

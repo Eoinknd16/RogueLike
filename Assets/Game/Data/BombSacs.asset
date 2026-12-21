@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   displayName: Bomb Sacs
   family: {fileID: 11400000, guid: 7b22e9036df54ac59eef30c44a8f646a, type: 2}
-  thresholds: 08000000190000003c000000i
+  thresholds: 0a0000003200000096000000i
   parts:
   - level: 1
     lastLevel: 0

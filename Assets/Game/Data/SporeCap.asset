@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Roguelike.Game::Roguelike.SporeCapMutationConfig
   displayName: Spore Cap
   family: {fileID: 11400000, guid: 274fba8355c61044f81e7430e7b75a5e, type: 2}
-  thresholds: 06000000140000002d000000i
+  thresholds: 0c0000003200000096000000i
   parts:
   - level: 1
     lastLevel: 0

@@ -56,5 +56,7 @@ namespace Roguelike
         [Header("Growth")]
         [Tooltip("Extra gun scale per mutation level, summed over all mutations. 0.1 = 10% bigger per level.")]
         [Min(0)] public float growthPerLevel;
+        [Tooltip("Largest the gun gets, as a multiple of its base size, however many levels it has.")]
+        [Min(1)] public float maxScale = 2f;
     }
 }

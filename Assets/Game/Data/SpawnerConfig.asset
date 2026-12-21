@@ -13,10 +13,12 @@ MonoBehaviour:
   m_Name: SpawnerConfig
   m_EditorClassIdentifier: 
   startDelay: 1
-  spawnRateStart: 1.2
-  spawnRateEnd: 7
-  rampSeconds: 300
+  spawnRateStart: 1
+  spawnRateEnd: 10
+  rampSeconds: 600
   maxAlive: 600
+  healthMultiplierEnd: 5
+  healthRampPower: 2
   spawnDistanceMin: 26
   spawnDistanceMax: 36
   outOfViewAttempts: 8

@@ -75,7 +75,7 @@ namespace Roguelike
                 nose.localPosition = new Vector3(0f, pc.capsuleHeight * 0.7f, pc.capsuleRadius);
             }
 
-            playerHealth = playerGo.AddComponent<PlayerHealth>();
+            playerHealth = new PlayerHealth();
             playerHealth.Init(pc.maxHealth);
             playerController = playerGo.AddComponent<PlayerController>();
             playerController.Animator = bodyAnimator;

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   displayName: Crab Plates
   family: {fileID: 11400000, guid: 3218f2b6f563421c89ec87a90b2e69aa, type: 2}
-  thresholds: 06000000140000002d000000i
+  thresholds: 0a0000003200000096000000i
   parts:
   - level: 1
     lastLevel: 0

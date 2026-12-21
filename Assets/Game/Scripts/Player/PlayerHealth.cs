@@ -3,7 +3,8 @@ using UnityEngine;
 
 namespace Roguelike
 {
-    public class PlayerHealth : MonoBehaviour
+    /// <summary>The player's health. Plain C#, so headless runs use it too.</summary>
+    public sealed class PlayerHealth
     {
         public float Max { get; private set; }
         public float Current { get; private set; }

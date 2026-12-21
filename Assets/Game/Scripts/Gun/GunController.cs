@@ -5,33 +5,30 @@ namespace Roguelike
 {
     /// <summary>
     /// The living gun. A shared body with named sockets that mutation parts snap onto.
-    /// Fires automatically at the nearest enemy in range; the player never aims it.
+    /// Visuals only: it aims at whatever GunSim targets. Firing lives in GunSim.
     /// </summary>
     public class GunController : MonoBehaviour
     {
         GunConfig cfg;
         HordeSim horde;
-        BulletSim bullets;
         Transform holder;
         readonly Dictionary<string, Transform> sockets = new();
         float baseScale = 1f;
         float gulpAmount, gulpDuration, gulpLeft;
         Transform muzzle;
-        float cooldown;
         Vector3 aimDirection = Vector3.forward;
         MaterialFactory materials;
         readonly List<GameObject> mutationParts = new();
         GameObject bodyModel;
         readonly Dictionary<string, GameObject> modules = new();
 
-        /// <summary>Enemy currently targeted, or -1.</summary>
-        public int Target { get; private set; } = -1;
+        GunSim sim;
 
-        public void Init(GunConfig config, HordeSim hordeSim, BulletSim bulletSim, Transform player, MaterialFactory mats)
+        public void Init(GunConfig config, HordeSim hordeSim, GunSim gunSim, Transform player, MaterialFactory mats)
         {
             cfg = config;
             horde = hordeSim;
-            bullets = bulletSim;
+            sim = gunSim;
             holder = player;
             materials = mats;
 
@@ -247,36 +244,22 @@ namespace Roguelike
                 }
             }
 
-            baseScale = 1f + cfg.growthPerLevel * mutations.TotalLevels;
+            baseScale = Mathf.Min(1f + cfg.growthPerLevel * mutations.TotalLevels, cfg.maxScale);
             transform.localScale = Vector3.one * baseScale;
         }
 
-        /// <summary>Called by RunController in simulation order.</summary>
-        public void Tick(float dt, bool canFire)
+        /// <summary>Swings the gun toward GunSim's target, or back to facing forward when it has none.</summary>
+        public void UpdateAim(float dt)
         {
-            Target = canFire ? horde.FindNearest(holder.position, cfg.range) : -1;
-
-            if (Target >= 0)
+            int target = sim.Target;
+            if (target >= 0 && horde.IsAlive(target))
             {
-                Vector3 to = horde.Center(Target) - transform.position;
+                Vector3 to = horde.Center(target) - transform.position;
                 if (to.sqrMagnitude > 1e-4f) aimDirection = to.normalized;
             }
             else
             {
                 aimDirection = Vector3.RotateTowards(aimDirection, holder.forward, cfg.aimTurnSpeed * Mathf.Deg2Rad * dt, 0f);
-            }
-
-            cooldown -= dt;
-            if (Target >= 0 && cooldown <= 0f)
-            {
-                cooldown = cfg.fireInterval;
-                Vector3 from = muzzle.position;
-                Vector3 dir = (horde.Center(Target) - from).normalized;
-                bullets.Fire(from, dir * cfg.bulletSpeed, cfg.bulletDamage, cfg.bulletRadius, cfg.bulletLifetime);
-            }
-            else if (cooldown < 0f)
-            {
-                cooldown = 0f;
             }
         }
 
