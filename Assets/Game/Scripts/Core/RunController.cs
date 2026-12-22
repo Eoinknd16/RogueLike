@@ -205,6 +205,18 @@ namespace Roguelike
             };
         }
 
+        /// <summary>False until there's a living gun to fire (the campaign's opening).</summary>
+        public bool Armed { get; private set; } = true;
+
+        /// <summary>Campaign opening: what the scavenger is holding. Creatures leave them alone until it's alive.</summary>
+        public void SetAssembly(GunController.Assembly assembly)
+        {
+            Armed = assembly == GunController.Assembly.Complete;
+            Horde.Peaceful = !Armed;
+            gun.SetAssembly(assembly);
+            gun.ApplyMutations(Mutations, settled: true);
+        }
+
         /// <summary>True while a whole build is being put on (surgery, loading), so nothing celebrates it.</summary>
         public bool Quiet { get; private set; }
 
@@ -396,7 +408,7 @@ namespace Roguelike
         }
         public float LastKillTime { get; private set; } = -100f;
         /// <summary>True when the player aims by hand (no autopilot, alive), so the crosshair is drawn.</summary>
-        public bool ShowCrosshair => player.Autopilot == null && !Sim.Health.IsDead && !(Sim.Gun.AutoAim && Sim.Gun.AutoFire);
+        public bool ShowCrosshair => Armed && player.Autopilot == null && !Sim.Health.IsDead && !(Sim.Gun.AutoAim && Sim.Gun.AutoFire);
         float aimFaceLeft;
         readonly RaycastHit[] aimHits = new RaycastHit[16];
 
@@ -405,7 +417,7 @@ namespace Roguelike
         GunInput BuildGunInput()
         {
             var gi = GunInput.None;
-            if (!player.ControlEnabled || player.Autopilot != null || player.Input == null) return gi;
+            if (!Armed || !player.ControlEnabled || player.Autopilot != null || player.Input == null) return gi;
             bool locked = Cursor.lockState == CursorLockMode.Locked;
             var pad = UnityEngine.InputSystem.Gamepad.current;
             bool padTrigger = pad != null && pad.rightTrigger.isPressed;

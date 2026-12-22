@@ -70,6 +70,8 @@ MonoBehaviour:
   - Chassis_Mesh
   - Eye_Mesh
   - Jaw_Mesh
+  chassisModules:
+  - Chassis_Mesh
   growthModules:
   - module: Hood_Mesh
     totalLevels: 2

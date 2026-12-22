@@ -60,6 +60,8 @@ namespace Roguelike
         public string modulePrefix = "";
         [Tooltip("Parts that always show, by short name.")]
         public List<string> baseModules = new();
+        [Tooltip("What's left when there's no creature in it (the campaign's opening), by short name.")]
+        public List<string> chassisModules = new();
         [Tooltip("Parts that only change the look, shown as Pip's mutation levels add up.")]
         public List<GrowthModule> growthModules = new();
         [Tooltip("The grip is part of the model, so Pip grows around the hand instead of sliding away from it.")]

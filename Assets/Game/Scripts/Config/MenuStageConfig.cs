@@ -26,6 +26,8 @@ namespace Roguelike
         [Header("Hero")]
         [Tooltip("The scavenger's facing in the stage frame, degrees. 180 = toward the camera.")]
         public float heroYaw = 160f;
+        [Tooltip("The same while choosing a character, so their front shows.")]
+        public float heroPickYaw = 165f;
 
         [Header("Props and creatures")]
         public List<Prop> props = new();

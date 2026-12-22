@@ -10,7 +10,7 @@ namespace Roguelike
     /// range, its ledges and creatures. Finds what the player can interact with and tells the HUD.
     /// Built per world; anything it blocks on the shared ground map is put back when it goes.
     /// </summary>
-    public class CampaignSite : MonoBehaviour
+    public partial class CampaignSite : MonoBehaviour
     {
         sealed class Specimen
         {
@@ -119,6 +119,7 @@ namespace Roguelike
             FindDoors();
             safeSpot = run.Player.transform.position;
             safeYaw = run.Player.transform.eulerAngles.y;
+            InitOpening();
             run.Horde.Exploded += OnExploded;
             run.Bullets.HitWall += OnBulletWall;
         }
@@ -304,18 +305,24 @@ namespace Roguelike
                 s.visual.gameObject.SetActive(false);
             }
 
-            if (KeepOnMap(feet) || UseDoors(feet)) return;
+            if (KeepOnMap(feet) || UpdateOpening(feet) || UseDoors(feet)) return;
 
             Vector3 tableAt = TablePosition;
             Vector3 to = tableAt - feet;
             if (new Vector2(to.x, to.z).magnitude > cfg.interactRange || Mathf.Abs(to.y) > 3f) return;
+            if (step < OpeningStep.FoundPip)
+            {
+                Prompt = step == OpeningStep.Start ? "A surgery table. You have nothing to work on" : "The chassis is empty. There's nothing to put in it yet";
+                PromptBlocked = true;
+                return;
+            }
             if (run.Horde.FindNearest(tableAt, cfg.tableDangerRadius, awakeOnly: true) >= 0)
             {
                 Prompt = "You can't operate while you're being hunted";
                 PromptBlocked = true;
                 return;
             }
-            Prompt = "Surgery table";
+            Prompt = step == OpeningStep.FoundPip ? "Lift Pip onto the table" : "Surgery table";
             if (input.InteractPressed) openTable();
         }
 

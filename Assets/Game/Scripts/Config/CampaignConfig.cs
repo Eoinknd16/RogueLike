@@ -42,6 +42,50 @@ namespace Roguelike
         [Min(1)] public int residents;
     }
 
+    /// <summary>A character the player can choose. They all play the same for now; only the model differs.</summary>
+    [Serializable]
+    public class HeroDef
+    {
+        [Tooltip("Stable save ID. Never change it once saves exist.")]
+        public string id;
+        public string displayName;
+        public PrefabModel model;
+    }
+
+    /// <summary>The start of the campaign: a chassis to find, then Pip, then the surgery that joins them.</summary>
+    [Serializable]
+    public class CampaignOpening
+    {
+        [Tooltip("Empty in the map the chassis lies near, and where from it, metres.")]
+        public string chassisMarker = "Trailhead";
+        public Vector3 chassisOffset;
+        public Vector3 chassisRotation;
+        public float chassisLift = 0.15f;
+        public Color chassisGlow = new(1f, 0.75f, 0.4f);
+        [Min(0)] public float chassisGlowRange = 5f;
+        [Min(0)] public float chassisGlowIntensity = 3f;
+        [Tooltip("Empty in the map Pip waits near, and where from it, metres.")]
+        public string pipMarker = "Way_1_Back";
+        public Vector3 pipOffset;
+        [Tooltip("How close the player must be to pick up the chassis or reach Pip, metres.")]
+        [Min(0)] public float reach = 2.5f;
+
+        [Header("Pip as a creature")]
+        [Tooltip("Placeholder shapes until there's a model, facing +Z with the feet at zero.")]
+        public List<PartDef> pipParts = new();
+        [Min(0.01f)] public float pipScale = 1f;
+        [Min(0)] public float pipFollowDistance = 2.2f;
+        [Min(1)] public float pipCatchUpDistance = 25f;
+        [Min(0.1f)] public float pipHopLength = 4f;
+        [Min(0)] public float pipHopHeight = 0.5f;
+        [Min(0.05f)] public float pipHopSeconds = 0.35f;
+        [Min(0)] public float pipRestSeconds = 0.08f;
+        [Min(0)] public float pipTurnSharpness = 8f;
+        [Range(0, 0.5f)] public float pipSquash = 0.15f;
+        [Range(0, 0.5f)] public float pipBreath = 0.03f;
+        [Min(0)] public float pipBreathsPerSecond = 0.7f;
+    }
+
     /// <summary>
     /// A door in the map that leads to a room built elsewhere. The map marks it with four empties:
     /// marker + _Front (outside the door), _In (where you arrive), _Door (the way out) and _Back (outside again).
@@ -84,6 +128,13 @@ namespace Roguelike
         public bool waves;
         [Tooltip("Survival's hunger in the campaign. Off: grafts never make Pip disobey.")]
         public bool survivalHunger;
+
+        [Header("Characters")]
+        [Tooltip("Who the player can choose for a new campaign. The first is the default.")]
+        public List<HeroDef> heroes = new();
+
+        [Header("Opening")]
+        public CampaignOpening opening = new();
 
         [Header("Research (per species)")]
         public int researchPerKill = 1;
@@ -166,6 +217,13 @@ namespace Roguelike
         public List<RangeTarget> rangeTargets = new();
         [Min(1)] public float rangeTargetDistance = 14f;
         [Min(0)] public float rangeRespawnSeconds = 2f;
+
+        /// <summary>A hero by ID. An empty or unknown ID is the first one. Null if there are none.</summary>
+        public HeroDef Hero(string id)
+        {
+            foreach (var h in heroes) if (h.id == id) return h;
+            return heroes.Count > 0 ? heroes[0] : null;
+        }
 
         public GraftConfig Graft(string id)
         {

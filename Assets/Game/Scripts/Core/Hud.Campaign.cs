@@ -16,7 +16,7 @@ namespace Roguelike
 
         // The species hunted last, at most this many, so twelve species don't fill the screen.
         const int ShownSpecies = 5;
-        int CampaignLines => Mathf.Max(1, Mathf.Min(ShownSpecies, researched.Count)) + session.Character.build.fitted.Count + (site.InRange ? 6 : 2);
+        int CampaignLines => site.InOpening ? 2 : Mathf.Max(1, Mathf.Min(ShownSpecies, researched.Count)) + session.Character.build.fitted.Count + (site.InRange ? 6 : 2);
 
         void InitCampaign(CampaignSite campaignSite, CampaignConfig config)
         {
@@ -27,6 +27,7 @@ namespace Roguelike
             foreach (var g in campaign.grafts)
                 if (g != null && g.species != null && !researched.Contains(g.species) && session.Character.Research(CampaignSession.SpeciesOf(g.species)) > 0) researched.Add(g.species);
             session.ResearchGained += OnResearch;
+            site.Announced += ShowBanner;
             site.EnteredRoom += room => ShowBanner(char.ToUpperInvariant(room[0]) + room[1..], "");
             if (site.InRange) ShowBanner("Practice range", "Nothing here counts. Press E (Y) to finish.");
         }
@@ -70,6 +71,12 @@ namespace Roguelike
         void DrawCampaignLines(Action<string> line)
         {
             if (site.InRange) line("<color=#ffd84a>Practice range: nothing counts</color>");
+            if (site.InOpening)
+            {
+                line("<b>Next</b>");
+                line(site.Objective);
+                return;
+            }
             line("<b>Research</b>");
             if (researched.Count == 0) line("Hunt and eat something");
             for (int i = 0; i < Mathf.Min(ShownSpecies, researched.Count); i++)
@@ -107,12 +114,13 @@ namespace Roguelike
 
             var cam = Camera.main;
             if (site.InRange || cam == null) return;
-            Vector3 table = site.TablePosition + Vector3.up * 3f;
-            float distance = Vector3.Distance(player.transform.position, site.TablePosition);
+            Vector3 goal = site.InOpening ? site.ObjectiveAt : site.TablePosition;
+            Vector3 table = goal + Vector3.up * (site.InOpening ? 1.6f : 3f);
+            float distance = Vector3.Distance(player.transform.position, goal);
             Vector3 v = cam.WorldToViewportPoint(table);
-            if (distance < 8f || distance > campaign.tableMarkerRange || v.z <= 0f || v.x < 0f || v.x > 1f || v.y < 0f || v.y > 1f) return;
+            if (distance < 8f || (!site.InOpening && distance > campaign.tableMarkerRange) || v.z <= 0f || v.x < 0f || v.x > 1f || v.y < 0f || v.y > 1f) return;
             var at = new Rect(v.x * w - 150f, (1f - v.y) * ReferenceHeight - 20f, 300f, 40f);
-            ShadowLabel(at, $"Surgery table  {Mathf.RoundToInt(distance)} m", new Color(1f, 0.82f, 0.29f), markerStyle, 1.5f);
+            ShadowLabel(at, $"{(site.InOpening ? site.ObjectiveLabel : "Surgery table")}  {Mathf.RoundToInt(distance)} m", new Color(1f, 0.82f, 0.29f), markerStyle, 1.5f);
         }
     }
 }

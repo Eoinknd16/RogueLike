@@ -19,6 +19,192 @@ MonoBehaviour:
   autosaveSeconds: 60
   waves: 0
   survivalHunger: 0
+  heroes:
+  - id: scavenger
+    displayName: Scavenger
+    model:
+      prefab: {fileID: 919132149155446097, guid: be40a49c7864214469cab1d2cee6bda6, type: 3}
+      scale: 0.83
+      offset: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: 0, z: 0}
+      mirror: 0
+  - id: scrapper
+    displayName: Scrapper
+    model:
+      prefab: {fileID: 919132149155446097, guid: 0537341ac4fdc664daf058c5d2d7dd97, type: 3}
+      scale: 0.83
+      offset: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: 0, z: 0}
+      mirror: 0
+  - id: stalker
+    displayName: Stalker
+    model:
+      prefab: {fileID: 919132149155446097, guid: d635727897f66a24fa532d7a07613771, type: 3}
+      scale: 0.83
+      offset: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: 0, z: 0}
+      mirror: 0
+  - id: demolitionist
+    displayName: Demolitionist
+    model:
+      prefab: {fileID: 919132149155446097, guid: cb1b4af80d0c346468517e2329bbcd4a, type: 3}
+      scale: 0.83
+      offset: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: 0, z: 0}
+      mirror: 0
+  - id: hivekeeper
+    displayName: Hivekeeper
+    model:
+      prefab: {fileID: 919132149155446097, guid: 913daedfdeb6b7e488e19b3ba051927d, type: 3}
+      scale: 0.83
+      offset: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: 0, z: 0}
+      mirror: 0
+  - id: alchemist
+    displayName: Alchemist
+    model:
+      prefab: {fileID: 919132149155446097, guid: 513f37b122dcc8c4bbc83b2acc0d4a00, type: 3}
+      scale: 0.83
+      offset: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: 0, z: 0}
+      mirror: 0
+  opening:
+    chassisMarker: Trailhead
+    chassisOffset: {x: 3, y: 0, z: -16}
+    chassisRotation: {x: -12, y: 60, z: 70}
+    chassisLift: 0.15
+    chassisGlow: {r: 1, g: 0.75, b: 0.4, a: 1}
+    chassisGlowRange: 5
+    chassisGlowIntensity: 3
+    pipMarker: Way_1_Back
+    pipOffset: {x: 3, y: 0, z: -4}
+    reach: 2.5
+    pipParts:
+    - name: Body
+      shape: 0
+      offset: {x: 0, y: 0.25, z: -0.03}
+      scale: {x: 0.5, y: 0.42, z: 0.62}
+      color: {r: 0.87, g: 0.42, b: 0.26, a: 1}
+      rotation: {x: 0, y: 0, z: 0}
+    - name: Belly
+      shape: 0
+      offset: {x: 0, y: 0.19, z: 0.09}
+      scale: {x: 0.43, y: 0.33, z: 0.46}
+      color: {r: 0.95, g: 0.74, b: 0.48, a: 1}
+      rotation: {x: 0, y: 0, z: 0}
+    - name: Back
+      shape: 0
+      offset: {x: 0, y: 0.32, z: -0.13}
+      scale: {x: 0.46, y: 0.38, z: 0.58}
+      color: {r: 0.46, g: 0.11, b: 0.22, a: 1}
+      rotation: {x: 0, y: 0, z: 0}
+    - name: Hood
+      shape: 0
+      offset: {x: 0, y: 0.52, z: 0.05}
+      scale: {x: 0.44, y: 0.44, z: 0.42}
+      color: {r: 0.46, g: 0.11, b: 0.22, a: 1}
+      rotation: {x: 0, y: 0, z: 0}
+    - name: Eye
+      shape: 0
+      offset: {x: 0, y: 0.53, z: 0.13}
+      scale: {x: 0.37, y: 0.37, z: 0.32}
+      color: {r: 1, g: 0.78, b: 0.1, a: 1}
+      rotation: {x: 0, y: 0, z: 0}
+    - name: Pupil
+      shape: 0
+      offset: {x: 0, y: 0.54, z: 0.272}
+      scale: {x: 0.11, y: 0.22, z: 0.05}
+      color: {r: 0.08, g: 0.05, b: 0.07, a: 1}
+      rotation: {x: 0, y: 0, z: 0}
+    - name: Glint
+      shape: 0
+      offset: {x: -0.06, y: 0.62, z: 0.265}
+      scale: {x: 0.07, y: 0.07, z: 0.04}
+      color: {r: 1, g: 0.98, b: 0.92, a: 1}
+      rotation: {x: 0, y: 0, z: 0}
+    - name: Lip
+      shape: 0
+      offset: {x: 0, y: 0.33, z: 0.14}
+      scale: {x: 0.46, y: 0.13, z: 0.36}
+      color: {r: 0.87, g: 0.42, b: 0.26, a: 1}
+      rotation: {x: 0, y: 0, z: 0}
+    - name: Tooth L
+      shape: 3
+      offset: {x: -0.12, y: 0.35, z: 0.285}
+      scale: {x: 0.035, y: 0.07, z: 0.03}
+      color: {r: 1, g: 0.98, b: 0.92, a: 1}
+      rotation: {x: 0, y: 0, z: 45}
+    - name: Tooth R
+      shape: 3
+      offset: {x: 0.12, y: 0.35, z: 0.285}
+      scale: {x: 0.035, y: 0.07, z: 0.03}
+      color: {r: 1, g: 0.98, b: 0.92, a: 1}
+      rotation: {x: 0, y: 0, z: 45}
+    - name: Front Foot
+      shape: 0
+      offset: {x: -0.18, y: 0.06, z: 0.2}
+      scale: {x: 0.15, y: 0.12, z: 0.22}
+      color: {r: 0.87, g: 0.42, b: 0.26, a: 1}
+      rotation: {x: 0, y: 0, z: 0}
+    - name: Back Foot
+      shape: 0
+      offset: {x: -0.23, y: 0.06, z: -0.16}
+      scale: {x: 0.16, y: 0.13, z: 0.24}
+      color: {r: 0.87, g: 0.42, b: 0.26, a: 1}
+      rotation: {x: 0, y: 0, z: 0}
+    - name: Tail Fin
+      shape: 0
+      offset: {x: -0.09, y: 0.2, z: -0.66}
+      scale: {x: 0.07, y: 0.05, z: 0.26}
+      color: {r: 0.46, g: 0.11, b: 0.22, a: 1}
+      rotation: {x: 0, y: 28, z: 0}
+    - name: Front Foot
+      shape: 0
+      offset: {x: 0.18, y: 0.06, z: 0.2}
+      scale: {x: 0.15, y: 0.12, z: 0.22}
+      color: {r: 0.87, g: 0.42, b: 0.26, a: 1}
+      rotation: {x: 0, y: 0, z: 0}
+    - name: Back Foot
+      shape: 0
+      offset: {x: 0.23, y: 0.06, z: -0.16}
+      scale: {x: 0.16, y: 0.13, z: 0.24}
+      color: {r: 0.87, g: 0.42, b: 0.26, a: 1}
+      rotation: {x: 0, y: 0, z: 0}
+    - name: Tail Fin
+      shape: 0
+      offset: {x: 0.09, y: 0.2, z: -0.66}
+      scale: {x: 0.07, y: 0.05, z: 0.26}
+      color: {r: 0.46, g: 0.11, b: 0.22, a: 1}
+      rotation: {x: 0, y: -28, z: 0}
+    - name: Tail 1
+      shape: 0
+      offset: {x: 0, y: 0.22, z: -0.4}
+      scale: {x: 0.32, y: 0.28, z: 0.26}
+      color: {r: 0.46, g: 0.11, b: 0.22, a: 1}
+      rotation: {x: 0, y: 0, z: 0}
+    - name: Tail 2
+      shape: 0
+      offset: {x: 0, y: 0.19, z: -0.53}
+      scale: {x: 0.22, y: 0.2, z: 0.22}
+      color: {r: 0.46, g: 0.11, b: 0.22, a: 1}
+      rotation: {x: 0, y: 0, z: 0}
+    - name: Tail Tip
+      shape: 0
+      offset: {x: 0, y: 0.23, z: -0.69}
+      scale: {x: 0.07, y: 0.05, z: 0.3}
+      color: {r: 0.46, g: 0.11, b: 0.22, a: 1}
+      rotation: {x: -14, y: 0, z: 0}
+    pipScale: 1
+    pipFollowDistance: 2.2
+    pipCatchUpDistance: 25
+    pipHopLength: 4
+    pipHopHeight: 0.5
+    pipHopSeconds: 0.35
+    pipRestSeconds: 0.08
+    pipTurnSharpness: 8
+    pipSquash: 0.15
+    pipBreath: 0.03
+    pipBreathsPerSecond: 0.7
   researchPerKill: 1
   researchPerEat: 2
   researchPerSpecimen: 10
@@ -205,6 +391,7 @@ MonoBehaviour:
   lampRange: 7
   lampIntensity: 3
   interactRange: 3
+  tableMarkerRange: 300
   tableDangerRadius: 14
   tableClearRadius: 20
   denArea:

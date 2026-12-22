@@ -57,8 +57,15 @@ Eoin's decisions on 2026-12-22:
   - **Pip is now `Guns/Living_Gun.fbx` in both modes.** Its parts are separate meshes named `Living_Gun__<Part>_Mesh`. `GunConfig` > *Module Prefix* finds them, *Base Modules* always show, and *Growth Modules* (hood, tail, flask) appear at 2, 4 and 6 total mutation levels.
   - **Built-in parts in use:** tongue, bomb sacs, venom glands, barbs (Puffer Spikes), crab legs, and the crab shell from level 2. Snail Shell, Stone Plates, Razor Wings, Sandworm Jaws and Cactus Thorns are still code-made placeholder shapes; Shock Tentacle and Spore Cap use the older mutation models.
   - **Grip:** it's part of the model, so Pip grows around the hand. Growth is gentler than before: 3% per level, up to 1.4x (was 6%, up to 1.7x).
-  - **Not selectable yet:** the other seven guns and the heroes. All were tried in the running game and work with the existing animation; a gun needs only its model, idle clip, prefix, body mesh and base modules set. How players pick them is still to be discussed with Eoin.
+  - **The other seven guns** aren't in play yet. All were tried in the running game; a gun needs only its model, idle clip, prefix, body mesh and base modules set. The plan has them found in the world.
   - **Left out:** the pack's own scripts (our gun code does the same job), and its older separate bases and chassis, because the new guns have both built in.
+- **The opening (Eoin's design, 2026-12-22):** the player starts with no gun. They find a chassis near camp, explore and find Pip, and join the two at a surgery table. After that, killing or eating creatures unlocks parts to fit at a table.
+  - **Steps:** `OpeningStep` on the character record (Start, HasChassis, FoundPip, Joined), changed only by `CampaignSession.AdvanceOpening`, in order, saved each time. Characters from before this count as Joined.
+  - **Placing:** `Campaign.asset` > Opening. The chassis is 16 m ahead of `Trailhead`; Pip waits by the Nursery door (`Way_1_Back`), about 140 m away.
+  - **Creatures stay calm until Pip is in the gun** (`HordeSim.Peaceful`), then hunt as normal. It keeps an unarmed player safe and fits the story: what they object to is the surgery.
+  - **Pip as a creature** is a stand-in made of shapes in data (`pipParts`), copied from the cutscene. Swap in a real model when there is one.
+- **Characters:** a new campaign starts with a choice of six (`Campaign.asset` > Heroes). They all play the same for now; Eoin wants each to play differently later. The choice is saved as `heroId`. Survival always uses the scavenger.
+- **Campaign menu:** Continue (the most recent character) or New campaign. Older characters stay on disk, but there's no list to pick them from yet.
 - **Not built:** levels 1-10, attributes, the other nine body parts, gun bases, the frames' special rules and looks. Still to come: district events, vault puzzles and rewards, the pump, bosses, Toad and the husk.
 - **The Canopy map is in (2026-12-22)** and replaces the Basin copy in `CampaignBasinMap.asset`. Files: `Art/Maps/Canopy/` (six FBXs, two textures) from `Canopy_Campaign_Unity.zip`. Survival keeps the Sunfall map.
   - **Size:** 1,920 x 1,440 m. The original 800 x 640 m Basin is in the middle, with seven regions around it (Root Clinic, Shade Exchange, Bell Quay, Kiln Nine, The Wake, Lantern Hospice, Quiet Scar) and southern ruins.

@@ -253,5 +253,63 @@ namespace Roguelike.Tests
             eating.Eat(0);
             Assert.AreEqual(2, m.Level(0));
         }
+
+        [Test]
+        public void TheOpeningGoesInOrderAndIsSaved()
+        {
+            var store = new SaveStore(root);
+            var session = CampaignSession.Create(store, cfg, "stalker");
+            Assert.AreEqual(OpeningStep.Start, session.Character.opening);
+            Assert.IsFalse(session.AdvanceOpening(OpeningStep.FoundPip), "Pip can't be found before the chassis.");
+            Assert.IsTrue(session.AdvanceOpening(OpeningStep.HasChassis));
+            Assert.IsFalse(session.AdvanceOpening(OpeningStep.HasChassis), "Only once.");
+            Assert.IsTrue(session.AdvanceOpening(OpeningStep.FoundPip));
+
+            var again = CampaignSession.LoadOrCreate(store, cfg);
+            Assert.AreEqual(OpeningStep.FoundPip, again.Character.opening);
+            Assert.AreEqual("stalker", again.Character.heroId);
+            Assert.AreEqual(session.World.worldId, again.World.worldId);
+        }
+
+        [Test]
+        public void ACharacterFromBeforeTheOpeningAlreadyHasPip()
+        {
+            var store = new SaveStore(root);
+            store.Save(new CharacterRecord { characterId = "old", schemaVersion = 2 });
+            var session = CampaignSession.LoadOrCreate(store, cfg);
+            Assert.AreEqual("old", session.Character.characterId);
+            Assert.AreEqual(OpeningStep.Joined, session.Character.opening);
+            Assert.AreEqual(CharacterRecord.CurrentVersion, session.Character.schemaVersion);
+        }
+
+        [Test]
+        public void ANewCampaignKeepsTheOldCharacterOnDisk()
+        {
+            var store = new SaveStore(root);
+            var first = CampaignSession.Create(store, cfg, "scrapper");
+            var second = CampaignSession.Create(store, cfg, "alchemist");
+            Assert.AreNotEqual(first.Character.characterId, second.Character.characterId);
+            Assert.AreNotEqual(first.World.worldId, second.World.worldId);
+            Assert.AreEqual("scrapper", store.LoadCharacter(first.Character.characterId).heroId);
+        }
+
+        [Test]
+        public void CreaturesLeaveAnUnarmedScavengerAlone()
+        {
+            var game = UnityEditor.AssetDatabase.LoadAssetAtPath<GameConfig>("Assets/Game/Data/GameConfig.asset");
+            if (game == null) Assert.Ignore("Needs Assets/Game/Data/GameConfig.asset.");
+            var horde = new HordeSim(game.horde, game.families, 100f, 1) { Territory = game.territory, Peaceful = true };
+            var player = new PlayerTarget { position = Vector3.zero, radius = 0.4f, height = 1.8f };
+            for (int f = 0; f < game.families.Count; f++) horde.SpawnResident(f, new Vector3(0.6f, 0f, 0.1f * f), Vector3.zero, 3f);
+            float hurt = 0f;
+            for (int i = 0; i < 200; i++) hurt += horde.Tick(0.05f, player);
+            horde.Noise(Vector3.zero, 20f);
+            Assert.AreEqual(0f, hurt);
+            for (int k = 0; k < horde.Count; k++) Assert.IsFalse(horde.Awake[horde.Live[k]]);
+
+            horde.Peaceful = false;
+            for (int i = 0; i < 200; i++) hurt += horde.Tick(0.05f, player);
+            Assert.Greater(hurt, 0f, "And come for them once there's a weapon.");
+        }
     }
 }

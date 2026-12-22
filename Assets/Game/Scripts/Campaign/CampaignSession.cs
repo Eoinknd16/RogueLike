@@ -32,12 +32,32 @@ namespace Roguelike.Campaign
         /// <summary>Continues the most recent character and its world, or starts both fresh.</summary>
         public static CampaignSession LoadOrCreate(SaveStore store, CampaignConfig config)
         {
-            CharacterRecord character = null;
+            var character = Latest(store) ?? new CharacterRecord { characterId = NewId() };
+            return Open(store, config, character);
+        }
+
+        /// <summary>Starts a new character in a new world. Earlier ones stay on disk.</summary>
+        public static CampaignSession Create(SaveStore store, CampaignConfig config, string heroId) =>
+            Open(store, config, new CharacterRecord { characterId = NewId(), heroId = heroId ?? "" });
+
+        /// <summary>The most recently played character, or null if there's none.</summary>
+        public static CharacterRecord Latest(SaveStore store)
+        {
             foreach (var id in store.CharacterIds())
-                if ((character = store.LoadCharacter(id)) != null) break;
-            character ??= new CharacterRecord { characterId = NewId() };
-            // Older saves load with the new fields empty, which is what they mean.
-            character.schemaVersion = Math.Max(character.schemaVersion, CharacterRecord.CurrentVersion);
+            {
+                var character = store.LoadCharacter(id);
+                if (character == null) continue;
+                // Older saves load with the new fields empty, which is what they mean, except that
+                // anyone from before the opening existed has long had Pip.
+                if (character.schemaVersion < 3) character.opening = OpeningStep.Joined;
+                character.schemaVersion = Math.Max(character.schemaVersion, CharacterRecord.CurrentVersion);
+                return character;
+            }
+            return null;
+        }
+
+        static CampaignSession Open(SaveStore store, CampaignConfig config, CharacterRecord character)
+        {
 
             WorldRecord world = null;
             foreach (var id in store.WorldIds())
@@ -116,6 +136,25 @@ namespace Roguelike.Campaign
                 UnityEngine.Debug.LogError("Surgery wasn't saved, so it was rolled back: " + e.Message);
                 (Character.build, Character.previousBuild, Character.hasPreviousBuild, Character.buildRevision) = (build, previous, had, revision);
                 return SurgeryResult.SaveFailed;
+            }
+        }
+
+        /// <summary>Moves the opening on by one step and saves. False (and nothing changes) out of order or if the save fails.</summary>
+        public bool AdvanceOpening(OpeningStep to)
+        {
+            var from = Character.opening;
+            if (to != from + 1) return false;
+            Character.opening = to;
+            try
+            {
+                store.Save(Character);
+                return true;
+            }
+            catch (Exception e) when (e is System.IO.IOException || e is UnauthorizedAccessException)
+            {
+                UnityEngine.Debug.LogError("The opening's progress wasn't saved, so it was rolled back: " + e.Message);
+                Character.opening = from;
+                return false;
             }
         }
 

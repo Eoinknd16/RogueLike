@@ -265,10 +265,13 @@ namespace Roguelike
         public float MaxHealth(int id) =>
             families[Family[id]].maxHealth * (Elder[id] >= 0 && Territory != null ? Territory.elders[Elder[id]].healthMultiplier : 1f);
 
+        /// <summary>Nothing wakes or hurts the player: the campaign before Pip is a weapon.</summary>
+        public bool Peaceful { get; set; }
+
         /// <summary>Wakes a calm creature. It wakes its calm neighbours next tick, and they theirs.</summary>
         public void WakeUp(int id)
         {
-            if (!pool.IsLive(id) || Awake[id]) return;
+            if (Peaceful || !pool.IsLive(id) || Awake[id]) return;
             Awake[id] = true;
             lostFor[id] = 0f;
             pendingAlerts.Add(Position[id]);
@@ -679,7 +682,7 @@ namespace Roguelike
                 // Ambushers sit tight, passing for a rock, until the player is close (or they get hurt).
                 if (Lurking[id])
                 {
-                    if (dist <= fam.ambushRange) { Lurking[id] = false; Awake[id] = true; Woke?.Invoke(id); }
+                    if (!Peaceful && dist <= fam.ambushRange) { Lurking[id] = false; Awake[id] = true; Woke?.Invoke(id); }
                     else dir = Vector3.zero;
                 }
                 // Burrowers travel underground and come up to bite.
@@ -780,7 +783,7 @@ namespace Roguelike
                         ContactCooldown[id] = fam.contactCooldown;
                     }
                 }
-                else if (fam.contactDamage > 0f && !playerAbove && pd <= touch + cfg.contactReach && ContactCooldown[id] <= 0f)
+                else if (!Peaceful && fam.contactDamage > 0f && !playerAbove && pd <= touch + cfg.contactReach && ContactCooldown[id] <= 0f)
                 {
                     if (fam.attackWindup > 0f) AttackLeft[id] = fam.attackWindup;
                     else

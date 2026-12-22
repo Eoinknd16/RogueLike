@@ -105,6 +105,12 @@ namespace Roguelike
             }
         }
 
+        /// <summary>Turns the character to show their front (choosing one) or back to the usual pose.</summary>
+        public void Pose(bool picking)
+        {
+            if (Shown && player != null) player.rotation = frame * Quaternion.Euler(0f, picking ? cfg.heroPickYaw : cfg.heroYaw, 0f);
+        }
+
         /// <summary>Places the camera for this frame: the configured shot plus a slow sway.</summary>
         public void PlaceCamera(Camera cam)
         {

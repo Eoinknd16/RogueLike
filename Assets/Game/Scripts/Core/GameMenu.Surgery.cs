@@ -19,7 +19,11 @@ namespace Roguelike
         bool surgeryNoteBad;
         bool pendingBack;   // a click on the left arrow
 
-        public void SetCampaign(CampaignConfig config) => campaignCfg = config;
+        public void SetCampaign(CampaignConfig config, Action<string> showHero)
+        {
+            campaignCfg = config;
+            previewHero = showHero;
+        }
 
         /// <summary>Opens the table, starting from the fitted build (or the draft under test in the range).</summary>
         public void OpenSurgery()
@@ -34,8 +38,23 @@ namespace Roguelike
             Preview();
         }
 
+        // The first operation: Pip on the table and an empty chassis beside him.
+        bool Joining => Session != null && Session.Character.opening == OpeningStep.FoundPip;
+
+        void JoinPip()
+        {
+            if (!Session.AdvanceOpening(OpeningStep.Joined)) { Note("The save couldn't be written, so nothing was changed.", true); return; }
+            Show(Screen.Playing);   // CampaignSite notices and shows the living gun
+        }
+
         void BuildSurgeryItems()
         {
+            if (Joining)
+            {
+                Button("Join Pip to the chassis", JoinPip);
+                Button("Not yet", CancelSurgery);
+                return;
+            }
             items.Add(new Item { label = "Frame", value = FrameName, press = () => CycleFrame(1), cycle = CycleFrame });
             foreach (var mount in campaignCfg.mounts)
             {
@@ -247,10 +266,11 @@ namespace Roguelike
             bool range = GameSession.Practice != null;
             Shadowed(new Rect(x, y, 900, 70), range ? "Practice range" : "Surgery table", statStyle, WithAlpha(cfg.accent, appear));
             y += 56f;
-            Shadowed(new Rect(x, y, 900, 40), range ? "Nothing here is saved until you confirm." : "Fitting and removing parts is free. Nothing changes until you confirm.", lineStyle, WithAlpha(cfg.dimText, appear));
+            Shadowed(new Rect(x, y, 900, 40), range ? "Nothing here is saved until you confirm." : Joining ? "The clamps are the right size. Pip hasn't stopped looking at you." : "Fitting and removing parts is free. Nothing changes until you confirm.", lineStyle, WithAlpha(cfg.dimText, appear));
             y += 44f;
             int bio = Surgery.Load(draft, campaignCfg, false), stab = Surgery.Load(draft, campaignCfg, true);
-            Shadowed(new Rect(x, y, 900, 40), $"Pip's biomass {bio} / {FrameRoom}      Body stability {stab} / {campaignCfg.stability}", lineStyle,
+            if (!Joining)
+                Shadowed(new Rect(x, y, 900, 40), $"Pip's biomass {bio} / {FrameRoom}      Body stability {stab} / {campaignCfg.stability}", lineStyle,
                 WithAlpha(bio > FrameRoom || stab > campaignCfg.stability ? BadColour : cfg.text, appear));
             y += 56f;
 
@@ -296,9 +316,9 @@ namespace Roguelike
                 y += noteH + 14f;
             }
             if (selected >= 0 && selected < items.Count && items[selected].mount != null) DrawGraftDetails(items[selected].mount, x, y, appear);
-            else if (selected == 0) DrawFrameDetails(x, y, appear);
+            else if (selected == 0 && !Joining) DrawFrameDetails(x, y, appear);
 
-            string hint = "Left / right: change part     Enter / A: select     Esc / B: leave";
+            string hint = (Joining ? "" : "Left / right: change part     ") + "Enter / A: select     Esc / B: leave";
             Shadowed(new Rect(x, ReferenceHeight - 56f, 900, 40), hint, lineStyle, WithAlpha(cfg.dimText, appear));
         }
 

@@ -13,7 +13,7 @@ namespace Roguelike
     /// </summary>
     public partial class GameMenu : MonoBehaviour
     {
-        public enum Screen { Intro, Main, Playing, Paused, Settings, RunOver, Surgery }
+        public enum Screen { Intro, Main, Playing, Paused, Settings, RunOver, Surgery, Campaign, Heroes }
 
         /// <summary>True while a menu freezes the run (intro, main menu, pause, settings over either).</summary>
         public static bool Frozen { get; private set; }
@@ -121,14 +121,14 @@ namespace Roguelike
 
         public void ShowMainMenu() => Show(Screen.Main);
 
-        bool OnMainMenu => screen == Screen.Main || (screen == Screen.Settings && settingsReturn == Screen.Main);
+        bool OnMainMenu => screen == Screen.Main || screen == Screen.Campaign || screen == Screen.Heroes || (screen == Screen.Settings && settingsReturn == Screen.Main);
         bool StageUp => screen == Screen.Intro || OnMainMenu;
 
         void Show(Screen s)
         {
             if (s != screen) shownFor = 0f;
             if (s == Screen.Paused && screen == Screen.Playing) Cue?.Invoke(GameAudio.UiCue.Pause);
-            else if (s == Screen.Playing && screen == Screen.Main) Cue?.Invoke(GameAudio.UiCue.RunStart);
+            else if (s == Screen.Playing && OnMainMenu) Cue?.Invoke(GameAudio.UiCue.RunStart);
             else if (s == Screen.RunOver && screen != Screen.RunOver) Cue?.Invoke(GameAudio.UiCue.RunEnd);
             Current = s;
             cueSelected = 0;
@@ -138,7 +138,7 @@ namespace Roguelike
             pendingPress = -1;
             draggingSlider = false;
             bool menuUp = s != Screen.Playing;
-            bool frozen = s == Screen.Intro || s == Screen.Main || s == Screen.Paused || s == Screen.Surgery || (s == Screen.Settings && settingsReturn != Screen.RunOver);
+            bool frozen = s == Screen.Intro || s == Screen.Main || s == Screen.Campaign || s == Screen.Heroes || s == Screen.Paused || s == Screen.Surgery || (s == Screen.Settings && settingsReturn != Screen.RunOver);
             Frozen = frozen;
             HideHud = menuUp;
             Time.timeScale = frozen ? 0f : 1f;
@@ -147,6 +147,8 @@ namespace Roguelike
             if (stage != null)
             {
                 stage.Show(StageUp, player);
+                if (StageUp) stage.Pose(picking: s == Screen.Heroes);
+                if (s == Screen.Heroes) run.Gun.AimAhead();   // the hips follow the gun, and nothing turns it while frozen
                 if (!StageUp && cam != null) cam.fieldOfView = baseFov;
             }
             // The world isn't seen behind the cutscene, so don't draw it.
@@ -183,11 +185,24 @@ namespace Roguelike
             switch (screen)
             {
                 case Screen.Main:
-                    if (hasCampaign) Button("Campaign", () => StartMode(GameMode.Campaign));
+                    if (hasCampaign) Button("Campaign", OpenCampaign);
                     Button(hasCampaign ? "Survival" : "New Run", () => StartMode(GameMode.Survival));
                     Button("Settings", () => OpenSettings(Screen.Main));
                     if (intro != null && !string.IsNullOrEmpty(cfg.watchIntroLabel)) Button(cfg.watchIntroLabel, () => Show(Screen.Intro));
                     Button("Quit Game", Quit);
+                    break;
+                case Screen.Campaign:
+                    Button("Continue", EnterCampaign);
+                    Button("New campaign", () => Show(Screen.Heroes));
+                    Button("Back", LeaveHeroes);
+                    break;
+                case Screen.Heroes:
+                    foreach (var h in campaignCfg.heroes)
+                    {
+                        string id = h.id;
+                        Button(h.displayName, () => StartNewCampaign(id));
+                    }
+                    Button("Back", LeaveHeroes);
                     break;
                 case Screen.Paused:
                     Button("Resume", () => Show(Screen.Playing));
@@ -313,8 +328,11 @@ namespace Roguelike
                 if (screen == Screen.Surgery) { CancelSurgery(); return; }
                 if (screen == Screen.Paused) { Show(Screen.Playing); return; }
                 if (screen == Screen.Settings) { Show(settingsReturn); return; }
+                if (screen == Screen.Campaign) { Cue?.Invoke(GameAudio.UiCue.Back); LeaveHeroes(); return; }
+                if (screen == Screen.Heroes) { Cue?.Invoke(GameAudio.UiCue.Back); LeaveHeroes(); return; }
             }
             Navigate();
+            if (screen == Screen.Heroes || screen == Screen.Campaign) PreviewSelectedHero();
             if (selected != cueSelected)
             {
                 cueSelected = selected;
@@ -440,7 +458,7 @@ namespace Roguelike
             // How far the screen has come in: drives the title and buttons sliding in.
             float appear = Ease(Mathf.Clamp01(shownFor / cfg.appearTime));
 
-            if (screen == Screen.Main)
+            if (screen == Screen.Main || screen == Screen.Campaign || screen == Screen.Heroes)
             {
                 DrawMainPanel(w, appear);
                 DrawFade(w);

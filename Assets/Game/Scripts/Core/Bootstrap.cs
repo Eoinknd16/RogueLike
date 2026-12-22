@@ -41,7 +41,7 @@ namespace Roguelike
             {
                 menu = gameObject.AddComponent<GameMenu>();
                 menu.Init(config.menu, input, Restart, config.campaign != null && config.campaign.map != null);
-                menu.SetCampaign(config.campaign);
+                menu.SetCampaign(config.campaign, PreviewHero);
             }
             if (config.sound != null)
             {
@@ -102,17 +102,11 @@ namespace Roguelike
             var controller = playerGo.AddComponent<CharacterController>();
             controller.skinWidth = pc.capsuleRadius * 0.1f;
 
-            var bodyModel = pc.model.Spawn(playerGo.transform, "Body Model");
-            materials.Convert(bodyModel);
-            Animator bodyAnimator = null;
-            if (bodyModel != null && pc.animatorController != null)
-            {
-                bodyAnimator = bodyModel.GetComponentInChildren<Animator>();
-                if (bodyAnimator == null) bodyAnimator = bodyModel.AddComponent<Animator>();
-                bodyAnimator.runtimeAnimatorController = pc.animatorController;
-                bodyAnimator.applyRootMotion = false;
-                bodyAnimator.enabled = true;
-            }
+            if (campaign) GameSession.Campaign ??= CampaignSession.LoadOrCreate(SaveStore.Default(config.campaign.saveFolder), config.campaign);
+            var hero = config.campaign == null ? null : previewHero != null ? config.campaign.Hero(previewHero)
+                     : campaign ? config.campaign.Hero(GameSession.Campaign.Character.heroId) : null;
+            bodyConfig = pc;
+            var bodyModel = SpawnBody(hero, playerGo.transform, out var bodyAnimator);
             if (bodyModel == null)
             {
                 var body = materials.Primitive(PrimitiveType.Capsule, pc.color, playerGo.transform, "Body", keepCollider: false).transform;
@@ -156,7 +150,6 @@ namespace Roguelike
                 run.Sim.Waves = config.campaign.waves;
                 var motor = playerController.Motor;
                 run.Sim.PlayerEvading = () => motor.Invulnerable;
-                GameSession.Campaign ??= CampaignSession.LoadOrCreate(SaveStore.Default(config.campaign.saveFolder), config.campaign);
                 // The range pays nothing: no research, no loot.
                 if (!practice) GameSession.Campaign.Bind(run.Sim, config.families);
                 run.Sim.UseCampaignRules(config.campaign.survivalHunger);
@@ -171,12 +164,8 @@ namespace Roguelike
             hud.transform.SetParent(world, false);
             hud.Init(playerHealth, playerController, run, site, config.campaign);
 
-            CharacterAnimator animator = null;
-            if (pc.animation != null && bodyModel != null)
-            {
-                animator = playerGo.AddComponent<CharacterAnimator>();
-                animator.Init(pc.animation, playerController, pc, bodyModel.transform, run.Gun);
-            }
+            bodyRun = run;
+            var animator = Animate(bodyModel);
             if (sound != null) sound.Bind(run, animator, camGo.transform);
 
             var debug = new GameObject("Debug Overlay").AddComponent<DebugOverlay>();
@@ -188,6 +177,52 @@ namespace Roguelike
                 stage = MenuStage.Build(config.menuStage, materials, world, playerGo.transform.position, playerGo.transform.eulerAngles.y);
 
             if (menu != null) menu.Bind(run, playerHealth, follow, playerGo.transform, stage);
+        }
+
+        // ---- the player's body ----
+
+        PlayerConfig bodyConfig;
+        RunController bodyRun;
+        GameObject body;
+        CharacterAnimator bodyMotion;
+        /// <summary>The character being looked at on the menu, or null.</summary>
+        string previewHero;
+
+        GameObject SpawnBody(HeroDef hero, Transform player, out Animator animator)
+        {
+            var model = hero != null && hero.model.IsSet ? hero.model : bodyConfig.model;
+            body = model.Spawn(player, "Body Model");
+            materials.Convert(body);
+            animator = null;
+            if (body == null || bodyConfig.animatorController == null) return body;
+            animator = body.GetComponentInChildren<Animator>();
+            if (animator == null) animator = body.AddComponent<Animator>();
+            animator.runtimeAnimatorController = bodyConfig.animatorController;
+            animator.applyRootMotion = false;
+            animator.enabled = true;
+            return body;
+        }
+
+        CharacterAnimator Animate(GameObject model)
+        {
+            if (bodyConfig.animation == null || model == null) return null;
+            bodyMotion = playerController.gameObject.AddComponent<CharacterAnimator>();
+            bodyMotion.Init(bodyConfig.animation, playerController, bodyConfig, model.transform, bodyRun.Gun);
+            return bodyMotion;
+        }
+
+        /// <summary>Menu: shows a character in place of the current body. Null goes back to the mode's own on the next rebuild.</summary>
+        void PreviewHero(string id)
+        {
+            previewHero = id;
+            if (id == null || body == null || config.campaign == null) return;
+            body.SetActive(false);
+            Destroy(body);
+            if (bodyMotion != null) Destroy(bodyMotion);
+            playerController.Animator = null;
+            var model = SpawnBody(config.campaign.Hero(id), playerController.transform, out var animator);
+            playerController.Animator = animator;
+            Animate(model);
         }
 
         void Restart()

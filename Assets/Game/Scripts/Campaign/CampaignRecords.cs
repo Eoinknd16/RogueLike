@@ -6,15 +6,28 @@ namespace Roguelike.Campaign
     // Saved records. Plain serialisable data, keyed by stable string IDs, never by list index, so a
     // later host can own the world record while each player keeps their own character record.
 
+    /// <summary>How far the campaign's opening has got. Saved as a number, so only ever add to the end.</summary>
+    public enum OpeningStep
+    {
+        Start = 0,
+        HasChassis = 1,
+        FoundPip = 2,
+        /// <summary>Pip is in the gun: the opening is over and the parts loop begins.</summary>
+        Joined = 3,
+    }
+
     /// <summary>One player's character: travels between worlds (their own, or a friend's).</summary>
     [Serializable]
     public class CharacterRecord
     {
-        public const int CurrentVersion = 2;
+        public const int CurrentVersion = 3;
 
         public int schemaVersion = CurrentVersion;
         public string characterId;
         public string displayName = "Scavenger";
+        /// <summary>Which hero they play, from version 3 on. Empty means the first one.</summary>
+        public string heroId = "";
+        public OpeningStep opening;
         public int level = 1;
         public int xp;
         public List<ResearchEntry> research = new();

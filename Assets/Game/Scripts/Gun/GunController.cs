@@ -680,6 +680,19 @@ namespace Roguelike
             }
         }
 
+        /// <summary>What there is of the gun: nothing, a bare chassis, or Pip in it.</summary>
+        public enum Assembly { Complete, Chassis, None }
+        Assembly assembly;
+        /// <summary>False when the hand is empty.</summary>
+        public bool Held => assembly != Assembly.None;
+
+        /// <summary>Call ApplyMutations afterwards to show the change.</summary>
+        public void SetAssembly(Assembly now)
+        {
+            assembly = now;
+            if (growth != null) growth.gameObject.SetActive(now != Assembly.None);
+        }
+
         readonly List<GameObject> optionalModules = new();
 
         // Built-in parts nobody asked for yet, so they start hidden.
@@ -829,12 +842,14 @@ namespace Roguelike
                 foreach (var mp in mutations.Config(m).parts)
                     if (FindModule(mp.bodyModule) is { } hidden) hidden.SetActive(false);
             foreach (var part in optionalModules) part.SetActive(false);
+            foreach (var part in cfg.baseModules)
+                if (FindModule(part) is { } own) own.SetActive(assembly == Assembly.Complete || cfg.chassisModules.Contains(part));
             int total = 0;
             for (int m = 0; m < mutations.Count; m++) total += mutations.Level(m);
             foreach (var g in cfg.growthModules)
                 if (total >= g.totalLevels && FindModule(g.module) is { } grown) grown.SetActive(true);
             // The tongue belongs to the creature, so it stays even while its mutation is locked.
-            if (cfg.tongueAlwaysOut && FindModule(cfg.tongueModule) is { } ownTongue) ownTongue.SetActive(true);
+            if (cfg.tongueAlwaysOut && assembly == Assembly.Complete && FindModule(cfg.tongueModule) is { } ownTongue) ownTongue.SetActive(true);
 
             tongueLevel = 0;
             for (int m = 0; m < mutations.Count; m++)
@@ -966,6 +981,9 @@ namespace Roguelike
                 aimDirection = Vector3.RotateTowards(aimDirection, holder.forward, cfg.aimTurnSpeed * Mathf.Deg2Rad * dt, 0f);
             }
         }
+
+        /// <summary>Points the gun straight ahead at once, for a posed character.</summary>
+        public void AimAhead() => aimDirection = holder.forward;
 
         /// <summary>Swells the gun for a moment, as if swallowing.</summary>
         /// <param name="force">Restart even mid-gulp (a mutation unlock outranks a kill).</param>

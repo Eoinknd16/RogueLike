@@ -46,6 +46,8 @@ namespace Roguelike
         Vector3 smoothAccel;
         Vector3 gunLag, gunLagVel;
 
+        System.Func<bool> gunHeld = () => true;
+
         struct Bone
         {
             public Transform t;
@@ -60,6 +62,7 @@ namespace Roguelike
             playerCfg = pc;
             model = bodyModel;
             gun = gunController != null ? gunController.transform : null;
+            gunHeld = () => gunController != null && gunController.Held;
             holdOffset = gunController != null ? gunController.HoldOffset : Vector3.zero;
 
             modelBasePos = model.localPosition;
@@ -276,6 +279,13 @@ namespace Roguelike
         void PlaceGun(float dt, float runWeight, float step)
         {
             if (gun == null) return;
+            if (!gunHeld())
+            {
+                // Empty hands: both arms just swing.
+                if (gripUpper.Valid && gripFore.Valid && gripHand.Valid) PoseFreeArm(gripUpper, gripFore, gripHand);
+                if (supUpper.Valid && supFore.Valid && supHand.Valid) PoseFreeArm(supUpper, supFore, supHand);
+                return;
+            }
             // Carried in front of the twisted torso, riding the body's bob and squash, swinging back on a spring.
             Quaternion torso = Quaternion.AngleAxis(hipRel + twist, Vector3.up) * Quaternion.LookRotation(Forward, Vector3.up);
             Vector3 lagTarget = Vector3.ClampMagnitude(-smoothAccel * cfg.gunLagPerAccel, cfg.maxGunLag);
@@ -314,32 +324,32 @@ namespace Roguelike
             Vector3 support = gun.TransformPoint(cfg.supportGrip);
             if (!supUpper.Valid || !supFore.Valid || !supHand.Valid) return;
             if (cfg.supportHandOnGun) TwoBoneIK(supUpper.t, supFore.t, supHand.t, support, Hint(supUpper.t, -1f));
-            else PoseFreeArm();
+            else PoseFreeArm(supUpper, supFore, supHand);
         }
 
         // The hand that isn't on the gun hangs at its side and swings against the legs as you run.
         // Aimed by direction, so it doesn't depend on how the rig's bone axes point.
-        void PoseFreeArm()
+        void PoseFreeArm(Bone upper, Bone fore, Bone hand)
         {
             float runWeight = freeArmRun;
             Vector3 bodyPos = body.Valid ? body.t.position : transform.position;
             Vector3 right = body.Valid ? body.t.right : BodyRight;
             Vector3 fwd = body.Valid ? body.t.forward : BodyForward;
-            float side = Mathf.Sign(Vector3.Dot(supUpper.t.position - bodyPos, right) + 1e-4f);
+            float side = Mathf.Sign(Vector3.Dot(upper.t.position - bodyPos, right) + 1e-4f);
 
             Vector3 down = Quaternion.AngleAxis(-side * cfg.freeArmSpread, fwd) * Vector3.down;
             float swing = Mathf.Sin(phase * Mathf.PI * 2f) * cfg.freeArmSwing * runWeight * side;
             swing += airBlend * -60f + dashBlend * 50f;   // flung up in the air, back on a dash
             Vector3 dir = Quaternion.AngleAxis(-swing, right) * down;
 
-            supFore.t.localRotation = supFore.rest;
-            supUpper.t.rotation = Quaternion.FromToRotation(supFore.t.position - supUpper.t.position, dir) * supUpper.t.rotation;
+            fore.t.localRotation = fore.rest;
+            upper.t.rotation = Quaternion.FromToRotation(fore.t.position - upper.t.position, dir) * upper.t.rotation;
             // Elbow bends forward, more while running.
             Vector3 elbowAxis = Vector3.Cross(dir, fwd).sqrMagnitude > 1e-6f ? Vector3.Cross(dir, fwd).normalized : right;
             float bend = Mathf.Lerp(cfg.freeArmElbow, cfg.freeArmRunElbow, runWeight);
             Vector3 foreDir = Quaternion.AngleAxis(-bend, elbowAxis) * dir;
             if (Vector3.Dot(foreDir, fwd) < Vector3.Dot(dir, fwd)) foreDir = Quaternion.AngleAxis(bend, elbowAxis) * dir;
-            supFore.t.rotation = Quaternion.FromToRotation(supHand.t.position - supFore.t.position, foreDir) * supFore.t.rotation;
+            fore.t.rotation = Quaternion.FromToRotation(hand.t.position - fore.t.position, foreDir) * fore.t.rotation;
         }
 
         // Elbows out to their own side, down and back, in the twisted torso's frame.
