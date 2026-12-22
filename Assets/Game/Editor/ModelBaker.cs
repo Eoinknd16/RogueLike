@@ -180,7 +180,7 @@ namespace Roguelike.EditorTools
             return existing;
         }
 
-        static string Sanitize(string s)
+        internal static string Sanitize(string s)
         {
             foreach (char c in Path.GetInvalidFileNameChars()) s = s.Replace(c, '_');
             return s.Replace(' ', '_');

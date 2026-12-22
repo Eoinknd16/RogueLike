@@ -26,6 +26,8 @@ namespace Roguelike
         public List<PartDef> parts = new();
         [Tooltip("Optional real model. When set, it's drawn instead of the placeholder parts.")]
         public ModelDef model;
+        [Tooltip("The model cut into moving pieces (legs, eyes, jaws). Made by Assets > Roguelike > Bake Enemy Rigs. Uses the model's scale and offset. Empty: the model is drawn as one stiff piece.")]
+        public CreatureRig rig;
 
         [Header("Stats")]
         [Min(1)] public float maxHealth;

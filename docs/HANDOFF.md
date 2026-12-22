@@ -161,6 +161,12 @@ This is the hook. Every system serves it.
   - **Floaters (jellyfish):** sway and a squeeze-and-relax pulse.
   - **Hoppers (frog):** crouch before take-off, nose up then down through the hop, splat on landing.
   - **Reactions:** a startled jump when a creature wakes, rocking back when hit, frantic shaking while a fuse burns, and an elder rearing back while it winds up a slam.
+- **Creatures move their limbs and faces** (Eoin: "the frog should be hopping with its legs", "their eyes and mouths don't do anything"). The enemy FBXs have real skeletons. `Editor/RigBaker.cs` (Assets > Roguelike > Bake Enemy Rigs) cuts each one into a rigid piece per bone, saved as `Art/LivingArsenal/Enemies/<name>_Rig.asset` (a `CreatureRig`), and hooks it to the family's `rig` field. Every vertex in these rigs follows exactly one bone, so the cut is clean. A mouth modelled into the body (frog: "mouth" and "gum" materials) and bodies with no eye bones (bomb, mushroom: "amber") get pieces of their own. `Render/RigDrawer.cs` still draws them instanced and turns each piece about its joint, recognised by bone name. Numbers are in `CreatureAnim` under Limbs, Face and Other parts:
+  - **Legs:** walkers step in alternating sets, lifting each foot as it swings forward with a knee bend. Hoppers kick both back legs out behind in the air, reach the front paws for the landing, and fold up to crouch and land.
+  - **Eyes:** blink, glance about, squint when hit, go wide on spotting the player.
+  - **Mouths:** jaws, muzzles and the frog's gape chatter while hunting and open wide on every bite (`ContactCooldown` restarting). Tongues flick out now and then.
+  - **Others:** crab claws rear up and pincers snap, arms swing against the legs, and tentacles wave and trail. Antennae, fuses, caps and flowers sway. The fuse spark flickers. Wings, tails, worm segments, the mimic's lid and the sandworm's drill are ready for the new families.
+  - A family with no `rig` falls back to the one-piece baked mesh. Re-run the bake after changing an enemy FBX.
 - **Pip's eye has moods** (GunConfig > Eye moods and Crazed eyes):
   - Blinks, and quick glances about.
   - Winces when the scavenger is hit (`GunController.Flinch`). Pops wide on a level-up (`Startle`).

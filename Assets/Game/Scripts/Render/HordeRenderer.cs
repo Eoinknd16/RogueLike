@@ -6,8 +6,9 @@ namespace Roguelike
     /// <summary>
     /// Draws every enemy from HordeSim's arrays with GPU instancing. A family with a real model gets
     /// one batch per submesh; otherwise one batch per placeholder part.
-    /// Motion is faked with transform tricks, not skeletons: hop stretch, hit squash, fuse pulse, and each
-    /// family's cartoon animation (EnemyFamilyConfig.anim: walk cycles, breathing, floating, reactions).
+    /// Whole-body motion comes from transform tricks: hop stretch, hit squash, fuse pulse, and each family's
+    /// cartoon animation (EnemyFamilyConfig.anim). A family with a baked rig is cut into pieces and RigDrawer
+    /// moves its legs, eyes, mouths, claws and tentacles too.
     /// </summary>
     public sealed class HordeRenderer
     {
@@ -16,6 +17,7 @@ namespace Roguelike
         readonly InstancedBatch[][] batches;  // [family][part or submesh]
         readonly List<PartDef>[] parts;
         readonly bool[] usesModel;
+        readonly RigDrawer[] rigs;     // per family; null unless it has a rigged model
         readonly InstancedBatch poisonBatch;   // null when venom sacs aren't in the game
         readonly float poisonBubbleScale;
 
@@ -41,6 +43,7 @@ namespace Roguelike
             batches = new InstancedBatch[horde.FamilyCount][];
             parts = new List<PartDef>[horde.FamilyCount];
             usesModel = new bool[horde.FamilyCount];
+            rigs = new RigDrawer[horde.FamilyCount];
             for (int f = 0; f < horde.FamilyCount; f++)
             {
                 var fam = horde.FamilyConfig(f);
@@ -49,6 +52,13 @@ namespace Roguelike
                 {
                     usesModel[f] = true;
                     var model = fam.model;
+                    if (fam.rig != null)
+                    {
+                        // Cut into moving pieces: legs, eyes, jaws. Replaces the one-piece mesh.
+                        rigs[f] = new RigDrawer(fam.rig, fam.anim, fam.movement == EnemyMovement.Hop, mats, horde.Capacity);
+                        batches[f] = new InstancedBatch[0];
+                        continue;
+                    }
                     int subs = Mathf.Min(model.mesh.subMeshCount, model.materials.Length);
                     if (model.mesh.subMeshCount != model.materials.Length)
                         Debug.LogWarning($"{fam.name}: model has {model.mesh.subMeshCount} submeshes but {model.materials.Length} materials. Drawing {subs}.");
@@ -70,6 +80,7 @@ namespace Roguelike
             foreach (var family in batches)
                 foreach (var b in family) b.Clear();
             poisonBatch?.Clear();
+            foreach (var r in rigs) r?.Clear();
 
             float dt = lastTime < 0f ? 0f : Mathf.Clamp(time - lastTime, 0f, 0.1f);
             lastTime = time;
@@ -110,6 +121,11 @@ namespace Roguelike
                     // Squash and stretch happen around the feet, in the enemy's facing frame.
                     Matrix4x4 m = Matrix4x4.TRS(pos, rot, s)
                                 * Matrix4x4.TRS(model.offset, Quaternion.Euler(model.rotation), Vector3.one * model.scale);
+                    if (rigs[f] != null)
+                    {
+                        rigs[f].Add(m, PoseOf(id, fam, time));
+                        continue;
+                    }
                     var famBatches = batches[f];
                     for (int b = 0; b < famBatches.Length; b++) famBatches[b].Add(m);
                     continue;
@@ -127,6 +143,7 @@ namespace Roguelike
             foreach (var family in batches)
                 foreach (var b in family) b.Draw();
             poisonBatch?.Draw();
+            foreach (var r in rigs) r?.Draw();
         }
 
         // ---- Cartoon body animation ----
@@ -138,6 +155,36 @@ namespace Roguelike
         float lastTime = -1f;
 
         void OnWoke(int id) => wakeT[id] = 0f;
+
+        // What the limbs of a rigged creature should be doing. Call after Animate for the same creature.
+        RigPose PoseOf(int id, EnemyFamilyConfig fam, float time)
+        {
+            var a = fam.anim;
+            float crouch = 0f;
+            if (fam.movement == EnemyMovement.Hop && horde.HopTime[id] < 0f && horde.Awake[id])
+                crouch = 1f - Mathf.Clamp01(horde.RestTime[id] / a.hopCrouchTime);
+            float bite = 0f;
+            if (fam.contactCooldown > 0f && horde.ContactCooldown[id] > 0f)
+            {
+                float since = fam.contactCooldown - horde.ContactCooldown[id];
+                if (since < a.biteTime) bite = Mathf.Sin(Mathf.PI * since / a.biteTime);
+            }
+            return new RigPose
+            {
+                time = time,
+                seed = seed[id],
+                gait = gait[id],
+                run = Mathf.Clamp01(speed[id] / Mathf.Max(0.5f, fam.moveSpeed)),
+                hop = horde.HopTime[id] >= 0f ? Mathf.Clamp01(horde.HopTime[id] / fam.hopDuration) : -1f,
+                crouch = crouch,
+                land = landT[id] < a.landTime ? 1f - landT[id] / a.landTime : 0f,
+                bite = bite,
+                hit = horde.HitFlash[id],
+                startle = wakeT[id] >= 0f ? Mathf.Clamp01(1f - wakeT[id] / (a.wakeTime * 3f)) : 0f,
+                awake = horde.Awake[id],
+                fuse = horde.FuseLeft[id] >= 0f,
+            };
+        }
 
         /// <summary>
         /// Adds the family's cartoon motion on top of the sim's position: walk cycle, breathing, looking

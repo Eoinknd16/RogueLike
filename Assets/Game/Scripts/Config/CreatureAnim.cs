@@ -4,8 +4,8 @@ using UnityEngine;
 namespace Roguelike
 {
     /// <summary>
-    /// A family's cartoon body animation. Horde enemies have no skeletons, so the whole body moves:
-    /// waddles, bounces, leans, squashes and stretches. Distances are shares of the creature's radius,
+    /// A family's cartoon animation. The whole body waddles, bounces, leans, squashes and stretches;
+    /// with a baked rig (EnemyFamilyConfig.rig) the legs, eyes, mouths and other parts move too. Distances are shares of the creature's radius,
     /// so elders move the same way, only bigger. Angles are degrees. 0 turns a motion off.
     /// </summary>
     [Serializable]
@@ -63,5 +63,69 @@ namespace Roguelike
         [Min(0)] public float fuseShake = 8f;
         [Tooltip("Rears back while an elder winds up its slam, degrees.")]
         public float slamRear = 22f;
+
+        [Header("Limbs (rigged models only)")]
+        [Tooltip("Legs swing forward and back this far per step, degrees.")]
+        public float legSwing = 28f;
+        [Tooltip("Each foot lifts this far as it swings forward, degrees.")]
+        public float legLift = 22f;
+        [Tooltip("Knee bend as the foot lifts, degrees. Flip the sign if knees bend the wrong way.")]
+        public float kneeBend = 30f;
+        [Tooltip("Hoppers: back legs kick out behind in the air, degrees.")]
+        public float hopKick = 60f;
+        [Tooltip("Hoppers: front legs reach forward in the air, degrees.")]
+        public float hopReach = 35f;
+        [Tooltip("Hoppers: legs fold up in the crouch before a hop, degrees.")]
+        public float hopFold = 25f;
+        [Tooltip("Arms swing against the legs, degrees.")]
+        public float armSwing = 22f;
+        [Tooltip("Claws lift up, ready to pinch, while hunting, degrees.")]
+        public float clawRaise = 18f;
+        [Tooltip("Pincers snap open and shut, degrees.")]
+        public float clawSnap = 22f;
+
+        [Header("Face (rigged models only)")]
+        [Tooltip("Seconds between blinks, on average.")]
+        [Min(0.2f)] public float blinkEvery = 3.5f;
+        [Min(0.02f)] public float blinkTime = 0.14f;
+        [Tooltip("Eyes glance about by this much, degrees.")]
+        public float eyeDart = 14f;
+        [Tooltip("Glances per second.")]
+        [Min(0)] public float eyeDartRate = 0.9f;
+        [Tooltip("Eyes go wide when it spots the player, as a share.")]
+        [Range(0, 1)] public float eyeWiden = 0.35f;
+        [Tooltip("Jaws and mouths chatter while hunting, degrees.")]
+        public float jawChatter = 7f;
+        [Min(0)] public float jawChatterRate = 1.4f;
+        [Tooltip("Jaws open wide for each bite, degrees.")]
+        public float biteOpen = 38f;
+        [Min(0.05f)] public float biteTime = 0.3f;
+        [Tooltip("Tongues flick out every few seconds, on average.")]
+        [Min(0.2f)] public float tongueEvery = 4f;
+        [Tooltip("How far a tongue stretches when it flicks, as a multiple of its length.")]
+        [Min(0)] public float tongueFlick = 1.6f;
+        [Min(0.05f)] public float tongueTime = 0.35f;
+
+        [Header("Other parts (rigged models only)")]
+        [Tooltip("Antennae, fuses, flowers, leaves, caps and heads sway this much, degrees.")]
+        public float partSway = 9f;
+        [Min(0)] public float partSwayRate = 0.7f;
+        [Tooltip("Tentacles wave this much, degrees.")]
+        public float tentacleSway = 20f;
+        [Min(0)] public float tentacleRate = 0.6f;
+        [Tooltip("Tentacles trail back while moving, degrees.")]
+        public float tentacleDrag = 25f;
+        [Tooltip("Wing flap, degrees.")]
+        public float wingFlap = 40f;
+        [Min(0)] public float wingRate = 3f;
+        [Tooltip("Tail wag, degrees.")]
+        public float tailWag = 25f;
+        [Min(0)] public float tailRate = 1.3f;
+        [Tooltip("Worm body segments wave side to side, degrees each.")]
+        public float segmentWave = 12f;
+        [Tooltip("A lid creaks open to peek out, degrees.")]
+        public float lidOpen = 25f;
+        [Tooltip("Drill spin, degrees per second.")]
+        public float drillSpin = 540f;
     }
 }

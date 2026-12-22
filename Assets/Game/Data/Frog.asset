@@ -55,6 +55,7 @@ MonoBehaviour:
     scale: 0.6244288
     offset: {x: 0, y: 0, z: 0}
     rotation: {x: 0, y: 0, z: 0}
+  rig: {fileID: 11400000, guid: 29ebc3b0e08dd6e42a94280a8d1d5a88, type: 2}
   maxHealth: 12
   damageTakenMultiplier: 1
   contactDamage: 6
@@ -96,6 +97,39 @@ MonoBehaviour:
     hitTilt: 14
     fuseShake: 8
     slamRear: 22
+    legSwing: 28
+    legLift: 22
+    kneeBend: 40
+    hopKick: 90
+    hopReach: 50
+    hopFold: 25
+    armSwing: 22
+    clawRaise: 18
+    clawSnap: 22
+    blinkEvery: 3.5
+    blinkTime: 0.14
+    eyeDart: 14
+    eyeDartRate: 0.9
+    eyeWiden: 0.35
+    jawChatter: 10
+    jawChatterRate: 1.4
+    biteOpen: 30
+    biteTime: 0.3
+    tongueEvery: 3
+    tongueFlick: 2.2
+    tongueTime: 0.35
+    partSway: 9
+    partSwayRate: 0.7
+    tentacleSway: 20
+    tentacleRate: 0.6
+    tentacleDrag: 25
+    wingFlap: 40
+    wingRate: 3
+    tailWag: 25
+    tailRate: 1.3
+    segmentWave: 12
+    lidOpen: 25
+    drillSpin: 540
   explodes: 0
   fuseRange: 0
   fuseTime: 0
