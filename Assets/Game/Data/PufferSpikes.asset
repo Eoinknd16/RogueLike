@@ -61,6 +61,23 @@ MonoBehaviour:
   - 3
   - 4
   - 6
+  burstInterval:
+  - 0
+  - 4
+  - 3
+  burstSpines:
+  - 0
+  - 12
+  - 16
+  barrageRate:
+  - 0
+  - 0
+  - 7
   spineSpeed: 22
   spineLifetime: 0.25
   spineRadius: 0.15
+  burstHeight: 0.8
+  surroundCount: 5
+  surroundRadius: 3
+  burstMinGap: 1.2
+  barrageSpin: 260

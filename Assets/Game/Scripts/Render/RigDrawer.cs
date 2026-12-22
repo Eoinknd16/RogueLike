@@ -13,7 +13,9 @@ namespace Roguelike
         public float hop;
         /// <summary>Hoppers: 0..1 crouched ready to jump, and 0..1 just landed.</summary>
         public float crouch, land;
-        /// <summary>0..1 open mid-bite.</summary>
+        /// <summary>0..1 through an attack's wind-up (coiling, jaws opening), 0 when not attacking.</summary>
+        public float windup;
+        /// <summary>0..1..0 over the strike, just after an attack lands.</summary>
         public float bite;
         /// <summary>1 at the moment of a hit, falling to 0.</summary>
         public float hit;
@@ -51,6 +53,12 @@ namespace Roguelike
         readonly RenderParams[][] renderParams;
         int count;
         readonly int capacity;
+
+        /// <summary>
+        /// How far the body travels in one step with feet planted (model units): from the legs' length and
+        /// swing. The walk cycle advances by distance over this, so feet don't slide. 0 with no legs.
+        /// </summary>
+        public float Stride { get; }
 
         public RigDrawer(CreatureRig rig, CreatureAnim anim, bool hopper, MaterialFactory mats, int capacity)
         {
@@ -106,6 +114,23 @@ namespace Roguelike
                         worldBounds = new Bounds(Vector3.zero, Vector3.one * 100000f),
                     };
             }
+
+            // Stride: each planted foot sweeps from +legSwing to -legSwing about its stroke axis.
+            float total = 0f;
+            int legs = 0;
+            for (int i = 0; i < n; i++)
+            {
+                if (role[i] != Role.LegUpper) continue;
+                var p = rig.parts[i];
+                Vector3 foot = p.pivot + p.reach * 2f;
+                for (int c = 0; c < n; c++)
+                    if (parent[c] == i && role[c] == Role.LegLower) foot = rig.parts[c].pivot + rig.parts[c].reach * 2f;
+                Vector3 v = foot - p.pivot;
+                v -= Vector3.Dot(v, stroke[i]) * stroke[i];
+                total += 2f * v.magnitude * Mathf.Sin(Mathf.Abs(a.legSwing) * Mathf.Deg2Rad);
+                legs++;
+            }
+            Stride = legs > 0 ? total / legs : 0f;
         }
 
         static Role RoleOf(string bone)
@@ -200,6 +225,40 @@ namespace Roguelike
             return Mathf.Lerp(from, to, u * u * (3f - 2f * u));
         }
 
+        static float Ease(float x) { x = Mathf.Clamp01(x); return x * x * (3f - 2f * x); }
+
+        // Hoppers: the back legs shove off fast at take-off, stay stretched out, then tuck in for landing.
+        static float HopKick(float hop)
+        {
+            if (hop < 0f) return 0f;
+            if (hop < 0.15f) return Ease(hop / 0.15f);
+            if (hop < 0.55f) return 1f;
+            return 1f - Ease((hop - 0.55f) / 0.3f);
+        }
+
+        // One limb's walk cycle. The first half of each turn the foot is planted and sweeps steadily from
+        // front to back (matching the body's travel: see Stride); the second half it lifts and swings
+        // forward. The two sets of legs are half a turn apart. Knee is 0..1, bent most mid-swing.
+        void Step(int i, in RigPose p, out float swing, out float lift, out float knee)
+        {
+            float off = ((number[i] + (side[i] < 0f ? 1 : 0)) & 1) * Mathf.PI;
+            float u = Mathf.Repeat((p.gait + off) / (Mathf.PI * 2f), 1f);
+            float moving = Mathf.Clamp01(p.run * 4f);
+            float amp = a.legSwing * moving;
+            if (u < 0.5f)
+            {
+                swing = amp * (1f - 4f * u);
+                lift = 0f;
+                knee = 0f;
+                return;
+            }
+            float k = (u - 0.5f) * 2f;
+            swing = amp * (2f * Ease(k) - 1f);
+            float up = Mathf.Sin(Mathf.PI * k) * moving;
+            lift = up * a.legLift;
+            knee = up;
+        }
+
         static float Hash(float k) => Mathf.Repeat(Mathf.Sin(k * 12.9898f) * 43758.5453f, 1f) * 2f - 1f;
 
         Matrix4x4 Pose(int i, in RigPose p)
@@ -212,102 +271,112 @@ namespace Roguelike
                 {
                     if (hopper)
                     {
-                        // Back legs kick out behind in the air; front legs reach for the landing.
-                        // Everything folds up in the crouch and again on landing.
-                        float air = p.hop >= 0f ? Mathf.Sin(Mathf.PI * Mathf.Min(1f, p.hop * 1.4f)) : 0f;
-                        float fold = Mathf.Max(p.crouch, p.land) * a.hopFold;
-                        float swing = back[i] ? -air * a.hopKick * 0.8f + fold : air * a.hopReach - fold * 0.5f;
+                        // Back legs shove off at take-off and stay stretched out behind, then tuck in for
+                        // the landing; front legs reach for the ground. Everything folds to crouch and land.
+                        float kick = HopKick(p.hop);
+                        float reach = p.hop >= 0f ? Mathf.Sin(Mathf.PI * Mathf.Clamp01((p.hop - 0.3f) / 0.7f)) : 0f;
+                        float fold = Mathf.Max(Mathf.Max(p.crouch, p.windup), p.land) * a.hopFold;
+                        float swing = back[i] ? -kick * a.hopKick * 0.8f + fold : reach * a.hopReach - fold * 0.5f + p.bite * a.hopReach;
                         float idle = Mathf.Sin(t * 1.3f + sd) * 2f;
                         return About(i, Quaternion.AngleAxis(swing + idle, stroke[i]));
                     }
-                    // Alternate legs: neighbours and opposite sides are half a step apart.
-                    float off = ((number[i] + (side[i] < 0f ? 1 : 0)) & 1) * Mathf.PI;
-                    float ph = p.gait + off;
-                    float sw = Mathf.Sin(ph) * a.legSwing * p.run;
-                    float lift = Mathf.Max(0f, Mathf.Cos(ph)) * a.legLift * p.run;
+                    // Two sets of legs take turns. A planted foot sweeps back steadily as the body passes
+                    // over it (the walk cycle advances by distance, so it doesn't slide); a lifted foot
+                    // swings quickly forward for the next step.
+                    Step(i, p, out float sw, out float lift, out _);
                     float fidget = Mathf.Sin(t * 0.9f + sd) * 3f * (1f - p.run);
-                    return About(i, Quaternion.AngleAxis(sw + fidget, stroke[i]) * Quaternion.AngleAxis(lift, liftAxis[i]));
+                    // Front legs rear up to threaten during an attack's wind-up, and stamp down on the strike.
+                    float threat = back[i] ? 0f : (p.windup - p.bite) * a.legLift;
+                    return About(i, Quaternion.AngleAxis(sw + fidget, stroke[i]) * Quaternion.AngleAxis(lift + threat, liftAxis[i]));
                 }
                 case Role.LegLower:
                 {
                     if (hopper)
                     {
-                        float air = p.hop >= 0f ? Mathf.Sin(Mathf.PI * Mathf.Min(1f, p.hop * 1.4f)) : 0f;
-                        float bend = back[i] ? -air * a.hopKick + Mathf.Max(p.crouch, p.land) * a.kneeBend * 0.5f : -air * a.kneeBend * 0.5f;
+                        float kick = HopKick(p.hop);
+                        float crouch = Mathf.Max(Mathf.Max(p.crouch, p.windup), p.land);
+                        float bend = back[i] ? -kick * a.hopKick + crouch * a.kneeBend * 0.5f : -kick * a.kneeBend * 0.5f;
                         return About(i, Quaternion.AngleAxis(bend, stroke[i]));
                     }
-                    float off = ((number[i] + (side[i] < 0f ? 1 : 0)) & 1) * Mathf.PI;
-                    float knee = Mathf.Max(0f, Mathf.Cos(p.gait + off)) * a.kneeBend * p.run;
-                    return About(i, Quaternion.AngleAxis(knee, liftAxis[i]));
+                    Step(i, p, out _, out _, out float knee);
+                    return About(i, Quaternion.AngleAxis(knee * a.kneeBend, liftAxis[i]));
                 }
                 case Role.Eye:
                 {
-                    // Blink, squint when hurt, widen on spotting the player, glance about.
+                    // Blink, squint when hurt, glare while winding up an attack, widen on spotting the
+                    // player and on the strike, glance about.
                     float blink = Every(t, a.blinkEvery * (0.75f + 0.5f * Mathf.Repeat(sd * 0.37f, 1f)), a.blinkTime, sd * 2.1f);
-                    float open = (1f - blink * 0.92f) * (1f - p.hit * 0.6f);
-                    float wide = 1f + p.startle * a.eyeWiden;
-                    float yaw = Glance(t, a.eyeDartRate, sd * 3f) * a.eyeDart * (p.awake ? 0.6f : 1f);
-                    float pitch = Glance(t, a.eyeDartRate * 0.7f, sd * 5f + 9f) * a.eyeDart * 0.4f;
+                    float open = (1f - blink * 0.92f) * (1f - p.hit * 0.6f) * (1f - p.windup * 0.45f);
+                    float wide = 1f + Mathf.Max(p.startle, p.bite) * a.eyeWiden;
+                    float yaw = Glance(t, a.eyeDartRate, sd * 3f) * a.eyeDart * (p.awake ? 0.6f : 1f) * (1f - p.windup);
+                    float pitch = Glance(t, a.eyeDartRate * 0.7f, sd * 5f + 9f) * a.eyeDart * 0.4f * (1f - p.windup);
                     return About(i, Quaternion.Euler(pitch, yaw, 0f), new Vector3(wide, open * wide, wide));
                 }
                 case Role.EyeStalk:
                 {
                     float w = Mathf.Sin(t * a.partSwayRate * 2.3f * Mathf.PI * 2f + sd);
-                    return About(i, Quaternion.Euler(w * a.partSway, 0f, Mathf.Cos(t * 1.7f + sd) * a.partSway * side[i]),
+                    return About(i, Quaternion.Euler(w * a.partSway - p.windup * a.partSway, 0f, Mathf.Cos(t * 1.7f + sd) * a.partSway * side[i]),
                         new Vector3(1f, 1f + p.startle * a.eyeWiden, 1f));
                 }
                 case Role.Jaw:
                 {
-                    float chat = (0.5f + 0.5f * Mathf.Sin(t * a.jawChatterRate * Mathf.PI * 2f + sd)) * a.jawChatter * hunting;
-                    return About(i, Quaternion.AngleAxis(chat + p.bite * a.biteOpen, Vector3.right));
+                    // Jaws gape through the wind-up and snap shut on the strike.
+                    float chat = (0.5f + 0.5f * Mathf.Sin(t * a.jawChatterRate * Mathf.PI * 2f + sd)) * a.jawChatter * hunting * (1f - p.windup);
+                    return About(i, Quaternion.AngleAxis(chat + Ease(p.windup) * a.biteOpen - p.bite * a.jawChatter, Vector3.right));
                 }
                 case Role.JawUpper:
                 {
-                    float chat = (0.5f + 0.5f * Mathf.Sin(t * a.jawChatterRate * Mathf.PI * 2f + sd)) * a.jawChatter * hunting;
-                    return About(i, Quaternion.AngleAxis(-(chat + p.bite * a.biteOpen) * 0.4f, Vector3.right));
+                    float chat = (0.5f + 0.5f * Mathf.Sin(t * a.jawChatterRate * Mathf.PI * 2f + sd)) * a.jawChatter * hunting * (1f - p.windup);
+                    return About(i, Quaternion.AngleAxis(-(chat + Ease(p.windup) * a.biteOpen) * 0.4f, Vector3.right));
                 }
                 case Role.Mouth:
                 {
-                    // A mouth modelled into the body: it gapes and gulps instead of hinging.
-                    float chat = (0.5f + 0.5f * Mathf.Sin(t * a.jawChatterRate * Mathf.PI * 2f + sd)) * hunting;
-                    float open = chat * a.jawChatter / 60f + p.bite * a.biteOpen / 60f;
-                    return About(i, Quaternion.identity, new Vector3(1f + open * 0.35f, 0.82f + open, 1f));
+                    // A mouth modelled into the body: it gapes wide in the wind-up and gulps on the strike.
+                    float chat = (0.5f + 0.5f * Mathf.Sin(t * a.jawChatterRate * Mathf.PI * 2f + sd)) * hunting * (1f - p.windup);
+                    float open = chat * a.jawChatter / 60f + Ease(p.windup) * a.biteOpen / 60f - p.bite * 0.25f;
+                    return About(i, Quaternion.identity, new Vector3(1f + open * 0.35f, Mathf.Max(0.3f, 0.82f + open), 1f));
                 }
                 case Role.Tongue:
                 {
-                    // Flicks out now and then, and lashes out on every bite.
-                    float flick = Mathf.Max(Every(t, a.tongueEvery * (0.7f + 0.6f * Mathf.Repeat(sd * 0.53f, 1f)), a.tongueTime, sd * 4f), p.bite);
-                    float stretch = 1f + flick * a.tongueFlick;
-                    return About(i, Quaternion.AngleAxis(flick * 12f, Vector3.right), new Vector3(1f, 1f + flick * 0.3f, stretch));
+                    // Flicks out now and then, and shoots out to lash on every strike.
+                    float flick = Every(t, a.tongueEvery * (0.7f + 0.6f * Mathf.Repeat(sd * 0.53f, 1f)), a.tongueTime, sd * 4f) * (1f - p.windup);
+                    float stretch = 1f + Mathf.Max(flick * a.tongueFlick, p.bite * a.tongueFlick * 2.5f);
+                    float drop = Mathf.Max(flick, p.bite);
+                    return About(i, Quaternion.AngleAxis(drop * 12f, Vector3.right), new Vector3(1f, 1f + drop * 0.3f, stretch));
                 }
                 case Role.PincerInner:
                 case Role.PincerOuter:
                 {
-                    float snap = Mathf.Max(p.bite, Every(t, 1.6f, 0.25f, sd) * hunting);
+                    // Pincers open wide in the wind-up and clamp shut on the strike.
+                    float idle = Every(t, 1.6f, 0.25f, sd) * hunting * (1f - p.windup);
+                    float snap = Mathf.Max(idle, Ease(p.windup) * 1.6f) - p.bite * 0.4f;
                     float dir = role[i] == Role.PincerOuter ? 1f : -1f;
                     return About(i, Quaternion.AngleAxis(snap * a.clawSnap * dir * side[i], Vector3.up));
                 }
                 case Role.ClawArm:
                 {
-                    float sw = Mathf.Sin(p.gait + Mathf.PI) * a.armSwing * 0.5f * p.run;
-                    float raise = a.clawRaise * (p.awake ? 1f : 0.2f) + p.bite * a.clawRaise;
-                    return About(i, Quaternion.AngleAxis(sw, Vector3.up * side[i]) * Quaternion.AngleAxis(raise, liftAxis[i]));
+                    // Claws rise up and back in the wind-up, then hammer forward and down.
+                    Step(i, p, out float sw, out _, out _);
+                    float raise = a.clawRaise * (p.awake ? 1f : 0.2f) + Ease(p.windup) * a.clawRaise * 1.5f - p.bite * a.clawRaise * 2f;
+                    float pull = -Ease(p.windup) * a.armSwing + p.bite * a.armSwing * 1.5f;
+                    return About(i, Quaternion.AngleAxis(-sw * 0.4f + pull, Vector3.up * side[i]) * Quaternion.AngleAxis(raise, liftAxis[i]));
                 }
                 case Role.ClawFore:
                 {
-                    float pinch = p.bite * a.clawRaise + Mathf.Sin(t * 1.1f + sd) * 4f;
+                    float pinch = Ease(p.windup) * a.clawRaise - p.bite * a.clawRaise + Mathf.Sin(t * 1.1f + sd) * 4f;
                     return About(i, Quaternion.AngleAxis(-pinch, Vector3.up * side[i]));
                 }
                 case Role.UpperArm:
                 {
-                    float sw = Mathf.Sin(p.gait + Mathf.PI * (side[i] > 0f ? 1f : 0f)) * a.armSwing * p.run;
-                    float idle = Mathf.Sin(t * 1.2f + sd) * a.armSwing * 0.25f;
-                    float flail = p.bite * a.armSwing * 1.5f;
-                    return About(i, Quaternion.AngleAxis(sw + idle, Vector3.right) * Quaternion.AngleAxis(flail, liftAxis[i]));
+                    // Arms swing against the legs, wind back for an attack and swipe on the strike.
+                    Step(i, p, out float sw, out _, out _);
+                    float idle = Mathf.Sin(t * 1.2f + sd) * a.armSwing * 0.25f * (1f - p.run);
+                    float swipe = Ease(p.windup) * a.armSwing * 2f - p.bite * a.armSwing * 3f;
+                    return About(i, Quaternion.AngleAxis(-sw + idle + swipe, Vector3.right) * Quaternion.AngleAxis(p.windup * a.armSwing, liftAxis[i]));
                 }
                 case Role.Forearm:
                 {
-                    float bend = (0.5f + 0.5f * Mathf.Sin(p.gait)) * a.armSwing * 0.6f * p.run + p.bite * a.armSwing;
+                    float bend = Mathf.Max(0f, -Mathf.Sin(p.gait)) * a.armSwing * 0.6f * p.run + Ease(p.windup) * a.armSwing * 1.5f - p.bite * a.armSwing;
                     return About(i, Quaternion.AngleAxis(-bend, Vector3.right));
                 }
                 case Role.Sway:
@@ -321,7 +390,8 @@ namespace Roguelike
                 case Role.Tentacle:
                 {
                     float ph = t * a.tentacleRate * Mathf.PI * 2f + number[i] * 1.1f + p.seed;
-                    float x = Mathf.Sin(ph) * a.tentacleSway - p.run * a.tentacleDrag;
+                    // Curl back in the wind-up, lash forward on the strike.
+                    float x = Mathf.Sin(ph) * a.tentacleSway * (1f - p.windup) - p.run * a.tentacleDrag - Ease(p.windup) * a.tentacleSway * 1.5f + p.bite * a.tentacleSway * 2.5f;
                     float z = Mathf.Cos(ph * 0.8f) * a.tentacleSway * 0.7f;
                     return About(i, Quaternion.Euler(x, 0f, z));
                 }
@@ -344,7 +414,7 @@ namespace Roguelike
                 }
                 case Role.Lid:
                 {
-                    float peek = Every(t, 3.2f, 1.1f, sd) * a.lidOpen * (p.awake ? 1f : 0.5f) + p.bite * a.lidOpen * 1.5f;
+                    float peek = Every(t, 3.2f, 1.1f, sd) * a.lidOpen * (p.awake ? 1f : 0.5f) * (1f - p.windup) + Ease(p.windup) * a.lidOpen * 2.5f - p.bite * a.lidOpen * 0.3f;
                     return About(i, Quaternion.AngleAxis(-peek, Vector3.right));
                 }
                 case Role.Pulse:

@@ -127,7 +127,7 @@ namespace Roguelike
             for (int k = 0; k < horde.Count; k++)
             {
                 int id = live[k];
-                if (horde.Grabbed[id]) continue;
+                if (!horde.Hostile(id)) continue;
                 Vector3 to = horde.Center(id) - muzzle;
                 float sq = to.sqrMagnitude;
                 if (sq > rangeSq || sq < 1e-4f) continue;

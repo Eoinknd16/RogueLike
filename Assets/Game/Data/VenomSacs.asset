@@ -98,5 +98,20 @@ MonoBehaviour:
   - 3
   - 3.5
   - 4
+  puddleRadius:
+  - 0
+  - 1.8
+  - 2.4
+  puddleDuration:
+  - 0
+  - 4
+  - 5
+  spreadRadius:
+  - 0
+  - 0
+  - 2.5
+  spreadInterval: 0.8
+  spreadDurationShare: 0.6
   poisonColor: {r: 0.4, g: 1, b: 0.2, a: 1}
   bubbleScale: 1.2
+  puddleHeight: 0.05

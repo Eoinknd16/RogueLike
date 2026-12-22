@@ -42,6 +42,7 @@ MonoBehaviour:
       maxForward: 0
       minUp: 0
       lengthJitter: 0
+      sink: 0
     bones:
     - BombSacs
     growthPerLevel: 0.25
@@ -61,3 +62,24 @@ MonoBehaviour:
   - 5
   - 8
   - 12
+  bomblets:
+  - 0
+  - 3
+  - 4
+  bombletDamage:
+  - 0
+  - 5
+  - 8
+  chainRadius:
+  - 0
+  - 0
+  - 2.2
+  chainDamage:
+  - 0
+  - 0
+  - 10
+  bombletRadius: 1.2
+  bombletSpread: 2.5
+  bombletDelay: 0.25
+  bombletJitter: 0.3
+  chainDelay: 0.12

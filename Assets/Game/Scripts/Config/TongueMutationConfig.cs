@@ -2,7 +2,10 @@ using UnityEngine;
 
 namespace Roguelike
 {
-    /// <summary>Frog mutation: every few seconds the tongue yanks an enemy to the gun and eats it.</summary>
+    /// <summary>
+    /// Frog mutation: every few seconds the tongue yanks an enemy to the gun and eats it. Level 2 reaches
+    /// further and lashes faster; level 3 grows extra tongues that hunt on their own.
+    /// </summary>
     [CreateAssetMenu(menuName = "Roguelike/Mutations/Tongue", fileName = "Tongue")]
     public class TongueMutationConfig : MutationConfig
     {
@@ -11,6 +14,10 @@ namespace Roguelike
         public float[] cooldown = { };
         [Tooltip("How far the tongue reaches from the player, metres.")]
         public float[] range = { };
+        [Tooltip("Multiplies how fast the tongue shoots out and reels in.")]
+        public float[] speedMultiplier = { };
+        [Tooltip("Tongues lashing at once, each after its own prey.")]
+        public float[] tongues = { };
 
         [Header("Feel")]
         [Tooltip("How fast the tongue shoots out to its target, m/s. 0 = it grabs instantly.")]

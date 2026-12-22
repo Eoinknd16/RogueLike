@@ -20,10 +20,20 @@ namespace Roguelike
         readonly RigDrawer[] rigs;     // per family; null unless it has a rigged model
         readonly InstancedBatch poisonBatch;   // null when venom sacs aren't in the game
         readonly float poisonBubbleScale;
+        readonly InstancedBatch allyBatch;     // spore haze around charmed creatures; null without spore cap
+        readonly float[] strideOf;             // per family: world metres per step at scale 1, or 0
 
         /// <param name="venom">Draws a bubble around poisoned enemies when set.</param>
-        public HordeRenderer(HordeSim hordeSim, HordeConfig config, MaterialFactory mats, VenomSacsMutationConfig venom = null)
+        /// <param name="spores">Draws a haze around creatures turned to the player's side when set.</param>
+        public HordeRenderer(HordeSim hordeSim, HordeConfig config, MaterialFactory mats, VenomSacsMutationConfig venom = null, SporeCapMutationConfig spores = null)
         {
+            if (spores != null)
+            {
+                var ac = spores.allyColor;
+                allyBatch = new InstancedBatch(MeshLibrary.Get(PrimitiveType.Sphere),
+                    mats.GetTransparent(new Color(ac.r, ac.g, ac.b, config.effectOpacity)), hordeSim.Capacity, castShadows: false);
+            }
+            strideOf = new float[hordeSim.FamilyCount];
             poisonBubbleScale = venom != null ? venom.bubbleScale : 0f;
             var pc = venom != null ? venom.poisonColor : Color.clear;
             if (venom != null)
@@ -56,6 +66,7 @@ namespace Roguelike
                     {
                         // Cut into moving pieces: legs, eyes, jaws. Replaces the one-piece mesh.
                         rigs[f] = new RigDrawer(fam.rig, fam.anim, fam.movement == EnemyMovement.Hop, mats, horde.Capacity);
+                        strideOf[f] = rigs[f].Stride * model.scale;
                         batches[f] = new InstancedBatch[0];
                         continue;
                     }
@@ -80,6 +91,7 @@ namespace Roguelike
             foreach (var family in batches)
                 foreach (var b in family) b.Clear();
             poisonBatch?.Clear();
+            allyBatch?.Clear();
             foreach (var r in rigs) r?.Clear();
 
             float dt = lastTime < 0f ? 0f : Mathf.Clamp(time - lastTime, 0f, 0.1f);
@@ -108,6 +120,23 @@ namespace Roguelike
                 Vector3 pos = horde.Position[id];
                 Animate(id, fam, dt, time, ref pos, ref s, out Quaternion pose);
                 Quaternion rot = Quaternion.LookRotation(horde.Facing[id], Vector3.up) * pose;
+
+                float rad = horde.Radius(id);
+                // Stunned: a buzzing shiver on the spot.
+                if (horde.StunLeft[id] > 0f)
+                    pos += new Vector3(Mathf.Sin(time * 71f + id), 0f, Mathf.Cos(time * 63f + id * 1.3f)) * (cfg.stunJitter * rad);
+                // Thrown: tumbling end over end about its middle.
+                if (horde.Flying[id])
+                {
+                    Vector3 mid = pos + Vector3.up * rad;
+                    rot *= Quaternion.Euler(time * cfg.thrownSpin + seed[id] * 57f, 0f, 0f);
+                    pos = mid - rot * Vector3.up * rad;
+                }
+                if (allyBatch != null && horde.CharmLeft[id] > 0f)
+                {
+                    float d = rad * 2.6f;
+                    allyBatch.Add(Matrix4x4.TRS(horde.Center(id), Quaternion.identity, new Vector3(d, d, d)));
+                }
 
                 if (poisonBatch != null && horde.PoisonLeft[id] > 0f)
                 {
@@ -143,6 +172,7 @@ namespace Roguelike
             foreach (var family in batches)
                 foreach (var b in family) b.Draw();
             poisonBatch?.Draw();
+            allyBatch?.Draw();
             foreach (var r in rigs) r?.Draw();
         }
 
@@ -156,6 +186,19 @@ namespace Roguelike
 
         void OnWoke(int id) => wakeT[id] = 0f;
 
+        // 0..1 through an attack's wind-up.
+        float Windup(int id, EnemyFamilyConfig fam) =>
+            horde.AttackLeft[id] >= 0f && fam.attackWindup > 0f ? 1f - Mathf.Clamp01(horde.AttackLeft[id] / fam.attackWindup) : 0f;
+
+        // 0..1..0 over the strike: the contact cooldown restarting marks the moment the attack lands.
+        float Strike(int id, EnemyFamilyConfig fam)
+        {
+            if (fam.contactCooldown <= 0f || horde.ContactCooldown[id] <= 0f) return 0f;
+            float since = fam.contactCooldown - horde.ContactCooldown[id];
+            float len = fam.anim.biteTime;
+            return since < len ? Mathf.Sin(Mathf.PI * since / len) : 0f;
+        }
+
         // What the limbs of a rigged creature should be doing. Call after Animate for the same creature.
         RigPose PoseOf(int id, EnemyFamilyConfig fam, float time)
         {
@@ -163,12 +206,7 @@ namespace Roguelike
             float crouch = 0f;
             if (fam.movement == EnemyMovement.Hop && horde.HopTime[id] < 0f && horde.Awake[id])
                 crouch = 1f - Mathf.Clamp01(horde.RestTime[id] / a.hopCrouchTime);
-            float bite = 0f;
-            if (fam.contactCooldown > 0f && horde.ContactCooldown[id] > 0f)
-            {
-                float since = fam.contactCooldown - horde.ContactCooldown[id];
-                if (since < a.biteTime) bite = Mathf.Sin(Mathf.PI * since / a.biteTime);
-            }
+            float bite = Strike(id, fam);
             return new RigPose
             {
                 time = time,
@@ -178,6 +216,7 @@ namespace Roguelike
                 hop = horde.HopTime[id] >= 0f ? Mathf.Clamp01(horde.HopTime[id] / fam.hopDuration) : -1f,
                 crouch = crouch,
                 land = landT[id] < a.landTime ? 1f - landT[id] / a.landTime : 0f,
+                windup = Windup(id, fam),
                 bite = bite,
                 hit = horde.HitFlash[id],
                 startle = wakeT[id] >= 0f ? Mathf.Clamp01(1f - wakeT[id] / (a.wakeTime * 3f)) : 0f,
@@ -235,7 +274,9 @@ namespace Roguelike
             {
                 case EnemyMovement.Walk:
                 {
-                    gait[id] += speed[id] * a.stepsPerMetre * Mathf.PI * dt;   // half a turn per step
+                    // Half a turn per step. With legs, a step covers exactly one stride, so feet stay planted.
+                    float stride = strideOf[horde.Family[id]] * horde.Scale[id];
+                    gait[id] += speed[id] * (stride > 1e-3f ? 1f / stride : a.stepsPerMetre) * Mathf.PI * dt;
                     float step = Mathf.Sin(gait[id]);
                     float foot = Mathf.Abs(step);   // 0 as a foot lands, 1 mid-step
                     lift += foot * a.stepBounce * r * run;
@@ -335,6 +376,14 @@ namespace Roguelike
                 pitch -= a.slamRear * c;
                 sy *= 1f + 0.15f * c;
             }
+
+            // Attacks: coil down and rear back through the wind-up, then lunge and dive on the strike.
+            float w = Windup(id, fam), w2 = w * w * (3f - 2f * w);
+            float strike = Strike(id, fam);
+            pitch += -a.attackRear * w2 + a.attackPitch * strike;
+            sy *= 1f - a.attackSquash * w2 + 0.1f * strike;
+            sxz *= 1f + a.attackSquash * 0.5f * w2;
+            pos += facing * (a.attackLunge * r * strike - a.attackLunge * 0.3f * r * w2);
 
             pos.y += lift;
             s.y *= sy;

@@ -42,6 +42,7 @@ MonoBehaviour:
       maxForward: 0
       minUp: 0
       lengthJitter: 0
+      sink: 0
     bones:
     - CrabUpper_L0
     - CrabUpper_L1
@@ -68,6 +69,26 @@ MonoBehaviour:
   - 1
   - 0.8
   - 0.6
+  grabCount:
+  - 0
+  - 1
+  - 2
+  squeezeDamage:
+  - 0
+  - 10
+  - 14
+  throwDamage:
+  - 0
+  - 0
+  - 25
   clawReach: 1.2
+  holdTime: 1.5
+  holdGap: 0.3
+  holdHeight: 0.9
+  throwRange: 14
+  throwSpeed: 14
+  throwLift: 5
+  throwGravity: 20
+  throwRadius: 2
   clawFxColor: {r: 0.82, g: 0.32, b: 0.27, a: 1}
   clawFxDuration: 0.15

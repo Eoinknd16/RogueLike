@@ -24,6 +24,11 @@ namespace Roguelike
         public GunSim Gun { get; }
         public TongueSim Tongue { get; }
         public CrabPlatesSim CrabPlates { get; }
+        public BombSacsSim Bombs { get; }
+        /// <summary>Null when the config has no puffer spikes.</summary>
+        public PufferSpikesSim Puffer { get; }
+        /// <summary>Null when the config has no venom sacs.</summary>
+        public VenomSacsSim Venom { get; }
         /// <summary>Null when the config has no shock tentacle.</summary>
         public ShockTentacleSim Shock { get; }
         /// <summary>Null when the config has no spore cap.</summary>
@@ -85,6 +90,9 @@ namespace Roguelike
             Gun = new GunSim(config.gun, Horde, Bullets);
             Tongue = new TongueSim(config.tongue, Horde);
             CrabPlates = new CrabPlatesSim(config.crabPlates, Horde);
+            Bombs = new BombSacsSim(config.bombSacs, Horde);
+            if (config.pufferSpikes != null) Puffer = new PufferSpikesSim(config.pufferSpikes, Horde, Bullets);
+            if (config.venomSacs != null) Venom = new VenomSacsSim(config.venomSacs, Horde);
             if (config.shockTentacle != null) Shock = new ShockTentacleSim(config.shockTentacle, Horde);
             if (config.sporeCap != null) Spores = new SporeCapSim(config.sporeCap, Horde);
 
@@ -119,6 +127,7 @@ namespace Roguelike
             bool alive = !Health.IsDead;
             var player = PlayerAt(playerFeet);
 
+            Venom?.BeginTick();
             Spawner.Enabled = alive;
             Spawner.Tick(dt, playerFeet, isVisible);
             lastFeet = playerFeet;
@@ -134,8 +143,11 @@ namespace Roguelike
             CrabPlates.Tick(dt, alive ? Mutations.Level(Config.crabPlates) : 0, player);
             Shock?.Tick(dt, alive ? Mutations.Level(Config.shockTentacle) : 0, muzzle, playerFeet);
             Spores?.Tick(dt, alive ? Mutations.Level(Config.sporeCap) : 0, playerFeet);
+            Puffer?.Tick(dt, alive ? Mutations.Level(Config.pufferSpikes) : 0, player);
+            Bombs.Tick(dt, Mutations.Level(Config.bombSacs));
 
             Bullets.Tick(dt, Horde);
+            Venom?.Tick(dt, alive ? Mutations.Level(Config.venomSacs) : 0);
             if (Morsels != null)
             {
                 int tongue = alive ? Mutations.Level(Config.tongue) : 0;
@@ -192,45 +204,12 @@ namespace Roguelike
         void OnBulletHit(Vector3 at, int enemy, bool secondary)
         {
             BulletHit?.Invoke(at);
-
-            if (Config.venomSacs != null)
-            {
-                int venom = Mutations.Level(Config.venomSacs);
-                if (venom > 0)
-                    Horde.Poison(enemy, MutationConfig.PerLevel(Config.venomSacs.damagePerSecond, venom),
-                        MutationConfig.PerLevel(Config.venomSacs.duration, venom));
-            }
+            Venom?.OnHit(enemy, Mutations.Level(Config.venomSacs));
 
             // Spines are secondary, so they never burst into more spines or more blasts.
             if (secondary) return;
-            if (Config.pufferSpikes != null)
-            {
-                int puffer = Mutations.Level(Config.pufferSpikes);
-                if (puffer > 0) FireSpines(at, Horde.Radius(enemy), puffer);
-            }
-
-            int level = Mutations.Level(Config.bombSacs);
-            if (level <= 0) return;
-            Horde.Explode(at,
-                MutationConfig.PerLevel(Config.bombSacs.radius, level),
-                MutationConfig.PerLevel(Config.bombSacs.damage, level),
-                0f, byPlayer: true, default);
-        }
-
-        void FireSpines(Vector3 at, float enemyRadius, int level)
-        {
-            var c = Config.pufferSpikes;
-            int count = Mathf.RoundToInt(MutationConfig.PerLevel(c.spineCount, level));
-            float damage = MutationConfig.PerLevel(c.spineDamage, level);
-            // Start just outside the enemy that was hit so the ring doesn't all land on it.
-            float start = enemyRadius + c.spineRadius;
-            float turn = Horde.NextRandom() * Mathf.PI * 2f;
-            for (int i = 0; i < count; i++)
-            {
-                float a = turn + i * Mathf.PI * 2f / count;
-                var dir = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
-                Bullets.Fire(at + dir * start, dir * c.spineSpeed, damage, c.spineRadius, c.spineLifetime, isSecondary: true);
-            }
+            Puffer?.OnHit(at, Horde.Radius(enemy), Mutations.Level(Config.pufferSpikes));
+            Bombs.OnHit(at, Mutations.Level(Config.bombSacs));
         }
     }
 }

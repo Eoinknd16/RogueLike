@@ -37,6 +37,8 @@ namespace Roguelike
         [Min(0)] public float contactDamage;
         [Tooltip("Seconds between contact hits from the same enemy.")]
         [Min(0)] public float contactCooldown;
+        [Tooltip("Seconds an attack winds up (it stops, rears back) before the bite lands. The bite only lands if the player is still in reach. 0 = it bites the instant it touches.")]
+        [Min(0)] public float attackWindup;
 
         [Header("Movement")]
         public EnemyMovement movement;

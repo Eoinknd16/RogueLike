@@ -167,6 +167,18 @@ This is the hook. Every system serves it.
   - **Mouths:** jaws, muzzles and the frog's gape chatter while hunting and open wide on every bite (`ContactCooldown` restarting). Tongues flick out now and then.
   - **Others:** crab claws rear up and pincers snap, arms swing against the legs, and tentacles wave and trail. Antennae, fuses, caps and flowers sway. The fuse spark flickers. Wings, tails, worm segments, the mimic's lid and the sandworm's drill are ready for the new families.
   - A family with no `rig` falls back to the one-piece baked mesh. Re-run the bake after changing an enemy FBX.
+- **Legs drive the movement, and enemies have attacks** (Eoin: "it doesn't look like the legs are actually making the enemy move", "they also have no attack animations"):
+  - **Stride-coupled walking:** the walk cycle now advances by distance travelled, not time. Each family's stride is worked out from its leg length and `legSwing`. The planted foot sweeps back at ground speed while the other foot lifts and swings forward, so feet don't slide.
+  - **Attack wind-up** (`attackWindup` on the family, in seconds; 0 means an instant hit like before): a creature in touch range stops, faces the player and winds up, then strikes. The hit only lands if the player is still within reach plus `HordeConfig.attackLunge`, so stepping away during the wind-up dodges it. Current wind-ups: frog 0.25, crab 0.4, puffer 0.35, jellyfish 0.3, mushroom 0.35, beetle 0.3, bomb 0.
+  - **Attack poses** (`CreatureAnim` > Attacks): the body rears back and squashes during the wind-up, then lunges and pitches forward. Jaws and mouths gape then snap shut, the tongue lashes, pincers open then clamp, claws rise then slam, tentacles curl then whip, and eyes glare then go wide.
+- **Mutation levels 2 and 3 add new behaviours** (all numbers are per-level arrays on each mutation config). Tests are in `Tests/EditMode/MutationLevelTests.cs`.
+  - **Tongue:** L2 lashes faster and further; L3 has three tongues.
+  - **Bomb Sacs:** L2 kills scatter bomblets; L3 makes blasts chain into nearby enemies.
+  - **Crab Plates:** L2 grabs an enemy, holds and squeezes it, then drops it; L3 grabs two and throws them, and they hit enemies where they land.
+  - **Puffer Spikes:** L2 fires a spine burst on a timer and when surrounded; L3 adds a spinning two-stream barrage.
+  - **Shock Tentacle:** L2 stuns enemies the chain hits; L3 adds a lightning storm that strikes enemies around the player.
+  - **Spore Cap:** L3 clouds can charm enemies. Charmed enemies fight for the player for a while, then burst.
+  - **Venom Sacs:** L2 poisoned kills leave acid puddles; L3 puddles spread poison to enemies nearby.
 - **Pip's eye has moods** (GunConfig > Eye moods and Crazed eyes):
   - Blinks, and quick glances about.
   - Winces when the scavenger is hit (`GunController.Flinch`). Pops wide on a level-up (`Startle`).

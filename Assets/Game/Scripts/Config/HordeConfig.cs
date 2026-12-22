@@ -51,5 +51,24 @@ namespace Roguelike
         [Min(0.02f)] public float flowFieldRefresh = 0.25f;
         [Tooltip("Closer than this (metres), enemies go straight at the player instead of following the path grid.")]
         [Min(0)] public float flowDirectRange = 3f;
+
+        [Tooltip("A winding-up attack still lands if the player is within this much extra distance (metres) when it strikes: the lunge.")]
+        [Min(0)] public float attackLunge = 0.5f;
+
+        [Header("Allies (spore cap level 3)")]
+        [Tooltip("A charmed creature looks this far (metres) for a hostile one to bite.")]
+        [Min(0)] public float allySeekRange = 10f;
+        [Tooltip("Seconds between its looks for a new target.")]
+        [Min(0.05f)] public float allyRetarget = 0.5f;
+        [Tooltip("Seconds between its bites.")]
+        [Min(0.05f)] public float allyBiteInterval = 0.6f;
+        [Tooltip("With nothing to bite it trots after the player, stopping this far away (metres).")]
+        [Min(0)] public float allyFollowDistance = 1.5f;
+
+        [Header("Mutation reactions (look)")]
+        [Tooltip("A stunned creature buzzes in place by this share of its radius.")]
+        [Min(0)] public float stunJitter = 0.08f;
+        [Tooltip("A thrown creature tumbles this many degrees a second.")]
+        public float thrownSpin = 720f;
     }
 }

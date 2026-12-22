@@ -83,6 +83,7 @@ namespace Roguelike
                 int target = -1;
                 foreach (int e in hits)
                 {
+                    if (horde.Flying[e] || horde.CharmLeft[e] > 0f) continue;   // flies over thrown creatures and allies
                     // Vertical check too, so bullets pass over enemies they're clearly above.
                     float r = Radius[id] + horde.Radius(e);
                     if ((horde.Center(e) - p).sqrMagnitude <= r * r)

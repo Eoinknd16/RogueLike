@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Roguelike
@@ -26,7 +27,10 @@ namespace Roguelike
         int[] deathPopColor;
         int explosionColor, clawColor, sporeColor, sparkColor;
         FeelConfig feel;
-        int crabIndex = -1, shockIndex = -1, sporeIndex = -1;
+        int crabIndex = -1, shockIndex = -1, sporeIndex = -1, pufferIndex = -1, venomIndex = -1;
+        int venomColor, allyColor;
+        readonly List<Transform> extraTongues = new();
+        MaterialFactory materials;
         float slowMoLeft;
         ThirdPersonCamera follow;
         // Visual-only randomness, kept apart from the sim's seeded RNG so effects never change a replay.
@@ -51,6 +55,7 @@ namespace Roguelike
         public void Init(GameConfig gameConfig, PlayerController playerController, PlayerHealth health, Camera camera, MaterialFactory mats, GroundMap ground = null)
         {
             config = gameConfig;
+            materials = mats;
             player = playerController;
             cam = camera;
             isVisible = IsOnScreen;
@@ -59,7 +64,7 @@ namespace Roguelike
             Fx = new FxSim(FxCapacity);
 
             // Visuals.
-            hordeRenderer = new HordeRenderer(Horde, config.horde, mats, config.venomSacs);
+            hordeRenderer = new HordeRenderer(Horde, config.horde, mats, config.venomSacs, config.sporeCap);
             if (Sim.Morsels != null) morselRenderer = new MorselRenderer(Sim.Morsels, config, mats);
             // The gun gulps whenever something actually goes down its throat: a morsel, or a tongue catch.
             Sim.Eating.Eaten += (family, count) => { if (feel != null) gun.Gulp(feel.gulpScale, feel.gulpDuration); };
@@ -106,6 +111,10 @@ namespace Roguelike
             crabIndex = config.crabPlates != null ? Mutations.IndexOf(config.crabPlates) : -1;
             shockIndex = config.shockTentacle != null ? Mutations.IndexOf(config.shockTentacle) : -1;
             sporeIndex = config.sporeCap != null ? Mutations.IndexOf(config.sporeCap) : -1;
+            pufferIndex = config.pufferSpikes != null ? Mutations.IndexOf(config.pufferSpikes) : -1;
+            venomIndex = config.venomSacs != null ? Mutations.IndexOf(config.venomSacs) : -1;
+            if (config.venomSacs != null) venomColor = fxRenderer.ColorIndex(config.venomSacs.poisonColor);
+            if (config.sporeCap != null) allyColor = fxRenderer.ColorIndex(config.sporeCap.allyColor);
 
             // Game feel.
             feel = config.feel;
@@ -293,6 +302,22 @@ namespace Roguelike
                     gun.OnMutationActed(sporeIndex);
                 }
 
+            if (Sim.Puffer != null && Sim.Puffer.BurstsThisTick > 0) gun.OnMutationActed(pufferIndex);
+            if (Sim.Venom != null)
+            {
+                foreach (var (at, radius, duration) in Sim.Venom.PuddlesThisTick)
+                {
+                    Fx.Spawn(at + Vector3.up * 0.05f, radius, radius * 2f, duration, venomColor, config.venomSacs.puddleHeight);
+                    gun.OnMutationActed(venomIndex);
+                }
+                foreach (int id in Sim.Venom.SpreadThisTick)
+                    Fx.Spawn(Horde.Center(id), Horde.Radius(id), Horde.Radius(id) * 2.2f, config.horde.deathPopDuration, venomColor);
+            }
+            if (Sim.Spores != null)
+                foreach (int id in Sim.Spores.CharmedThisTick)
+                    Fx.Spawn(Horde.Center(id), Horde.Radius(id), Horde.Radius(id) * 3f, config.horde.deathPopDuration * 1.5f, allyColor);
+            foreach (int id in Sim.CrabPlates.ThrownThisTick) gun.OnMutationActed(crabIndex);
+
             Fx.Tick(dt);
             boltRenderer?.Tick(dt);
         }
@@ -307,12 +332,33 @@ namespace Roguelike
             UpdateTongueVisual();
         }
 
+        // Level 3 tongues beyond the gun's own: plain stretched cubes from the mouth to each tip.
+        void DrawExtraTongues()
+        {
+            var t = Sim.Tongue;
+            for (int i = 1; i < Mathf.Max(t.Count, extraTongues.Count + 1); i++)
+            {
+                if (i - 1 >= extraTongues.Count)
+                    extraTongues.Add(materials.Primitive(PrimitiveType.Cube, config.tongue.tongueColor, transform, "Tongue" + i, keepCollider: false).transform);
+                var cube = extraTongues[i - 1];
+                bool show = i < t.Count && t.IsOutAt(i);
+                if (cube.gameObject.activeSelf != show) cube.gameObject.SetActive(show);
+                if (!show) continue;
+                Vector3 from = gun.MuzzlePosition, d = t.TipAt(i) - from;
+                float len = d.magnitude;
+                if (len < 1e-3f) continue;
+                float w = config.tongue.tongueWidth;
+                cube.SetPositionAndRotation(from + d * 0.5f, Quaternion.LookRotation(d / len, Vector3.up));
+                cube.localScale = new Vector3(w, w * 0.5f, len);
+            }
+        }
+
         void UpdateTongueVisual()
         {
             // A rigged gun model stretches its own tongue; the cube is the placeholder for the rest.
             bool show = Sim.Tongue.IsOut && !gun.HasTongueRig;
             if (tongueVisual.gameObject.activeSelf != show) tongueVisual.gameObject.SetActive(show);
-            if (!show) return;
+            if (!show) { DrawExtraTongues(); return; }
 
             Vector3 from = gun.MuzzlePosition;
             Vector3 to = Sim.Tongue.Tip;
@@ -322,6 +368,7 @@ namespace Roguelike
             float w = config.tongue.tongueWidth;
             tongueVisual.SetPositionAndRotation(from + d * 0.5f, Quaternion.LookRotation(d / len, Vector3.up));
             tongueVisual.localScale = new Vector3(w, w * 0.5f, len);
+            DrawExtraTongues();
         }
     }
 }

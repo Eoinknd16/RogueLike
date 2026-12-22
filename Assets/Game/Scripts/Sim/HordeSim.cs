@@ -48,6 +48,19 @@ namespace Roguelike
         /// <summary>Seconds left of an elder's slam wind-up (it stands still), or below 0 when not winding up.</summary>
         public readonly float[] SlamWindup;
         readonly float[] slamCooldown;
+        /// <summary>Seconds left stunned (shock): it can't move, bite or light its fuse. 0 = not stunned.</summary>
+        /// <summary>Seconds until a winding-up attack strikes, or below 0 when not attacking.</summary>
+        public readonly float[] AttackLeft;
+        public readonly float[] StunLeft;
+        /// <summary>Seconds left fighting for the player (spore cap): it hunts other creatures instead. 0 = hostile.</summary>
+        public readonly float[] CharmLeft;
+        readonly float[] charmBite, charmRetarget;
+        readonly bool[] charmBurst;
+        readonly int[] charmTarget;
+        /// <summary>Flung through the air (crab claws): it flies until it hits a creature or the ground.</summary>
+        public readonly bool[] Flying;
+        readonly Vector3[] flyVelocity;
+        readonly float[] flyDamage, flyRadius, flyGravity;
 
         readonly HordeConfig cfg;
         readonly EnemyFamilyConfig[] families;
@@ -60,6 +73,10 @@ namespace Roguelike
         readonly List<int> queryScratch = new();
         readonly List<int> pendingPoisonKill = new();
         readonly List<int> pendingSlam = new();
+        readonly List<int> pendingCharmEnd = new();
+        readonly List<int> pendingLanding = new();
+        readonly List<(int target, float damage)> pendingAllyHits = new();
+        readonly List<int> stateScratch = new();
         List<Vector3> pendingAlerts = new(), alertsNow = new();
         float elapsed;
 
@@ -110,6 +127,18 @@ namespace Roguelike
             Elder = new int[n];
             SlamWindup = new float[n];
             slamCooldown = new float[n];
+            AttackLeft = new float[n];
+            StunLeft = new float[n];
+            CharmLeft = new float[n];
+            charmBite = new float[n];
+            charmRetarget = new float[n];
+            charmBurst = new bool[n];
+            charmTarget = new int[n];
+            Flying = new bool[n];
+            flyVelocity = new Vector3[n];
+            flyDamage = new float[n];
+            flyRadius = new float[n];
+            flyGravity = new float[n];
 
             pool = new SlotPool(n);
             arenaHalf = arenaHalfExtent;
@@ -165,6 +194,10 @@ namespace Roguelike
             Scale[id] = 1f;
             Elder[id] = -1;
             SlamWindup[id] = -1f;
+            StunLeft[id] = 0f;
+            CharmLeft[id] = 0f;
+            Flying[id] = false;
+            AttackLeft[id] = -1f;
             if (fam.movement == EnemyMovement.Float) Position[id].y += fam.floatHeight;
             Generation[id]++;
             return id;
@@ -263,6 +296,77 @@ namespace Roguelike
             PoisonLeft[id] = Mathf.Max(PoisonLeft[id], duration);
         }
 
+        /// <summary>
+        /// Still fighting the player: not held (tongue, claws), not flying through the air and not charmed.
+        /// Only these are targets for the gun and the mutations.
+        /// </summary>
+        public bool Hostile(int id) => !Grabbed[id] && !Flying[id] && CharmLeft[id] <= 0f;
+
+        /// <summary>Stuns an enemy: it stands frozen and harmless. A new stun only ever lengthens it.</summary>
+        public void Stun(int id, float seconds)
+        {
+            if (!pool.IsLive(id) || seconds <= 0f) return;
+            StunLeft[id] = Mathf.Max(StunLeft[id], seconds);
+        }
+
+        /// <summary>
+        /// Turns an enemy to the player's side for a while: it hunts the nearest hostile creature and bites
+        /// it. Elders can't be turned.
+        /// </summary>
+        /// <param name="bite">Damage of each of its bites.</param>
+        /// <param name="burstAtEnd">When the time runs out it bursts and dies (counts as a player kill).</param>
+        public void Charm(int id, float seconds, float bite, bool burstAtEnd)
+        {
+            if (!pool.IsLive(id) || seconds <= 0f || Elder[id] >= 0) return;
+            CharmLeft[id] = seconds;
+            charmBite[id] = bite;
+            charmBurst[id] = burstAtEnd;
+            charmTarget[id] = -1;
+            charmRetarget[id] = 0f;
+            FuseLeft[id] = -1f;
+            StunLeft[id] = 0f;
+            Awake[id] = true;
+            AttackLeft[id] = -1f;
+        }
+
+        /// <summary>
+        /// Flings an enemy. It flies on its own until it hits another creature or the ground, then lands
+        /// with a crash that hurts everything near (itself included).
+        /// </summary>
+        public void Throw(int id, Vector3 velocity, float impactDamage, float impactRadius, float gravity)
+        {
+            if (!pool.IsLive(id)) return;
+            Grabbed[id] = false;
+            Flying[id] = true;
+            flyVelocity[id] = velocity;
+            flyDamage[id] = impactDamage;
+            flyRadius[id] = impactRadius;
+            flyGravity[id] = gravity;
+            AttackLeft[id] = -1f;
+            HopTime[id] = -1f;
+            FuseLeft[id] = -1f;
+        }
+
+        /// <summary>
+        /// A player blast: damages every enemy in the radius (allies are spared) and adds the position of
+        /// each one it killed to <paramref name="killedAt"/> (when not null).
+        /// </summary>
+        public void Blast(Vector3 center, float radius, float damage, List<Vector3> killedAt)
+        {
+            Exploded?.Invoke(center, radius);
+            if (damage <= 0f) return;
+            QueryRadius(center, radius, queryScratch);
+            foreach (int id in queryScratch)
+            {
+                if (CharmLeft[id] > 0f) continue;
+                Vector3 at = Position[id];
+                if (Damage(id, damage, byPlayer: true)) killedAt?.Add(at);
+            }
+        }
+
+        /// <summary>True while the Killed event runs for a creature that was poisoned when it died.</summary>
+        public bool KillPoisoned { get; private set; }
+
         /// <summary>True while the Killed event runs for a creature the gun swallowed whole (the tongue), so it doesn't drop a morsel.</summary>
         public bool KillSwallowed { get; private set; }
         /// <summary>While the Killed event runs: the dead creature's body radius, and its elder index (-1 if not an elder).</summary>
@@ -277,11 +381,13 @@ namespace Roguelike
             Vector3 pos = Position[id];
             KillRadius = Radius(id);
             KillElder = Elder[id];
+            KillPoisoned = PoisonLeft[id] > 0f;
             pool.Release(id);
             KillSwallowed = swallowed;
             Killed?.Invoke(fam, pos, byPlayer);
             KillElder = -1;
             KillSwallowed = false;
+            KillPoisoned = false;
         }
 
         public void Clear() => pool.Clear();
@@ -304,7 +410,7 @@ namespace Roguelike
             for (int k = 0; k < pool.Count; k++)
             {
                 int id = live[k];
-                if (Grabbed[id] || (!includeElders && Elder[id] >= 0) || (awakeOnly && !Awake[id])) continue;
+                if (!Hostile(id) || (!includeElders && Elder[id] >= 0) || (awakeOnly && !Awake[id])) continue;
                 Vector3 d = Position[id] - from;
                 d.y = 0f;
                 float sq = d.sqrMagnitude;
@@ -329,7 +435,7 @@ namespace Roguelike
             for (int k = 0; k < pool.Count; k++)
             {
                 int id = live[k];
-                if (Grabbed[id]) continue;
+                if (!Hostile(id)) continue;
                 float r = Radius(id);
                 Vector3 oc = Center(id) - origin;
                 float along = Vector3.Dot(oc, dir);
@@ -379,7 +485,7 @@ namespace Roguelike
             if (enemyDamage > 0f)
             {
                 QueryRadius(center, radius, queryScratch);
-                foreach (int id in queryScratch) Damage(id, enemyDamage, byPlayer);
+                foreach (int id in queryScratch) if (!byPlayer || CharmLeft[id] <= 0f) Damage(id, enemyDamage, byPlayer);
             }
 
             if (playerDamage <= 0f) return 0f;
@@ -406,6 +512,9 @@ namespace Roguelike
             pendingExplode.Clear();
             pendingSlam.Clear();
             pendingPoisonKill.Clear();
+            pendingCharmEnd.Clear();
+            pendingLanding.Clear();
+            pendingAllyHits.Clear();
             SpreadAlerts();
             var terr = Territory;
 
@@ -429,6 +538,35 @@ namespace Roguelike
                         pendingPoisonKill.Add(id);
                         continue;
                     }
+                }
+
+                if (Flying[id])
+                {
+                    Fly(id, dt);
+                    TickFlash(id, dt);
+                    continue;
+                }
+                if (StunLeft[id] > 0f)
+                {
+                    // Frozen where it stands: no steering, no bite, no fuse.
+                    StunLeft[id] = Mathf.Max(0f, StunLeft[id] - dt);
+                    AttackLeft[id] = -1f;
+                    HopTime[id] = -1f;
+                    if (fam.movement != EnemyMovement.Float) Position[id].y = GroundHeight(Position[id]);
+                    TickFlash(id, dt);
+                    continue;
+                }
+                if (CharmLeft[id] > 0f)
+                {
+                    CharmLeft[id] -= dt;
+                    if (CharmLeft[id] <= 0f)
+                    {
+                        CharmLeft[id] = 0f;
+                        if (charmBurst[id]) pendingCharmEnd.Add(id);
+                    }
+                    else Ally(id, fam, dt, player);
+                    TickFlash(id, dt);
+                    continue;
                 }
 
                 Vector3 p = Position[id];
@@ -496,6 +634,13 @@ namespace Roguelike
                     if (winding) { dir = Vector3.zero; HopTime[id] = -1f; }
                 }
 
+                // Winding up an attack: planted, glaring at the player.
+                if (AttackLeft[id] >= 0f)
+                {
+                    if (dist > 1e-4f) Facing[id] = toPlayer / dist;
+                    dir = Vector3.zero;
+                }
+
                 // Steering.
                 Vector3 desired;
                 if (fam.movement == EnemyMovement.Hop)
@@ -559,10 +704,26 @@ namespace Roguelike
                 // Contact damage, skipped while the player is clear above the enemy.
                 bool playerAbove = player.position.y > p.y + Radius(id) * 2f;
                 ContactCooldown[id] = Mathf.Max(0f, ContactCooldown[id] - dt);
-                if (fam.contactDamage > 0f && !playerAbove && pd <= touch + cfg.contactReach && ContactCooldown[id] <= 0f)
+                float bite = fam.contactDamage * (elder ? terr.elders[Elder[id]].damageMultiplier : 1f);
+                if (AttackLeft[id] >= 0f)
                 {
-                    damageToPlayer += fam.contactDamage * (elder ? terr.elders[Elder[id]].damageMultiplier : 1f);
-                    ContactCooldown[id] = fam.contactCooldown;
+                    // The lunge: it lands if the player hasn't got clear.
+                    AttackLeft[id] -= dt;
+                    if (AttackLeft[id] < 0f)
+                    {
+                        AttackLeft[id] = -1f;
+                        if (!playerAbove && pd <= touch + cfg.contactReach + cfg.attackLunge) damageToPlayer += bite;
+                        ContactCooldown[id] = fam.contactCooldown;
+                    }
+                }
+                else if (fam.contactDamage > 0f && !playerAbove && pd <= touch + cfg.contactReach && ContactCooldown[id] <= 0f)
+                {
+                    if (fam.attackWindup > 0f) AttackLeft[id] = fam.attackWindup;
+                    else
+                    {
+                        damageToPlayer += bite;
+                        ContactCooldown[id] = fam.contactCooldown;
+                    }
                 }
 
                 // Fuse. An elder bomb doesn't blow itself up.
@@ -580,6 +741,17 @@ namespace Roguelike
             }
 
             foreach (int id in pendingPoisonKill) Kill(id, byPlayer: true);
+
+            // Allies' bites, thrown creatures crashing down, and allies whose time ran out bursting.
+            foreach (var (target, bite) in pendingAllyHits)
+                if (pool.IsLive(target) && Hostile(target)) Damage(target, bite, byPlayer: true);
+            foreach (int id in pendingLanding)
+            {
+                if (!pool.IsLive(id)) continue;
+                Blast(Position[id] + Vector3.up * Radius(id), flyRadius[id], flyDamage[id], null);
+            }
+            foreach (int id in pendingCharmEnd)
+                if (pool.IsLive(id) && CharmLeft[id] <= 0f) Kill(id, byPlayer: true);
 
             // Elder slams land: they hurt the player only, so the elder doesn't flatten its own kin.
             foreach (int id in pendingSlam)
@@ -600,6 +772,88 @@ namespace Roguelike
             }
 
             return damageToPlayer;
+        }
+
+        void TickFlash(int id, float dt) =>
+            HitFlash[id] = cfg.hitFlashDuration > 0f ? Mathf.Max(0f, HitFlash[id] - dt / cfg.hitFlashDuration) : 0f;
+
+        // A thrown creature: falls along its arc until it meets another creature or the ground.
+        void Fly(int id, float dt)
+        {
+            Vector3 v = flyVelocity[id];
+            v.y -= flyGravity[id] * dt;
+            flyVelocity[id] = v;
+            Vector3 p = ClampToArena(Position[id] + v * dt, Radius(id));
+            Position[id] = p;
+            if (v.sqrMagnitude > 1e-4f) Facing[id] = new Vector3(v.x, 0f, v.z).normalized;
+
+            float r = Radius(id);
+            bool landed = p.y <= GroundHeight(p);
+            if (!landed)
+            {
+                QueryRadius(p, r, stateScratch);
+                Vector3 c = p + Vector3.up * r;
+                foreach (int other in stateScratch)
+                {
+                    if (other == id || !Hostile(other)) continue;
+                    float reach = r + Radius(other);
+                    if ((Center(other) - c).sqrMagnitude <= reach * reach) { landed = true; break; }
+                }
+            }
+            if (!landed) return;
+            Position[id].y = GroundHeight(p);
+            Flying[id] = false;
+            pendingLanding.Add(id);
+        }
+
+        // A charmed creature: chases the nearest hostile one and bites it, or trots after the player.
+        void Ally(int id, EnemyFamilyConfig fam, float dt, in PlayerTarget player)
+        {
+            Vector3 p = Position[id];
+            int target = charmTarget[id];
+            charmRetarget[id] -= dt;
+            if (charmRetarget[id] <= 0f || target < 0 || !pool.IsLive(target) || !Hostile(target))
+            {
+                charmRetarget[id] = cfg.allyRetarget;
+                target = NearestHostile(p, cfg.allySeekRange, id);
+                charmTarget[id] = target;
+            }
+
+            Vector3 goal = target >= 0 ? Position[target] : player.position;
+            Vector3 to = goal - p;
+            to.y = 0f;
+            float d = to.magnitude;
+            float reach = target >= 0 ? Radius(id) + Radius(target) + cfg.contactReach : Radius(id) + player.radius + cfg.allyFollowDistance;
+            float speed = fam.movement == EnemyMovement.Hop ? fam.hopSpeed * 0.5f : fam.moveSpeed;
+            Vector3 move = d > reach && d > 1e-4f ? to / d * speed : Vector3.zero;
+            if (d > 1e-4f) Facing[id] = to / d;
+            move += Separation(id, p, Radius(id)) * cfg.separationStrength;
+            p = ClampToArena(p + move * dt, Radius(id));
+            if (Ground != null) p = Ground.Move(Position[id], p);
+            float ground = GroundHeight(p);
+            p.y = fam.movement == EnemyMovement.Float ? ground + fam.floatHeight * Scale[id] : ground;
+            Position[id] = p;
+
+            ContactCooldown[id] = Mathf.Max(0f, ContactCooldown[id] - dt);
+            if (target >= 0 && d <= reach && ContactCooldown[id] <= 0f)
+            {
+                pendingAllyHits.Add((target, charmBite[id]));
+                ContactCooldown[id] = cfg.allyBiteInterval;
+            }
+        }
+
+        int NearestHostile(Vector3 p, float range, int self)
+        {
+            QueryRadius(p, range, stateScratch);
+            int best = -1;
+            float bestSq = float.MaxValue;
+            foreach (int id in stateScratch)
+            {
+                if (id == self || !Hostile(id)) continue;
+                float sq = (Position[id] - p).sqrMagnitude;
+                if (sq < bestSq) { bestSq = sq; best = id; }
+            }
+            return best;
         }
 
         // Calm wandering: wait a bit, then stroll to a random spot near home. Zero while waiting.

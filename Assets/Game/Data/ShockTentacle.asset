@@ -42,6 +42,7 @@ MonoBehaviour:
       maxForward: 0
       minUp: 0
       lengthJitter: 0
+      sink: 0
     bones: []
     growthPerLevel: 0.2
     motion:
@@ -68,7 +69,25 @@ MonoBehaviour:
   - 2
   - 4
   - 6
+  stunDuration:
+  - 0
+  - 1
+  - 1.4
+  stormInterval:
+  - 0
+  - 0
+  - 3
+  stormBolts:
+  - 0
+  - 0
+  - 4
+  stormDamage:
+  - 0
+  - 0
+  - 18
   chainRange: 5
+  stormRadius: 12
+  stormHeight: 9
   boltColor: {r: 0.55, g: 0.95, b: 1, a: 1}
   boltWidth: 0.1
   boltDuration: 0.15

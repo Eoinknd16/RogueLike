@@ -64,6 +64,16 @@ namespace Roguelike
         [Tooltip("Rears back while an elder winds up its slam, degrees.")]
         public float slamRear = 22f;
 
+        [Header("Attacks")]
+        [Tooltip("Rears back while winding up an attack, degrees.")]
+        public float attackRear = 16f;
+        [Tooltip("Coils down while winding up, as a squash share.")]
+        [Range(0, 0.5f)] public float attackSquash = 0.15f;
+        [Tooltip("Lunges forward on the strike, as a share of the radius.")]
+        [Min(0)] public float attackLunge = 0.7f;
+        [Tooltip("Dives nose-first on the strike, degrees.")]
+        public float attackPitch = 20f;
+
         [Header("Limbs (rigged models only)")]
         [Tooltip("Legs swing forward and back this far per step, degrees.")]
         public float legSwing = 28f;

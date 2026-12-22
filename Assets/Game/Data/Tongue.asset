@@ -42,6 +42,7 @@ MonoBehaviour:
       maxForward: 0
       minUp: 0
       lengthJitter: 0
+      sink: 0
     bones: []
     growthPerLevel: 0
     motion:
@@ -60,6 +61,14 @@ MonoBehaviour:
   - 10
   - 12
   - 14
+  speedMultiplier:
+  - 1
+  - 1.4
+  - 1.8
+  tongues:
+  - 1
+  - 1
+  - 3
   lashSpeed: 45
   pullSpeed: 30
   eatDistance: 0.6

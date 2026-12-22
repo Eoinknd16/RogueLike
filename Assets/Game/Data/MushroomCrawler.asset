@@ -45,6 +45,7 @@ MonoBehaviour:
   damageTakenMultiplier: 1
   contactDamage: 6
   contactCooldown: 0.9
+  attackWindup: 0.35
   movement: 0
   moveSpeed: 1.6
   chargeSpeedMultiplier: 1
@@ -82,6 +83,10 @@ MonoBehaviour:
     hitTilt: 14
     fuseShake: 8
     slamRear: 22
+    attackRear: 18
+    attackSquash: 0.15
+    attackLunge: 0.7
+    attackPitch: 20
     legSwing: 32
     legLift: 24
     kneeBend: 30

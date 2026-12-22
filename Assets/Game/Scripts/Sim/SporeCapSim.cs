@@ -9,7 +9,7 @@ namespace Roguelike
         struct Cloud
         {
             public Vector3 at;
-            public float radius, damagePerSecond, timeLeft;
+            public float radius, damagePerSecond, timeLeft, charmChance;
         }
 
         readonly SporeCapMutationConfig cfg;
@@ -21,6 +21,8 @@ namespace Roguelike
         /// <summary>Position, radius and duration of each cloud dropped this tick. Cleared every tick.</summary>
         public readonly List<(Vector3 at, float radius, float duration)> DroppedThisTick = new();
         public int CloudCount => clouds.Count;
+        /// <summary>Creatures the spores turned this tick.</summary>
+        public readonly List<int> CharmedThisTick = new();
 
         public SporeCapSim(SporeCapMutationConfig config, HordeSim hordeSim)
         {
@@ -31,6 +33,7 @@ namespace Roguelike
         public void Tick(float dt, int level, Vector3 playerFeet)
         {
             DroppedThisTick.Clear();
+            CharmedThisTick.Clear();
 
             // Clouds already out keep working even if the level drops (debug keys).
             for (int c = clouds.Count - 1; c >= 0; c--)
@@ -39,7 +42,16 @@ namespace Roguelike
                 horde.QueryRadius(cloud.at, cloud.radius, inside);
                 float damage = cloud.damagePerSecond * Mathf.Min(dt, cloud.timeLeft);
                 foreach (int id in inside)
-                    if (!horde.Grabbed[id]) horde.Damage(id, damage, byPlayer: true, flash: false);
+                {
+                    if (!horde.Hostile(id)) continue;
+                    if (cloud.charmChance > 0f && !horde.IsElder(id) && horde.NextRandom() < cloud.charmChance * dt)
+                    {
+                        horde.Charm(id, cfg.allyTime, cfg.allyBite, cfg.allyBursts);
+                        CharmedThisTick.Add(id);
+                        continue;
+                    }
+                    horde.Damage(id, damage, byPlayer: true, flash: false);
+                }
                 cloud.timeLeft -= dt;
                 if (cloud.timeLeft <= 0f) clouds.RemoveAt(c);
                 else clouds[c] = cloud;
@@ -56,6 +68,7 @@ namespace Roguelike
                 radius = MutationConfig.PerLevel(cfg.radius, level),
                 damagePerSecond = MutationConfig.PerLevel(cfg.damagePerSecond, level),
                 timeLeft = MutationConfig.PerLevel(cfg.duration, level),
+                charmChance = MutationConfig.PerLevel(cfg.charmChance, level),
             };
             if (drop.radius <= 0f || drop.timeLeft <= 0f) return;
             clouds.Add(drop);
