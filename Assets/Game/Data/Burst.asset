@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 97beebb9ef07917459edceb82196ea27, type: 3}
+  m_Name: Burst
+  m_EditorClassIdentifier: Roguelike.Game::Roguelike.BurstConfig
+  rounds: 3
+  roundGap: 0.075
+  recovery: 0.6
+  cleanRecovery: 0.2
+  cleanBefore: 0.06
+  cleanAfter: 0.17
+  cleanColor: {r: 0.7, g: 1, b: 0.35, a: 1}
+  flareBone: Wings
+  flare: 0.45
+  flareSeconds: 0.3
+  cleanSound:
+    clips:
+    - {fileID: 8300000, guid: 842590098e3fc7c408274d78965a2032, type: 3}
+    - {fileID: 8300000, guid: 507e0100421529841a9c2b9182cf8845, type: 3}
+    - {fileID: 8300000, guid: 481741aa6b8352a4399cb0217b93612f, type: 3}
+    - {fileID: 8300000, guid: 119e7d2ffef92ac47982da1cf2034b8f, type: 3}
+    - {fileID: 8300000, guid: ea96734e03a124b4cbe9ece322384747, type: 3}
+    volume: 0.55
+    pitchJitter: 0.04
+    pitch: 1.5
+    spatial: 0
+    minGap: 0.05
+    maxVoices: 1

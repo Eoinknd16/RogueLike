@@ -38,6 +38,8 @@ namespace Roguelike
 
         /// <summary>The breath being drawn, for a gun that needs one.</summary>
         public BreathSim Breath { get; } = new();
+        /// <summary>The burst under way, for a gun that fires in them.</summary>
+        public BurstSim Burst { get; } = new();
         /// <summary>The last shot was let go while the breath was held.</summary>
         public bool TimedShot { get; private set; }
 
@@ -48,6 +50,7 @@ namespace Roguelike
             cfg = config;
             cooldown = squeeze = 0f;
             Breath.Drop();
+            Burst.Stop();
             squeezing = queued = false;
         }
 
@@ -101,6 +104,7 @@ namespace Roguelike
                 squeezing = queued = false;
                 squeeze = 0f;
                 Breath.Drop();
+                Burst.Stop();
             }
             if (canFire)
             {
@@ -154,6 +158,14 @@ namespace Roguelike
             }
 
             bool wantFire = canFire && (pulled || PipActing || (AutoFire && (Target >= 0 || input.aimEnemy >= 0)));
+            if (cfg.burst != null)
+            {
+                // The burst keeps its own time, and finishes once it's started.
+                if (!canFire) Burst.Stop();
+                else wantFire = Burst.Tick(dt, cfg.burst, wantFire, Mathf.Max(0.1f, FireRateMultiplier));
+                hasAim |= wantFire;
+                cooldown = 0f;
+            }
 
             if (wantFire && hasAim && cooldown <= 0f)
             {

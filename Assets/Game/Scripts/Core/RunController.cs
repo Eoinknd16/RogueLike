@@ -98,6 +98,7 @@ namespace Roguelike
             Sim.SporeFeed.Sprayed += () => gun.Kick(GunInUse.spores != null ? GunInUse.spores.sprayKick : 0f);
             Sim.SporeFeed.Burst += OnCloud;
             Sim.Gun.Fired += LeaveTrail;
+            Sim.Gun.Burst.Released += () => flare = 1f;
             sporeRenderer = new SporeRenderer(Sim.SporeFeed, GroundUnder, mats);
             Sim.Gun.Fired += () => { if (GunInUse.shotShake > 0f) follow?.AddShake(Sim.Gun.TimedShot ? GunInUse.breath.timedShake : GunInUse.shotShake); };
             gun.ApplyMutations(Mutations);  // Hides module meshes that aren't unlocked yet.
@@ -259,6 +260,14 @@ namespace Roguelike
             for (float d = b.trailEvery * 0.5f; d < length; d += b.trailEvery)
                 Fx.Spawn(from + along * d, b.trailSize.x, b.trailSize.y, b.trailSeconds, color);
         }
+
+        // A clean release flares the wings, and they settle again.
+        float Flare(float dt)
+        {
+            flare = Mathf.Max(0f, flare - dt / GunInUse.burst.flareSeconds);
+            return Mathf.Sin(flare * Mathf.PI);
+        }
+        float flare;
 
         float zoomLeft;
 
@@ -577,7 +586,7 @@ namespace Roguelike
             Sim.Tick(dt, player.transform.position, gun.MuzzlePosition, isVisible, GunInput);
 
             gun.UpdateAim(dt);
-            gun.Pressure = GunInUse.breath != null ? Sim.Gun.Breath.Air : Sim.SporeFeed.Pressure;
+            gun.Pressure = GunInUse.breath != null ? Sim.Gun.Breath.Air : GunInUse.burst != null ? Flare(dt) : Sim.SporeFeed.Pressure;
             Steady(dt);
             // Pip's eyes go wilder as he gets hungrier (or, without hunger, as the gun grows).
             gun.Crazed = Sim.Hunger != null ? Sim.Hunger.Fraction : maxTotalLevels > 0 ? (float)Mutations.TotalLevels / maxTotalLevels : 0f;

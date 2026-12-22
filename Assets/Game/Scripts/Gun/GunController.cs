@@ -1062,11 +1062,11 @@ namespace Roguelike
 
         void SwellSac()
         {
-            string bone = cfg.spores != null ? cfg.spores.sacBone : cfg.breath != null ? cfg.breath.swellBone : null;
+            string bone = cfg.spores != null ? cfg.spores.sacBone : cfg.breath != null ? cfg.breath.swellBone : cfg.burst != null ? cfg.burst.flareBone : null;
             if (bodyModel == null || string.IsNullOrEmpty(bone)) return;
             if (sac == null && (sac = FindChild(bodyModel.transform, bone)) == null) return;
-            float swell = cfg.spores != null ? cfg.spores.swell : cfg.breath.swell;
-            float shiver = Pressure >= 1f ? 0.05f * Mathf.Sin(Time.time * 45f) : 0f;
+            float swell = cfg.spores != null ? cfg.spores.swell : cfg.breath != null ? cfg.breath.swell : cfg.burst.flare;
+            float shiver = Pressure >= 1f && cfg.burst == null ? 0.05f * Mathf.Sin(Time.time * 45f) : 0f;
             sac.localScale = boneRest.TryGetValue(sac, out var rest) ? rest.scale * (1f + swell * Pressure + shiver) : sac.localScale;
         }
         Transform sac;

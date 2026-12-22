@@ -350,6 +350,19 @@ MonoBehaviour:
     marker: The Wake
     offset: {x: -51, y: 0, z: 50}
     hint: There's a Bone Sniper inside the great ribcage, on the road from the Crown to The Wake.
+  - id: mantis_carbine
+    displayName: Mantis Carbine
+    summary: 'Quick and light. It fires in threes, then stops for breath.
+
+
+      Let go of the trigger just as the third round leaves and it''s ready again almost at once. The marks under the crosshair show the three.
+
+
+      Hold it down and it''s slower than Pip''s first gun.'
+    gun: {fileID: 11400000, guid: 45a41d324fa52954597e65da8d47f35b, type: 2}
+    marker: Bloom Mesa
+    offset: {x: -19, y: 4, z: -4}
+    hint: There's a Mantis Carbine among the giant cacti on Bloom Mesa.
   patternReach: 2.6
   patternShowScale: 1.7
   stability: 30
@@ -499,6 +512,11 @@ MonoBehaviour:
     family: {fileID: 11400000, guid: 4898d2663c1028b48b179905c67e53de, type: 2}
     position: {x: -93, y: 0, z: -476}
     radius: 9
+    residents: 6
+  - marker: 
+    family: {fileID: 11400000, guid: b4e9616082b70ba4c8be9c2a0d7fcc07, type: 2}
+    position: {x: -276, y: 0, z: -2}
+    radius: 10
     residents: 6
   passages:
   - marker: Way_0

@@ -56,7 +56,7 @@ Eoin's decisions on 2026-12-22:
   - **Pip is now `Guns/Living_Gun.fbx` in both modes.** Its parts are separate meshes named `Living_Gun__<Part>_Mesh`. `GunConfig` > *Module Prefix* finds them, *Base Modules* always show, and *Growth Modules* (hood, tail, flask) appear at 2, 4 and 6 total mutation levels.
   - **Built-in parts in use:** tongue, bomb sacs, venom glands, barbs (Puffer Spikes), crab legs, and the crab shell from level 2. Snail Shell, Stone Plates, Razor Wings, Sandworm Jaws and Cactus Thorns are still code-made placeholder shapes; Shock Tentacle and Spore Cap use the older mutation models.
   - **Grip:** it's part of the model, so Pip grows around the hand. Growth is gentler than before: 3% per level, up to 1.4x (was 6%, up to 1.7x).
-  - **Four guns still aren't in play** (Puffer Launcher, Mantis Carbine, Squid Cannon, Mouth Minigun). All were tried in the running game.
+  - **Three guns still aren't in play** (Puffer Launcher, Squid Cannon, Mouth Minigun). All were tried in the running game.
   - **Left out:** the pack's own scripts (our gun code does the same job), and its older separate bases and chassis, because the new guns have both built in.
 - **The opening (Eoin's design, 2026-12-22):** the player starts with no gun. They find a chassis near camp, explore and find Pip, and join the two at a surgery table. After that, killing or eating creatures unlocks parts to fit at a table.
   - **Steps:** `OpeningStep` on the character record (Start, HasChassis, FoundPip, Joined), changed only by `CampaignSession.AdvanceOpening`, in order, saved each time. Characters from before this count as Joined.
@@ -101,6 +101,11 @@ Eoin's decisions on 2026-12-22:
   - **Numbers:** 40 damage, 90 m reach, 160 m/s. A full breath plus recovery is about 1.6 s a shot, so it loses ground to swarms, as planned.
   - **Parts:** every creature a timed shot goes through sets off Bomb Sacs, Venom and the like. The tongue pulls in while a breath is drawn.
   - **Shared code this added:** bullets can go through creatures and ignore armour, and fast ones move in short steps so they can't jump over anything (`BulletSim`, both modes). `ThirdPersonCamera.ZoomTo`, `PlayerMotor.Pace` and *Bullet Streak* in `GunConfig` are there for later guns.
+  - **Not balanced by a person yet**, and the sounds are existing clips at other pitches.
+- **The Mantis Carbine is the fourth gun to find (2026-12-22).** The plan's line is "Burst in threes. Release on the third round to shorten recovery."
+  - **Where:** among the giant cacti on Bloom Mesa, in the Basin, with a den of six Cactus Hoppers. The plan gives it to the "Bloom runner" (Tern, rescued there); that rescue isn't built, so the gun lies where it would happen.
+  - **Firing** (`BurstSim`, `Data/Burst.asset`): three rounds 0.075 s apart, then 0.6 s of recovery. Let go of the trigger from 0.06 s before the third round to 0.17 s after it and the recovery is 0.2 s. A burst always finishes once started, and a pull during recovery is remembered. The three marks under the crosshair go out as rounds leave, the third flashes when it's time, and all turn green when it was right.
+  - **Numbers:** 5 damage a round, 30 m reach. In play, five seconds of holding the trigger fired 21 rounds and perfect timing 39.
   - **Not balanced by a person yet**, and the sounds are existing clips at other pitches.
 - **Creatures can walk in the vault rooms** (`roomMarkers` and `floorsUnderRoofs` on the campaign map). The full ground check takes the campaign map's load from about 3.3 s to 5.3 s in the editor. Survival's map doesn't use it.
 - **Not built:** levels 1-10, attributes, two more gun bases, the frames' special rules and looks. Still to come: district events, vault puzzles and rewards, the pump, bosses, Toad and the husk.

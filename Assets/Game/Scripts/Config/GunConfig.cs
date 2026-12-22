@@ -46,6 +46,10 @@ namespace Roguelike
         [Tooltip("Set: holding the trigger draws a breath, and the shot leaves on letting go.")]
         public BreathConfig breath;
 
+        [Header("Bursts (a carbine)")]
+        [Tooltip("Set: it fires in bursts, and Fire Interval isn't used.")]
+        public BurstConfig burst;
+
         [Header("Living feed (sprays instead of shooting)")]
         [Tooltip("Set: the trigger works this feed, and the shot settings below aren't used.")]
         public SporeFeedConfig spores;

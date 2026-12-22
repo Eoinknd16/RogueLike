@@ -157,6 +157,7 @@ namespace Roguelike
                 DrawHitMarker(w * 0.5f, ReferenceHeight * 0.5f);
                 DrawPressure(w * 0.5f, ReferenceHeight * 0.5f);
                 DrawBreath(w * 0.5f, ReferenceHeight * 0.5f);
+                DrawBurst(w * 0.5f, ReferenceHeight * 0.5f);
             }
 
             void Line(string text)
@@ -232,6 +233,29 @@ namespace Roguelike
             GUI.color = Color.white;
             GUI.DrawTexture(new Rect(x - 3f, foot - tall * feed.cloudNeeds - 1f, wide + 6f, 2f), Texture2D.whiteTexture);
             GUI.color = old;
+        }
+
+        // A burst: a pip under the crosshair for each round. They go out as rounds leave, the last one flashes
+        // while it's time to let go, and they all light up when it was.
+        void DrawBurst(float cx, float cy)
+        {
+            var cfg = run.GunInUse != null ? run.GunInUse.burst : null;
+            if (cfg == null) return;
+            var burst = run.Sim.Gun.Burst;
+            const float wide = 13f, tall = 6f, gap = 5f;
+            float x = cx - (cfg.rounds * (wide + gap) - gap) * 0.5f, y = cy + 34f;
+            var prev = GUI.color;
+            for (int i = 0; i < cfg.rounds; i++, x += wide + gap)
+            {
+                bool gone = i < burst.Fired, last = i == cfg.rounds - 1;
+                Color c = burst.Clean ? cfg.cleanColor : gone && last && burst.InTime ? Color.white : gone ? new Color(0.5f, 0.5f, 0.5f, 0.45f) : new Color(1f, 1f, 1f, 0.9f);
+                float grow = burst.Clean || (last && burst.InTime) ? 2f : 0f;
+                GUI.color = new Color(0f, 0f, 0f, 0.55f);
+                GUI.DrawTexture(new Rect(x - 1.5f - grow, y - 1.5f - grow, wide + 3f + grow * 2f, tall + 3f + grow * 2f), Texture2D.whiteTexture);
+                GUI.color = c;
+                GUI.DrawTexture(new Rect(x - grow, y - grow, wide + grow * 2f, tall + grow * 2f), Texture2D.whiteTexture);
+            }
+            GUI.color = prev;
         }
 
         // A breath being drawn: two brackets close in on the crosshair. Shut and gold is the moment to let go;
