@@ -40,6 +40,10 @@ namespace Roguelike
         [Tooltip("This gun's own shot. Empty: the usual one.")]
         public SoundSet shotSound = new();
 
+        [Header("Living feed (sprays instead of shooting)")]
+        [Tooltip("Set: the trigger works this feed, and the shot settings below aren't used.")]
+        public SporeFeedConfig spores;
+
         [Header("Spread (a shotgun)")]
         [Tooltip("Pellets in each shot. Only the first sets off things like Bomb Sacs.")]
         [Min(1)] public int pellets = 1;
@@ -75,6 +79,9 @@ namespace Roguelike
         [Tooltip("Text in front of every part name in the model, e.g. Living_Gun__ for Living_Gun__BombSacs_Mesh. Mutations use the short name. " +
                  "With a prefix set, every built-in part stays hidden until something turns it on.")]
         public string modulePrefix = "";
+        [Tooltip("Another gun's model to borrow parts from that this one doesn't have, like Pip's eye. Both have the grip at their origin, so parts land in the right place.")]
+        public GameObject spareModel;
+        public string sparePrefix = "";
         [Tooltip("Parts that always show, by short name.")]
         public List<string> baseModules = new();
         [Tooltip("What's left when there's no creature in it (the campaign's opening), by short name.")]

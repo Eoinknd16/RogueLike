@@ -18,14 +18,13 @@ namespace Roguelike
         {
             gore = sim;
             var cfg = sim.Config;
-            stainMeshes ??= BuildStains();
             if (meatMesh == null) meatMesh = BuildLump();
             drops = new InstancedBatch(MeshLibrary.Get(PrimitiveType.Sphere), Wet(mats, cfg.blood, cfg.shine), cfg.maxDrops, castShadows: false);
             meat = new InstancedBatch(meatMesh, Wet(mats, cfg.meat, cfg.shine), cfg.maxChunks);
             bone = new InstancedBatch(MeshLibrary.Get(PrimitiveType.Capsule), mats.Get(cfg.bone), cfg.maxChunks);
             stains = new InstancedBatch[GoreSim.Shapes];
             for (int i = 0; i < stains.Length; i++)
-                stains[i] = new InstancedBatch(stainMeshes[i], Wet(mats, i % 2 == 0 ? cfg.blood : cfg.darkBlood, cfg.shine), cfg.maxStains, castShadows: false);
+                stains[i] = new InstancedBatch(Stain(i), Wet(mats, i % 2 == 0 ? cfg.blood : cfg.darkBlood, cfg.shine), cfg.maxStains, castShadows: false);
         }
 
         /// <summary>The factory's colour with a wet highlight.</summary>
@@ -36,6 +35,13 @@ namespace Roguelike
             return m;
         }
 
+        /// <summary>One of the ragged flat blots, a metre across.</summary>
+        public static Mesh Stain(int i)
+        {
+            // Built meshes die with the play session, but this array can outlive it.
+            if (stainMeshes == null || stainMeshes[0] == null) stainMeshes = BuildStains();
+            return stainMeshes[i % GoreSim.Shapes];
+        }
         public static Mesh Lump => meatMesh != null ? meatMesh : meatMesh = BuildLump();
 
         public void Render()

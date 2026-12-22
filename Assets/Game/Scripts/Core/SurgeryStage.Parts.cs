@@ -107,7 +107,7 @@ namespace Roguelike
             {
                 var p = mutation.parts[i];
                 if (p.level > rank || (p.lastLevel > 0 && rank > p.lastLevel)) continue;
-                if (!string.IsNullOrEmpty(p.bodyModule)) { modules.Add(gun.modulePrefix + p.bodyModule); continue; }
+                if (!string.IsNullOrEmpty(p.bodyModule)) { modules.Add(p.bodyModule); continue; }
                 if (p.spikes.count > 0)
                 {
                     var coat = new GameObject("Spines").transform;
@@ -126,11 +126,7 @@ namespace Roguelike
                 if (piece != null) mats.Convert(piece);
                 else Shape(p.part, at);
             }
-            if (modules.Count == 0) return;
-            var model = gun.model.Spawn(parent, "Model");
-            if (model == null) return;
-            mats.Convert(model);
-            foreach (var r in model.GetComponentsInChildren<Renderer>(true)) r.gameObject.SetActive(modules.Contains(r.name));
+            if (modules.Count > 0) GunController.SpawnParts(gun, parent, mats, modules.Contains);
         }
 
         // Pip before the first operation, whole and looking at you.

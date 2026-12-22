@@ -127,6 +127,10 @@ namespace Roguelike
 
             // Pip.
             sim.Gun.Fired += () => Play(run.GunInUse != null && !run.GunInUse.shotSound.IsEmpty ? run.GunInUse.shotSound : cfg.shot);
+            sim.SporeFeed.Thrown += () => Play(run.GunInUse != null && !run.GunInUse.shotSound.IsEmpty ? run.GunInUse.shotSound : cfg.shot);
+            sim.SporeFeed.Sprayed += () => { if (run.GunInUse != null && run.GunInUse.spores != null) Play(run.GunInUse.spores.spraySound); };
+            sim.SporeFeed.Empty += () => { if (run.GunInUse != null && run.GunInUse.spores != null) Play(run.GunInUse.spores.emptySound); };
+            sim.SporeFeed.Burst += (at, radius) => { if (run.GunInUse != null && run.GunInUse.spores != null) Play(run.GunInUse.spores.burstSound, at); };
             sim.Eating.Eaten += (family, count) => Play(cfg.swallow);
             if (sim.Hunger != null) sim.Hunger.StageChanged += stage => Play(stage >= cfg.angryFromStage ? cfg.angry : cfg.hungry);
             run.Mutations.LevelChanged += (m, level) => { if (level > 0) Play(cfg.mutationGain); };

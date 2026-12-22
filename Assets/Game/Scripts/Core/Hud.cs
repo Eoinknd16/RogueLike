@@ -155,6 +155,7 @@ namespace Roguelike
             {
                 DrawCrosshair(w * 0.5f, ReferenceHeight * 0.5f, run.GunInput.aimEnemy >= 0);
                 DrawHitMarker(w * 0.5f, ReferenceHeight * 0.5f);
+                DrawPressure(w * 0.5f, ReferenceHeight * 0.5f);
             }
 
             void Line(string text)
@@ -211,6 +212,25 @@ namespace Roguelike
             GUI.color = prev;
             bossName ??= new GUIStyle(GUI.skin.label) { fontSize = 28, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter, richText = true };
             GUI.Label(new Rect(0, y + bh + 4, w, 36), $"<color=#FFE6C8>{def.displayName}</color>", bossName);
+        }
+
+        // A living feed's pressure: a curved-in bar beside the crosshair, with a notch where there's enough for a cloud.
+        void DrawPressure(float cx, float cy)
+        {
+            var feed = run.GunInUse != null ? run.GunInUse.spores : null;
+            if (feed == null) return;
+            float p = run.Sim.SporeFeed.Pressure, tall = 80f, wide = 7f, x = cx + 42f, foot = cy + tall * 0.5f;
+            bool ready = p >= feed.cloudNeeds;
+            var old = GUI.color;
+            GUI.color = new Color(0f, 0f, 0f, 0.55f);
+            GUI.DrawTexture(new Rect(x - 2f, foot - tall - 2f, wide + 4f, tall + 4f), Texture2D.whiteTexture);
+            var c = feed.sporeColor;
+            float flash = p >= 1f ? 0.75f + 0.25f * Mathf.Sin(Time.time * 14f) : 1f;
+            GUI.color = ready ? new Color(c.r, c.g, c.b, flash) : new Color(0.65f, 0.65f, 0.6f, 0.9f);
+            GUI.DrawTexture(new Rect(x, foot - tall * p, wide, tall * p), Texture2D.whiteTexture);
+            GUI.color = Color.white;
+            GUI.DrawTexture(new Rect(x - 3f, foot - tall * feed.cloudNeeds - 1f, wide + 6f, 2f), Texture2D.whiteTexture);
+            GUI.color = old;
         }
 
         // A diagonal X around the crosshair when a shot lands; bigger, longer and red on a kill.
@@ -290,7 +310,7 @@ namespace Roguelike
         {
             if (splashes.Count == 0 || !GameSettings.Gore) return;
             var g = run.Config.gore;
-            blots ??= new[] { Blot(1), Blot(2), Blot(3) };
+            if (blots == null || blots[0] == null) blots = new[] { Blot(1), Blot(2), Blot(3) };
             var prev = GUI.color;
             for (int i = splashes.Count - 1; i >= 0; i--)
             {

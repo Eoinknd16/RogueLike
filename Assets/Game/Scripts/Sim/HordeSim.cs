@@ -63,6 +63,7 @@ namespace Roguelike
         /// <summary>Seconds until a winding-up attack strikes, or below 0 when not attacking.</summary>
         public readonly float[] AttackLeft;
         public readonly float[] StunLeft;
+        readonly float[] slowLeft, slowPace;
         /// <summary>Seconds left fighting for the player (spore cap): it hunts other creatures instead. 0 = hostile.</summary>
         public readonly float[] CharmLeft;
         readonly float[] charmBite, charmRetarget;
@@ -149,6 +150,8 @@ namespace Roguelike
             slamCooldown = new float[n];
             AttackLeft = new float[n];
             StunLeft = new float[n];
+            slowLeft = new float[n];
+            slowPace = new float[n];
             CharmLeft = new float[n];
             charmBite = new float[n];
             charmRetarget = new float[n];
@@ -219,6 +222,7 @@ namespace Roguelike
             Elder[id] = -1;
             SlamWindup[id] = -1f;
             StunLeft[id] = 0f;
+            slowLeft[id] = 0f;
             CharmLeft[id] = 0f;
             Flying[id] = false;
             AttackLeft[id] = -1f;
@@ -359,6 +363,16 @@ namespace Roguelike
             if (!pool.IsLive(id) || seconds <= 0f) return;
             StunLeft[id] = Mathf.Max(StunLeft[id], seconds);
         }
+
+        /// <summary>Slows an enemy to a share of its speed for a while. The slowest of several counts.</summary>
+        public void Slow(int id, float pace, float seconds)
+        {
+            if (!pool.IsLive(id) || seconds <= 0f) return;
+            slowPace[id] = slowLeft[id] > 0f ? Mathf.Min(slowPace[id], pace) : pace;
+            slowLeft[id] = Mathf.Max(slowLeft[id], seconds);
+        }
+
+        public bool IsSlowed(int id) => pool.IsLive(id) && slowLeft[id] > 0f;
 
         /// <summary>
         /// Turns an enemy to the player's side for a while: it hunts the nearest hostile creature and bites
@@ -637,6 +651,12 @@ namespace Roguelike
                 // Calm territory residents: wake on sight, otherwise wander near home. Awake ones with
                 // a home calm down again if the player has been far away for a while.
                 float pace = 1f;
+                float held = 1f;
+                if (slowLeft[id] > 0f)
+                {
+                    slowLeft[id] -= dt;
+                    held = slowPace[id];
+                }
                 if (terr != null)
                 {
                     if (!Awake[id] && dist <= terr.sightRange * PlayerSight && CanSee(p, player.position)) WakeUp(id);
@@ -725,7 +745,7 @@ namespace Roguelike
                     }
                     else
                     {
-                        desired = Facing[id] * (fam.hopSpeed * pace);
+                        desired = Facing[id] * (fam.hopSpeed * pace * held);
                         HopTime[id] += dt;
                         if (HopTime[id] >= fam.hopDuration)
                         {
@@ -737,7 +757,7 @@ namespace Roguelike
                 }
                 else
                 {
-                    float speed = fam.moveSpeed * pace * (FuseLeft[id] >= 0f ? fam.fuseMoveMultiplier : 1f);
+                    float speed = fam.moveSpeed * pace * held * (FuseLeft[id] >= 0f ? fam.fuseMoveMultiplier : 1f);
                     if (Awake[id] && fam.chargeRange > 0f && dist <= fam.chargeRange) speed *= fam.chargeSpeedMultiplier;
                     if (Burrow[id] >= 0.5f) speed *= fam.burrowSpeedMultiplier;
                     desired = dir * speed;

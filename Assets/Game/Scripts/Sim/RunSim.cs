@@ -37,6 +37,8 @@ namespace Roguelike
         public ShockTentacleSim Shock { get; }
         /// <summary>Null when the config has no spore cap.</summary>
         public SporeCapSim Spores { get; }
+        /// <summary>The Spore Thrower's feed. Idle for every other gun.</summary>
+        public SporeFeedSim SporeFeed { get; }
         /// <summary>Null when the config has no snail shell, cactus thorns, sandworm jaws or stone plates.</summary>
         public SnailShellSim Shell { get; }
         public CactusThornsSim Thorns { get; }
@@ -102,6 +104,16 @@ namespace Roguelike
             Mutations = new MutationSystem(mutationList, config.families, Eating);
 
             Gun = new GunSim(config.gun, Horde, Bullets);
+            SporeFeed = new SporeFeedSim(Horde, Bullets);
+            // A part in the gland changes what comes out of the feed: venom poisons it, spikes burst out of its
+            // clouds. Bomb Sacs go off where a cloud opens, and a Spore Cap's spores can turn what's inside.
+            SporeFeed.Touched += id => Venom?.OnHit(id, Mutations.Level(config.venomSacs));
+            SporeFeed.Burst += (at, radius) =>
+            {
+                Puffer?.OnHit(at + Vector3.up * 0.6f, 0.3f, Mutations.Level(config.pufferSpikes));
+                Bombs.OnHit(at, Mutations.Level(config.bombSacs));
+            };
+            SporeFeed.Turned += id => Horde.Charm(id, config.sporeCap.allyTime, config.sporeCap.allyBite, config.sporeCap.allyBursts);
             Tongue = new TongueSim(config.tongue, Horde);
             CrabPlates = new CrabPlatesSim(config.crabPlates, Horde);
             Bombs = new BombSacsSim(config.bombSacs, Horde);
@@ -119,6 +131,12 @@ namespace Roguelike
             Horde.Killed += OnEnemyKilled;
             // Every shot is loud: calm creatures nearby wake up.
             if (Territory != null) Gun.Fired += () => Horde.Noise(lastFeet, config.territory.shotNoiseRadius);
+            // Spraying is quieter than shooting; a cloud isn't.
+            if (Territory != null)
+            {
+                SporeFeed.Sprayed += () => Horde.Noise(lastFeet, config.territory.shotNoiseRadius * 0.5f);
+                SporeFeed.Thrown += () => Horde.Noise(lastFeet, config.territory.shotNoiseRadius);
+            }
             if (Thorns != null) Gun.Fired += () => Thorns.OnFired(lastMuzzle, Gun.AimPoint - lastMuzzle, Mutations.Level(config.cactusThorns));
             Bullets.Hit += OnBulletHit;
             Mutations.LevelChanged += (m, level) =>
@@ -198,6 +216,8 @@ namespace Roguelike
                 Gun.DamageMultiplier = Body.ShotDamage;
             }
             Gun.Tick(dt, alive, playerFeet, muzzle, gunInput ?? GunInput.None);
+            SporeFeed.Tick(dt, Gun.Config.spores, alive && (gunInput ?? GunInput.None).trigger, muzzle, Gun.AimPoint, Gun.DamageMultiplier,
+                Config.sporeCap != null ? MutationConfig.PerLevel(Config.sporeCap.charmChance, Mutations.Level(Config.sporeCap)) : 0f);
             Tongue.Tick(dt, alive ? Mutations.Level(Config.tongue) : 0, muzzle, playerFeet,
                 TongueBombComboActive ? Config.tongueBombCombo : null, player);
             CrabPlates.Tick(dt, alive ? Mutations.Level(Config.crabPlates) : 0, player);

@@ -121,6 +121,7 @@ namespace Roguelike
             if (Target >= 0) { hasAim = true; aimAt = horde.Center(Target); }
             else { hasAim = input.trigger || input.aimEnemy >= 0; aimAt = input.aimPoint; }
             AimPoint = aimAt;
+            if (cfg.spores != null) return;   // the feed has the trigger (see SporeFeedSim)
 
             cooldown -= dt;
             bool held = canFire && input.trigger;

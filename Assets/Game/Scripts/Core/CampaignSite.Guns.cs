@@ -48,11 +48,7 @@ namespace Roguelike
         // The metal of a gun, with nothing living in it.
         void EmptyChassis(GunConfig gun, Transform root)
         {
-            var model = gun.model.Spawn(root, "Model");
-            if (model == null) return;
-            mats.Convert(model);
-            foreach (var r in model.GetComponentsInChildren<Renderer>(true))
-                r.gameObject.SetActive(!r.name.StartsWith(gun.modulePrefix) || gun.chassisModules.Contains(r.name.Substring(gun.modulePrefix.Length)));
+            GunController.SpawnParts(gun, root, mats, gun.chassisModules.Contains);
         }
 
         // True when a gun has the prompt.

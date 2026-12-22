@@ -324,7 +324,21 @@ MonoBehaviour:
     marker: Reward_2
     offset: {x: 0, y: -1, z: 2.7}
     hint: There's a Crab Shotgun somewhere in the Dry Lock.
+  - id: spore_thrower
+    displayName: Spore Thrower
+    summary: 'A gun full of mushrooms. Hold to spray the ground: whatever walks through the spores is slowed and eaten away.
+
+
+      Spraying fills the sac under the barrel. Tap to throw all of it as a cloud: the fuller the sac, the bigger the cloud.
+
+
+      Short reach, and it can''t stop something already on top of you.'
+    gun: {fileID: 11400000, guid: 26ce960711f183743af1ca4bb0fa7a0b, type: 2}
+    marker: Root Clinic
+    offset: {x: -51.4, y: 0, z: -2}
+    hint: There's a Spore Thrower under a purple mushroom west of the Root Clinic.
   patternReach: 2.6
+  patternShowScale: 1.7
   stability: 30
   surgery: {fileID: 11400000, guid: 6748e4684404b55499228eb844154a82, type: 2}
   region: basin
@@ -463,6 +477,11 @@ MonoBehaviour:
     position: {x: 0, y: 0, z: 0}
     radius: 8
     residents: 5
+  - marker: 
+    family: {fileID: 11400000, guid: 274fba8355c61044f81e7430e7b75a5e, type: 2}
+    position: {x: 590, y: 0, z: 343}
+    radius: 8
+    residents: 6
   passages:
   - marker: Way_0
     displayName: the Lung Room

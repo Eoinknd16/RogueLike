@@ -1,0 +1,81 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b41e5f0f98f23354381e2f3d99936d1d, type: 3}
+  m_Name: SporeFeed
+  m_EditorClassIdentifier: Roguelike.Game::Roguelike.SporeFeedConfig
+  tapSeconds: 0.17
+  sprayInterval: 0.11
+  sprayRange: 9
+  globDamage: 2
+  globSpeed: 19
+  globRadius: 0.16
+  globSpread: 5
+  procEvery: 5
+  patchRadius: 1.35
+  patchSeconds: 7
+  patchDamage: 7
+  patchPace: 0.55
+  maxPatches: 48
+  fillSeconds: 2.4
+  cloudNeeds: 0.3
+  cloudRange: 17
+  cloudFlight: 0.4
+  cloudRadius: {x: 2.2, y: 4.4}
+  cloudDamage: {x: 12, y: 24}
+  cloudSeconds: 4.5
+  sporeColor: {r: 0.55, g: 0.85, b: 0.25, a: 1}
+  mossColor: {r: 0.5, g: 0.66, b: 0.1, a: 1}
+  puffColor: {r: 0.72, g: 0.92, b: 0.32, a: 0.42}
+  puffShade: {r: 0.36, g: 0.62, b: 0.24, a: 1}
+  puffShader: {fileID: 4800000, guid: a61733c49b6d0764ab6fd76244ba53a2, type: 3}
+  stemColor: {r: 0.94, g: 0.88, b: 0.7, a: 1}
+  capColor: {r: 0.12, g: 0.58, b: 0.55, a: 1}
+  swell: 0.55
+  sacBone: Reservoir
+  sprayKick: 0.12
+  spraySound:
+    clips:
+    - {fileID: 8300000, guid: 00ecfe4fe352b4141a7d2076c579eb10, type: 3}
+    - {fileID: 8300000, guid: 758b1ba7af589ee41a473bbfcd83d65d, type: 3}
+    - {fileID: 8300000, guid: 332a6ffd01e943945a4fde25adc47552, type: 3}
+    - {fileID: 8300000, guid: 62b064df794b78e4f8e8ae5304c7d41d, type: 3}
+    volume: 0.4
+    pitchJitter: 0.08
+    pitch: 1.45
+    spatial: 0
+    minGap: 0.1
+    maxVoices: 2
+  emptySound:
+    clips:
+    - {fileID: 8300000, guid: 0b7be64a24f9536489f4968ade26173d, type: 3}
+    - {fileID: 8300000, guid: d3f227e72d9dd0548af9395e3a553414, type: 3}
+    - {fileID: 8300000, guid: e746057d969ea7e448fb9b22a917fad4, type: 3}
+    - {fileID: 8300000, guid: 2e94cad1faaf6b34cb09657fe965fb0e, type: 3}
+    - {fileID: 8300000, guid: 5de0f3defbea81e458f297689aca7d16, type: 3}
+    volume: 0.7
+    pitchJitter: 0.08
+    pitch: 0.9
+    spatial: 0
+    minGap: 0.2
+    maxVoices: 1
+  burstSound:
+    clips:
+    - {fileID: 8300000, guid: c5e41681f211e294fb7c35a8988f725c, type: 3}
+    - {fileID: 8300000, guid: b725f019861c9e34594eb6019b5851d0, type: 3}
+    - {fileID: 8300000, guid: eb90bf9aa89152b408df124d1d25a944, type: 3}
+    - {fileID: 8300000, guid: cb2c009d03c5df34b82497e89ccaba0e, type: 3}
+    volume: 1
+    pitchJitter: 0.08
+    pitch: 0.65
+    spatial: 1
+    minGap: 0.05
+    maxVoices: 3

@@ -138,7 +138,7 @@ namespace Roguelike
                 if (c.resting) continue;
                 c.velocity.y -= cfg.gravity * dt;
                 c.at += c.velocity * dt;
-                c.turn = Quaternion.Euler(c.spin * dt) * c.turn;
+                c.turn = (Quaternion.Euler(c.spin * dt) * c.turn).normalized;
                 // It bleeds as it flies.
                 c.drip -= dt;
                 if (c.drip <= 0f && !c.bone) { c.drip = 0.1f; Spray(c.at, c.velocity, 1, 0.6f, 0.6f); }

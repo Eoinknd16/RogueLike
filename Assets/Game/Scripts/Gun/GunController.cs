@@ -57,6 +57,8 @@ namespace Roguelike
             gripParts.Clear(); spikeMeshes.Clear(); sockets.Clear(); modules.Clear(); optionalModules.Clear();
             liveParts.Clear(); mutationParts.Clear(); boneRest.Clear();
             shownLevels = null;
+            sac = null;
+            Pressure = 0f;
             tongue = jawUpper = jawLower = tonguePivot = eyeL = eyeR = null;
             tongueRestLength = 0f;
             tongueOut = false;
@@ -77,6 +79,7 @@ namespace Roguelike
             growth.SetParent(transform, false);
 
             var model = cfg.model.Spawn(growth, "Body Model");
+            AddSpares(cfg, model);
             mats.Convert(model);
             bodyModel = model;
             if (model != null)
@@ -358,12 +361,15 @@ namespace Roguelike
         }
 
         /// <summary>A shot: the jaw flicks open and the gun jolts back, so it spits the ball out.</summary>
-        public void OnFired()
+        public void OnFired() => Kick(1f);
+
+        /// <summary>A shot's kick, or a share of one (each glob of a spray).</summary>
+        public void Kick(float share)
         {
             if (cfg == null) return;
-            jawVel += cfg.spitJaw * Mathf.Sqrt(cfg.jawStiffness);
-            punchVel += cfg.spitRecoil * Mathf.Sqrt(cfg.recoilStiffness);
-            KickParts(-1, true);
+            jawVel += cfg.spitJaw * share * Mathf.Sqrt(cfg.jawStiffness);
+            punchVel += cfg.spitRecoil * share * Mathf.Sqrt(cfg.recoilStiffness);
+            if (share >= 0.5f) KickParts(-1, true);
         }
 
         void Swallow()
@@ -747,8 +753,45 @@ namespace Roguelike
         {
             if (string.IsNullOrEmpty(cfg.modulePrefix)) return;
             foreach (var r in root.GetComponentsInChildren<Renderer>(true))
-                if (r.name.StartsWith(cfg.modulePrefix) && !cfg.baseModules.Contains(r.name.Substring(cfg.modulePrefix.Length)))
-                    optionalModules.Add(r.gameObject);
+                if (ShortName(cfg, r.name) is { } part && !cfg.baseModules.Contains(part)) optionalModules.Add(r.gameObject);
+        }
+
+        // A part's name without its gun's prefix, or null for something that isn't a part.
+        static string ShortName(GunConfig gun, string rendererName)
+        {
+            if (!string.IsNullOrEmpty(gun.modulePrefix) && rendererName.StartsWith(gun.modulePrefix)) return rendererName.Substring(gun.modulePrefix.Length);
+            return !string.IsNullOrEmpty(gun.sparePrefix) && rendererName.StartsWith(gun.sparePrefix) ? rendererName.Substring(gun.sparePrefix.Length) : null;
+        }
+
+        // Lays the spare model over the gun's own and throws away the parts the gun already has.
+        static void AddSpares(GunConfig gun, GameObject model)
+        {
+            if (model == null || gun.spareModel == null) return;
+            var own = new HashSet<string>();
+            foreach (var r in model.GetComponentsInChildren<Renderer>(true)) if (ShortName(gun, r.name) is { } part) own.Add(part);
+            var spare = new PrefabModel { prefab = gun.spareModel, scale = 1f }.Spawn(model.transform, "Spares");
+            foreach (var r in spare.GetComponentsInChildren<Renderer>(true))
+                if (ShortName(gun, r.name) is not { } part || own.Contains(part)) DestroyImmediate(r.gameObject);
+            // What's left moves with this gun's skeleton: a bone it doesn't have hangs from the same place it did.
+            foreach (var r in spare.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+                foreach (var bone in r.bones)
+                {
+                    if (bone == null || !bone.IsChildOf(spare.transform) || bone.parent == null) continue;
+                    var had = FindChild(model.transform, bone.name);
+                    var from = FindChild(model.transform, bone.parent.name);
+                    if (had == bone && from != null && !from.IsChildOf(spare.transform)) bone.SetParent(from, true);
+                }
+        }
+
+        /// <summary>A gun's model on its own, with only the parts asked for (by short name), for things that aren't a working gun.</summary>
+        public static GameObject SpawnParts(GunConfig gun, Transform parent, MaterialFactory mats, System.Predicate<string> shown)
+        {
+            var model = gun.model.Spawn(parent, "Model");
+            if (model == null) return null;
+            AddSpares(gun, model);
+            mats.Convert(model);
+            foreach (var r in model.GetComponentsInChildren<Renderer>(true)) r.gameObject.SetActive(shown(ShortName(gun, r.name) ?? r.name));
+            return model;
         }
 
         GameObject FindModule(string moduleName)
@@ -757,6 +800,7 @@ namespace Roguelike
             if (!modules.TryGetValue(moduleName, out var go))
             {
                 go = (string.IsNullOrEmpty(cfg.modulePrefix) ? null : FindChild(bodyModel.transform, cfg.modulePrefix + moduleName)?.gameObject)
+                     ?? (string.IsNullOrEmpty(cfg.sparePrefix) ? null : FindChild(bodyModel.transform, cfg.sparePrefix + moduleName)?.gameObject)
                      ?? FindChild(bodyModel.transform, moduleName)?.gameObject;
                 modules[moduleName] = go;  // Caches misses too.
             }
@@ -841,6 +885,18 @@ namespace Roguelike
                 }
             }
         }
+
+        /// <summary>How full a living feed's sac is, 0 to 1. It swells, and shivers when it's about to burst.</summary>
+        public float Pressure { get; set; }
+
+        void SwellSac()
+        {
+            if (cfg.spores == null || bodyModel == null || string.IsNullOrEmpty(cfg.spores.sacBone)) return;
+            if (sac == null && (sac = FindChild(bodyModel.transform, cfg.spores.sacBone)) == null) return;
+            float shiver = Pressure >= 1f ? 0.05f * Mathf.Sin(Time.time * 45f) : 0f;
+            sac.localScale = boneRest.TryGetValue(sac, out var rest) ? rest.scale * (1f + cfg.spores.swell * Pressure + shiver) : sac.localScale;
+        }
+        Transform sac;
 
         void KickParts(int mutation, bool onFire)
         {
@@ -1075,6 +1131,7 @@ namespace Roguelike
             ResetParts();   // before the idle clip, so bones it doesn't key don't stack up
             AnimateRig(animDt);
             AnimateParts(animDt);
+            SwellSac();
         }
 
         // ---------- on the surgery table ----------

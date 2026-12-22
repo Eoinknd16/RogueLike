@@ -20,6 +20,10 @@ Ideas that aren't in the plan in `HANDOFF.md`. Nothing here gets built until Eoi
 
 - 2026-12-21: Eoin chose to keep the tongue automatic for now, but may revisit it. Options discussed: a manual button on a cooldown (lets the player choose grabs, e.g. pulling a bomb in for the combo), or a hybrid where it stays automatic and a button fires it early.
 
+## Spore Thrower: clouds set off painted ground
+
+A cloud that opens over painted ground could set the patches off, so painting first and throwing second pays more than either alone. *Claude's idea, not in the campaign plan. Not built (2026-12-22).*
+
 ## Living gun mutation system (design doc pasted by Eoin, 2026-12-21)
 
 **Adopted 2026-12-21:** the 12 families with their level behaviours, and Pip's hunger (now in HANDOFF sections 2 and 3). **Still V2:** the rare creatures and the eating rules (balance rules section). The text below is kept as the source design. Notes on how it fits what's built are in *italics*.

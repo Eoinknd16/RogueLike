@@ -93,6 +93,11 @@ namespace Roguelike
             GunInUse = config.gun;
             gun.Init(config.gun, Horde, Sim.Gun, player.transform, mats);
             Sim.Gun.Fired += gun.OnFired;
+            Sim.SporeFeed.Thrown += gun.OnFired;
+            Sim.SporeFeed.Thrown += () => { if (GunInUse.shotShake > 0f) follow?.AddShake(GunInUse.shotShake); };
+            Sim.SporeFeed.Sprayed += () => gun.Kick(GunInUse.spores != null ? GunInUse.spores.sprayKick : 0f);
+            Sim.SporeFeed.Burst += OnCloud;
+            sporeRenderer = new SporeRenderer(Sim.SporeFeed, GroundUnder, mats);
             Sim.Gun.Fired += () => { if (GunInUse.shotShake > 0f) follow?.AddShake(GunInUse.shotShake); };
             gun.ApplyMutations(Mutations);  // Hides module meshes that aren't unlocked yet.
 
@@ -224,11 +229,29 @@ namespace Roguelike
         /// <summary>The gun Pip is in.</summary>
         public GunConfig GunInUse { get; private set; }
 
+        SporeRenderer sporeRenderer;
+
+        // A cloud opens: a pop of spores thrown out and up.
+        void OnCloud(Vector3 at, float radius)
+        {
+            if (GunInUse.spores == null) return;
+            int color = fxRenderer.ColorIndex(GunInUse.spores.sporeColor);
+            Fx.Spawn(at + Vector3.up * 0.5f, radius * 0.4f, radius * 2.1f, 0.3f, color, 0.5f);
+            for (int i = 0; i < 22; i++)
+            {
+                float a = (float)fxRng.NextDouble() * Mathf.PI * 2f, speed = radius * (1f + (float)fxRng.NextDouble());
+                Fx.SpawnShard(at + Vector3.up * 0.4f, new Vector3(Mathf.Cos(a) * speed, 2f + 4f * (float)fxRng.NextDouble(), Mathf.Sin(a) * speed), 9f, 0.12f, 0.7f, color);
+            }
+        }
+
         void UseGun(GunConfig next)
         {
             if (next == null || next == GunInUse) return;
             GunInUse = next;
             Sim.Gun.Use(next);
+            Sim.SporeFeed.LetGo();
+            fxRenderer.SetBulletColor(next.bulletColor, config.gun.bulletCapacity);
+            sporeRenderer.Use(next.spores);
             gun.Use(next);
         }
 
@@ -521,6 +544,7 @@ namespace Roguelike
             Sim.Tick(dt, player.transform.position, gun.MuzzlePosition, isVisible, GunInput);
 
             gun.UpdateAim(dt);
+            gun.Pressure = Sim.SporeFeed.Pressure;
             // Pip's eyes go wilder as he gets hungrier (or, without hunger, as the gun grows).
             gun.Crazed = Sim.Hunger != null ? Sim.Hunger.Fraction : maxTotalLevels > 0 ? (float)Mutations.TotalLevels / maxTotalLevels : 0f;
             gun.SetTongue(Sim.Tongue.IsOut, Sim.Tongue.Tip, Sim.Tongue.Reaching >= 0);   // the gun's rig applies it in LateUpdate
@@ -569,6 +593,7 @@ namespace Roguelike
             morselRenderer?.Render(Time.time);
             fxRenderer.Render();
             DrawGore();
+            sporeRenderer.Render(Time.time);
             boltRenderer?.Render();
             UpdateTongueVisual();
         }

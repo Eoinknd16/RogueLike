@@ -557,10 +557,17 @@ namespace Roguelike.Tests
         {
             var config = AssetDatabase.LoadAssetAtPath<GameConfig>("Assets/Game/Data/GameConfig.asset");
             if (config == null) Assert.Ignore("Needs Assets/Game/Data/GameConfig.asset.");
-            var gun = config.gun;
+            CheckParts(config.gun);
+            if (config.campaign != null) foreach (var p in config.campaign.patterns) CheckParts(p.gun);
+        }
+
+        // A gun's own model, or the spare it borrows from, has to have every part.
+        static void CheckParts(GunConfig gun)
+        {
             var names = new System.Collections.Generic.HashSet<string>();
             foreach (var t in gun.model.prefab.GetComponentsInChildren<Transform>(true)) names.Add(t.name);
-            void Has(string part, string who) => Assert.IsTrue(names.Contains(gun.modulePrefix + part) || names.Contains(part), $"{who}: the gun model has no '{part}'.");
+            if (gun.spareModel != null) foreach (var t in gun.spareModel.GetComponentsInChildren<Transform>(true)) names.Add(t.name);
+            void Has(string part, string who) => Assert.IsTrue(names.Contains(gun.modulePrefix + part) || (gun.spareModel != null && names.Contains(gun.sparePrefix + part)) || names.Contains(part), $"{gun.name}, {who}: the gun model has no '{part}'.");
 
             foreach (var part in gun.baseModules) Has(part, "Base");
             foreach (var part in gun.growthModules) Has(part.module, "Growth");

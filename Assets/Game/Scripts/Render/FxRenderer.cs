@@ -8,7 +8,7 @@ namespace Roguelike
     {
         readonly BulletSim bullets;
         readonly FxSim fx;
-        readonly InstancedBatch bulletBatch;
+        InstancedBatch bulletBatch;
         readonly List<InstancedBatch> fxBatches = new();
         readonly MaterialFactory mats;
         readonly int fxCapacity;
@@ -25,6 +25,10 @@ namespace Roguelike
             this.fxCapacity = fxCapacity;
             bulletBatch = new InstancedBatch(MeshLibrary.Get(PrimitiveType.Sphere), mats.Get(bulletColor), bulletCapacity, castShadows: false);
         }
+
+        /// <summary>Changes the bullets' colour, for another gun.</summary>
+        public void SetBulletColor(Color color, int capacity) =>
+            bulletBatch = new InstancedBatch(MeshLibrary.Get(PrimitiveType.Sphere), mats.Get(color), capacity, castShadows: false);
 
         /// <summary>Returns the index to pass to FxSim.Spawn for this colour.</summary>
         public int ColorIndex(Color color)
