@@ -54,6 +54,12 @@ namespace Roguelike
         [Tooltip("Set: it spins up before it fires and heats as it does, and Fire Interval isn't used.")]
         public SpinConfig spin;
 
+        [Header("Something other than bullets")]
+        [Tooltip("Set: each shot lobs one of these. Fire Interval is the reload.")]
+        public PayloadConfig payload;
+        [Tooltip("Set: each shot is a blast of ink. Fire Interval is the time between them.")]
+        public JetConfig jet;
+
         [Header("Living feed (sprays instead of shooting)")]
         [Tooltip("Set: the trigger works this feed, and the shot settings below aren't used.")]
         public SporeFeedConfig spores;

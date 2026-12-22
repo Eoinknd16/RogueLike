@@ -31,6 +31,8 @@ namespace Roguelike
         bool squeezing, queued;
 
         public GunConfig Config => cfg;
+        /// <summary>How ready the next shot is, 0 to 1.</summary>
+        public float Ready01 => cfg.fireInterval > 0f ? 1f - Mathf.Clamp01(cooldown * Mathf.Max(0.1f, FireRateMultiplier) / cfg.fireInterval) : 1f;
         /// <summary>How far a held shot has been squeezed, 0 to 1.</summary>
         public float Squeeze01 => squeeze;
         /// <summary>Half the width of the cone a shot would have now, degrees.</summary>
@@ -188,7 +190,8 @@ namespace Roguelike
                 TimedShot = shot.timed;
                 if (shot.wobble > 0f) dir = Off(dir, (float)rng.NextDouble() * 360f, (float)rng.NextDouble() * shot.wobble);
                 float life = cfg.bulletLifetime * Mathf.Lerp(1f, cfg.squeezedReach, squeeze);
-                for (int v = 0; v < volley; v++)
+                bool lead = cfg.payload == null && cfg.jet == null;   // RunSim lobs or blasts the others
+                for (int v = 0; v < volley && lead; v++)
                 {
                     // A heavy gun's rounds each go their own way, and only some set off things like Bomb Sacs.
                     bool minor = cfg.spin != null && spun++ % cfg.spin.procEvery != 0;

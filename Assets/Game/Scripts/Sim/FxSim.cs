@@ -31,6 +31,9 @@ namespace Roguelike
             pool = new SlotPool(capacity);
         }
 
+        /// <summary>The map's ground, or null for the flat arena at y = 0. Shards land on it.</summary>
+        public GroundMap Ground { get; set; }
+
         public int Count => pool.Count;
         public int[] Live => pool.Live;
 
@@ -85,7 +88,8 @@ namespace Roguelike
                 {
                     Velocity[id].y -= Gravity[id] * dt;
                     Vector3 p = Position[id] + Velocity[id] * dt;
-                    if (p.y < 0f) { p.y = 0f; Velocity[id] = Vector3.zero; Gravity[id] = 0f; }   // land and stay
+                    float floor = Ground != null ? Ground.Height(p) : 0f;
+                    if (p.y < floor) { p.y = floor; Velocity[id] = Vector3.zero; Gravity[id] = 0f; }   // land and stay
                     Position[id] = p;
                 }
                 if (Age[id] >= Duration[id]) pool.Release(id);

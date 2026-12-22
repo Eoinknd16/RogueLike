@@ -37,6 +37,20 @@ namespace Roguelike
         public ShockTentacleSim Shock { get; }
         /// <summary>Null when the config has no spore cap.</summary>
         public SporeCapSim Spores { get; }
+        /// <summary>The Puffer Launcher's fish.</summary>
+        public PayloadSim Payloads { get; }
+        /// <summary>The Squid Cannon's blasts.</summary>
+        public JetSim Jet { get; }
+        Vector3 recoil;
+
+        /// <summary>The kick of the player's own gun since this was last asked, for the view to apply.</summary>
+        public Vector3 TakeRecoil()
+        {
+            var kick = recoil;
+            recoil = Vector3.zero;
+            return kick;
+        }
+
         /// <summary>The Spore Thrower's feed. Idle for every other gun.</summary>
         public SporeFeedSim SporeFeed { get; }
         /// <summary>Null when the config has no snail shell, cactus thorns, sandworm jaws or stone plates.</summary>
@@ -114,6 +128,18 @@ namespace Roguelike
                 Bombs.OnHit(at, Mutations.Level(config.bombSacs));
             };
             SporeFeed.Turned += id => Horde.Charm(id, config.sporeCap.allyTime, config.sporeCap.allyBite, config.sporeCap.allyBursts);
+            Payloads = new PayloadSim(Horde, Bullets);
+            Jet = new JetSim(Horde);
+            Gun.Fired += () =>
+            {
+                if (Gun.Config.payload != null) Payloads.Launch(Gun.Config.payload, lastMuzzle, Gun.AimPoint, Gun.DamageMultiplier);
+                if (Gun.Config.jet != null) recoil += Jet.Blast(Gun.Config.jet, lastMuzzle, Gun.AimPoint, Gun.DamageMultiplier);
+            };
+            // Parts work with these the way they do with bullets, once for each creature or each burst.
+            Payloads.Caught += id => Venom?.OnHit(id, Mutations.Level(config.venomSacs));
+            Payloads.Burst += (at, radius) => PartsGoOff(at);
+            Jet.Caught += id => Venom?.OnHit(id, Mutations.Level(config.venomSacs));
+            Jet.Struck += PartsGoOff;
             Tongue = new TongueSim(config.tongue, Horde);
             CrabPlates = new CrabPlatesSim(config.crabPlates, Horde);
             Bombs = new BombSacsSim(config.bombSacs, Horde);
@@ -218,6 +244,7 @@ namespace Roguelike
             Gun.Tick(dt, alive, playerFeet, muzzle, gunInput ?? GunInput.None);
             SporeFeed.Tick(dt, Gun.Config.spores, alive && (gunInput ?? GunInput.None).trigger, muzzle, Gun.AimPoint, Gun.DamageMultiplier,
                 Config.sporeCap != null ? MutationConfig.PerLevel(Config.sporeCap.charmChance, Mutations.Level(Config.sporeCap)) : 0f);
+            Payloads.Tick(dt);
             Tongue.Tick(dt, alive ? Mutations.Level(Config.tongue) : 0, muzzle, playerFeet,
                 TongueBombComboActive ? Config.tongueBombCombo : null, player);
             CrabPlates.Tick(dt, alive ? Mutations.Level(Config.crabPlates) : 0, player);
@@ -305,6 +332,12 @@ namespace Roguelike
             Gun.AutoFireCalm = s.attacksCalm;
             Gun.HijackRadius = s.hijackRadius;
             Tongue.CooldownMultiplier = s.tongueCooldownMultiplier;
+        }
+
+        void PartsGoOff(Vector3 at)
+        {
+            Puffer?.OnHit(at + Vector3.up * 0.6f, 0.3f, Mutations.Level(Config.pufferSpikes));
+            Bombs.OnHit(at, Mutations.Level(Config.bombSacs));
         }
 
         void OnBulletHit(Vector3 at, int enemy, bool secondary)

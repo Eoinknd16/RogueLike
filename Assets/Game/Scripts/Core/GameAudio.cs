@@ -128,6 +128,7 @@ namespace Roguelike
             // Pip.
             sim.Gun.Fired += () => Play(run.GunInUse != null && !run.GunInUse.shotSound.IsEmpty ? run.GunInUse.shotSound : cfg.shot);
             sim.Gun.Fired += () => { if (sim.Gun.TimedShot) Play(run.GunInUse.breath.timedSound); };
+            sim.Payloads.Bounced += (at, speed) => { if (run.GunInUse != null && run.GunInUse.payload != null) Play(run.GunInUse.payload.bounceSound, at); };
             sim.Gun.Spin.Started += () => { if (run.GunInUse != null && run.GunInUse.spin != null) Play(run.GunInUse.spin.spinSound); };
             sim.Gun.Spin.Overheat += () => { if (run.GunInUse != null && run.GunInUse.spin != null) Play(run.GunInUse.spin.overheatSound); };
             sim.Gun.Spin.Ready += () => { if (run.GunInUse != null && run.GunInUse.spin != null) Play(run.GunInUse.spin.readySound); };

@@ -56,7 +56,7 @@ Eoin's decisions on 2026-12-22:
   - **Pip is now `Guns/Living_Gun.fbx` in both modes.** Its parts are separate meshes named `Living_Gun__<Part>_Mesh`. `GunConfig` > *Module Prefix* finds them, *Base Modules* always show, and *Growth Modules* (hood, tail, flask) appear at 2, 4 and 6 total mutation levels.
   - **Built-in parts in use:** tongue, bomb sacs, venom glands, barbs (Puffer Spikes), crab legs, and the crab shell from level 2. Snail Shell, Stone Plates, Razor Wings, Sandworm Jaws and Cactus Thorns are still code-made placeholder shapes; Shock Tentacle and Spore Cap use the older mutation models.
   - **Grip:** it's part of the model, so Pip grows around the hand. Growth is gentler than before: 3% per level, up to 1.4x (was 6%, up to 1.7x).
-  - **Two guns still aren't in play** (Puffer Launcher, Squid Cannon). All were tried in the running game.
+  - **All eight are in play.** All were tried in the running game.
   - **Left out:** the pack's own scripts (our gun code does the same job), and its older separate bases and chassis, because the new guns have both built in.
 - **The opening (Eoin's design, 2026-12-22):** the player starts with no gun. They find a chassis near camp, explore and find Pip, and join the two at a surgery table. After that, killing or eating creatures unlocks parts to fit at a table.
   - **Steps:** `OpeningStep` on the character record (Start, HasChassis, FoundPip, Joined), changed only by `CampaignSession.AdvanceOpening`, in order, saved each time. Characters from before this count as Joined.
@@ -114,6 +114,15 @@ Eoin's decisions on 2026-12-22:
   - **Numbers:** 3.5 damage a round, 26 m reach. One round in four sets off Bomb Sacs and the like.
   - **Look:** the ring of mouths turns and glows with heat, and steams while it's locked. The bar by the crosshair is the heat, and the thin line beside it the spin. *Socket Shifts* in `GunConfig` move parts out of the rotor's way.
   - **Not balanced by a person yet**, and the sounds are existing clips at other pitches.
+- **The Puffer Launcher is the sixth gun to find (2026-12-22).** The plan's line is "Heavy. Bounce a timed payload or detonate on direct hit."
+  - **Where:** beside the oasis pool at the Shade Exchange, with six Pufferbeasts. The plan says "Salt Widow den"; the Widow is a hunt in that region and isn't built.
+  - **Firing** (`PayloadSim`, `Data/Payload.asset`): lobs a live pufferfish at whatever angle reaches the crosshair, up to 23 m, every 1.15 s. **Hitting a creature before it bounces** sets it off at once: 40 damage around it, and 1.9 times that to the one it hit. **Otherwise** it bounces off ground and walls, ignores creatures, and bursts after 1.7 s, from 2.4 m wide at first to 4.2 m fully swollen. Each burst throws 12 spines. At most 6 are out at once. You aim at 65% walking speed.
+- **The Squid Cannon is the seventh, and the last with a model (2026-12-22).** The plan's line is "Living feed. Knock foes back or use recoil for a jump."
+  - **Where:** by the stall on the lake shore at Bell Quay (the plan's "dock"), with seven Shock Jellyfish.
+  - **Firing** (`JetSim`, `Data/Jet.asset`): a cone of ink 7.5 m long. 14 damage up close, throws creatures back into whatever is behind them for 12 more, and slows them. **Aimed down** the kick is a jump: about 2.6 m in play, against 1.4 m for an ordinary one.
+- **Both:** Venom Sacs poison everything a burst or blast catches, and Bomb Sacs and Puffer Spikes go off once each time. The part of the gun that holds the charge shrinks on firing and refills. Not balanced by a person yet, and the sounds are existing clips at other pitches.
+- **All eight guns with models are now in play.** The plan's other four patterns (Spur revolver, Ember jet, Tendon harpoon, Jaw blade) have no models.
+- **Effects land on the real ground now** (`FxSim.Ground`). Before, flying bits were stopped at height 0, so anywhere below that they jumped into the air.
 - **Creatures can walk in the vault rooms** (`roomMarkers` and `floorsUnderRoofs` on the campaign map). The full ground check takes the campaign map's load from about 3.3 s to 5.3 s in the editor. Survival's map doesn't use it.
 - **Not built:** levels 1-10, attributes, two more gun bases, the frames' special rules and looks. Still to come: district events, vault puzzles and rewards, the pump, bosses, Toad and the husk.
 - **The Canopy map is in (2026-12-22)** and replaces the Basin copy in `CampaignBasinMap.asset`. Files: `Art/Maps/Canopy/` (six FBXs, two textures) from `Canopy_Campaign_Unity.zip`. Survival keeps the Sunfall map.

@@ -75,6 +75,7 @@ namespace Roguelike
         void Assemble()
         {
             var mats = materials;
+            Pressure = cfg.payload != null || cfg.jet != null ? 1f : 0f;   // a gun with a tank rests full
             // Everything but the grip hangs off this node, which shifts as the gun grows so the body
             // grows away from the player (see SetScale). The grip stays in the hand.
             growth = new GameObject("Growth").transform;
@@ -1107,12 +1108,15 @@ namespace Roguelike
 
         void SwellSac()
         {
-            string bone = cfg.spores != null ? cfg.spores.sacBone : cfg.breath != null ? cfg.breath.swellBone : cfg.burst != null ? cfg.burst.flareBone : null;
+            var (bone, swell) = cfg.spores != null ? (cfg.spores.sacBone, cfg.spores.swell) : cfg.breath != null ? (cfg.breath.swellBone, cfg.breath.swell)
+                : cfg.burst != null ? (cfg.burst.flareBone, cfg.burst.flare) : cfg.payload != null ? (cfg.payload.fillBone, cfg.payload.fill)
+                : cfg.jet != null ? (cfg.jet.fillBone, cfg.jet.fill) : (null, 0f);
             if (bodyModel == null || string.IsNullOrEmpty(bone)) return;
             if (sac == null && (sac = FindChild(bodyModel.transform, bone)) == null) return;
-            float swell = cfg.spores != null ? cfg.spores.swell : cfg.breath != null ? cfg.breath.swell : cfg.burst.flare;
-            float shiver = Pressure >= 1f && cfg.burst == null ? 0.05f * Mathf.Sin(Time.time * 45f) : 0f;
-            sac.localScale = boneRest.TryGetValue(sac, out var rest) ? rest.scale * (1f + swell * Pressure + shiver) : sac.localScale;
+            // A tank that empties shrinks and fills up again; the others swell past their size.
+            float full = cfg.payload != null || cfg.jet != null ? 1f - swell * (1f - Pressure) : 1f + swell * Pressure;
+            float shiver = Pressure >= 1f && (cfg.spores != null || cfg.breath != null) ? 0.05f * Mathf.Sin(Time.time * 45f) : 0f;
+            sac.localScale = boneRest.TryGetValue(sac, out var rest) ? rest.scale * (full + shiver) : sac.localScale;
         }
         Transform sac;
 

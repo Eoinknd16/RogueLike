@@ -68,7 +68,7 @@ namespace Roguelike
             isVisible = IsOnScreen;
 
             Sim = new RunSim(config, health, ground: ground, territories: territories);
-            Fx = new FxSim(FxCapacity);
+            Fx = new FxSim(FxCapacity) { Ground = Horde.Ground };
 
             // Visuals.
             hordeRenderer = new HordeRenderer(Horde, config.horde, mats, config.venomSacs, config.sporeCap);
@@ -100,6 +100,8 @@ namespace Roguelike
             Sim.Gun.Fired += LeaveTrail;
             Sim.Gun.Spin.Overheat += () => gun.Hurt(GunInUse.spin.burn);
             Sim.Gun.Burst.Released += () => flare = 1f;
+            payloadRenderer = new PayloadRenderer(Sim.Payloads, mats);
+            Sim.Jet.Blasted += OnInk;
             sporeRenderer = new SporeRenderer(Sim.SporeFeed, GroundUnder, mats);
             Sim.Gun.Fired += () => { if (GunInUse.shotShake > 0f) follow?.AddShake(Sim.Gun.TimedShot ? GunInUse.breath.timedShake : GunInUse.shotShake); };
             gun.ApplyMutations(Mutations);  // Hides module meshes that aren't unlocked yet.
@@ -233,6 +235,23 @@ namespace Roguelike
         public GunConfig GunInUse { get; private set; }
 
         SporeRenderer sporeRenderer;
+        PayloadRenderer payloadRenderer;
+
+        // The squid's ink: a cloud of it thrown out along the blast, and drops that fall.
+        void OnInk(Vector3 from, Vector3 dir)
+        {
+            var jet = GunInUse.jet;
+            if (jet == null) return;
+            int cloud = fxRenderer.SoftIndex(jet.ink, jet.puffShader), drops = fxRenderer.ColorIndex(jet.drops);
+            float Next() => (float)fxRng.NextDouble();
+            for (int i = 0; i < jet.puffs * 2; i++)
+            {
+                var off = Quaternion.AngleAxis(Next() * 360f, dir) * Quaternion.AngleAxis(Next() * jet.angle * 0.9f, Vector3.Cross(dir, Mathf.Abs(dir.y) < 0.95f ? Vector3.up : Vector3.right)) * dir;
+                float speed = jet.range * (0.7f + 1.3f * Next());
+                if (i < jet.puffs) Fx.SpawnShard(from + dir * 0.2f, off * speed, 1.5f, 0.35f + 0.75f * Next(), 0.3f + 0.35f * Next(), cloud);
+                else Fx.SpawnShard(from + dir * 0.2f, off * (speed * 1.2f), 14f, 0.06f + 0.1f * Next(), 0.7f, drops);
+            }
+        }
 
         // A cloud opens: a pop of spores thrown out and up.
         void OnCloud(Vector3 at, float radius)
@@ -293,7 +312,7 @@ namespace Roguelike
             bool drawing = b != null && Sim.Gun.Breath.Drawing;
             zoomLeft = drawing ? b.zoomStays : b == null ? 0f : zoomLeft - dt;
             var heavy = GunInUse.spin;
-            player.Motor.Pace = drawing ? b.pace : heavy != null ? Mathf.Lerp(1f, heavy.pace, Sim.Gun.Spin.Speed) : 1f;
+            player.Motor.Pace = drawing ? b.pace : heavy != null ? Mathf.Lerp(1f, heavy.pace, Sim.Gun.Spin.Speed) : GunInUse.payload != null && aimFaceLeft > 0f ? GunInUse.payload.pace : 1f;
             if (follow == null) return;
             follow.ZoomTo = zoomLeft > 0f ? b.zoom : 1f;
             if (b != null) follow.ZoomSharpness = b.zoomSharpness;
@@ -310,6 +329,7 @@ namespace Roguelike
             Sim.SporeFeed.LetGo();
             fxRenderer.SetBullets(next.bulletColor, next.bulletStreak, config.gun.bulletCapacity);
             sporeRenderer.Use(next.spores);
+            payloadRenderer.Use(next.payload);
             gun.Use(next);
         }
 
@@ -403,6 +423,8 @@ namespace Roguelike
         void UpdateNewMutations(float dt)
         {
             if (Sim.Knockback != Vector3.zero) player.Motor?.Push(Sim.Knockback);
+            Vector3 kick = Sim.TakeRecoil();
+            if (kick != Vector3.zero && player.ControlEnabled) player.Motor?.Push(kick);
 
             if (Sim.Shell != null)
             {
@@ -602,7 +624,7 @@ namespace Roguelike
             Sim.Tick(dt, player.transform.position, gun.MuzzlePosition, isVisible, GunInput);
 
             gun.UpdateAim(dt);
-            gun.Pressure = GunInUse.breath != null ? Sim.Gun.Breath.Air : GunInUse.burst != null ? Flare(dt) : Sim.SporeFeed.Pressure;
+            gun.Pressure = GunInUse.breath != null ? Sim.Gun.Breath.Air : GunInUse.burst != null ? Flare(dt) : GunInUse.payload != null || GunInUse.jet != null ? Sim.Gun.Ready01 : Sim.SporeFeed.Pressure;
             Steady(dt);
             Turn(dt);
             // Pip's eyes go wilder as he gets hungrier (or, without hunger, as the gun grows).
@@ -654,6 +676,7 @@ namespace Roguelike
             fxRenderer.Render();
             DrawGore();
             sporeRenderer.Render(Time.time);
+            payloadRenderer.Render(Time.time, player.transform.position);
             boltRenderer?.Render();
             UpdateTongueVisual();
         }

@@ -159,6 +159,7 @@ namespace Roguelike
                 DrawBreath(w * 0.5f, ReferenceHeight * 0.5f);
                 DrawBurst(w * 0.5f, ReferenceHeight * 0.5f);
                 DrawHeat(w * 0.5f, ReferenceHeight * 0.5f);
+                DrawReload(w * 0.5f, ReferenceHeight * 0.5f);
             }
 
             void Line(string text)
@@ -233,6 +234,22 @@ namespace Roguelike
             GUI.DrawTexture(new Rect(x, foot - tall * p, wide, tall * p), Texture2D.whiteTexture);
             GUI.color = Color.white;
             GUI.DrawTexture(new Rect(x - 3f, foot - tall * feed.cloudNeeds - 1f, wide + 6f, 2f), Texture2D.whiteTexture);
+            GUI.color = old;
+        }
+
+        // A slow gun's next shot: a thin bar under the crosshair that fills, and goes when it's ready.
+        void DrawReload(float cx, float cy)
+        {
+            var gun = run.GunInUse;
+            if (gun == null || (gun.payload == null && gun.jet == null)) return;
+            float ready = run.Sim.Gun.Ready01;
+            if (ready >= 1f) return;
+            const float wide = 54f, tall = 5f;
+            var old = GUI.color;
+            GUI.color = new Color(0f, 0f, 0f, 0.55f);
+            GUI.DrawTexture(new Rect(cx - wide * 0.5f - 1.5f, cy + 32.5f, wide + 3f, tall + 3f), Texture2D.whiteTexture);
+            GUI.color = new Color(1f, 1f, 1f, 0.9f);
+            GUI.DrawTexture(new Rect(cx - wide * 0.5f, cy + 34f, wide * ready, tall), Texture2D.whiteTexture);
             GUI.color = old;
         }
 

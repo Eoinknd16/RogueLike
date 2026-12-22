@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ab3ec8ab4d0666b4eb133dbf7b70ee7f, type: 3}
+  m_Name: Payload
+  m_EditorClassIdentifier: Roguelike.Game::Roguelike.PayloadConfig
+  speed: 20
+  gravity: 17
+  bounce: 0.55
+  slide: 0.8
+  radius: 0.2
+  fuse: 1.7
+  blastRadius: {x: 2.4, y: 4.2}
+  damage: 40
+  directBonus: 0.9
+  spines: 12
+  spineDamage: 4
+  spineSpeed: 20
+  spineLife: 0.35
+  most: 6
+  pace: 0.65
+  skin: {r: 1, g: 0.62, b: 0.2, a: 1}
+  belly: {r: 1, g: 0.93, b: 0.75, a: 1}
+  spine: {r: 1, g: 0.9, b: 0.72, a: 1}
+  swells: 2.1
+  fillBone: Puffer
+  fill: 0.3
+  bounceSound:
+    clips:
+    - {fileID: 8300000, guid: a3214979f95e2fd41b0555cf76c60eba, type: 3}
+    - {fileID: 8300000, guid: 202d8dbff5aa08d42810b53d2b41bbca, type: 3}
+    - {fileID: 8300000, guid: 575bedaa26d93bb4699bc3b8848377f0, type: 3}
+    - {fileID: 8300000, guid: 46c2392794a990e498982436eae7d37d, type: 3}
+    volume: 0.5
+    pitchJitter: 0.06
+    pitch: 1.5
+    spatial: 1
+    minGap: 0.08
+    maxVoices: 2

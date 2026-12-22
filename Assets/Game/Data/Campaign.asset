@@ -376,6 +376,32 @@ MonoBehaviour:
     marker: Kiln Nine
     offset: {x: 95, y: 7, z: -33}
     hint: There's a Mouth Minigun under the first gantry on the road to Kiln Nine.
+  - id: puffer_launcher
+    displayName: Puffer Launcher
+    summary: 'It lobs live pufferfish. Hit a creature with one and it goes off at once, and that creature takes far more.
+
+
+      Miss, or bounce it round a corner, and it swells as it rolls and bursts wider in its own time. Either way it throws spines.
+
+
+      Heavy and slow to refill.'
+    gun: {fileID: 11400000, guid: 9dcfda255af73cc4395402af2cb468c6, type: 2}
+    marker: Shade Exchange
+    offset: {x: 40, y: -3, z: 38}
+    hint: There's a Puffer Launcher beside the pool at the Shade Exchange.
+  - id: squid_cannon
+    displayName: Squid Cannon
+    summary: 'A blast of ink that throws back everything in front of you, into whatever is behind them.
+
+
+      Point it at the ground and the kick throws you instead: higher and further than you can jump.
+
+
+      It barely reaches past arm''s length, and it hurts less than it shoves.'
+    gun: {fileID: 11400000, guid: b8ae12c328e38e042b98bea8f9e0b80d, type: 2}
+    marker: Bell Quay
+    offset: {x: -47, y: 2, z: -18}
+    hint: There's a Squid Cannon by the stall on the lake shore at Bell Quay.
   patternReach: 2.6
   patternShowScale: 1.7
   stability: 30
@@ -536,6 +562,16 @@ MonoBehaviour:
     position: {x: -606, y: 0, z: -124}
     radius: 10
     residents: 4
+  - marker: 
+    family: {fileID: 11400000, guid: 39f60a2f687e4de4ebfa7f45eaa6c3ab, type: 2}
+    position: {x: -603, y: 0, z: 377}
+    radius: 9
+    residents: 6
+  - marker: 
+    family: {fileID: 11400000, guid: c1f44e6cb8e33e6488c136cb09102341, type: 2}
+    position: {x: 672, y: 0, z: -60}
+    radius: 9
+    residents: 7
   passages:
   - marker: Way_0
     displayName: the Lung Room
