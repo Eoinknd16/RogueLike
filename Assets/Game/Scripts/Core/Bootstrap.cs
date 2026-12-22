@@ -81,7 +81,10 @@ namespace Roguelike
             }
 
             // Player: a CharacterController with a capsule body and a nose block that shows facing.
-            var pc = config.player;
+            bool campaign = GameSession.Mode == GameMode.Campaign && config.campaign != null;
+            // The campaign has its own movement and camera; survival keeps its own.
+            var pc = campaign && config.campaign.player != null ? config.campaign.player : config.player;
+            var camCfg = campaign && config.campaign.camera != null ? config.campaign.camera : config.camera;
             var playerGo = new GameObject("Player");
             playerGo.transform.SetParent(world, false);
             if (map != null) playerGo.transform.SetPositionAndRotation(map.Spawn, Quaternion.Euler(0f, map.SpawnYaw, 0f));
@@ -126,17 +129,20 @@ namespace Roguelike
             camGo.AddComponent<AudioListener>();
             var follow = camGo.AddComponent<ThirdPersonCamera>();
 
-            playerController.Init(pc, input, follow);
-            follow.Init(config.camera, input, playerGo.transform);
+            playerController.Init(pc, input, follow, campaign);
+            follow.Init(camCfg, input, playerGo.transform);
 
             // The run: enemies, spawner, gun, bullets, eating.
             var runGo = new GameObject("Run");
             runGo.transform.SetParent(world, false);
             var run = runGo.AddComponent<RunController>();
             run.Init(config, playerController, playerHealth, cam, materials, map?.Ground);
+            run.Map = map;
             if (GameSession.Mode == GameMode.Campaign && config.campaign != null)
             {
                 run.Sim.Waves = config.campaign.waves;
+                var motor = playerController.Motor;
+                run.Sim.PlayerEvading = () => motor.Invulnerable;
                 GameSession.Campaign ??= CampaignSession.LoadOrCreate(SaveStore.Default(config.campaign.saveFolder), config.campaign);
                 GameSession.Campaign.Bind(run.Sim, config.families);
             }

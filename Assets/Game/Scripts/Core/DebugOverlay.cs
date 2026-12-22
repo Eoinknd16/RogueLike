@@ -78,9 +78,12 @@ namespace Roguelike
             if (input.DebugThornsPressed) GrantLevel(run.Config.cactusThorns);
             if (input.DebugJawsPressed) GrantLevel(run.Config.sandwormJaws);
             if (input.DebugPlatesPressed) GrantLevel(run.Config.stonePlates);
+            if (input.DebugLapsPressed && GameSession.Mode == GameMode.Campaign && laps == null) laps = RouteLapper.Begin(run);
             if (input.DebugHungerPressed && run.Sim.Hunger != null) run.Sim.Hunger.ForceStage((run.Sim.Hunger.StageIndex + 1) % run.Sim.Hunger.Config.stages.Count);
             if (input.DebugAutopilotPressed) CycleAutopilot();
         }
+
+        RouteLapper laps;
 
         void GrantLevel(MutationConfig mutation)
         {
@@ -133,6 +136,8 @@ namespace Roguelike
                 Line($"Campaign  research {research} over {campaign.Character.research.Count} species, played {campaign.Character.playSeconds / 60.0:0.0} min");
             }
             else Line("Survival");
+            if (laps != null) Line(laps.Done ? laps.Report().Split('\n')[0] : $"Route laps running: leg {laps.LegsDone + 1} of {laps.LegsWanted}, {laps.Snags.Count} snags, {laps.CameraJumps.Count} camera jumps");
+            else if (GameSession.Mode == GameMode.Campaign) Line("L: run 10 route laps (Trailhead to Sun Gate)");
 
             y += 8;
             Line("<b>Eaten</b>");

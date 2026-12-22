@@ -89,7 +89,17 @@ namespace Roguelike
             float y = 20;
             Line($"HP {Mathf.CeilToInt(health.Current)} / {Mathf.CeilToInt(health.Max)}{(health.Invincible ? "  (invincible)" : "")}");
             string dash = player.DashCooldown01 <= 0f ? "ready" : $"{Mathf.RoundToInt((1f - player.DashCooldown01) * 100f)}%";
-            Line($"Dash {dash}");
+            var motor = player.Motor;
+            if (motor != null && motor.UsesStamina)
+            {
+                // Campaign: a stamina bar, and the dodge in place of the dash.
+                int filled = Mathf.RoundToInt(motor.Stamina01 * 20f);
+                string colour = motor.Exhausted ? "#ff7060" : motor.Sprinting ? "#ffd84a" : "#ffffff";
+                string bar = $"<color={colour}>{new string('|', filled)}</color><color=#ffffff40>{new string('|', 20 - filled)}</color>";
+                Line($"Stamina {bar}{(motor.Sprinting ? "  sprint" : "")}");
+                Line($"Dodge {dash}");
+            }
+            else Line($"Dash {dash}");
 
             int t = Mathf.FloorToInt(run.Spawner.Elapsed);
             Line($"Time {t / 60}:{t % 60:00}");

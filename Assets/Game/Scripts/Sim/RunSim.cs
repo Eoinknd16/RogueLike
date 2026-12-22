@@ -17,6 +17,8 @@ namespace Roguelike
         public SpawnerSim Spawner { get; }
         /// <summary>Survival waves. Off in the campaign, where creatures live in their territories.</summary>
         public bool Waves { get; set; } = true;
+        /// <summary>True while the player can't be hit (the start of a campaign dodge).</summary>
+        public System.Func<bool> PlayerEvading { get; set; }
         /// <summary>Null when the config has no territories (everything hunts the player).</summary>
         public TerritorySim Territory { get; }
         public EatingTracker Eating { get; }
@@ -153,6 +155,12 @@ namespace Roguelike
             Territory?.Tick(dt, playerFeet, Spawner.HealthMultiplier);
 
             float damage = Horde.Tick(dt, player);
+            // A dodge's opening: the hits miss entirely (no damage, no shield loss, no shove).
+            if (PlayerEvading != null && PlayerEvading())
+            {
+                damage = 0f;
+                Horde.PlayerHits.Clear();
+            }
             if (Shell != null)
             {
                 int shell = alive ? Mutations.Level(Config.snailShell) : 0;

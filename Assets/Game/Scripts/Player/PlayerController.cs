@@ -41,9 +41,13 @@ namespace Roguelike
         public bool FaceAim { get; set; }
         /// <summary>Debug and tests: when set, replaces player input entirely.</summary>
         public System.Func<MotorInput> InputOverride { get; set; }
+        /// <summary>Campaign controls: sprint and a separate dodge button instead of Shift dashing.</summary>
+        bool campaign;
+        bool sprintLatched;
+
         static readonly int SpeedParam = Animator.StringToHash("Speed");
 
-        public void Init(PlayerConfig config, GameInput gameInput, ThirdPersonCamera followCamera)
+        public void Init(PlayerConfig config, GameInput gameInput, ThirdPersonCamera followCamera, bool campaignControls = false)
         {
             cfg = config;
             input = gameInput;
@@ -52,6 +56,9 @@ namespace Roguelike
             cc.height = cfg.capsuleHeight;
             cc.radius = cfg.capsuleRadius;
             cc.center = Vector3.up * (cfg.capsuleHeight * 0.5f);
+            cc.stepOffset = Mathf.Min(cfg.stepOffset, cfg.capsuleHeight * 0.5f);
+            cc.slopeLimit = cfg.slopeLimit;
+            campaign = campaignControls;
 
             Motor = new PlayerMotor(cfg);
             Motor.Dashed += () => Dashed?.Invoke();
@@ -69,11 +76,18 @@ namespace Roguelike
             var frame = new MotorInput
             {
                 wishDir = Quaternion.Euler(0f, cam.Yaw, 0f) * new Vector3(stick.x, 0f, stick.y),
-                dashPressed = ControlEnabled && input.DashPressed,
+                dashPressed = ControlEnabled && (campaign ? input.DodgePressed : input.DashPressed),
                 jumpPressed = ControlEnabled && input.JumpPressed,
                 jumpHeld = ControlEnabled && input.JumpHeld,
                 slidePressed = ControlEnabled && input.SlidePressed,
             };
+            if (campaign)
+            {
+                // A pad clicks the stick to sprint until it stops or runs dry; the keyboard holds Shift.
+                if (ControlEnabled && input.SprintTogglePressed) sprintLatched = !sprintLatched;
+                if (stick.sqrMagnitude < 0.04f || Motor.Exhausted) sprintLatched = false;
+                frame.sprintHeld = ControlEnabled && (input.SprintHeld || sprintLatched);
+            }
 
             // Debug autopilot: the pacing bot steers instead of the player.
             if (Autopilot != null && ControlEnabled)

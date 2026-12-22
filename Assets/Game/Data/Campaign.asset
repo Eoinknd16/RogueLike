@@ -13,6 +13,8 @@ MonoBehaviour:
   m_Name: Campaign
   m_EditorClassIdentifier: Roguelike.Game::Roguelike.CampaignConfig
   map: {fileID: 11400000, guid: 899b3c067f3c08548b33142532738ca5, type: 2}
+  player: {fileID: 11400000, guid: 80470c28b9adbd74bba2129851e64d78, type: 2}
+  camera: {fileID: 11400000, guid: e38386a88daea8642b20d916877badcf, type: 2}
   saveFolder: campaign
   autosaveSeconds: 60
   waves: 0

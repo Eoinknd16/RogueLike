@@ -17,6 +17,10 @@ namespace Roguelike
         public bool invertY;
         [Tooltip("Sideways offset of the look pivot, metres. Positive puts the player left of centre, over-the-shoulder style.")]
         public float shoulderOffset;
+        [Tooltip("Swap shoulders with Q or the right stick (campaign).")]
+        public bool shoulderSwap;
+        [Tooltip("How fast the camera crosses over on a swap (shoulder widths per second).")]
+        [Min(0.1f)] public float shoulderSwapSpeed = 6f;
         [Tooltip("The camera never goes lower than this above the ground, metres.")]
         [Min(0)] public float groundClearance = 0.4f;
         [Range(10, 120)] public float fieldOfView;
@@ -40,5 +44,11 @@ namespace Roguelike
         [Min(0)] public float collisionReturnSharpness = 5f;
         [Tooltip("Closest the camera gets to the pivot when pulled in, metres.")]
         [Min(0)] public float collisionMinDistance = 0.6f;
+        [Tooltip("Retract before impact: a wider sweep, this many metres fatter, starts easing the camera in before it touches anything. 0: off (snaps in).")]
+        [Min(0)] public float collisionLookahead;
+        [Tooltip("How quickly it eases in toward the wider sweep. The hard stop still snaps if needed.")]
+        [Min(0)] public float collisionPullSharpness = 12f;
+        [Tooltip("Also sweep from where the player will be this many seconds ahead at their current speed. 0: off.")]
+        [Min(0)] public float collisionPredict;
     }
 }

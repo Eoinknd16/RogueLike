@@ -1,0 +1,64 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3f7a2530275746a39ac3c8d872c683ff, type: 3}
+  m_Name: CampaignPlayer
+  m_EditorClassIdentifier: 
+  moveSpeed: 6
+  acceleration: 60
+  deceleration: 45
+  turnSpeed: 900
+  dashSpeed: 14
+  dashDuration: 0.32
+  dashCooldown: 0.45
+  slideMinSpeed: 4
+  slideBoost: 4
+  slideBoostCooldown: 1
+  slideMaxSpeed: 15
+  slideFriction: 7
+  slideEndSpeed: 5
+  slideMaxTime: 1.2
+  slideSteerSpeed: 110
+  slideJumpBoost: 0.5
+  slideBufferTime: 0.15
+  groundOverspeedDecel: 10
+  airOverspeedDecel: 1.5
+  overspeedTurnSpeed: 360
+  airTurnSpeed: 140
+  airControl: 0.7
+  maxCarrySpeed: 18
+  jumpHeight: 1.4
+  gravity: 32
+  groundStickVelocity: 2
+  coyoteTime: 0.1
+  jumpBufferTime: 0.12
+  sprintSpeed: 9
+  staminaMax: 100
+  dodgeCost: 25
+  sprintDrain: 12
+  staminaRegen: 30
+  staminaRegenDelay: 0.8
+  sprintResume: 25
+  dodgeInvulnerable: 0.2
+  stepOffset: 0.45
+  slopeLimit: 45
+  maxHealth: 100
+  capsuleHeight: 1.8
+  capsuleRadius: 0.4
+  color: {r: 0.17, g: 0.55, b: 0.53, a: 1}
+  model:
+    prefab: {fileID: 919132149155446097, guid: be40a49c7864214469cab1d2cee6bda6, type: 3}
+    scale: 0.83
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  animatorController: {fileID: 9100000, guid: e8a6cef4ad65ba44e8d982b5f3717fad, type: 2}
+  animation: {fileID: 11400000, guid: e108eccef0efb6b45813feb593cb0672, type: 2}

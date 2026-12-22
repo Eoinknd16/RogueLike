@@ -20,6 +20,8 @@ namespace Roguelike
         /// <summary>Jump held down. Keeps a flight going.</summary>
         public bool jumpHeld;
         public bool slidePressed;
+        /// <summary>Sprint held (campaign).</summary>
+        public bool sprintHeld;
     }
 
     /// <summary>
@@ -79,7 +81,47 @@ namespace Roguelike
         bool wasGrounded = true;
         float lastVertical;
 
-        public PlayerMotor(PlayerConfig config) => cfg = config;
+        /// <summary>Stamina now, and 0 to 1 of the pool. Always full when the config has no stamina.</summary>
+        public float Stamina { get; private set; }
+        public float Stamina01 => cfg.staminaMax > 0f ? Stamina / cfg.staminaMax : 1f;
+        public bool UsesStamina => cfg.staminaMax > 0f;
+        /// <summary>Sprinting this frame.</summary>
+        public bool Sprinting { get; private set; }
+        /// <summary>Ran out of stamina; sprint waits until it refills to the resume level.</summary>
+        public bool Exhausted { get; private set; }
+        /// <summary>In the opening of a dodge, when hits don't land.</summary>
+        public bool Invulnerable => State == MoveState.Dash && cfg.dodgeInvulnerable > 0f && cfg.dashDuration - dashTimeLeft < cfg.dodgeInvulnerable;
+        float sinceSpent = float.MaxValue;
+
+        public PlayerMotor(PlayerConfig config)
+        {
+            cfg = config;
+            Stamina = cfg.staminaMax;
+        }
+
+        // Spends stamina. False if there is none (only when the config uses stamina).
+        bool Spend(float amount)
+        {
+            if (cfg.staminaMax <= 0f) return true;
+            if (Stamina <= 0f) return false;
+            Stamina = Mathf.Max(0f, Stamina - amount);
+            sinceSpent = 0f;
+            if (Stamina <= 0f) Exhausted = true;
+            return true;
+        }
+
+        // Sprint drain, refill after a pause, and the exhausted lockout.
+        void UpdateStamina(float dt, MotorInput input, bool grounded)
+        {
+            bool wantSprint = cfg.sprintSpeed > 0f && input.sprintHeld && input.wishDir.sqrMagnitude > 0.25f && State == MoveState.Run && !Exhausted;
+            Sprinting = wantSprint && (cfg.staminaMax <= 0f || Stamina > 0f);
+            if (cfg.staminaMax <= 0f) return;
+            sinceSpent += dt;
+            if (Sprinting && grounded) Spend(cfg.sprintDrain * dt);
+            else if (sinceSpent >= cfg.staminaRegenDelay) Stamina = Mathf.Min(cfg.staminaMax, Stamina + cfg.staminaRegen * dt);
+            if (Exhausted && Stamina >= Mathf.Min(cfg.sprintResume, cfg.staminaMax)) Exhausted = false;
+            if (Exhausted) Sprinting = false;
+        }
 
         public Vector3 Velocity => Planar + Vector3.up * Vertical;
         public float Speed => Planar.magnitude;
@@ -109,8 +151,8 @@ namespace Roguelike
             // Dash, also out of a slide. In the air, wings give extra dashes while it cools down.
             if (input.dashPressed && State != MoveState.Dash)
             {
-                if (DashReady) StartDash(input.wishDir, facing);
-                else if (!grounded && airDashesLeft > 0)
+                if (DashReady) { if (Spend(cfg.dodgeCost)) StartDash(input.wishDir, facing); }
+                else if (!grounded && airDashesLeft > 0 && Spend(cfg.dodgeCost))
                 {
                     airDashesLeft--;
                     float cool = dashCooldownLeft;
@@ -162,6 +204,8 @@ namespace Roguelike
                 flightLeft = Mathf.Max(0f, flightLeft - dt);
                 Vertical = Mathf.MoveTowards(Vertical, FlightLift, cfg.gravity * 2f * dt) + cfg.gravity * dt;   // gravity below is cancelled
             }
+
+            UpdateStamina(dt, input, grounded);
 
             switch (State)
             {
@@ -245,15 +289,16 @@ namespace Roguelike
 
         void UpdateRun(float dt, Vector3 wishDir, bool grounded)
         {
+            float runSpeed = Sprinting ? cfg.sprintSpeed : cfg.moveSpeed;
             bool steering = wishDir.sqrMagnitude > 0.01f;
             float speed = Speed;
 
             // Momentum: above run speed, bleed it off gradually and turn towards the stick,
             // unless you let go on the ground, which stops you as normal.
-            if (speed > cfg.moveSpeed + 0.01f && (steering || !grounded))
+            if (speed > runSpeed + 0.01f && (steering || !grounded))
             {
                 float decel = grounded ? cfg.groundOverspeedDecel : cfg.airOverspeedDecel;
-                float newSpeed = Mathf.Min(Mathf.Max(cfg.moveSpeed, speed - decel * dt), cfg.maxCarrySpeed);
+                float newSpeed = Mathf.Min(Mathf.Max(runSpeed, speed - decel * dt), cfg.maxCarrySpeed);
                 Vector3 dir = Planar / speed;
                 if (steering)
                 {
@@ -264,7 +309,7 @@ namespace Roguelike
                 return;
             }
 
-            Vector3 target = wishDir * cfg.moveSpeed;
+            Vector3 target = wishDir * runSpeed;
             float rate = target.sqrMagnitude >= Planar.sqrMagnitude ? cfg.acceleration : cfg.deceleration;
             if (!grounded) rate *= cfg.airControl;
             Planar = Vector3.MoveTowards(Planar, target, rate * dt);

@@ -13,6 +13,8 @@ namespace Roguelike
         readonly InputActionMap map;
         readonly InputAction move, lookMouse, lookStick, fire, jump, dash, slide, restart, debugToggle, click;
         readonly InputAction pause, navigate, submit, back;
+        readonly InputAction sprint, sprintToggle, dodge, shoulderSwap;
+        readonly InputAction debugLaps;
         readonly InputAction debugSpawn, debugTongue, debugBombSacs, debugCrabPlates, debugInvincible;
         readonly InputAction debugPuffer, debugShock, debugSpores, debugVenom, debugHunger;
         readonly InputAction debugAutopilot;
@@ -52,6 +54,18 @@ namespace Roguelike
             slide.AddBinding("<Keyboard>/leftCtrl");
             slide.AddBinding("<Keyboard>/c");
             slide.AddBinding("<Gamepad>/buttonWest");
+
+            // Campaign controls: hold to sprint (click the left stick on a pad), a separate dodge, and a shoulder swap.
+            sprint = map.AddAction("Sprint", InputActionType.Button, "<Keyboard>/leftShift");
+            sprintToggle = map.AddAction("SprintToggle", InputActionType.Button, "<Gamepad>/leftStickPress");
+            dodge = map.AddAction("Dodge", InputActionType.Button);
+            dodge.AddBinding("<Mouse>/rightButton");
+            dodge.AddBinding("<Keyboard>/leftAlt");
+            dodge.AddBinding("<Gamepad>/buttonEast");
+            dodge.AddBinding("<Gamepad>/rightShoulder");
+            shoulderSwap = map.AddAction("ShoulderSwap", InputActionType.Button);
+            shoulderSwap.AddBinding("<Keyboard>/q");
+            shoulderSwap.AddBinding("<Gamepad>/rightStickPress");
 
             // Quick retry on the run-over screen.
             restart = map.AddAction("Restart", InputActionType.Button, "<Keyboard>/r");
@@ -101,6 +115,7 @@ namespace Roguelike
             debugThorns = map.AddAction("DebugGrantCactusThorns", InputActionType.Button, "<Keyboard>/3");
             debugJaws = map.AddAction("DebugGrantSandwormJaws", InputActionType.Button, "<Keyboard>/4");
             debugPlates = map.AddAction("DebugGrantStonePlates", InputActionType.Button, "<Keyboard>/5");
+            debugLaps = map.AddAction("DebugRouteLaps", InputActionType.Button, "<Keyboard>/l");
 
             map.Enable();
         }
@@ -125,6 +140,10 @@ namespace Roguelike
         public bool JumpHeld => !Blocked && jump.IsPressed();
         public bool DashPressed => !Blocked && dash.WasPressedThisFrame();
         public bool SlidePressed => !Blocked && slide.WasPressedThisFrame();
+        public bool SprintHeld => !Blocked && sprint.IsPressed();
+        public bool SprintTogglePressed => !Blocked && sprintToggle.WasPressedThisFrame();
+        public bool DodgePressed => !Blocked && dodge.WasPressedThisFrame();
+        public bool ShoulderSwapPressed => !Blocked && shoulderSwap.WasPressedThisFrame();
 
         // Menus and the cursor.
         public bool RestartPressed => restart.WasPressedThisFrame();
@@ -150,6 +169,7 @@ namespace Roguelike
         public bool DebugThornsPressed => DebugKey(debugThorns);
         public bool DebugJawsPressed => DebugKey(debugJaws);
         public bool DebugPlatesPressed => DebugKey(debugPlates);
+        public bool DebugLapsPressed => DebugKey(debugLaps);
         public bool DebugHungerPressed => DebugKey(debugHunger);
         public bool DebugAutopilotPressed => DebugKey(debugAutopilot);
 

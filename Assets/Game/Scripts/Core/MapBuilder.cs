@@ -12,6 +12,9 @@ namespace Roguelike
         public GameObject Root;
         public Vector3 Spawn;
         public float SpawnYaw;
+        /// <summary>The face marker (what the spawn looks toward), if the map has one.</summary>
+        public Vector3 Face;
+        public bool HasFace;
         public GroundMap Ground;
         /// <summary>Seconds spent building, split into spawning and ground sampling, for the debug overlay and tuning.</summary>
         public float SpawnSeconds, GroundSeconds;
@@ -60,6 +63,8 @@ namespace Roguelike
                 map.SpawnYaw = marker.eulerAngles.y;
                 if (face != null)
                 {
+                    map.Face = face.position;
+                    map.HasFace = true;
                     Vector3 to = face.position - marker.position;
                     if (new Vector2(to.x, to.z).sqrMagnitude > 1e-4f) map.SpawnYaw = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg;
                 }

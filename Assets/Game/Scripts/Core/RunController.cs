@@ -56,6 +56,8 @@ namespace Roguelike
         public bool TongueBombComboActive => Sim.TongueBombComboActive;
         public PlayerTarget PlayerTarget => Sim.PlayerAt(player.transform.position);
         public PlayerController Player => player;
+        /// <summary>The map this run is on (null on the plain arena).</summary>
+        public MapInstance Map { get; set; }
 
         public void Init(GameConfig gameConfig, PlayerController playerController, PlayerHealth health, Camera camera, MaterialFactory mats, GroundMap ground = null)
         {

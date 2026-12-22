@@ -71,6 +71,30 @@ namespace Roguelike
         [Min(0)] public float jumpBufferTime;
 
         [Header("Health")]
+        [Header("Sprint, stamina and dodge (campaign; 0 turns each off)")]
+        [Tooltip("Speed while sprint is held, m/s. 0: no sprint.")]
+        [Min(0)] public float sprintSpeed;
+        [Tooltip("Stamina pool. 0: no stamina, dashes only use their cooldown.")]
+        [Min(0)] public float staminaMax;
+        [Tooltip("Stamina a dodge (dash) costs.")]
+        [Min(0)] public float dodgeCost = 25f;
+        [Tooltip("Stamina per second while sprinting.")]
+        [Min(0)] public float sprintDrain = 12f;
+        [Tooltip("Stamina refilled per second once it starts refilling.")]
+        [Min(0)] public float staminaRegen = 30f;
+        [Tooltip("Seconds after spending stamina before it refills.")]
+        [Min(0)] public float staminaRegenDelay = 0.8f;
+        [Tooltip("After running dry, sprint comes back once stamina is this high.")]
+        [Min(0)] public float sprintResume = 25f;
+        [Tooltip("Seconds at the start of a dodge when hits don't land. 0: none.")]
+        [Min(0)] public float dodgeInvulnerable;
+
+        [Header("Character controller")]
+        [Tooltip("Tallest step walked up without jumping, metres.")]
+        [Min(0)] public float stepOffset = 0.3f;
+        [Tooltip("Steepest walkable slope, degrees.")]
+        [Range(0, 89)] public float slopeLimit = 45f;
+
         [Min(1)] public float maxHealth;
 
         [Header("Body")]

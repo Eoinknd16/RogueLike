@@ -18,11 +18,19 @@ namespace Roguelike
         float shake;      // 0..1, felt as shake squared so small knocks stay subtle
         float fovExtra;
         float noiseTime;
+        Vector3 targetVelocity, lastTargetPos;
         float pulledIn = 1f;   // fraction of the full camera line that is clear, eased back out after a hit
+        /// <summary>Fraction of the camera line that is clear (1 = full distance). For tests.</summary>
+        public float PulledIn => pulledIn;
+        /// <summary>What the last sweep hit, for tests.</summary>
+        public string LastBlocker { get; private set; }
         readonly RaycastHit[] hits = new RaycastHit[16];
 
         public float Yaw { get; private set; }
         public float Pitch { get; private set; }
+
+        // -1 left shoulder, 1 right; eased toward shoulderSide on a swap.
+        float shoulder = 1f, shoulderSide = 1f;
 
         public void Init(CameraConfig config, GameInput gameInput, Transform followTarget)
         {
@@ -34,6 +42,7 @@ namespace Roguelike
             cam = GetComponent<Camera>();
             cam.fieldOfView = cfg.fieldOfView;
             smoothedPivot = target.position;
+            lastTargetPos = target.position;
             Apply(0f);
         }
 
@@ -56,6 +65,8 @@ namespace Roguelike
         {
             if (cfg == null || target == null) return;
             float dt = Time.deltaTime;
+            if (cfg.shoulderSwap && input.ShoulderSwapPressed) shoulderSide = -shoulderSide;
+            shoulder = Mathf.MoveTowards(shoulder, shoulderSide, cfg.shoulderSwapSpeed * dt);
 
             if (Cursor.lockState == CursorLockMode.Locked)
                 Yaw += input.LookMouse.x * cfg.mouseSensitivity * GameSettings.MouseSensitivity;
@@ -69,6 +80,8 @@ namespace Roguelike
             Pitch = Mathf.Clamp(Pitch, Mathf.Min(cfg.minPitch, cfg.maxPitch), Mathf.Max(cfg.minPitch, cfg.maxPitch));
 
             float t = 1f - Mathf.Exp(-cfg.followSharpness * dt);
+            if (dt > 0f) targetVelocity = Vector3.Lerp(targetVelocity, (target.position - lastTargetPos) / dt, 1f - Mathf.Exp(-10f * dt));
+            lastTargetPos = target.position;
             smoothedPivot = Vector3.Lerp(smoothedPivot, target.position, t);
             Apply(dt);
 
@@ -101,18 +114,61 @@ namespace Roguelike
             if (length < 1e-4f) return pos;
             Vector3 dir = line / length;
 
+            float clear = Sweep(head, dir, length, cfg.collisionRadius);
+            if (cfg.collisionLookahead > 0f && dt > 0f)
+            {
+                // Ease in toward what a fatter ball would hit, so the camera is already in by the time
+                // the real sweep touches; the real sweep stays a hard limit.
+                float soon = Mathf.Min(clear, FatSweep(head, dir, length));
+                if (cfg.collisionPredict > 0f)
+                {
+                    // Where the head and camera will be shortly, at the scavenger's current velocity: slopes
+                    // and walls it's heading into pull the camera in before they cut the line.
+                    Vector3 ahead = targetVelocity * cfg.collisionPredict;
+                    Vector3 head2 = head + ahead, line2 = pos + ahead - head2;
+                    float len2 = line2.magnitude;
+                    if (len2 > 1e-4f) soon = Mathf.Min(soon, Sweep(head2, line2 / len2, len2, cfg.collisionRadius));
+                }
+                pulledIn = soon < pulledIn
+                    ? Mathf.Lerp(pulledIn, soon, 1f - Mathf.Exp(-cfg.collisionPullSharpness * dt))
+                    : Mathf.Lerp(pulledIn, soon, 1f - Mathf.Exp(-cfg.collisionReturnSharpness * dt));
+                pulledIn = Mathf.Min(pulledIn, clear);
+            }
+            else pulledIn = clear < pulledIn || dt <= 0f ? clear : Mathf.Lerp(pulledIn, clear, 1f - Mathf.Exp(-cfg.collisionReturnSharpness * dt));
+            return head + dir * (length * pulledIn);
+        }
+
+        // The early-warning sweep. A fat ball misses anything it starts inside (a wall right beside
+        // the scavenger), so thin balls also run along four lines offset around the camera line; any
+        // that start inside the wall skip it, but the others still see it coming.
+        float FatSweep(Vector3 head, Vector3 dir, float length)
+        {
+            float clear = Sweep(head, dir, length, cfg.collisionRadius + cfg.collisionLookahead);
+            Vector3 right = Vector3.Cross(Vector3.up, dir);
+            right = right.sqrMagnitude > 1e-4f ? right.normalized : Vector3.right;
+            Vector3 up = Vector3.Cross(dir, right);
+            float off = cfg.collisionLookahead;
+            clear = Mathf.Min(clear, Sweep(head + right * off, dir, length, cfg.collisionRadius));
+            clear = Mathf.Min(clear, Sweep(head - right * off, dir, length, cfg.collisionRadius));
+            clear = Mathf.Min(clear, Sweep(head + up * off, dir, length, cfg.collisionRadius));
+            clear = Mathf.Min(clear, Sweep(head - up * off, dir, length, cfg.collisionRadius));
+            return clear;
+        }
+
+        // How far along the line (0 to 1) a ball of this radius gets before hitting the map.
+        float Sweep(Vector3 head, Vector3 dir, float length, float radius)
+        {
             float clear = 1f;
-            int count = Physics.SphereCastNonAlloc(head, cfg.collisionRadius, dir, hits, length, ~0, QueryTriggerInteraction.Ignore);
+            int count = Physics.SphereCastNonAlloc(head, radius, dir, hits, length, ~0, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < count; i++)
             {
                 var h = hits[i];
                 // Skip the player's own body, and anything the ball already starts inside.
                 if (h.distance <= 0f || h.collider.transform.IsChildOf(target)) continue;
+                if (Mathf.Max(h.distance, cfg.collisionMinDistance) / length < clear) LastBlocker = h.collider.name;
                 clear = Mathf.Min(clear, Mathf.Max(h.distance, cfg.collisionMinDistance) / length);
             }
-
-            pulledIn = clear < pulledIn || dt <= 0f ? clear : Mathf.Lerp(pulledIn, clear, 1f - Mathf.Exp(-cfg.collisionReturnSharpness * dt));
-            return head + dir * (length * pulledIn);
+            return clear;
         }
 
         float Noise(float seed) => Mathf.PerlinNoise(noiseTime, seed) * 2f - 1f;
@@ -120,7 +176,7 @@ namespace Roguelike
         void Apply(float dt)
         {
             Quaternion rot = Quaternion.Euler(Pitch, Yaw, 0f);
-            Vector3 pivot = smoothedPivot + Vector3.up * cfg.pivotHeight + Quaternion.Euler(0f, Yaw, 0f) * Vector3.right * cfg.shoulderOffset;
+            Vector3 pivot = smoothedPivot + Vector3.up * cfg.pivotHeight + Quaternion.Euler(0f, Yaw, 0f) * Vector3.right * (cfg.shoulderOffset * shoulder);
             Vector3 pos = pivot - rot * Vector3.forward * cfg.distance;
             // Looking up from low down would put the camera under the sand.
             pos.y = Mathf.Max(pos.y, smoothedPivot.y + cfg.groundClearance);

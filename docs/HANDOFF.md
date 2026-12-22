@@ -25,7 +25,15 @@ Eoin's decisions on 2026-12-22:
 - **Debug:** the F1 overlay shows "Campaign research N over M species, played X min", or "Survival".
 - **Tests:** `Tests/EditMode/CampaignSaveTests.cs` covers round trips, flag versions, backup fallback, continuing a session and research from kills and eating.
 
-**Next: Milestone 1, Movement.** The plan asks for a 6 m/s run, a 9 m/s sprint, a dodge with stamina, shoulder swap, walkable stairs, safe slopes and foot contact, all on the Trailhead to the fork. Its exit test is ten return laps with no snags or hard camera jumps. That test also asks for two players to see the same hit, which waits for networking.
+**Milestone 1, Movement: built, exit test not fully met (2026-12-22).** Campaign only; Survival's movement, dash and camera are unchanged. Values are in `CampaignPlayer.asset` and `CampaignCamera.asset`.
+
+- Run 6 m/s, sprint 9 m/s. Stamina 100: sprinting drains it, a dodge costs 25, and it refills after a short pause. The start of a dodge avoids all damage and knockback.
+- Controls: sprint Shift or L3 (toggle); dodge right mouse, Alt, B or RB; shoulder swap Q or R3.
+- The camera sweeps ahead of the scavenger and eases in before it reaches a wall. A hard stop still snaps it in if a wall arrives too fast.
+- Route test: press **L** in the campaign. A bot (`RouteLapper`) runs laps between the Trailhead and the Sun Gate and reports snags and camera jumps (over 0.75 m in one frame). Run it at normal speed; a higher time scale exaggerates the jumps.
+- Ten laps at normal speed: 0 hard snags, 1 snag cleared by jumping at (-5.3, 2.6, 21.5), and 6 camera jumps, worst 1.26 m.
+- Still open: the camera jumps are all at two places, `Cliffs_4_2` near (7.8, 0.5, 111.9) and `Monuments_4_2` near (-9, 4.6, -2.9). The next thing to try is simpler camera collision there. Fading leaves in front of the camera isn't built. Two players seeing the same hit waits for networking.
+
 
 ## 1. Project facts
 

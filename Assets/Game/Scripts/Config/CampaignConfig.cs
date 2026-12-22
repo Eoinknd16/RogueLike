@@ -11,6 +11,10 @@ namespace Roguelike
     {
         [Tooltip("The campaign's copy of the map. Same art as survival; campaign-only layers go on top.")]
         public MapConfig map;
+        [Tooltip("Campaign movement: sprint, stamina, dodge. Empty uses survival's player config.")]
+        public PlayerConfig player;
+        [Tooltip("Campaign camera, with shoulder swap. Empty uses survival's camera.")]
+        public CameraConfig camera;
         [Tooltip("Folder under the player's save directory.")]
         public string saveFolder = "campaign";
         [Tooltip("Seconds between autosaves while playing.")]
