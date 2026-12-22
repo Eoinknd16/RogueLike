@@ -25,14 +25,27 @@ Eoin's decisions on 2026-12-22:
 - **Debug:** the F1 overlay shows "Campaign research N over M species, played X min", or "Survival".
 - **Tests:** `Tests/EditMode/CampaignSaveTests.cs` covers round trips, flag versions, backup fallback, continuing a session and research from kills and eating.
 
-**Milestone 1, Movement: built, exit test not fully met (2026-12-22).** Campaign only; Survival's movement, dash and camera are unchanged. Values are in `CampaignPlayer.asset` and `CampaignCamera.asset`.
+**Milestone 1, Movement: built, solo exit test met (2026-12-22).** Campaign only; Survival's movement, dash and camera are unchanged. Values are in `CampaignPlayer.asset` and `CampaignCamera.asset`.
 
 - Run 6 m/s, sprint 9 m/s. Stamina 100: sprinting drains it, a dodge costs 25, and it refills after a short pause. The start of a dodge avoids all damage and knockback.
 - Controls: sprint Shift or L3 (toggle); dodge right mouse, Alt, B or RB; shoulder swap Q or R3.
 - The camera sweeps ahead of the scavenger and eases in before it reaches a wall. A hard stop still snaps it in if a wall arrives too fast.
 - Route test: press **L** in the campaign. A bot (`RouteLapper`) runs laps between the Trailhead and the Sun Gate and reports snags and camera jumps (over 0.75 m in one frame). Run it at normal speed; a higher time scale exaggerates the jumps.
-- Ten laps at normal speed: 0 hard snags, 1 snag cleared by jumping at (-5.3, 2.6, 21.5), and 6 camera jumps, worst 1.26 m.
-- Still open: the camera jumps are all at two places, `Cliffs_4_2` near (7.8, 0.5, 111.9) and `Monuments_4_2` near (-9, 4.6, -2.9). The next thing to try is simpler camera collision there. Fading leaves in front of the camera isn't built. Two players seeing the same hit waits for networking.
+- Ten laps at normal speed: 0 hard snags, 0 camera jumps (worst step 0.54 m) and 1 snag cleared by jumping at (-5.3, 2.6, 21.5).
+- The two camera spots were fixed by a slimmer camera ball (0.15 m) with a nearer clip plane (0.08 m), and by gliding in fast, not snapping, when only the view is blocked. It still snaps if the camera would be inside something.
+- Still open: fading leaves in front of the camera isn't built. Two players seeing the same hit waits for networking.
+
+**Milestone 2, First surgery: built, needs a playtest (2026-12-22).** The plan's exit test is a new player choosing a trait and changing route within 20 minutes, which only people can check. "Save and rejoin cannot lose a part" is covered by `SurgeryTests` and was checked in play.
+
+- **Research to parts:** in the campaign, eating no longer grows Pip. A kill gives 1 research, eating 2 more and a specimen 10 (once). Ranks I, II and III unlock at 10, 30 and 75 per species.
+- **Table:** press E (Y on a pad). Edit a draft, see it on Pip, then confirm. Nothing is saved until then. Undo swaps back to the build before the last surgery. It can't be used while something awake is within 14 m.
+- **Range:** tries a draft, locked parts included, on the flat arena. No research, damage or loot. Leaving puts the player back at the table.
+- **Data:** each part is a `GraftConfig` asset with a stable ID. Mounts, room, research, table, vault, starter dens and range are in `Campaign.asset`.
+- **Saves:** `CharacterRecord` is version 2 (build, previous build, revision, one-time receipts). `CampaignSession.CommitBuild` checks everything together and writes one file in one step, or rolls back. A part this version doesn't know stays in the save.
+- **Vault:** the walls stop a single jump. A second jump (Frog Tendons) goes over; a blast (Bomb Sacs, a dodge mine or a live bomb) opens the cracked panel for good.
+- **Hunger:** survival's hunger is off here (`survivalHunger`), because the plan says Pip never spoils aiming.
+- **Simplified from the plan:** no tissue or material costs, no rank III branches, no presets, no load handling bands, and one body slot.
+
 
 
 ## 1. Project facts

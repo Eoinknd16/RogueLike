@@ -1,0 +1,105 @@
+using System;
+using System.Collections.Generic;
+using Roguelike.Campaign;
+using UnityEngine;
+
+namespace Roguelike
+{
+    /// <summary>The campaign's part of the HUD: research, what's fitted, the interact prompt and the way to the table.</summary>
+    public partial class Hud
+    {
+        CampaignSite site;
+        CampaignConfig campaign;
+        CampaignSession session;
+        readonly List<EnemyFamilyConfig> researched = new();
+        GUIStyle promptStyle, markerStyle;
+
+        // The species list, the two headings and one line per mount.
+        int CampaignLines => researched.Count + campaign.mounts.Count + 1 + (site.InRange ? 1 : 0);
+
+        void InitCampaign(CampaignSite campaignSite, CampaignConfig config)
+        {
+            if (campaignSite == null || config == null) return;
+            site = campaignSite;
+            campaign = config;
+            session = GameSession.Campaign;
+            foreach (var g in campaign.grafts)
+                if (g != null && g.species != null && !researched.Contains(g.species)) researched.Add(g.species);
+            session.ResearchGained += OnResearch;
+            if (site.InRange) ShowBanner("Practice range", "Nothing here counts. Press E (Y) to finish.");
+        }
+
+        void EndCampaign()
+        {
+            if (session != null) session.ResearchGained -= OnResearch;
+        }
+
+        void ShowBanner(string text, string sub)
+        {
+            bannerText = text;
+            bannerSub = sub;
+            bannerColor = new Color(1f, 0.82f, 0.29f);
+            bannerUntil = Time.time + BannerSeconds * 1.6f;
+        }
+
+        // A rank just unlocked: say what it's for and where to use it.
+        void OnResearch(string species, int points)
+        {
+            int now = session.Character.Research(species);
+            int rank = Surgery.RankFor(now, campaign.researchForRank);
+            if (rank <= Surgery.RankFor(now - points, campaign.researchForRank)) return;
+            string name = null, parts = "";
+            foreach (var g in campaign.grafts)
+            {
+                if (g == null || CampaignSession.SpeciesOf(g.species) != species || rank > g.MaxRank) continue;
+                name = g.species.displayName;
+                parts += (parts.Length > 0 ? " and " : "") + g.displayName;
+            }
+            if (name != null) ShowBanner($"{name} research: rank {rank}", $"{parts} can be fitted at a surgery table");
+        }
+
+        void DrawCampaignLines(Action<string> line)
+        {
+            if (site.InRange) line("<color=#ffd84a>Practice range: nothing counts</color>");
+            line("<b>Research</b>");
+            foreach (var f in researched)
+            {
+                int have = session.Character.Research(CampaignSession.SpeciesOf(f));
+                int rank = Surgery.RankFor(have, campaign.researchForRank);
+                string next = rank < campaign.researchForRank.Length ? $" / {campaign.researchForRank[rank]}" : "";
+                line($"<color=#{ColorUtility.ToHtmlStringRGB(f.uiColor)}>{f.displayName}</color>  {have}{next}   {(rank > 0 ? $"rank {rank}" : "no rank yet")}");
+            }
+            var build = GameSession.InPractice ? GameSession.Practice.draft : session.Character.build;
+            foreach (var m in campaign.mounts)
+            {
+                var fitted = build.Get(m.id);
+                var g = fitted != null ? campaign.Graft(fitted.graftId) : null;
+                string wait = g != null && g.trait == BodyTrait.Brace && run.Sim.Body != null
+                    ? run.Sim.Body.BraceWait01 > 0f ? "  recovering" : "  ready" : "";
+                line($"{m.displayName}:  {(fitted == null ? "<color=#ffffff80>empty</color>" : g == null ? "unknown part" : $"{g.displayName} {fitted.rank}")}{wait}");
+            }
+        }
+
+        // The prompt under the crosshair, and a marker over the table while it's a walk away.
+        void DrawCampaignWorld(float w, float scale)
+        {
+            promptStyle ??= new GUIStyle(GUI.skin.label) { fontSize = 30, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter, richText = true };
+            markerStyle ??= new GUIStyle(GUI.skin.label) { fontSize = 22, alignment = TextAnchor.MiddleCenter, richText = true };
+            if (site.Prompt != null)
+            {
+                string text = site.PromptBlocked ? site.Prompt : $"[E]  {site.Prompt}";
+                float y = site.InRange ? ReferenceHeight - 90f : ReferenceHeight * 0.66f;
+                ShadowLabel(new Rect(0, y, w, 50), text, site.PromptBlocked ? new Color(1f, 0.5f, 0.42f) : new Color(1f, 0.95f, 0.86f), promptStyle, 2f);
+            }
+
+            var cam = Camera.main;
+            if (site.InRange || cam == null) return;
+            Vector3 table = site.TablePosition + Vector3.up * 3f;
+            float distance = Vector3.Distance(player.transform.position, site.TablePosition);
+            Vector3 v = cam.WorldToViewportPoint(table);
+            if (distance < 8f || v.z <= 0f || v.x < 0f || v.x > 1f || v.y < 0f || v.y > 1f) return;
+            var at = new Rect(v.x * w - 150f, (1f - v.y) * ReferenceHeight - 20f, 300f, 40f);
+            ShadowLabel(at, $"Surgery table  {Mathf.RoundToInt(distance)} m", new Color(1f, 0.82f, 0.29f), markerStyle, 1.5f);
+        }
+    }
+}

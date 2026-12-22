@@ -1,0 +1,287 @@
+using System;
+using System.Collections.Generic;
+using Roguelike.Campaign;
+using UnityEngine;
+
+namespace Roguelike
+{
+    /// <summary>
+    /// The campaign's own things in the world: the surgery table, the specimen vault and, in the practice
+    /// range, its ledges and creatures. Finds what the player can interact with and tells the HUD.
+    /// Built per world; anything it blocks on the shared ground map is put back when it goes.
+    /// </summary>
+    public class CampaignSite : MonoBehaviour
+    {
+        sealed class Specimen
+        {
+            public Transform visual;
+            public string key, species, label;
+        }
+
+        CampaignConfig cfg;
+        RunController run;
+        GameInput input;
+        CampaignSession session;
+        MaterialFactory mats;
+        Action openTable;
+        GroundMap ground;
+        readonly List<Action> undoGround = new();
+        readonly List<Specimen> specimens = new();
+        Transform cracked;
+        Action openCrackedGround;
+        Bounds crackedBounds;
+        int crackColor;
+        Vector3 tableAt;
+        float respawnIn;
+
+        public bool InRange { get; private set; }
+        /// <summary>What pressing interact would do now, or why it can't. Null: nothing near.</summary>
+        public string Prompt { get; private set; }
+        public bool PromptBlocked { get; private set; }
+        public Vector3 TablePosition => tableAt;
+        /// <summary>True while the cracked wall still stands.</summary>
+        public bool VaultClosed => cracked != null;
+
+        /// <summary>Before the run's first tick: the starter dens, and no random den on the shelter or vault.</summary>
+        public static void PrepareTerritory(CampaignConfig cfg, RunSim sim)
+        {
+            if (sim.Territory == null) return;
+            sim.Territory.KeepClear.Add((cfg.tablePosition, cfg.tableClearRadius));
+            sim.Territory.KeepClear.Add((cfg.vaultPosition, cfg.vaultSize + 4f));
+            foreach (var den in cfg.starterDens) sim.Territory.FixedDens.Add(den);
+        }
+
+        public void Init(CampaignConfig config, RunController runController, GameInput gameInput, CampaignSession campaign,
+            MaterialFactory materials, Action openTableScreen, bool practice)
+        {
+            cfg = config;
+            run = runController;
+            input = gameInput;
+            session = campaign;
+            mats = materials;
+            openTable = openTableScreen;
+            InRange = practice;
+            crackColor = run.FxColor(cfg.crackedColor);
+            if (practice)
+            {
+                foreach (var part in cfg.rangeParts) Spawn(part, transform);
+                run.PlayerHealth.Invincible = true;
+                SpawnTargets();
+                return;
+            }
+            ground = run.Map?.Ground;
+            BuildTable();
+            BuildVault();
+            run.Horde.Exploded += OnExploded;
+            run.Bullets.HitWall += OnBulletWall;
+        }
+
+        // OnDisable, not OnDestroy: a restart switches the old world off and builds the new one in the same frame.
+        void OnDisable()
+        {
+            if (run != null && run.Sim != null)
+            {
+                run.Horde.Exploded -= OnExploded;
+                run.Bullets.HitWall -= OnBulletWall;
+            }
+            // Newest first, so cells two walls share end up as they began.
+            for (int i = undoGround.Count - 1; i >= 0; i--) undoGround[i]();
+            undoGround.Clear();
+        }
+
+        Vector3 OnGround(Vector3 p) => new(p.x, ground != null ? ground.Height(p) : 0f, p.z);
+
+        GameObject Spawn(PartDef part, Transform parent)
+        {
+            var go = mats.Primitive(part.shape, part.color, parent, part.name);
+            go.transform.localPosition = part.offset;
+            go.transform.localRotation = Quaternion.Euler(part.rotation);
+            go.transform.localScale = part.scale;
+            return go;
+        }
+
+        void BuildTable()
+        {
+            tableAt = OnGround(cfg.tablePosition);
+            var root = new GameObject("Surgery Table").transform;
+            root.SetParent(transform, false);
+            root.SetPositionAndRotation(tableAt, Quaternion.Euler(0f, cfg.tableYaw, 0f));
+            foreach (var part in cfg.tableParts) Spawn(part, root);
+            if (cfg.lampRange > 0f)
+            {
+                var lamp = new GameObject("Lamp").AddComponent<Light>();
+                lamp.transform.SetParent(root, false);
+                lamp.transform.localPosition = cfg.lampOffset;
+                lamp.type = LightType.Point;
+                lamp.color = cfg.lampColor;
+                lamp.range = cfg.lampRange;
+                lamp.intensity = cfg.lampIntensity;
+            }
+            // Creatures walk around the bench itself.
+            Block(tableAt, 0.5f, 0.5f, tableAt.y + 1f);
+        }
+
+        Action Block(Vector3 center, float halfX, float halfZ, float top)
+        {
+            if (ground == null) return null;
+            var undo = ground.Block(center, halfX, halfZ, top);
+            undoGround.Add(undo);
+            return undo;
+        }
+
+        // Four walls round the specimens. One panel is cracked: any blast brings it down for good. The
+        // walls are low enough to clear with a second jump.
+        void BuildVault()
+        {
+            if (cfg.vaultSize <= 0f) return;
+            var root = new GameObject("Specimen Vault").transform;
+            root.SetParent(transform, false);
+            Vector3 c = OnGround(cfg.vaultPosition);
+            float half = cfg.vaultSize * 0.5f, low = c.y, high = c.y;
+            // Judge the height from outside: the wall must beat a single jump from the highest side.
+            for (int i = 0; i < 16; i++)
+            {
+                float a = i * Mathf.PI / 8f;
+                float y = OnGround(c + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * (half * 1.5f + 0.5f)).y;
+                low = Mathf.Min(low, y);
+                high = Mathf.Max(high, y);
+            }
+            float top = high + cfg.vaultWallHeight, bottom = low - 0.5f;
+            float t = cfg.vaultWallThickness, door = cfg.vaultDoorWidth, side = (cfg.vaultSize + t - door) * 0.5f;
+
+            GameObject Wall(string wallName, float x, float z, float sx, float sz, Color color)
+            {
+                var go = mats.Primitive(PrimitiveType.Cube, color, root, wallName);
+                go.transform.position = new Vector3(c.x + x, (top + bottom) * 0.5f, c.z + z);
+                go.transform.localScale = new Vector3(sx, top - bottom, sz);
+                return go;
+            }
+            // The cracked panel faces -X, toward the trail.
+            Wall("Vault Wall", half, 0f, t, cfg.vaultSize + t, cfg.vaultColor);
+            Wall("Vault Wall", 0f, half, cfg.vaultSize - t, t, cfg.vaultColor);
+            Wall("Vault Wall", 0f, -half, cfg.vaultSize - t, t, cfg.vaultColor);
+            Wall("Vault Wall", -half, (door + side) * 0.5f, t, side, cfg.vaultColor);
+            Wall("Vault Wall", -half, -(door + side) * 0.5f, t, side, cfg.vaultColor);
+
+            foreach (var species in cfg.vaultSpecimens)
+            {
+                if (species == null) continue;
+                int i = specimens.Count;
+                string id = CampaignSession.SpeciesOf(species);
+                string key = WorldKey.Of(cfg.region, cfg.vaultId + "/" + id);
+                var jar = mats.Primitive(PrimitiveType.Capsule, species.uiColor, root, "Specimen " + id, keepCollider: false).transform;
+                float spread = (i - (cfg.vaultSpecimens.Count - 1) * 0.5f) * 1.2f;
+                jar.position = OnGround(c + new Vector3(half * 0.4f, 0f, spread)) + Vector3.up * 0.5f;
+                jar.localScale = Vector3.one * 0.4f;
+                var s = new Specimen { visual = jar, key = key, species = id, label = species.displayName };
+                specimens.Add(s);
+                if (session.HasReceipt(key)) jar.gameObject.SetActive(false);
+            }
+
+            if (session.GetFlag(cfg.region, cfg.vaultId + "_open") == 0)
+            {
+                var panel = Wall("Cracked Wall", -half, 0f, t * 0.8f, door, cfg.crackedColor);
+                // Dark cracks, so it reads as breakable.
+                foreach (var (y, z, rot) in new[] { (0.25f, -0.15f, 35f), (0.05f, 0.12f, -40f), (-0.1f, -0.1f, 25f) })
+                {
+                    var crack = mats.Primitive(PrimitiveType.Cube, cfg.vaultColor * 0.35f, panel.transform, "Crack", keepCollider: false).transform;
+                    crack.localPosition = new Vector3(-0.51f, y, z);
+                    crack.localRotation = Quaternion.Euler(rot, 0f, 0f);
+                    crack.localScale = new Vector3(0.02f, 0.22f, 0.05f);
+                }
+                cracked = panel.transform;
+                crackedBounds = panel.GetComponent<Collider>().bounds;
+            }
+
+            // Creatures and bullets stop at the walls too.
+            Block(c + Vector3.right * half, t * 0.5f, half, top);
+            Block(c + Vector3.forward * half, half, t * 0.5f, top);
+            Block(c + Vector3.back * half, half, t * 0.5f, top);
+            if (cracked != null)
+                openCrackedGround = Block(c + Vector3.left * half, t * 0.5f, half, top);
+        }
+
+        void OnExploded(Vector3 at, float radius)
+        {
+            if (cracked == null) return;
+            Vector3 d = crackedBounds.ClosestPoint(at) - at;
+            d.y = 0f;
+            if (d.magnitude <= radius) BreakWall();
+        }
+
+        // Bomb Sacs burst on the wall itself; a plain seed does nothing. Shots stop at the edge of the wall's
+        // ground cell, so follow the line of fire on from there to see what it was about to hit.
+        void OnBulletWall(Vector3 at)
+        {
+            if (cracked == null || run.Mutations.Level(run.Config.bombSacs) <= 0) return;
+            Vector3 dir = at - run.Gun.MuzzlePosition;
+            if (Physics.Raycast(at, dir.normalized, out var hit, cfg.crackReach, ~0, QueryTriggerInteraction.Ignore) && hit.transform == cracked) BreakWall();
+        }
+
+        void BreakWall()
+        {
+            Vector3 at = cracked.position;
+            Destroy(cracked.gameObject);
+            cracked = null;
+            openCrackedGround?.Invoke();
+            session.SetFlag(cfg.region, cfg.vaultId + "_open", 1);
+            session.Save();
+            run.Fx.Spawn(at, 1f, 4f, 0.4f, crackColor);
+            for (int i = 0; i < 14; i++)
+                run.Fx.SpawnShard(at + UnityEngine.Random.insideUnitSphere, UnityEngine.Random.onUnitSphere * 6f + Vector3.up * 3f, 20f, 0.25f, 0.9f, crackColor);
+        }
+
+        void Update()
+        {
+            Prompt = null;
+            PromptBlocked = false;
+            if (GameMenu.Frozen || run.PlayerHealth.IsDead) return;
+            Vector3 feet = run.Player.transform.position;
+
+            if (InRange)
+            {
+                Prompt = "Change or finish the test build";
+                if (input.InteractPressed) openTable();
+                respawnIn -= Time.deltaTime;
+                if (run.Horde.Count == 0 && respawnIn <= 0f) SpawnTargets();
+                else if (run.Horde.Count > 0) respawnIn = cfg.rangeRespawnSeconds;
+                return;
+            }
+
+            foreach (var s in specimens)
+            {
+                if (!s.visual.gameObject.activeSelf) continue;
+                s.visual.Rotate(0f, 60f * Time.deltaTime, 0f, Space.World);
+                if ((s.visual.position - (feet + Vector3.up * 0.5f)).sqrMagnitude > cfg.specimenReach * cfg.specimenReach) continue;
+                if (session.CollectSpecimen(s.key, s.species)) run.Gun.Gulp(1.2f, 0.4f, true);
+                s.visual.gameObject.SetActive(false);
+            }
+
+            Vector3 to = tableAt - feet;
+            if (new Vector2(to.x, to.z).magnitude > cfg.interactRange || Mathf.Abs(to.y) > 3f) return;
+            if (run.Horde.FindNearest(tableAt, cfg.tableDangerRadius, awakeOnly: true) >= 0)
+            {
+                Prompt = "You can't operate while you're being hunted";
+                PromptBlocked = true;
+                return;
+            }
+            Prompt = "Surgery table";
+            if (input.InteractPressed) openTable();
+        }
+
+        // The range's creatures, in a loose row ahead of the start. They come back once all are gone.
+        void SpawnTargets()
+        {
+            respawnIn = cfg.rangeRespawnSeconds;
+            int slot = 0, total = 0;
+            foreach (var t in cfg.rangeTargets) total += t.count;
+            foreach (var t in cfg.rangeTargets)
+            {
+                int family = run.Config.families.IndexOf(t.family);
+                if (family < 0) continue;
+                for (int i = 0; i < t.count; i++, slot++)
+                    run.Horde.Spawn(family, new Vector3((slot - (total - 1) * 0.5f) * 2.5f, 0f, cfg.rangeTargetDistance));
+            }
+        }
+    }
+}

@@ -13,6 +13,9 @@ namespace Roguelike
         readonly int[] familyOf;
         readonly int[] levels;
 
+        /// <summary>Eating grows mutations (survival). Off in the campaign, where the surgery table sets them.</summary>
+        public bool GrowsFromEating { get; set; } = true;
+
         /// <summary>mutation index, new level</summary>
         public event Action<int, int> LevelChanged;
 
@@ -82,6 +85,7 @@ namespace Roguelike
 
         void OnEaten(int family, int count)
         {
+            if (!GrowsFromEating) return;
             for (int m = 0; m < mutations.Length; m++)
             {
                 if (familyOf[m] != family) continue;

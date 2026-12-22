@@ -30,6 +30,10 @@ namespace Roguelike
         bool built;
 
         public IReadOnlyList<Den> Dens => dens;
+        /// <summary>Places no random den or territory may touch, set before the first tick (campaign).</summary>
+        public List<(Vector3 center, float radius)> KeepClear { get; } = new();
+        /// <summary>Dens that are always there, set before the first tick (campaign).</summary>
+        public List<StarterDen> FixedDens { get; } = new();
         /// <summary>Territory centres after the first tick, and the config entry (family) each belongs to.</summary>
         public Vector3[] Centers { get; private set; } = Array.Empty<Vector3>();
         public int[] CenterEntry { get; private set; } = Array.Empty<int>();
@@ -76,6 +80,15 @@ namespace Roguelike
 
         void Build(Vector3 start)
         {
+            foreach (var f in FixedDens)
+            {
+                int family = FamilyIndex(f.family);
+                if (family < 0) { Debug.LogError("A starter den uses a family that isn't in GameConfig.families."); continue; }
+                Vector3 at = f.position;
+                if (horde.Ground != null && !horde.Ground.Walkable(at) && horde.Ground.TryNearestWalkable(at, 10, out Vector3 near)) at = near;
+                AddDen(family, at, f.radius, f.residents);
+            }
+
             // Territories go round-robin by family, each at the best of a handful of random spots: the
             // one furthest from every territory placed so far. That spreads them evenly over the map.
             int n = entryFamily.Length;
@@ -109,13 +122,7 @@ namespace Roguelike
                 {
                     if (!PlaceDen(centers[c], start, out Vector3 at)) continue;
                     int residents = Mathf.RoundToInt(Mathf.Lerp(entry.residentsMin, Mathf.Max(entry.residentsMin, entry.residentsMax), horde.NextRandom()));
-                    var den = new Den
-                    {
-                        family = entryFamily[e], center = at, radius = entry.denRadius,
-                        ids = new int[residents], generations = new int[residents], regrow = new float[residents],
-                    };
-                    for (int i = 0; i < residents; i++) { den.ids[i] = -1; Populate(den, i, 1f); }
-                    dens.Add(den);
+                    AddDen(entryFamily[e], at, entry.denRadius, residents);
                 }
             }
 
@@ -142,6 +149,17 @@ namespace Roguelike
             ElderIds = elderIds.ToArray();
         }
 
+        void AddDen(int family, Vector3 at, float radius, int residents)
+        {
+            var den = new Den
+            {
+                family = family, center = at, radius = radius,
+                ids = new int[residents], generations = new int[residents], regrow = new float[residents],
+            };
+            for (int i = 0; i < residents; i++) { den.ids[i] = -1; Populate(den, i, 1f); }
+            dens.Add(den);
+        }
+
         bool PlaceDen(Vector3 territory, Vector3 start, out Vector3 at)
         {
             for (int t = 0; t < cfg.placementAttempts; t++)
@@ -151,6 +169,8 @@ namespace Roguelike
                 if (!OnGround(at)) continue;
                 if (Flat(at - start) < cfg.safeRadius) continue;
                 bool clear = true;
+                foreach (var (center, radius) in KeepClear)
+                    if (Flat(at - center) < radius) { clear = false; break; }
                 foreach (var other in dens)
                     if (Flat(at - other.center) < cfg.minDenSpacing) { clear = false; break; }
                 if (clear) return true;

@@ -1,10 +1,40 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Roguelike
 {
+    /// <summary>A place a graft can be fitted: on Pip, or on the scavenger's body. Holds one graft.</summary>
+    [Serializable]
+    public class GraftMount
+    {
+        [Tooltip("Stable save ID, e.g. mouth. Never change it once saves exist.")]
+        public string id;
+        public string displayName;
+        [Tooltip("On: the scavenger's body, paid in stability. Off: Pip, paid in biomass.")]
+        public bool body;
+    }
+
+    /// <summary>A den that's always in the same place, so a new player can find a species.</summary>
+    [Serializable]
+    public struct StarterDen
+    {
+        public EnemyFamilyConfig family;
+        public Vector3 position;
+        [Min(1)] public float radius;
+        [Min(1)] public int residents;
+    }
+
+    [Serializable]
+    public struct RangeTarget
+    {
+        public EnemyFamilyConfig family;
+        [Min(0)] public int count;
+    }
+
     /// <summary>
-    /// The campaign mode: its own copy of the Basin, its save folder and how research is earned.
-    /// Survival keeps GameConfig's own map and rules untouched.
+    /// The campaign mode: its own copy of the Basin, its save folder, how research is earned, and the
+    /// surgery table with everything it can fit. Survival keeps GameConfig's own map and rules untouched.
     /// </summary>
     [CreateAssetMenu(menuName = "Roguelike/Campaign Config")]
     public class CampaignConfig : ScriptableObject
@@ -21,9 +51,82 @@ namespace Roguelike
         public float autosaveSeconds = 60f;
         [Tooltip("Survival waves in the campaign. Off: creatures only live in their dens and roam.")]
         public bool waves;
+        [Tooltip("Survival's hunger in the campaign. Off: grafts never make Pip disobey.")]
+        public bool survivalHunger;
 
         [Header("Research (per species)")]
         public int researchPerKill = 1;
         public int researchPerEat = 2;
+        [Tooltip("Research from a specimen found in the world. Each pays once.")]
+        public int researchPerSpecimen = 10;
+        [Tooltip("Total species research that unlocks rank 1, 2, 3...")]
+        public int[] researchForRank = Array.Empty<int>();
+
+        [Header("Surgery")]
+        public List<GraftMount> mounts = new();
+        public List<GraftConfig> grafts = new();
+        [Tooltip("Room for grafts on Pip and on the body.")]
+        [Min(0)] public int biomass = 40;
+        [Min(0)] public int stability = 30;
+        [Tooltip("Where the camera looks at Pip from, relative to the scavenger's facing, metres.")]
+        public Vector3 surgeryCamera = new(0.9f, 0.35f, 2f);
+        [Tooltip("Slides the camera sideways so Pip sits beside the text, metres.")]
+        public float surgeryCameraShift = 0.6f;
+
+        [Header("Surgery table in the world")]
+        [Tooltip("Region ID used in saved keys, e.g. basin. Never change it once saves exist.")]
+        public string region = "basin";
+        [Tooltip("The height comes from the ground.")]
+        public Vector3 tablePosition;
+        public float tableYaw;
+        public List<PartDef> tableParts = new();
+        public Vector3 lampOffset = new(0f, 2.2f, 0f);
+        public Color lampColor = new(1f, 0.75f, 0.4f);
+        [Min(0)] public float lampRange = 7f;
+        [Min(0)] public float lampIntensity = 3f;
+        [Min(0)] public float interactRange = 3f;
+        [Tooltip("The table can't be used while an awake creature is this close, metres.")]
+        [Min(0)] public float tableDangerRadius = 14f;
+        [Tooltip("No den this close to the table, metres.")]
+        [Min(0)] public float tableClearRadius = 20f;
+
+        [Header("Starter dens")]
+        public List<StarterDen> starterDens = new();
+
+        [Header("Specimen vault")]
+        [Tooltip("Saved with the vault's state and its specimens. Never change it once saves exist.")]
+        public string vaultId = "specimen_vault";
+        public Vector3 vaultPosition;
+        [Tooltip("Inside width, metres. 0: no vault.")]
+        [Min(0)] public float vaultSize;
+        [Tooltip("Wall height above the highest ground beside it. Above a single jump, below a second one.")]
+        [Min(0)] public float vaultWallHeight = 2.3f;
+        [Min(0.1f)] public float vaultWallThickness = 0.5f;
+        [Min(0.5f)] public float vaultDoorWidth = 1.8f;
+        [Tooltip("Shots stop at the edge of a wall's ground cell. A Bomb Sacs shot heading for the cracked wall this close breaks it, metres.")]
+        [Min(0)] public float crackReach = 3.5f;
+        public Color vaultColor = new(0.55f, 0.42f, 0.4f);
+        public Color crackedColor = new(0.8f, 0.6f, 0.45f);
+        [Min(0)] public float specimenReach = 1.4f;
+        public List<EnemyFamilyConfig> vaultSpecimens = new();
+
+        [Header("Practice range")]
+        [Tooltip("Steps, ledges and markers on the range's flat floor. The player starts at the origin facing +Z.")]
+        public List<PartDef> rangeParts = new();
+        public List<RangeTarget> rangeTargets = new();
+        [Min(1)] public float rangeTargetDistance = 14f;
+        [Min(0)] public float rangeRespawnSeconds = 2f;
+
+        public GraftConfig Graft(string id)
+        {
+            foreach (var g in grafts) if (g != null && g.id == id) return g;
+            return null;
+        }
+
+        public GraftMount Mount(string id)
+        {
+            foreach (var m in mounts) if (m.id == id) return m;
+            return null;
+        }
     }
 }

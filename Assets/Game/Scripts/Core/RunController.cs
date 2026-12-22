@@ -59,7 +59,7 @@ namespace Roguelike
         /// <summary>The map this run is on (null on the plain arena).</summary>
         public MapInstance Map { get; set; }
 
-        public void Init(GameConfig gameConfig, PlayerController playerController, PlayerHealth health, Camera camera, MaterialFactory mats, GroundMap ground = null)
+        public void Init(GameConfig gameConfig, PlayerController playerController, PlayerHealth health, Camera camera, MaterialFactory mats, GroundMap ground = null, bool territories = true)
         {
             config = gameConfig;
             materials = mats;
@@ -67,7 +67,7 @@ namespace Roguelike
             cam = camera;
             isVisible = IsOnScreen;
 
-            Sim = new RunSim(config, health, ground: ground);
+            Sim = new RunSim(config, health, ground: ground, territories: territories);
             Fx = new FxSim(FxCapacity);
 
             // Visuals.
@@ -188,15 +188,66 @@ namespace Roguelike
                 Fx.Spawn(feet + Vector3.up * 0.2f, 0.3f, 1.6f, 0.35f, featherColor, 0.25f);
                 gun.OnMutationActed(wingsIndex);
             };
+            motor.Dashed += () => Sim.Body?.Dodged(player.transform.position);
             motor.Landed += fall =>
             {
                 Vector3 feet = player.transform.position;
+                if (Sim.Body != null && Sim.Body.Landed(feet, fall, out float stomp))
+                {
+                    Fx.Spawn(feet + Vector3.up * 0.05f, stomp * 0.4f, stomp * 2f, 0.4f, explosionColor, 0.06f);
+                    if (follow != null && feel != null) follow.AddShake(feel.shakeExplosion * 0.5f);
+                }
                 if (!Sim.PlayerLanded(feet, fall)) return;
                 float radius = MutationConfig.PerLevel(config.stonePlates.slamRadius, Mutations.Level(config.stonePlates));
                 Fx.Spawn(feet + Vector3.up * 0.05f, radius * 0.4f, radius * 2f, 0.4f, slamColor, 0.06f);
                 gun.OnMutationActed(platesIndex);
                 if (follow != null && feel != null) follow.AddShake(feel.shakeExplosion);
             };
+        }
+
+        /// <summary>True while a whole build is being put on (surgery, loading), so nothing celebrates it.</summary>
+        public bool Quiet { get; private set; }
+
+        /// <summary>Campaign: fits a build on Pip and the scavenger, with the parts fully grown.</summary>
+        public void ApplyBuild(Campaign.BuildRecord build, CampaignConfig campaign)
+        {
+            Quiet = true;
+            try
+            {
+                foreach (var id in Campaign.Surgery.Apply(build, Sim, campaign))
+                    Debug.LogWarning($"The save has a graft this version doesn't know: {id}. It's kept in the save but not fitted.");
+                ApplyWings();
+                gun.ApplyMutations(Mutations, settled: true);
+            }
+            finally { Quiet = false; }
+        }
+
+        public int FxColor(Color color) => fxRenderer.ColorIndex(color);
+
+        readonly List<Transform> mineVisuals = new();
+
+        // The body graft: dodge mines on the ground and a flash when a hit is braced.
+        void UpdateBody()
+        {
+            var body = Sim.Body;
+            if (body == null) return;
+            if (body.BracedThisTick)
+            {
+                Vector3 mid = player.transform.position + Vector3.up * (config.player.capsuleHeight * 0.5f);
+                Fx.Spawn(mid, 0.8f, 2.2f, 0.25f, clawColor);
+            }
+            for (int i = 0; i < Mathf.Max(body.Mines.Count, mineVisuals.Count); i++)
+            {
+                if (i >= mineVisuals.Count)
+                    mineVisuals.Add(materials.Primitive(PrimitiveType.Sphere, body.Graft.mineColor, transform, "Dodge Mine", keepCollider: false).transform);
+                bool show = i < body.Mines.Count;
+                if (mineVisuals[i].gameObject.activeSelf != show) mineVisuals[i].gameObject.SetActive(show);
+                if (!show) continue;
+                var mine = body.Mines[i];
+                bool armed = mine.age >= body.Graft.mineArmTime;
+                mineVisuals[i].position = mine.at + Vector3.up * 0.15f;
+                mineVisuals[i].localScale = Vector3.one * (armed ? 0.4f + 0.06f * Mathf.Sin(Time.time * 14f) : 0.25f);
+            }
         }
 
         // Wings set the motor's air moves from the current level.
@@ -210,6 +261,11 @@ namespace Roguelike
             motor.FlightSeconds = w != null ? MutationConfig.PerLevel(w.flightSeconds, level) : 0f;
             motor.AirJumpHeight = w != null ? w.airJumpHeight : 0f;
             motor.FlightLift = w != null ? w.flightLift : 0f;
+            if (Sim.Body != null && Sim.Body.AirJumps > 0)
+            {
+                motor.AirJumps += Sim.Body.AirJumps;
+                motor.AirJumpHeight = Mathf.Max(motor.AirJumpHeight, Sim.Body.AirJumpHeight);
+            }
         }
 
         void UpdateNewMutations(float dt)
@@ -281,6 +337,7 @@ namespace Roguelike
         // hard, a burst of the family's colour pops off the part and time slows for a beat.
         void OnMutationLevelChanged(int m, int level)
         {
+            if (Quiet) return;   // ApplyBuild updates the gun once at the end
             if (!gun.ApplyMutations(Mutations) || feel == null) return;
             gun.Startle();
             gun.Gulp(feel.unlockGulpScale, feel.unlockGulpDuration, force: true);
@@ -440,6 +497,7 @@ namespace Roguelike
                     Fx.Spawn(Horde.Center(id), Horde.Radius(id), Horde.Radius(id) * 3f, config.horde.deathPopDuration * 1.5f, allyColor);
             foreach (int id in Sim.CrabPlates.ThrownThisTick) gun.OnMutationActed(crabIndex);
             UpdateNewMutations(dt);
+            UpdateBody();
 
             Fx.Tick(dt);
             boltRenderer?.Tick(dt);

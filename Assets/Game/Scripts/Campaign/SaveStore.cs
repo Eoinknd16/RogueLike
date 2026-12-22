@@ -36,25 +36,28 @@ namespace Roguelike.Campaign
         public string[] CharacterIds() => Ids("characters");
         public string[] WorldIds() => Ids("worlds");
 
+        // A backup whose main file is gone still counts, so an interrupted write never hides a save.
         string[] Ids(string sub)
         {
-            var files = new DirectoryInfo(Path.Combine(Root, sub)).GetFiles("*.json");
-            Array.Sort(files, (a, b) => b.LastWriteTimeUtc.CompareTo(a.LastWriteTimeUtc));
-            var ids = new string[files.Length];
-            for (int i = 0; i < files.Length; i++) ids[i] = Path.GetFileNameWithoutExtension(files[i].Name);
-            return ids;
+            var files = new System.Collections.Generic.List<FileInfo>(new DirectoryInfo(Path.Combine(Root, sub)).GetFiles("*.json*"));
+            files.RemoveAll(f => !f.Name.EndsWith(".json") && !f.Name.EndsWith(".json.bak"));
+            files.Sort((a, b) => b.LastWriteTimeUtc.CompareTo(a.LastWriteTimeUtc));
+            var ids = new System.Collections.Generic.List<string>();
+            foreach (var f in files)
+            {
+                string id = f.Name.Substring(0, f.Name.IndexOf(".json", StringComparison.Ordinal));
+                if (!ids.Contains(id)) ids.Add(id);
+            }
+            return ids.ToArray();
         }
 
         static void Write(string path, string json)
         {
             string tmp = path + ".tmp", bak = path + ".bak";
             File.WriteAllText(tmp, json);
-            if (File.Exists(path))
-            {
-                if (File.Exists(bak)) File.Delete(bak);
-                File.Move(path, bak);
-            }
-            File.Move(tmp, path);
+            // Replace swaps the files and keeps the old one as the backup in one step.
+            if (File.Exists(path)) File.Replace(tmp, path, bak);
+            else File.Move(tmp, path);
         }
 
         static T Read<T>(string path, Func<T, bool> valid) where T : class

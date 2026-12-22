@@ -41,6 +41,7 @@ namespace Roguelike
             Pitch = cfg.pitch;
             cam = GetComponent<Camera>();
             cam.fieldOfView = cfg.fieldOfView;
+            if (cfg.nearClip > 0f) cam.nearClipPlane = cfg.nearClip;
             smoothedPivot = target.position;
             lastTargetPos = target.position;
             Apply(0f);
@@ -129,13 +130,23 @@ namespace Roguelike
                     float len2 = line2.magnitude;
                     if (len2 > 1e-4f) soon = Mathf.Min(soon, Sweep(head2, line2 / len2, len2, cfg.collisionRadius));
                 }
+                float was = pulledIn;
                 pulledIn = soon < pulledIn
                     ? Mathf.Lerp(pulledIn, soon, 1f - Mathf.Exp(-cfg.collisionPullSharpness * dt))
                     : Mathf.Lerp(pulledIn, soon, 1f - Mathf.Exp(-cfg.collisionReturnSharpness * dt));
-                pulledIn = Mathf.Min(pulledIn, clear);
+                if (pulledIn > clear) pulledIn = Hurry(head, dir, length, was, clear, dt);
             }
             else pulledIn = clear < pulledIn || dt <= 0f ? clear : Mathf.Lerp(pulledIn, clear, 1f - Mathf.Exp(-cfg.collisionReturnSharpness * dt));
             return head + dir * (length * pulledIn);
+        }
+
+        // Something has cut the view. If the camera itself is in the open it glides in fast; a blocked view
+        // for a few frames beats a jump. If it would be inside something, it snaps.
+        float Hurry(Vector3 head, Vector3 dir, float length, float was, float clear, float dt)
+        {
+            if (cfg.collisionBlockedSpeed <= 0f) return clear;
+            float next = Mathf.Max(clear, was - cfg.collisionBlockedSpeed * dt / length);
+            return Physics.CheckSphere(head + dir * (length * next), cfg.collisionRadius, ~0, QueryTriggerInteraction.Ignore) ? clear : next;
         }
 
         // The early-warning sweep. A fat ball misses anything it starts inside (a wall right beside

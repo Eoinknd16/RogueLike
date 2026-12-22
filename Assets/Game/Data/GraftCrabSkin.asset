@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e86733718e8b0d544bd02f96dd9cbfe3, type: 3}
+  m_Name: GraftCrabSkin
+  m_EditorClassIdentifier: Roguelike.Game::Roguelike.GraftConfig
+  id: crab_skin
+  displayName: Crab Skin
+  summary: Hard plates under the skin. Every so often a hit barely lands.
+  species: {fileID: 11400000, guid: 3218f2b6f563421c89ec87a90b2e69aa, type: 2}
+  mount: body
+  cost: 0a0000000a0000000b000000i
+  rankText:
+  - Halves one hit every 8 seconds.
+  - Cuts 65% of one hit every 6 seconds.
+  - Cuts 80% every 4 seconds, and it can't shove you.
+  mutation: {fileID: 0}
+  trait: 2
+  airJumps: 
+  airJumpHeight: []
+  stompRadius: []
+  stompStun: 1.2
+  stompMinFall: 11
+  braceReduction:
+  - 0.5
+  - 0.65
+  - 0.8
+  braceCooldown:
+  - 8
+  - 6
+  - 4
+  braceFirmRank: 3
+  mineDamage: []
+  mineRadius: []
+  mineCount: 
+  mineArmTime: 0.4
+  mineTrigger: 1.6
+  mineLife: 12
+  mineColor: {r: 1, g: 0.55, b: 0.15, a: 1}

@@ -41,6 +41,7 @@ namespace Roguelike
             {
                 menu = gameObject.AddComponent<GameMenu>();
                 menu.Init(config.menu, input, Restart, config.campaign != null && config.campaign.map != null);
+                menu.SetCampaign(config.campaign);
             }
             if (config.sound != null)
             {
@@ -65,8 +66,11 @@ namespace Roguelike
         {
             world = new GameObject("World").transform;
 
-            var mapConfig = ActiveMap;
-            if (map != null && map.Config != mapConfig)
+            // The practice range is the flat arena: the map waits, hidden, for the player to come back.
+            bool practice = GameSession.InPractice;
+            var mapConfig = practice ? null : ActiveMap;
+            if (map != null) map.Root.SetActive(!practice);
+            if (map != null && !practice && map.Config != mapConfig)
             {
                 // Switched mode: the other mode has its own map.
                 Destroy(map.Root);
@@ -80,6 +84,8 @@ namespace Roguelike
                           $"{map.Ground.WalkableCount} walkable cells of {map.Ground.Width * map.Ground.Depth}.");
             }
 
+            var here = practice ? null : map;
+
             // Player: a CharacterController with a capsule body and a nose block that shows facing.
             bool campaign = GameSession.Mode == GameMode.Campaign && config.campaign != null;
             // The campaign has its own movement and camera; survival keeps its own.
@@ -87,7 +93,10 @@ namespace Roguelike
             var camCfg = campaign && config.campaign.camera != null ? config.campaign.camera : config.camera;
             var playerGo = new GameObject("Player");
             playerGo.transform.SetParent(world, false);
-            if (map != null) playerGo.transform.SetPositionAndRotation(map.Spawn, Quaternion.Euler(0f, map.SpawnYaw, 0f));
+            if (here != null) playerGo.transform.SetPositionAndRotation(here.Spawn, Quaternion.Euler(0f, here.SpawnYaw, 0f));
+            var resume = campaign && !practice ? GameSession.Resume : null;
+            GameSession.Resume = null;
+            if (resume != null) playerGo.transform.SetPositionAndRotation(resume.position, Quaternion.Euler(0f, resume.yaw, 0f));
             var controller = playerGo.AddComponent<CharacterController>();
             controller.skinWidth = pc.capsuleRadius * 0.1f;
 
@@ -115,6 +124,7 @@ namespace Roguelike
 
             playerHealth = new PlayerHealth();
             playerHealth.Init(pc.maxHealth);
+            if (resume != null) playerHealth.Restore(resume.health);
             playerController = playerGo.AddComponent<PlayerController>();
             playerController.Animator = bodyAnimator;
             playerHealth.Died += () => playerController.ControlEnabled = false;
@@ -136,20 +146,28 @@ namespace Roguelike
             var runGo = new GameObject("Run");
             runGo.transform.SetParent(world, false);
             var run = runGo.AddComponent<RunController>();
-            run.Init(config, playerController, playerHealth, cam, materials, map?.Ground);
-            run.Map = map;
+            run.Init(config, playerController, playerHealth, cam, materials, here?.Ground, territories: !practice);
+            run.Map = here;
+            CampaignSite site = null;
             if (GameSession.Mode == GameMode.Campaign && config.campaign != null)
             {
                 run.Sim.Waves = config.campaign.waves;
                 var motor = playerController.Motor;
                 run.Sim.PlayerEvading = () => motor.Invulnerable;
                 GameSession.Campaign ??= CampaignSession.LoadOrCreate(SaveStore.Default(config.campaign.saveFolder), config.campaign);
-                GameSession.Campaign.Bind(run.Sim, config.families);
+                // The range pays nothing: no research, no loot.
+                if (!practice) GameSession.Campaign.Bind(run.Sim, config.families);
+                run.Sim.UseCampaignRules(config.campaign.survivalHunger);
+                CampaignSite.PrepareTerritory(config.campaign, run.Sim);
+                run.ApplyBuild(practice ? GameSession.Practice.draft : GameSession.Campaign.Character.build, config.campaign);
+                site = new GameObject("Campaign Site").AddComponent<CampaignSite>();
+                site.transform.SetParent(world, false);
+                site.Init(config.campaign, run, input, GameSession.Campaign, materials, () => { if (menu != null) menu.OpenSurgery(); }, practice);
             }
 
             var hud = new GameObject("HUD").AddComponent<Hud>();
             hud.transform.SetParent(world, false);
-            hud.Init(playerHealth, playerController, run);
+            hud.Init(playerHealth, playerController, run, site, config.campaign);
 
             CharacterAnimator animator = null;
             if (pc.animation != null && bodyModel != null)

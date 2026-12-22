@@ -13,7 +13,7 @@ namespace Roguelike
         readonly InputActionMap map;
         readonly InputAction move, lookMouse, lookStick, fire, jump, dash, slide, restart, debugToggle, click;
         readonly InputAction pause, navigate, submit, back;
-        readonly InputAction sprint, sprintToggle, dodge, shoulderSwap;
+        readonly InputAction sprint, sprintToggle, dodge, shoulderSwap, interact;
         readonly InputAction debugLaps;
         readonly InputAction debugSpawn, debugTongue, debugBombSacs, debugCrabPlates, debugInvincible;
         readonly InputAction debugPuffer, debugShock, debugSpores, debugVenom, debugHunger;
@@ -66,6 +66,10 @@ namespace Roguelike
             shoulderSwap = map.AddAction("ShoulderSwap", InputActionType.Button);
             shoulderSwap.AddBinding("<Keyboard>/q");
             shoulderSwap.AddBinding("<Gamepad>/rightStickPress");
+
+            interact = map.AddAction("Interact", InputActionType.Button);
+            interact.AddBinding("<Keyboard>/e");
+            interact.AddBinding("<Gamepad>/buttonNorth");
 
             // Quick retry on the run-over screen.
             restart = map.AddAction("Restart", InputActionType.Button, "<Keyboard>/r");
@@ -144,6 +148,7 @@ namespace Roguelike
         public bool SprintTogglePressed => !Blocked && sprintToggle.WasPressedThisFrame();
         public bool DodgePressed => !Blocked && dodge.WasPressedThisFrame();
         public bool ShoulderSwapPressed => !Blocked && shoulderSwap.WasPressedThisFrame();
+        public bool InteractPressed => !Blocked && interact.WasPressedThisFrame();
 
         // Menus and the cursor.
         public bool RestartPressed => restart.WasPressedThisFrame();

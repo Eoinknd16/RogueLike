@@ -1,0 +1,106 @@
+using System;
+using System.Collections.Generic;
+
+namespace Roguelike.Campaign
+{
+    /// <summary>Why a build can or can't be fitted.</summary>
+    public enum SurgeryResult
+    {
+        Ok,
+        /// <summary>Nothing would change.</summary>
+        NoChange,
+        /// <summary>The build was changed elsewhere since the draft was started.</summary>
+        Stale,
+        UnknownGraft,
+        WrongMount,
+        NeedsResearch,
+        OverBiomass,
+        OverStability,
+        /// <summary>The save could not be written, so the change was rolled back.</summary>
+        SaveFailed,
+    }
+
+    /// <summary>The rules of the surgery table, as plain functions over the records and the catalogue.</summary>
+    public static class Surgery
+    {
+        /// <summary>The highest rank this much research has unlocked.</summary>
+        public static int RankFor(int research, int[] thresholds)
+        {
+            int rank = 0;
+            while (thresholds != null && rank < thresholds.Length && research >= thresholds[rank]) rank++;
+            return rank;
+        }
+
+        public static int OwnedRank(CharacterRecord c, GraftConfig g, CampaignConfig cfg) =>
+            Math.Min(g.MaxRank, RankFor(c.Research(CampaignSession.SpeciesOf(g.species)), cfg.researchForRank));
+
+        /// <summary>Points still needed for a rank, 0 if it's unlocked.</summary>
+        public static int ResearchNeeded(CharacterRecord c, GraftConfig g, int rank, CampaignConfig cfg)
+        {
+            if (rank <= 0 || cfg.researchForRank.Length == 0) return 0;
+            int need = cfg.researchForRank[Math.Min(rank, cfg.researchForRank.Length) - 1];
+            return Math.Max(0, need - c.Research(CampaignSession.SpeciesOf(g.species)));
+        }
+
+        /// <summary>Room used on the weapon (body false) or the body (body true).</summary>
+        public static int Load(BuildRecord build, CampaignConfig cfg, bool body)
+        {
+            int total = 0;
+            foreach (var f in build.fitted)
+            {
+                var mount = cfg.Mount(f.mount);
+                var graft = cfg.Graft(f.graftId);
+                if (mount != null && graft != null && mount.body == body) total += graft.Cost(f.rank);
+            }
+            return total;
+        }
+
+        /// <summary>Checks a whole build at once.</summary>
+        /// <param name="problem">The mount at fault, or null.</param>
+        public static SurgeryResult Validate(CharacterRecord c, BuildRecord build, CampaignConfig cfg, out string problem)
+        {
+            problem = null;
+            foreach (var f in build.fitted)
+            {
+                problem = f.mount;
+                var graft = cfg.Graft(f.graftId);
+                // A part from another version that's already fitted may stay; it just can't be newly fitted.
+                var fitted = c.build.Get(f.mount);
+                if (graft == null && fitted != null && fitted.graftId == f.graftId && fitted.rank == f.rank) continue;
+                if (graft == null || f.rank < 1 || f.rank > graft.MaxRank) return SurgeryResult.UnknownGraft;
+                if (cfg.Mount(f.mount) == null || graft.mount != f.mount) return SurgeryResult.WrongMount;
+                if (f.rank > OwnedRank(c, graft, cfg)) return SurgeryResult.NeedsResearch;
+            }
+            problem = null;
+            if (Load(build, cfg, body: false) > cfg.biomass) return SurgeryResult.OverBiomass;
+            if (Load(build, cfg, body: true) > cfg.stability) return SurgeryResult.OverStability;
+            return SurgeryResult.Ok;
+        }
+
+        /// <summary>
+        /// Puts a build on a run: Pip's mutations and the scavenger's graft. A part this version of the
+        /// game doesn't know stays in the save and is reported, never dropped.
+        /// </summary>
+        public static List<string> Apply(BuildRecord build, RunSim sim, CampaignConfig cfg)
+        {
+            var missing = new List<string>();
+            var levels = new int[sim.Mutations.Count];
+            GraftConfig body = null;
+            int bodyRank = 0;
+            foreach (var f in build.fitted)
+            {
+                var graft = cfg.Graft(f.graftId);
+                if (graft == null) { missing.Add(f.graftId); continue; }
+                if (graft.mutation != null)
+                {
+                    int m = sim.Mutations.IndexOf(graft.mutation);
+                    if (m >= 0) levels[m] = f.rank;
+                }
+                else { body = graft; bodyRank = f.rank; }
+            }
+            for (int m = 0; m < levels.Length; m++) sim.Mutations.SetLevel(m, levels[m]);
+            sim.Body?.Set(body, bodyRank);
+            return missing;
+        }
+    }
+}

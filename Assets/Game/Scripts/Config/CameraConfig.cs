@@ -50,5 +50,9 @@ namespace Roguelike
         [Min(0)] public float collisionPullSharpness = 12f;
         [Tooltip("Also sweep from where the player will be this many seconds ahead at their current speed. 0: off.")]
         [Min(0)] public float collisionPredict;
+        [Tooltip("When something blocks the view but the camera itself is in the open, it glides in at this speed, m/s, instead of snapping. 0: always snaps.")]
+        [Min(0)] public float collisionBlockedSpeed;
+        [Tooltip("Near clip plane, metres. Its corners must fit inside Collision Radius or walls get cut open. 0: leaves the camera default.")]
+        [Min(0)] public float nearClip;
     }
 }

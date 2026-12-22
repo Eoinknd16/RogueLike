@@ -18,5 +18,209 @@ MonoBehaviour:
   saveFolder: campaign
   autosaveSeconds: 60
   waves: 0
+  survivalHunger: 0
   researchPerKill: 1
   researchPerEat: 2
+  researchPerSpecimen: 10
+  researchForRank: 0a0000001e0000004b000000i
+  mounts:
+  - id: mouth
+    displayName: 'Pip: mouth'
+    body: 0
+  - id: flank
+    displayName: 'Pip: flank'
+    body: 0
+  - id: body
+    displayName: Your body
+    body: 1
+  grafts:
+  - {fileID: 11400000, guid: 30df352bf5d1e6e4da65c9098cf2644b, type: 2}
+  - {fileID: 11400000, guid: 4c2e1569a1e402e47a1d6d2bca0f48aa, type: 2}
+  - {fileID: 11400000, guid: e58aec8d07c70254c96ee2e06b36876b, type: 2}
+  - {fileID: 11400000, guid: 832a6eb4c9132d34c8389fd0077e1e1c, type: 2}
+  - {fileID: 11400000, guid: 80a796810e414d04bbb0a44222055252, type: 2}
+  - {fileID: 11400000, guid: 5dac5b5eba58ecf47846b41fd125a2bc, type: 2}
+  biomass: 40
+  stability: 30
+  surgeryCamera: {x: 0.9, y: 0.35, z: 2}
+  surgeryCameraShift: 0.6
+  region: basin
+  tablePosition: {x: 16, y: 0, z: 159}
+  tableYaw: -90
+  tableParts:
+  - name: Bench
+    shape: 3
+    offset: {x: 0, y: 0.85, z: 0}
+    scale: {x: 2.2, y: 0.14, z: 1}
+    color: {r: 0.42, g: 0.27, b: 0.17, a: 1}
+    rotation: {x: 0, y: 0, z: 0}
+  - name: Bench Sheet
+    shape: 3
+    offset: {x: 0, y: 0.94, z: 0}
+    scale: {x: 1.7, y: 0.05, z: 1.04}
+    color: {r: 0.9, g: 0.8, b: 0.62, a: 1}
+    rotation: {x: 0, y: 0, z: 0}
+  - name: Leg
+    shape: 3
+    offset: {x: -0.95, y: 0.2, z: -0.38}
+    scale: {x: 0.14, y: 1.3, z: 0.14}
+    color: {r: 0.42, g: 0.27, b: 0.17, a: 1}
+    rotation: {x: 0, y: 0, z: 0}
+  - name: Leg
+    shape: 3
+    offset: {x: 0.95, y: 0.2, z: -0.38}
+    scale: {x: 0.14, y: 1.3, z: 0.14}
+    color: {r: 0.42, g: 0.27, b: 0.17, a: 1}
+    rotation: {x: 0, y: 0, z: 0}
+  - name: Leg
+    shape: 3
+    offset: {x: -0.95, y: 0.2, z: 0.38}
+    scale: {x: 0.14, y: 1.3, z: 0.14}
+    color: {r: 0.42, g: 0.27, b: 0.17, a: 1}
+    rotation: {x: 0, y: 0, z: 0}
+  - name: Leg
+    shape: 3
+    offset: {x: 0.95, y: 0.2, z: 0.38}
+    scale: {x: 0.14, y: 1.3, z: 0.14}
+    color: {r: 0.42, g: 0.27, b: 0.17, a: 1}
+    rotation: {x: 0, y: 0, z: 0}
+  - name: Tray
+    shape: 3
+    offset: {x: 0.75, y: 1, z: 0.2}
+    scale: {x: 0.45, y: 0.05, z: 0.35}
+    color: {r: 0.5, g: 0.5, b: 0.55, a: 1}
+    rotation: {x: 0, y: 0, z: 0}
+  - name: Jar
+    shape: 2
+    offset: {x: -0.8, y: 1.1, z: 0.25}
+    scale: {x: 0.2, y: 0.16, z: 0.2}
+    color: {r: 0.45, g: 0.75, b: 0.45, a: 1}
+    rotation: {x: 0, y: 0, z: 0}
+  - name: Post
+    shape: 2
+    offset: {x: -2.2, y: 1, z: -1.8}
+    scale: {x: 0.14, y: 2, z: 0.14}
+    color: {r: 0.42, g: 0.27, b: 0.17, a: 1}
+    rotation: {x: 0, y: 0, z: 0}
+  - name: Post
+    shape: 2
+    offset: {x: 2.2, y: 1, z: -1.8}
+    scale: {x: 0.14, y: 2, z: 0.14}
+    color: {r: 0.42, g: 0.27, b: 0.17, a: 1}
+    rotation: {x: 0, y: 0, z: 0}
+  - name: Post
+    shape: 2
+    offset: {x: -2.2, y: 1, z: 1.8}
+    scale: {x: 0.14, y: 2, z: 0.14}
+    color: {r: 0.42, g: 0.27, b: 0.17, a: 1}
+    rotation: {x: 0, y: 0, z: 0}
+  - name: Post
+    shape: 2
+    offset: {x: 2.2, y: 1, z: 1.8}
+    scale: {x: 0.14, y: 2, z: 0.14}
+    color: {r: 0.42, g: 0.27, b: 0.17, a: 1}
+    rotation: {x: 0, y: 0, z: 0}
+  - name: Canopy
+    shape: 3
+    offset: {x: 0, y: 3.25, z: -1.05}
+    scale: {x: 5, y: 0.08, z: 2.4}
+    color: {r: 0.78, g: 0.32, b: 0.24, a: 1}
+    rotation: {x: -16, y: 0, z: 0}
+  - name: Canopy
+    shape: 3
+    offset: {x: 0, y: 3.25, z: 1.05}
+    scale: {x: 5, y: 0.08, z: 2.4}
+    color: {r: 0.78, g: 0.32, b: 0.24, a: 1}
+    rotation: {x: 16, y: 0, z: 0}
+  - name: Lamp Cord
+    shape: 2
+    offset: {x: 0, y: 3, z: 0}
+    scale: {x: 0.03, y: 0.5, z: 0.03}
+    color: {r: 0.42, g: 0.27, b: 0.17, a: 1}
+    rotation: {x: 0, y: 0, z: 0}
+  - name: Lamp
+    shape: 0
+    offset: {x: 0, y: 2.45, z: 0}
+    scale: {x: 0.28, y: 0.32, z: 0.28}
+    color: {r: 1, g: 0.78, b: 0.35, a: 1}
+    rotation: {x: 0, y: 0, z: 0}
+  lampOffset: {x: 0, y: 2.2, z: 0}
+  lampColor: {r: 1, g: 0.75, b: 0.4, a: 1}
+  lampRange: 7
+  lampIntensity: 3
+  interactRange: 3
+  tableDangerRadius: 14
+  tableClearRadius: 20
+  starterDens:
+  - family: {fileID: 11400000, guid: 3691ef4e252046f78bf3abfe9befc632, type: 2}
+    position: {x: 18, y: 0, z: 191}
+    radius: 7
+    residents: 6
+  - family: {fileID: 11400000, guid: 3218f2b6f563421c89ec87a90b2e69aa, type: 2}
+    position: {x: -8, y: 0, z: 183}
+    radius: 6
+    residents: 5
+  - family: {fileID: 11400000, guid: 7b22e9036df54ac59eef30c44a8f646a, type: 2}
+    position: {x: 24, y: 0, z: 133}
+    radius: 6
+    residents: 5
+  vaultId: specimen_vault
+  vaultPosition: {x: 21, y: 0, z: 147.5}
+  vaultSize: 5
+  vaultWallHeight: 2.3
+  vaultWallThickness: 0.5
+  vaultDoorWidth: 1.8
+  crackReach: 3.5
+  vaultColor: {r: 0.55, g: 0.42, b: 0.4, a: 1}
+  crackedColor: {r: 0.8, g: 0.6, b: 0.45, a: 1}
+  specimenReach: 1.4
+  vaultSpecimens:
+  - {fileID: 11400000, guid: 3691ef4e252046f78bf3abfe9befc632, type: 2}
+  - {fileID: 11400000, guid: 3218f2b6f563421c89ec87a90b2e69aa, type: 2}
+  - {fileID: 11400000, guid: 7b22e9036df54ac59eef30c44a8f646a, type: 2}
+  rangeParts:
+  - name: Ledge
+    shape: 3
+    offset: {x: -9, y: 1.15, z: 8}
+    scale: {x: 5, y: 2.3, z: 5}
+    color: {r: 0.72, g: 0.55, b: 0.47, a: 1}
+    rotation: {x: 0, y: 0, z: 0}
+  - name: Ledge Marker
+    shape: 3
+    offset: {x: -9, y: 2.32, z: 5.6}
+    scale: {x: 5, y: 0.06, z: 0.2}
+    color: {r: 1, g: 0.8, b: 0.3, a: 1}
+    rotation: {x: 0, y: 0, z: 0}
+  - name: Gap Start
+    shape: 3
+    offset: {x: 9, y: 0.4, z: 2}
+    scale: {x: 4, y: 0.8, z: 4}
+    color: {r: 0.72, g: 0.55, b: 0.47, a: 1}
+    rotation: {x: 0, y: 0, z: 0}
+  - name: Gap Start Marker
+    shape: 3
+    offset: {x: 9, y: 0.82, z: 3.9}
+    scale: {x: 4, y: 0.06, z: 0.2}
+    color: {r: 1, g: 0.8, b: 0.3, a: 1}
+    rotation: {x: 0, y: 0, z: 0}
+  - name: Gap End
+    shape: 3
+    offset: {x: 9, y: 1.4, z: 12}
+    scale: {x: 4, y: 2.8, z: 4}
+    color: {r: 0.72, g: 0.55, b: 0.47, a: 1}
+    rotation: {x: 0, y: 0, z: 0}
+  - name: Gap End Marker
+    shape: 3
+    offset: {x: 9, y: 2.82, z: 10.1}
+    scale: {x: 4, y: 0.06, z: 0.2}
+    color: {r: 1, g: 0.8, b: 0.3, a: 1}
+    rotation: {x: 0, y: 0, z: 0}
+  rangeTargets:
+  - family: {fileID: 11400000, guid: 3691ef4e252046f78bf3abfe9befc632, type: 2}
+    count: 4
+  - family: {fileID: 11400000, guid: 3218f2b6f563421c89ec87a90b2e69aa, type: 2}
+    count: 2
+  - family: {fileID: 11400000, guid: 7b22e9036df54ac59eef30c44a8f646a, type: 2}
+    count: 2
+  rangeTargetDistance: 14
+  rangeRespawnSeconds: 2

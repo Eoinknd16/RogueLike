@@ -10,7 +10,7 @@ namespace Roguelike.Campaign
     [Serializable]
     public class CharacterRecord
     {
-        public const int CurrentVersion = 1;
+        public const int CurrentVersion = 2;
 
         public int schemaVersion = CurrentVersion;
         public string characterId;
@@ -20,6 +20,15 @@ namespace Roguelike.Campaign
         public List<ResearchEntry> research = new();
         public List<string> unlocks = new();
         public double playSeconds;
+        /// <summary>What's fitted, from version 2 on. Changes only through CampaignSession.</summary>
+        public BuildRecord build = new();
+        /// <summary>The build before the last surgery, for undo.</summary>
+        public BuildRecord previousBuild = new();
+        public bool hasPreviousBuild;
+        /// <summary>Goes up with every surgery, so a draft based on an older build is spotted.</summary>
+        public int buildRevision;
+        /// <summary>One-time rewards already paid, by key.</summary>
+        public List<string> receipts = new();
 
         public int Research(string speciesId)
         {
@@ -33,6 +42,53 @@ namespace Roguelike.Campaign
             foreach (var r in research)
                 if (r.speciesId == speciesId) { r.points += points; return; }
             research.Add(new ResearchEntry { speciesId = speciesId, points = points });
+        }
+    }
+
+    /// <summary>One fitted graft: which mount, which graft, at what rank.</summary>
+    [Serializable]
+    public class FittedGraft
+    {
+        public string mount;
+        public string graftId;
+        public int rank;
+    }
+
+    /// <summary>A whole build, by stable IDs. A part this version doesn't know stays in it untouched.</summary>
+    [Serializable]
+    public class BuildRecord
+    {
+        public List<FittedGraft> fitted = new();
+
+        public FittedGraft Get(string mount)
+        {
+            foreach (var f in fitted) if (f.mount == mount) return f;
+            return null;
+        }
+
+        /// <summary>Fits a graft on a mount, or empties it (null graft or rank 0).</summary>
+        public void Set(string mount, string graftId, int rank)
+        {
+            fitted.RemoveAll(f => f.mount == mount);
+            if (!string.IsNullOrEmpty(graftId) && rank > 0) fitted.Add(new FittedGraft { mount = mount, graftId = graftId, rank = rank });
+        }
+
+        public BuildRecord Clone()
+        {
+            var copy = new BuildRecord();
+            foreach (var f in fitted) copy.fitted.Add(new FittedGraft { mount = f.mount, graftId = f.graftId, rank = f.rank });
+            return copy;
+        }
+
+        public bool SameAs(BuildRecord other)
+        {
+            if (other == null || other.fitted.Count != fitted.Count) return false;
+            foreach (var f in fitted)
+            {
+                var o = other.Get(f.mount);
+                if (o == null || o.graftId != f.graftId || o.rank != f.rank) return false;
+            }
+            return true;
         }
     }
 

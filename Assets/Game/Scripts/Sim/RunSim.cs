@@ -46,7 +46,9 @@ namespace Roguelike
         public Vector3 Knockback { get; private set; }
         public PlayerHealth Health { get; }
         /// <summary>Pip's hunger. Null when the config has no hunger settings.</summary>
-        public HungerSim Hunger { get; }
+        public HungerSim Hunger { get; private set; }
+        /// <summary>The scavenger's own graft (campaign). Null in survival.</summary>
+        public BodyGraftSim Body { get; private set; }
 
         /// <summary>Seconds of run time simulated so far.</summary>
         public float Time { get; private set; }
@@ -127,6 +129,14 @@ namespace Roguelike
             };
         }
 
+        /// <summary>Campaign rules: the surgery table sets the build, so eating doesn't grow it, and the body can carry a graft.</summary>
+        public void UseCampaignRules(bool keepHunger)
+        {
+            Mutations.GrowsFromEating = false;
+            Body = new BodyGraftSim(Horde);
+            if (!keepHunger) Hunger = null;
+        }
+
         /// <summary>The player as the enemies see it, standing at <paramref name="feet"/>.</summary>
         public PlayerTarget PlayerAt(Vector3 feet) => new()
         {
@@ -167,6 +177,11 @@ namespace Roguelike
                 Shell.Tick(dt, shell);
                 damage = Shell.Absorb(Horde.PlayerHits, playerFeet, shell);
             }
+            if (Body != null && alive)
+            {
+                damage = Body.Brace(dt, damage);
+                if (Body.FirmThisTick) Horde.PlayerHits.Clear();
+            }
             if (damage > 0f) Health.TakeDamage(damage);
             Knockback = KnockbackFrom(Horde.PlayerHits, playerFeet);
             Plates?.Tick(dt);
@@ -180,6 +195,7 @@ namespace Roguelike
             Spores?.Tick(dt, alive ? Mutations.Level(Config.sporeCap) : 0, playerFeet);
             Puffer?.Tick(dt, alive ? Mutations.Level(Config.pufferSpikes) : 0, player);
             Bombs.Tick(dt, Mutations.Level(Config.bombSacs));
+            if (alive) Body?.Tick(dt, player);
             Jaws?.Tick(dt, alive ? Mutations.Level(Config.sandwormJaws) : 0, muzzle);
 
             Bullets.Tick(dt, Horde);
@@ -236,7 +252,7 @@ namespace Roguelike
         void Feed(int family, int worth, int levels)
         {
             int m = Mutations.MutationForFamily(family);
-            if (levels > 0 && m >= 0)
+            if (levels > 0 && m >= 0 && Mutations.GrowsFromEating)
             {
                 int[] thresholds = Mutations.Config(m).thresholds;
                 int target = Mathf.Min(thresholds.Length, Mutations.Level(m) + levels);

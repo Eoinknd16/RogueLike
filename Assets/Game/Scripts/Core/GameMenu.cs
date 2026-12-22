@@ -11,9 +11,9 @@ namespace Roguelike
     /// submit presses, back (or Esc / Start) leaves. Lives on the Bootstrap object, so it outlives
     /// the world it sits over.
     /// </summary>
-    public class GameMenu : MonoBehaviour
+    public partial class GameMenu : MonoBehaviour
     {
-        public enum Screen { Intro, Main, Playing, Paused, Settings, RunOver }
+        public enum Screen { Intro, Main, Playing, Paused, Settings, RunOver, Surgery }
 
         /// <summary>True while a menu freezes the run (intro, main menu, pause, settings over either).</summary>
         public static bool Frozen { get; private set; }
@@ -81,6 +81,10 @@ namespace Roguelike
             public float min, max, step;
             public bool toggle;
             public bool percent;
+            // Surgery rows: the part shown, stepping through the choices, and the mount.
+            public Func<string> value;
+            public Action<int> cycle;
+            public GraftMount mount;
             public bool IsSlider => get != null && !toggle;
         }
 
@@ -134,11 +138,11 @@ namespace Roguelike
             pendingPress = -1;
             draggingSlider = false;
             bool menuUp = s != Screen.Playing;
-            bool frozen = s == Screen.Intro || s == Screen.Main || s == Screen.Paused || (s == Screen.Settings && settingsReturn != Screen.RunOver);
+            bool frozen = s == Screen.Intro || s == Screen.Main || s == Screen.Paused || s == Screen.Surgery || (s == Screen.Settings && settingsReturn != Screen.RunOver);
             Frozen = frozen;
             HideHud = menuUp;
             Time.timeScale = frozen ? 0f : 1f;
-            if (follow != null) follow.enabled = !StageUp;
+            if (follow != null) follow.enabled = !StageUp && s != Screen.Surgery;
 
             if (stage != null)
             {
@@ -189,13 +193,16 @@ namespace Roguelike
                     Button("Resume", () => Show(Screen.Playing));
                     Button("Restart run", () => { screen = Screen.Playing; restart(); });
                     Button("Settings", () => OpenSettings(Screen.Paused));
-                    Button("Main menu", () => { screen = Screen.Main; restart(); });
+                    Button("Main menu", () => { GameSession.EndPractice(resume: false); screen = Screen.Main; restart(); });
                     Button("Quit to desktop", Quit);
                     break;
                 case Screen.RunOver:
                     Button("Try again", () => { screen = Screen.Playing; restart(); });
-                    Button("Main menu", () => { screen = Screen.Main; restart(); });
+                    Button("Main menu", () => { GameSession.EndPractice(resume: false); screen = Screen.Main; restart(); });
                     Button("Quit to desktop", Quit);
+                    break;
+                case Screen.Surgery:
+                    BuildSurgeryItems();
                     break;
                 case Screen.Settings:
                     Slider("Mouse sensitivity", () => GameSettings.MouseSensitivity, v => GameSettings.MouseSensitivity = v);
@@ -276,6 +283,9 @@ namespace Roguelike
             {
                 int p = pendingPress;
                 pendingPress = -1;
+                bool backwards = pendingBack;
+                pendingBack = false;
+                if (backwards && p < items.Count && items[p].cycle != null) { items[p].cycle(-1); return; }
                 if (screen != Screen.Playing) { Press(p); return; }
             }
 
@@ -299,7 +309,8 @@ namespace Roguelike
 
             if (input.PausePressed || input.BackPressed)
             {
-                if (screen == Screen.Paused || screen == Screen.Settings) Cue?.Invoke(GameAudio.UiCue.Back);
+                if (screen == Screen.Paused || screen == Screen.Settings || screen == Screen.Surgery) Cue?.Invoke(GameAudio.UiCue.Back);
+                if (screen == Screen.Surgery) { CancelSurgery(); return; }
                 if (screen == Screen.Paused) { Show(Screen.Playing); return; }
                 if (screen == Screen.Settings) { Show(settingsReturn); return; }
             }
@@ -371,7 +382,8 @@ namespace Roguelike
         void Adjust(int sign)
         {
             var it = items[selected];
-            if (it.toggle) it.press();
+            if (it.cycle != null) it.cycle(sign);
+            else if (it.toggle) it.press();
             else if (it.IsSlider) it.set(Mathf.Clamp(Snap(it.get() + sign * it.step, it), it.min, it.max));
             Cue?.Invoke(GameAudio.UiCue.Navigate);
         }
@@ -387,6 +399,7 @@ namespace Roguelike
 
         void LateUpdate()
         {
+            if (screen == Screen.Surgery) { PlaceSurgeryCamera(); return; }
             if (!StageUp || cam == null || screen == Screen.Intro) return;
             if (stage != null) { stage.PlaceCamera(cam); return; }
 
@@ -430,6 +443,12 @@ namespace Roguelike
             if (screen == Screen.Main)
             {
                 DrawMainPanel(w, appear);
+                DrawFade(w);
+                return;
+            }
+            if (screen == Screen.Surgery)
+            {
+                DrawSurgery(w, appear);
                 DrawFade(w);
                 return;
             }

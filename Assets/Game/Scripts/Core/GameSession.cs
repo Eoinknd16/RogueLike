@@ -1,8 +1,20 @@
 using Roguelike.Campaign;
+using UnityEngine;
 
 namespace Roguelike
 {
     public enum GameMode { Survival, Campaign }
+
+    /// <summary>A build being tried in the practice range, and where to put the player back afterwards.</summary>
+    public sealed class PracticeState
+    {
+        public BuildRecord draft;
+        /// <summary>The fitted build's revision when the draft was started.</summary>
+        public int revision;
+        public Vector3 position;
+        public float yaw;
+        public float health;
+    }
 
     /// <summary>Which mode is being played, and the campaign save in use. Survives world rebuilds.</summary>
     public static class GameSession
@@ -10,13 +22,27 @@ namespace Roguelike
         public static GameMode Mode { get; set; } = GameMode.Survival;
         /// <summary>The loaded campaign, once the campaign has been entered this session.</summary>
         public static CampaignSession Campaign { get; set; }
+        /// <summary>Set while in the practice range.</summary>
+        public static PracticeState Practice { get; set; }
+        /// <summary>Set for one world build after the range: where the player was.</summary>
+        public static PracticeState Resume { get; set; }
+        public static bool InPractice => Mode == GameMode.Campaign && Practice != null;
+
+        /// <param name="resume">Put the player back at the table. Off: a clean start (back to the main menu).</param>
+        public static void EndPractice(bool resume)
+        {
+            Resume = resume ? Practice : null;
+            Practice = null;
+        }
 
         // Statics survive play mode in the editor when domain reload is off.
-        [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void Reset()
         {
             Mode = GameMode.Survival;
             Campaign = null;
+            Practice = null;
+            Resume = null;
         }
     }
 }

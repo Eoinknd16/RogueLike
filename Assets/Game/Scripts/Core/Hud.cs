@@ -7,7 +7,7 @@ namespace Roguelike
     /// progress to the next mutation level, and a banner when a mutation grows.
     /// Replaced by real UI in a later stage.
     /// </summary>
-    public class Hud : MonoBehaviour
+    public partial class Hud : MonoBehaviour
     {
         // Layout is authored at 1080p and scaled to the screen.
         const float ReferenceHeight = 1080f;
@@ -24,7 +24,7 @@ namespace Roguelike
         float bannerUntil;
         float hurtUntil;
 
-        public void Init(PlayerHealth playerHealth, PlayerController controller, RunController runController)
+        public void Init(PlayerHealth playerHealth, PlayerController controller, RunController runController, CampaignSite campaignSite = null, CampaignConfig campaignConfig = null)
         {
             health = playerHealth;
             player = controller;
@@ -33,6 +33,7 @@ namespace Roguelike
             hunger = run.Sim.Hunger;
             if (hunger != null) hunger.StageChanged += OnHungerStage;
             health.Damaged += OnDamaged;
+            InitCampaign(campaignSite, campaignConfig);
         }
 
         void OnDamaged(float taken)
@@ -42,7 +43,7 @@ namespace Roguelike
 
         void OnLevelChanged(int mutation, int level)
         {
-            if (level <= 0) return;
+            if (level <= 0 || run.Quiet) return;
             var c = run.Mutations.Config(mutation);
             bannerText = level == 1 ? $"{c.displayName}!" : $"{c.displayName} level {level}!";
             bannerSub = null;
@@ -64,6 +65,7 @@ namespace Roguelike
             if (hunger != null) hunger.StageChanged -= OnHungerStage;
             if (run != null && run.Mutations != null) run.Mutations.LevelChanged -= OnLevelChanged;
             if (health != null) health.Damaged -= OnDamaged;
+            EndCampaign();
         }
 
         void OnGUI()
@@ -80,7 +82,7 @@ namespace Roguelike
             float w = Screen.width / s;
 
             // Dark backing panel so the text reads on any floor colour.
-            int lines = 4 + (hunger != null ? 2 : 0) + run.Eating.FamilyCount + (run.TongueBombComboActive ? 1 : 0);
+            int lines = 4 + (hunger != null ? 2 : 0) + (site != null ? CampaignLines : run.Eating.FamilyCount) + (run.TongueBombComboActive ? 1 : 0);
             var prev = GUI.color;
             GUI.color = new Color(0f, 0f, 0f, 0.55f);
             GUI.DrawTexture(new Rect(12, 12, 430, lines * 30 + 26), Texture2D.whiteTexture);
@@ -105,8 +107,9 @@ namespace Roguelike
             Line($"Time {t / 60}:{t % 60:00}");
 
             y += 12;
-            Line("<b>Eaten</b>");
-            for (int f = 0; f < run.Eating.FamilyCount; f++)
+            if (site != null) DrawCampaignLines(Line);
+            else Line("<b>Eaten</b>");
+            for (int f = 0; site == null && f < run.Eating.FamilyCount; f++)
             {
                 var fam = run.Config.families[f];
                 string text = $"<color=#{ColorUtility.ToHtmlStringRGB(fam.uiColor)}>{fam.displayName}</color>  {run.Eating.Count(f)}";
@@ -127,6 +130,7 @@ namespace Roguelike
 
             if (hunger != null) DrawHunger(ref y);
 
+            if (site != null) DrawCampaignWorld(w, s);
             if (run.BossBarElder >= 0) DrawBossBar(w, run.BossBarElder);
 
             if (Time.time < bannerUntil && !string.IsNullOrEmpty(bannerText))

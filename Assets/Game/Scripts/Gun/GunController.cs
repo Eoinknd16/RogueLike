@@ -770,8 +770,9 @@ namespace Roguelike
         /// Called whenever any mutation level changes. Parts of a mutation that just went up grow in
         /// (new) or swell (bigger). Returns true if any mutation went up since the last call.
         /// </summary>
-        public bool ApplyMutations(MutationSystem mutations)
+        public bool ApplyMutations(MutationSystem mutations, bool settled = false)
         {
+            if (settled) shownLevels = null;   // parts appear full size instead of growing in
             // Bones are shared with the model, so put them back to rest before the parts are rebuilt.
             ResetParts();
             var previous = new Dictionary<(int, int), LivePart>();
@@ -814,7 +815,7 @@ namespace Roguelike
                         size = 1f + mp.growthPerLevel * (level - mp.level),
                         phase = i * 1.7f + m * 0.9f,
                     };
-                    if (previous.TryGetValue((m, i), out var old)) { live.pop = old.pop; live.popVel = old.popVel; live.phase = old.phase; }
+                    if (!settled && previous.TryGetValue((m, i), out var old)) { live.pop = old.pop; live.popVel = old.popVel; live.phase = old.phase; }
                     if (grew) { live.pop = before < mp.level ? 0f : cfg.partLevelUpDip; live.popVel = 0f; }
 
                     if (!string.IsNullOrEmpty(mp.bodyModule))

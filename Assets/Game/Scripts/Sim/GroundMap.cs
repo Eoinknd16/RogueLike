@@ -47,6 +47,28 @@ namespace Roguelike
         }
 
         /// <summary>True if cell (cx, cz) exists and enemies can stand in it.</summary>
+        /// <summary>
+        /// Stands something solid on the ground (a wall, a bench): the cells under the box stop being walkable
+        /// up to <paramref name="top"/>, for creatures, bullets and sight. Call the result to take it away again.
+        /// </summary>
+        public Action Block(Vector3 center, float halfX, float halfZ, float top)
+        {
+            var before = new System.Collections.Generic.List<(int cell, float height, bool walk)>();
+            for (int cz = CellZ(center.z - halfZ); cz <= CellZ(center.z + halfZ); cz++)
+            for (int cx = CellX(center.x - halfX); cx <= CellX(center.x + halfX); cx++)
+            {
+                if (!Inside(cx, cz)) continue;
+                int i = cz * Width + cx;
+                before.Add((i, heights[i], walkable[i]));
+                heights[i] = Mathf.Max(heights[i], top);
+                walkable[i] = false;
+            }
+            return () =>
+            {
+                foreach (var (cell, height, walk) in before) { heights[cell] = height; walkable[cell] = walk; }
+            };
+        }
+
         public bool WalkableCell(int cx, int cz) => Inside(cx, cz) && walkable[cz * Width + cx];
         public float CellHeight(int cx, int cz) => heights[cz * Width + cx];
 

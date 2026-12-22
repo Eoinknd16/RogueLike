@@ -27,9 +27,11 @@ MonoBehaviour:
   stickYawSpeed: 180
   stickPitchSpeed: 120
   followSharpness: 14
-  collisionRadius: 0.3
+  collisionRadius: 0.15
   collisionReturnSharpness: 5
   collisionMinDistance: 0.6
   collisionLookahead: 0.6
   collisionPullSharpness: 12
   collisionPredict: 0.35
+  collisionBlockedSpeed: 14
+  nearClip: 0.08

@@ -78,7 +78,7 @@ namespace Roguelike
             if (input.DebugThornsPressed) GrantLevel(run.Config.cactusThorns);
             if (input.DebugJawsPressed) GrantLevel(run.Config.sandwormJaws);
             if (input.DebugPlatesPressed) GrantLevel(run.Config.stonePlates);
-            if (input.DebugLapsPressed && GameSession.Mode == GameMode.Campaign && laps == null) laps = RouteLapper.Begin(run);
+            if (input.DebugLapsPressed && GameSession.Mode == GameMode.Campaign && !GameSession.InPractice && laps == null) laps = RouteLapper.Begin(run);
             if (input.DebugHungerPressed && run.Sim.Hunger != null) run.Sim.Hunger.ForceStage((run.Sim.Hunger.StageIndex + 1) % run.Sim.Hunger.Config.stages.Count);
             if (input.DebugAutopilotPressed) CycleAutopilot();
         }

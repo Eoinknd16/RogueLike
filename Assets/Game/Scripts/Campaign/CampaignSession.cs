@@ -36,6 +36,8 @@ namespace Roguelike.Campaign
             foreach (var id in store.CharacterIds())
                 if ((character = store.LoadCharacter(id)) != null) break;
             character ??= new CharacterRecord { characterId = NewId() };
+            // Older saves load with the new fields empty, which is what they mean.
+            character.schemaVersion = Math.Max(character.schemaVersion, CharacterRecord.CurrentVersion);
 
             WorldRecord world = null;
             foreach (var id in store.WorldIds())
@@ -79,6 +81,55 @@ namespace Roguelike.Campaign
             string species = SpeciesOf(families[family]);
             Character.AddResearch(species, points);
             ResearchGained?.Invoke(species, points);
+        }
+
+        /// <summary>
+        /// Fits a whole draft at once, or changes nothing: ownership, mounts, room and revision are checked
+        /// together, and it's on disk before this returns Ok.
+        /// </summary>
+        public SurgeryResult CommitBuild(BuildRecord draft, int revision)
+        {
+            if (revision != Character.buildRevision) return SurgeryResult.Stale;
+            if (draft.SameAs(Character.build)) return SurgeryResult.NoChange;
+            var result = Surgery.Validate(Character, draft, cfg, out _);
+            return result != SurgeryResult.Ok ? result : Replace(draft.Clone());
+        }
+
+        /// <summary>Puts back the build from before the last surgery. Undoing twice redoes it.</summary>
+        public SurgeryResult UndoBuild() =>
+            Character.hasPreviousBuild ? Replace(Character.previousBuild.Clone()) : SurgeryResult.NoChange;
+
+        SurgeryResult Replace(BuildRecord next)
+        {
+            var (build, previous, had, revision) = (Character.build, Character.previousBuild, Character.hasPreviousBuild, Character.buildRevision);
+            Character.previousBuild = build;
+            Character.build = next;
+            Character.hasPreviousBuild = true;
+            Character.buildRevision++;
+            try
+            {
+                store.Save(Character);   // one file, one atomic write: the whole change or none of it
+                return SurgeryResult.Ok;
+            }
+            catch (Exception e) when (e is System.IO.IOException || e is UnauthorizedAccessException)
+            {
+                UnityEngine.Debug.LogError("Surgery wasn't saved, so it was rolled back: " + e.Message);
+                (Character.build, Character.previousBuild, Character.hasPreviousBuild, Character.buildRevision) = (build, previous, had, revision);
+                return SurgeryResult.SaveFailed;
+            }
+        }
+
+        public bool HasReceipt(string key) => Character.receipts.Contains(key);
+
+        /// <summary>Takes a specimen found in the world. Each key pays once per character, ever.</summary>
+        public bool CollectSpecimen(string key, string species)
+        {
+            if (HasReceipt(key)) return false;
+            Character.receipts.Add(key);
+            Character.AddResearch(species, cfg.researchPerSpecimen);
+            ResearchGained?.Invoke(species, cfg.researchPerSpecimen);
+            Save();
+            return true;
         }
 
         /// <summary>Changes a world object's state, keyed "region/object".</summary>
