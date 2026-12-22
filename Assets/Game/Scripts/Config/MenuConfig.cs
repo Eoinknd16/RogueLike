@@ -14,6 +14,8 @@ namespace Roguelike
         [Header("Intro")]
         [Tooltip("Cutscene played full screen when the game launches. Empty: straight to the menu.")]
         public VideoClip introVideo;
+        [Tooltip("Play it when the game starts. Off: only at the campaign's first surgery, where Pip goes into the gun.")]
+        public bool introAtLaunch;
         [Tooltip("Shown after the first press during the intro. A second press within Skip Window skips it.")]
         public string skipPrompt = "Press again to skip";
         [Min(0)] public float skipWindow = 2.5f;

@@ -76,6 +76,14 @@ namespace Roguelike
             cam.Warp(yaw);
         }
 
+        /// <summary>How steep the ground under the player is, degrees. Keeps the last value in the air.</summary>
+        public float GroundSlope { get; private set; }
+
+        void OnControllerColliderHit(ControllerColliderHit hit)
+        {
+            if (hit.normal.y > 0.3f && hit.point.y < transform.position.y + cfg.capsuleRadius) GroundSlope = Vector3.Angle(hit.normal, Vector3.up);
+        }
+
         void Update()
         {
             if (cfg == null) return;

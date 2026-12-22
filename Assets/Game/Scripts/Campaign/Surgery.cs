@@ -92,8 +92,7 @@ namespace Roguelike.Campaign
         {
             var missing = new List<string>();
             var levels = new int[sim.Mutations.Count];
-            GraftConfig body = null;
-            int bodyRank = 0;
+            var body = new List<(GraftConfig, int)>();
             foreach (var f in build.fitted)
             {
                 var graft = cfg.Graft(f.graftId);
@@ -103,10 +102,10 @@ namespace Roguelike.Campaign
                     int m = sim.Mutations.IndexOf(graft.mutation);
                     if (m >= 0) levels[m] = f.rank;
                 }
-                else { body = graft; bodyRank = f.rank; }
+                else body.Add((graft, f.rank));
             }
             for (int m = 0; m < levels.Length; m++) sim.Mutations.SetLevel(m, levels[m]);
-            sim.Body?.Set(body, bodyRank);
+            sim.Body?.Set(body);
             return missing;
         }
     }

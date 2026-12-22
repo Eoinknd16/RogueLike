@@ -44,7 +44,10 @@ namespace Roguelike
         void JoinPip()
         {
             if (!Session.AdvanceOpening(OpeningStep.Joined)) { Note("The save couldn't be written, so nothing was changed.", true); return; }
-            Show(Screen.Playing);   // CampaignSite notices and shows the living gun
+            // It's saved already, so quitting or skipping the cutscene can't lose it. Afterwards CampaignSite
+            // notices and shows the living gun.
+            afterCutscene = () => Show(Screen.Playing);
+            Show(Screen.Intro);
         }
 
         void BuildSurgeryItems()
@@ -278,7 +281,9 @@ namespace Roguelike
             Vector2 mouse = e.mousePosition;
             bool mouseMoved = (mouse - lastMouse).sqrMagnitude > 0.5f;
             if (e.type == EventType.Repaint) lastMouse = mouse;
-            const float rowH = 42f, rowW = 780f;
+            const float rowW = 780f;
+            // The bigger frames and five body sites make a long list; it closes up to leave room for the details.
+            float rowH = items.Count > 14 ? 36f : 42f;
             for (int i = 0; i < items.Count; i++)
             {
                 var it = items[i];
@@ -315,8 +320,8 @@ namespace Roguelike
                 Plain(new Rect(x, y, 780f, noteH), surgeryNote, noteStyle, WithAlpha(surgeryNoteBad ? BadColour : cfg.accent, appear));
                 y += noteH + 14f;
             }
-            if (selected >= 0 && selected < items.Count && items[selected].mount != null) DrawGraftDetails(items[selected].mount, x, y, appear);
-            else if (selected == 0 && !Joining) DrawFrameDetails(x, y, appear);
+            if (selected >= 0 && selected < items.Count && items[selected].mount != null) DrawGraftDetails(items[selected].mount, w - DetailsWide - 60f, 150f, appear);
+            else if (selected == 0 && !Joining) DrawFrameDetails(w - DetailsWide - 60f, 150f, appear);
 
             string hint = (Joining ? "" : "Left / right: change part     ") + "Enter / A: select     Esc / B: leave";
             Shadowed(new Rect(x, ReferenceHeight - 56f, 900, 40), hint, lineStyle, WithAlpha(cfg.dimText, appear));
@@ -325,17 +330,28 @@ namespace Roguelike
         GUIStyle rowStyle, lineStyle, noteStyle;
         static readonly Color BadColour = new(1f, 0.5f, 0.42f);
 
+        // What the selected row is about, in its own panel on the right.
+        const float DetailsWide = 440f;
+
+        float DetailsPanel(float x, float y, string title, float appear)
+        {
+            Fill(new Rect(x - 24f, y - 20f, DetailsWide + 48f, 700f), new Color(cfg.backdrop.r, cfg.backdrop.g, cfg.backdrop.b, 0.72f * appear));
+            Shadowed(new Rect(x, y, DetailsWide, 50f), title, rowStyle, WithAlpha(cfg.accent, appear));
+            return y + 56f;
+        }
+
         void DrawFrameDetails(float x, float y, float appear)
         {
             var f = campaignCfg.Frame(draft.frame);
             if (f == null) return;
+            y = DetailsPanel(x, y, f.displayName, appear);
             string text = f.summary + (Surgery.FrameOwned(Session.Character, f) ? "" : "\n" + FrameGap() + " You can try it in the range now.");
             if (shelf.Count > 0)
             {
                 text += "\nNo mount here for: ";
                 for (int i = 0; i < shelf.Count; i++) text += (i > 0 ? ", " : "") + (campaignCfg.Graft(shelf[i].graftId)?.displayName ?? "unknown part");
             }
-            Plain(new Rect(x, y, 780f, noteStyle.CalcHeight(new GUIContent(text), 780f)), text, noteStyle, WithAlpha(cfg.text, appear));
+            Plain(new Rect(x, y, DetailsWide, noteStyle.CalcHeight(new GUIContent(text), DetailsWide)), text, noteStyle, WithAlpha(cfg.text, appear));
         }
 
         // What the shown part does at every rank, what it costs and how to earn it.
@@ -343,13 +359,14 @@ namespace Roguelike
         {
             var f = draft.Get(mount.id);
             var g = f != null ? campaignCfg.Graft(f.graftId) : null;
-            const float wide = 780f;
+            const float wide = DetailsWide;
+            y = DetailsPanel(x, y, g != null ? g.displayName : mount.displayName, appear);
             if (g == null)
             {
                 string fits = "";
                 foreach (var o in campaignCfg.grafts)
                     if (o != null && o.mount == mount.id) fits += (fits.Length > 0 ? ", " : "") + $"{o.displayName} ({o.species.displayName})";
-                Plain(new Rect(x, y, wide, 80f), f != null ? "This part isn't in this version of the game. It stays in your save." : "Fits: " + fits, noteStyle, WithAlpha(cfg.dimText, appear));
+                Plain(new Rect(x, y, wide, 400f), f != null ? "This part isn't in this version of the game. It stays in your save." : "Fits: " + fits, noteStyle, WithAlpha(cfg.dimText, appear));
                 return;
             }
             Plain(new Rect(x, y, wide, noteStyle.CalcHeight(new GUIContent(g.summary), wide)), g.summary, noteStyle, WithAlpha(cfg.text, appear));
@@ -365,7 +382,7 @@ namespace Roguelike
                 y += h + 6f;
             }
             if (Surgery.ResearchNeeded(Session.Character, g, f.rank, campaignCfg) > 0)
-                Plain(new Rect(x, y + 4f, wide, 60f), $"Killing a {g.species.displayName} gives {campaignCfg.researchPerKill}, eating it {campaignCfg.researchPerEat} more. You can try this part in the range now.", noteStyle, WithAlpha(cfg.dimText, appear));
+                Plain(new Rect(x, y + 4f, wide, 160f), $"Killing a {g.species.displayName} gives {campaignCfg.researchPerKill}, eating it {campaignCfg.researchPerEat} more. You can try this part in the range now.", noteStyle, WithAlpha(cfg.dimText, appear));
         }
     }
 }

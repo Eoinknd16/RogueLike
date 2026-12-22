@@ -1,0 +1,78 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e86733718e8b0d544bd02f96dd9cbfe3, type: 3}
+  m_Name: GraftMushroomHeart
+  m_EditorClassIdentifier: Roguelike.Game::Roguelike.GraftConfig
+  id: mushroom_heart
+  displayName: Mushroom Heart
+  summary: A second heart that knits you together when you're left alone.
+  species: {fileID: 11400000, guid: 274fba8355c61044f81e7430e7b75a5e, type: 2}
+  mount: organs
+  cost: 0a0000000a0000000b000000i
+  rankText:
+  - Go 7 seconds without being hurt and you heal, up to half health.
+  - It starts sooner and heals up to three quarters.
+  - It starts after 4 seconds and heals all the way.
+  mutation: {fileID: 0}
+  trait: 6
+  graftColor: {r: 0.45, g: 0.85, b: 0.75, a: 1}
+  airJumps: 
+  airJumpHeight: []
+  stompRadius: []
+  stompStun: 1.2
+  stompMinFall: 11
+  braceReduction: []
+  braceCooldown: []
+  braceFirmRank: 3
+  mineDamage: []
+  mineRadius: []
+  mineCount: 
+  mineArmTime: 0.4
+  mineTrigger: 1.6
+  mineLife: 12
+  quillDamage: []
+  quillRadius: []
+  quillCooldown: []
+  bloodPoison: []
+  bloodPoisonSeconds: 4
+  poisonedKillHeal: []
+  mendDelay:
+  - 7
+  - 5.5
+  - 4
+  mendPerSecond:
+  - 3
+  - 4
+  - 6
+  mendUpTo:
+  - 0.5
+  - 0.75
+  - 1
+  springHeight: []
+  springMinSlope: 12
+  springRadius: []
+  springDamage: 10
+  assistAngle: []
+  airborneDamage: []
+  senseRange: []
+  surpriseMultiplier: []
+  joltRadius: []
+  joltStun: []
+  joltDamage: []
+  stillSeconds: []
+  stillSpeed: 0.3
+  hiddenSight: 0.12
+  forgetSeconds: []
+  guardReduction: []
+  guardAngle: 150
+  guardFirmRank: 3
+  guardStun: 1

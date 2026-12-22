@@ -59,6 +59,9 @@ namespace Roguelike.Campaign
         static CampaignSession Open(SaveStore store, CampaignConfig config, CharacterRecord character)
         {
 
+            Remount(character.build, config);
+            Remount(character.previousBuild, config);
+
             WorldRecord world = null;
             foreach (var id in store.WorldIds())
             {
@@ -70,6 +73,14 @@ namespace Roguelike.Campaign
             var session = new CampaignSession(store, config, character, world);
             session.Save();
             return session;
+        }
+
+        // A mount this version no longer has (the body used to be one): its part moves to where it fits now.
+        static void Remount(BuildRecord build, CampaignConfig cfg)
+        {
+            foreach (var f in build.fitted)
+                if (cfg.Mount(f.mount) == null && cfg.Graft(f.graftId) is { } graft && cfg.Mount(graft.mount) != null && build.Get(graft.mount) == null)
+                    f.mount = graft.mount;
         }
 
         static string NewId() => Guid.NewGuid().ToString("N");

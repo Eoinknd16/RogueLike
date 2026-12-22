@@ -1,0 +1,75 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e86733718e8b0d544bd02f96dd9cbfe3, type: 3}
+  m_Name: GraftCactusLegs
+  m_EditorClassIdentifier: Roguelike.Game::Roguelike.GraftConfig
+  id: cactus_legs
+  displayName: Cactus Legs
+  summary: Coiled legs that push off hard from sloping ground.
+  species: {fileID: 11400000, guid: b4e9616082b70ba4c8be9c2a0d7fcc07, type: 2}
+  mount: legs
+  cost: 070000000700000008000000i
+  rankText:
+  - Jumps off a slope go twice as high.
+  - Two and a half times as high.
+  - Springing off also throws spines at everything close.
+  mutation: {fileID: 0}
+  trait: 7
+  graftColor: {r: 0.45, g: 0.75, b: 0.3, a: 1}
+  airJumps: 
+  airJumpHeight: []
+  stompRadius: []
+  stompStun: 1.2
+  stompMinFall: 11
+  braceReduction: []
+  braceCooldown: []
+  braceFirmRank: 3
+  mineDamage: []
+  mineRadius: []
+  mineCount: 
+  mineArmTime: 0.4
+  mineTrigger: 1.6
+  mineLife: 12
+  quillDamage: []
+  quillRadius: []
+  quillCooldown: []
+  bloodPoison: []
+  bloodPoisonSeconds: 4
+  poisonedKillHeal: []
+  mendDelay: []
+  mendPerSecond: []
+  mendUpTo: []
+  springHeight:
+  - 2
+  - 2.5
+  - 2.8
+  springMinSlope: 12
+  springRadius:
+  - 0
+  - 0
+  - 3.2
+  springDamage: 12
+  assistAngle: []
+  airborneDamage: []
+  senseRange: []
+  surpriseMultiplier: []
+  joltRadius: []
+  joltStun: []
+  joltDamage: []
+  stillSeconds: []
+  stillSpeed: 0.3
+  hiddenSight: 0.12
+  forgetSeconds: []
+  guardReduction: []
+  guardAngle: 150
+  guardFirmRank: 3
+  guardStun: 1

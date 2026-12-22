@@ -255,7 +255,7 @@ namespace Roguelike
             // The menu scene has its own bed; the intro has its own soundtrack, so no bed under it.
             bool menuScene = GameMenu.InMenuScene;
             inRun = !menuScene;
-            wantedBed = !menuScene ? cfg.runAmbience : GameMenu.Current == GameMenu.Screen.Intro ? null : cfg.menuAmbience;
+            wantedBed = GameMenu.Current == GameMenu.Screen.Intro ? null : !menuScene ? cfg.runAmbience : cfg.menuAmbience;
             UpdateBeds();
             if (run == null || run.Sim == null || !inRun || GameMenu.Frozen) return;
             var sim = run.Sim;

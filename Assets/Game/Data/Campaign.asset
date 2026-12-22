@@ -231,8 +231,20 @@ MonoBehaviour:
   - id: internal
     displayName: Inside
     body: 0
-  - id: body
-    displayName: Your body
+  - id: legs
+    displayName: Your legs
+    body: 1
+  - id: skin
+    displayName: Your skin
+    body: 1
+  - id: back
+    displayName: Your back
+    body: 1
+  - id: organs
+    displayName: Your organs
+    body: 1
+  - id: senses
+    displayName: Your senses
     body: 1
   grafts:
   - {fileID: 11400000, guid: 30df352bf5d1e6e4da65c9098cf2644b, type: 2}
@@ -250,6 +262,15 @@ MonoBehaviour:
   - {fileID: 11400000, guid: a96d8388ad4f323408c3ce83bc65666f, type: 2}
   - {fileID: 11400000, guid: 94bfffe6ff1ab9941af559672ace2ad8, type: 2}
   - {fileID: 11400000, guid: ef56dbfab83c4dd4482c5566910fc0d8, type: 2}
+  - {fileID: 11400000, guid: c3ca88b7a71c7c14ca351c58e5f7f353, type: 2}
+  - {fileID: 11400000, guid: cae462f85d75e904ea1a1a996879f4a2, type: 2}
+  - {fileID: 11400000, guid: 2616993039201374db236428a1513119, type: 2}
+  - {fileID: 11400000, guid: 111f766031e79ca4d9afb5734f415991, type: 2}
+  - {fileID: 11400000, guid: 9ae88a458e86ffe499541e0e022a973b, type: 2}
+  - {fileID: 11400000, guid: bc14f324090332540b0d892e7d68c7e8, type: 2}
+  - {fileID: 11400000, guid: d9bc049d953cb6e4895ab648090bc35b, type: 2}
+  - {fileID: 11400000, guid: e1c1b00fcb331984db0899fa539145c0, type: 2}
+  - {fileID: 11400000, guid: 50d828923f7ea604e837c7dfbb274111, type: 2}
   frames:
   - id: scrapframe
     displayName: Scrapframe

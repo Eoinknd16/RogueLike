@@ -94,9 +94,50 @@ namespace Roguelike
                 var fitted = build.Get(m.id);
                 if (fitted == null) continue;
                 var g = fitted != null ? campaign.Graft(fitted.graftId) : null;
-                string wait = g != null && g.trait == BodyTrait.Brace && run.Sim.Body != null
-                    ? run.Sim.Body.BraceWait01 > 0f ? "  recovering" : "  ready" : "";
+                string wait = g != null && g.mutation == null ? BodyNote(g.trait) : "";
                 line($"{m.displayName}:  {(g == null ? "unknown part" : $"{g.displayName} {fitted.rank}")}{wait}");
+            }
+        }
+
+        // What a body part is up to right now, after its name.
+        string BodyNote(BodyTrait trait)
+        {
+            var body = run.Sim.Body;
+            if (body == null) return "";
+            return trait switch
+            {
+                BodyTrait.Brace => body.BraceWait01 > 0f ? "  recovering" : "  ready",
+                BodyTrait.Mend => body.Mending ? "  mending" : "",
+                BodyTrait.Stillness => body.Hidden ? "  hidden" : "",
+                _ => "",
+            };
+        }
+
+        // The sandworm spine: a dot on every creature in reach, walls or not. Hunters are bright.
+        void DrawSensed(Camera cam, float w)
+        {
+            float range = run.Sim.Body != null ? run.Sim.Body.SenseRange : 0f;
+            if (range <= 0f) return;
+            Vector3 feet = player.transform.position;
+            var horde = run.Horde;
+            for (int k = 0; k < horde.Count; k++)
+            {
+                int id = horde.Live[k];
+                float distance = Vector3.Distance(feet, horde.Position[id]);
+                if (distance > range) continue;
+                Vector3 v = cam.WorldToViewportPoint(horde.Center(id));
+                if (v.z <= 0f || v.x < 0f || v.x > 1f || v.y < 0f || v.y > 1f) continue;
+                bool awake = horde.Awake[id];
+                var c = run.Config.families[horde.Family[id]].uiColor;
+                c.a = (awake ? 1f : 0.7f) * Mathf.Clamp01(1.4f - distance / range);
+                float size = awake ? 16f : 11f;
+                var at = new Rect(v.x * w - size * 0.5f, (1f - v.y) * ReferenceHeight - size * 0.5f, size, size);
+                var old = GUI.color;
+                GUI.color = new Color(0f, 0f, 0f, c.a * 0.6f);
+                GUI.DrawTexture(new Rect(at.x - 2f, at.y - 2f, size + 4f, size + 4f), Texture2D.whiteTexture);
+                GUI.color = c;
+                GUI.DrawTexture(at, Texture2D.whiteTexture);
+                GUI.color = old;
             }
         }
 
@@ -113,6 +154,7 @@ namespace Roguelike
             }
 
             var cam = Camera.main;
+            if (cam != null && Event.current.type == EventType.Repaint) DrawSensed(cam, w);
             if (site.InRange || cam == null) return;
             Vector3 goal = site.InOpening ? site.ObjectiveAt : site.TablePosition;
             Vector3 table = goal + Vector3.up * (site.InOpening ? 1.6f : 3f);

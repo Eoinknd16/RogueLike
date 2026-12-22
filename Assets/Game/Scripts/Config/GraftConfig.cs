@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace Roguelike
 {
@@ -13,6 +14,24 @@ namespace Roguelike
         Brace,
         /// <summary>Bomb legs: a dodge leaves a mine behind.</summary>
         DodgeMine,
+        /// <summary>Puffer back: being hurt bursts quills out all round.</summary>
+        Quills,
+        /// <summary>Beetle stomach: whatever bites the scavenger is poisoned, and poisoned kills heal.</summary>
+        AcidBlood,
+        /// <summary>Mushroom heart: health comes back after a while without being hurt.</summary>
+        Mend,
+        /// <summary>Cactus legs: jumps off a slope go much higher.</summary>
+        SlopeSpring,
+        /// <summary>Razorbird eyes: shots bend towards prey and hit harder while the scavenger is in the air.</summary>
+        PreyEyes,
+        /// <summary>Sandworm spine: feels creatures through walls and sand.</summary>
+        Tremors,
+        /// <summary>Jellyfish skin: a dodge jolts what's around.</summary>
+        DodgeStun,
+        /// <summary>Stone skin: stand still and creatures stop seeing the scavenger.</summary>
+        Stillness,
+        /// <summary>Snail shell: hits from behind do much less.</summary>
+        RearGuard,
     }
 
     /// <summary>
@@ -42,6 +61,8 @@ namespace Roguelike
 
         [Header("Body graft")]
         public BodyTrait trait;
+        [Tooltip("Colour of its effects.")]
+        [FormerlySerializedAs("mineColor")] public Color graftColor = new(1f, 0.55f, 0.15f);
 
         [Header("Second jump (per rank)")]
         public int[] airJumps = Array.Empty<int>();
@@ -72,7 +93,72 @@ namespace Roguelike
         [Tooltip("An armed mine goes off when a creature comes this close, metres.")]
         [Min(0)] public float mineTrigger = 1.6f;
         [Min(0.1f)] public float mineLife = 12f;
-        public Color mineColor = new(1f, 0.55f, 0.15f);
+
+        [Header("Quills when hurt (per rank)")]
+        public float[] quillDamage = Array.Empty<float>();
+        public float[] quillRadius = Array.Empty<float>();
+        [Tooltip("Seconds before they can burst again.")]
+        public float[] quillCooldown = Array.Empty<float>();
+
+        [Header("Acid blood (per rank)")]
+        [Tooltip("Poison on whatever bites the scavenger, damage per second.")]
+        public float[] bloodPoison = Array.Empty<float>();
+        [Min(0)] public float bloodPoisonSeconds = 4f;
+        [Tooltip("Health back for each poisoned creature that dies.")]
+        public float[] poisonedKillHeal = Array.Empty<float>();
+
+        [Header("Mend (per rank)")]
+        [Tooltip("Seconds without being hurt before it starts.")]
+        public float[] mendDelay = Array.Empty<float>();
+        public float[] mendPerSecond = Array.Empty<float>();
+        [Tooltip("It stops at this share of full health.")]
+        public float[] mendUpTo = Array.Empty<float>();
+
+        [Header("Slope spring (per rank)")]
+        [Tooltip("Jump height off a slope, as a multiple of a normal jump.")]
+        public float[] springHeight = Array.Empty<float>();
+        [Tooltip("Ground at least this steep counts as a slope, degrees.")]
+        [Range(0, 60)] public float springMinSlope = 12f;
+        [Tooltip("Springing off throws spines this far, metres. 0: none.")]
+        public float[] springRadius = Array.Empty<float>();
+        [Min(0)] public float springDamage = 10f;
+
+        [Header("Prey eyes (per rank)")]
+        [Tooltip("Shots bend to a creature within this many degrees of the crosshair.")]
+        public float[] assistAngle = Array.Empty<float>();
+        [Tooltip("Extra shot damage while the scavenger is in the air. 0.25 = a quarter more.")]
+        public float[] airborneDamage = Array.Empty<float>();
+
+        [Header("Tremors (per rank)")]
+        [Tooltip("Creatures within this distance show through walls and sand, metres.")]
+        public float[] senseRange = Array.Empty<float>();
+        [Tooltip("Damage multiplier on a creature that hasn't noticed the scavenger yet. 1: no change.")]
+        public float[] surpriseMultiplier = Array.Empty<float>();
+
+        [Header("Dodge jolt (per rank)")]
+        public float[] joltRadius = Array.Empty<float>();
+        [Tooltip("Seconds creatures are stunned for.")]
+        public float[] joltStun = Array.Empty<float>();
+        public float[] joltDamage = Array.Empty<float>();
+
+        [Header("Stillness (per rank)")]
+        [Tooltip("Seconds of standing still before creatures stop seeing the scavenger.")]
+        public float[] stillSeconds = Array.Empty<float>();
+        [Tooltip("Moving slower than this counts as still, m/s.")]
+        [Min(0)] public float stillSpeed = 0.3f;
+        [Tooltip("Share of their normal sight creatures keep.")]
+        [Range(0, 1)] public float hiddenSight = 0.12f;
+        [Tooltip("Hunters that aren't right on top of the scavenger give up after this many seconds. 0: they don't.")]
+        public float[] forgetSeconds = Array.Empty<float>();
+
+        [Header("Rear guard (per rank)")]
+        [Tooltip("Share of a hit from behind that's ignored.")]
+        public float[] guardReduction = Array.Empty<float>();
+        [Tooltip("How wide \"behind\" is, degrees.")]
+        [Range(0, 360)] public float guardAngle = 150f;
+        [Tooltip("From this rank a guarded hit doesn't shove, and stuns what did it. 0: never.")]
+        [Min(0)] public int guardFirmRank = 3;
+        [Min(0)] public float guardStun = 1f;
 
         public int MaxRank => cost.Length;
         public int Cost(int rank) => rank <= 0 || cost.Length == 0 ? 0 : cost[Mathf.Min(rank, cost.Length) - 1];

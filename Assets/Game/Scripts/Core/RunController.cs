@@ -188,7 +188,20 @@ namespace Roguelike
                 Fx.Spawn(feet + Vector3.up * 0.2f, 0.3f, 1.6f, 0.35f, featherColor, 0.25f);
                 gun.OnMutationActed(wingsIndex);
             };
-            motor.Dashed += () => Sim.Body?.Dodged(player.transform.position);
+            motor.Dashed += () =>
+            {
+                if (Sim.Body == null) return;
+                Vector3 feet = player.transform.position;
+                float jolt = Sim.Body.Dodged(feet);
+                if (jolt > 0f) Fx.Spawn(feet + Vector3.up * 0.4f, jolt * 0.4f, jolt * 2f, 0.3f, Sim.Body.FxColor(BodyTrait.DodgeStun, fxRenderer.ColorIndex), 0.25f);
+            };
+            motor.Jumped += () =>
+            {
+                if (Sim.Body == null || motor.JumpScale <= 1f) return;
+                Vector3 feet = player.transform.position;
+                float spines = Sim.Body.Sprang(feet);
+                Fx.Spawn(feet + Vector3.up * 0.1f, 0.4f, Mathf.Max(1.6f, spines * 2f), 0.3f, Sim.Body.FxColor(BodyTrait.SlopeSpring, fxRenderer.ColorIndex), 0.12f);
+            };
             motor.Landed += fall =>
             {
                 Vector3 feet = player.transform.position;
@@ -237,6 +250,7 @@ namespace Roguelike
         public int FxColor(Color color) => fxRenderer.ColorIndex(color);
 
         readonly List<Transform> mineVisuals = new();
+        float mendFxIn;
 
         // The body graft: dodge mines on the ground and a flash when a hit is braced.
         void UpdateBody()
@@ -248,15 +262,25 @@ namespace Roguelike
                 Vector3 mid = player.transform.position + Vector3.up * (config.player.capsuleHeight * 0.5f);
                 Fx.Spawn(mid, 0.8f, 2.2f, 0.25f, clawColor);
             }
+            Vector3 chest = player.transform.position + Vector3.up * (config.player.capsuleHeight * 0.5f);
+            if (body.QuillsThisTick > 0f) Fx.Spawn(chest, 0.6f, body.QuillsThisTick * 2f, 0.25f, body.FxColor(BodyTrait.Quills, fxRenderer.ColorIndex), 0.4f);
+            if (body.GuardedThisTick) Fx.Spawn(chest - player.transform.forward * 0.5f, 0.5f, 1.5f, 0.25f, body.FxColor(BodyTrait.RearGuard, fxRenderer.ColorIndex));
+            mendFxIn -= Time.deltaTime;
+            if (body.Mending && mendFxIn <= 0f)
+            {
+                Fx.Spawn(player.transform.position + Vector3.up * 0.1f, 1.4f, 0.4f, 0.5f, body.FxColor(BodyTrait.Mend, fxRenderer.ColorIndex), 0.1f);
+                mendFxIn = 0.6f;
+            }
+            var minesGraft = body.Graft(BodyTrait.DodgeMine);
             for (int i = 0; i < Mathf.Max(body.Mines.Count, mineVisuals.Count); i++)
             {
                 if (i >= mineVisuals.Count)
-                    mineVisuals.Add(materials.Primitive(PrimitiveType.Sphere, body.Graft.mineColor, transform, "Dodge Mine", keepCollider: false).transform);
+                    mineVisuals.Add(materials.Primitive(PrimitiveType.Sphere, minesGraft.graftColor, transform, "Dodge Mine", keepCollider: false).transform);
                 bool show = i < body.Mines.Count;
                 if (mineVisuals[i].gameObject.activeSelf != show) mineVisuals[i].gameObject.SetActive(show);
                 if (!show) continue;
                 var mine = body.Mines[i];
-                bool armed = mine.age >= body.Graft.mineArmTime;
+                bool armed = mine.age >= minesGraft.mineArmTime;
                 mineVisuals[i].position = mine.at + Vector3.up * 0.15f;
                 mineVisuals[i].localScale = Vector3.one * (armed ? 0.4f + 0.06f * Mathf.Sin(Time.time * 14f) : 0.25f);
             }
@@ -472,6 +496,13 @@ namespace Roguelike
             player.FaceAim = aiming;
             gun.AimAtCrosshair = aiming;
 
+            if (Sim.Body != null)
+            {
+                Vector3 facing = player.transform.forward;
+                facing.y = 0f;
+                Sim.Body.State = new BodyState { facing = facing.normalized, speed = player.Motor.Speed, airborne = player.Motor.Airborne, firing = GunInput.trigger };
+                player.Motor.JumpScale = Sim.Body.JumpScale(player.GroundSlope);
+            }
             Sim.Tick(dt, player.transform.position, gun.MuzzlePosition, isVisible, GunInput);
 
             gun.UpdateAim(dt);

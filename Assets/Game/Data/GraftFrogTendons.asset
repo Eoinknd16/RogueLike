@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Frog Tendons
   summary: Frog legs under your own skin. Jump again in mid-air to clear walls.
   species: {fileID: 11400000, guid: 3691ef4e252046f78bf3abfe9befc632, type: 2}
-  mount: body
+  mount: legs
   cost: 080000000800000009000000i
   rankText:
   - One extra jump in mid-air.
@@ -24,6 +24,7 @@ MonoBehaviour:
   - A hard landing staggers everything around you.
   mutation: {fileID: 0}
   trait: 1
+  graftColor: {r: 1, g: 0.55, b: 0.15, a: 1}
   airJumps: 010000000100000001000000i
   airJumpHeight:
   - 1.8
@@ -44,4 +45,31 @@ MonoBehaviour:
   mineArmTime: 0.4
   mineTrigger: 1.6
   mineLife: 12
-  mineColor: {r: 1, g: 0.55, b: 0.15, a: 1}
+  quillDamage: []
+  quillRadius: []
+  quillCooldown: []
+  bloodPoison: []
+  bloodPoisonSeconds: 4
+  poisonedKillHeal: []
+  mendDelay: []
+  mendPerSecond: []
+  mendUpTo: []
+  springHeight: []
+  springMinSlope: 12
+  springRadius: []
+  springDamage: 10
+  assistAngle: []
+  airborneDamage: []
+  senseRange: []
+  surpriseMultiplier: []
+  joltRadius: []
+  joltStun: []
+  joltDamage: []
+  stillSeconds: []
+  stillSpeed: 0.3
+  hiddenSight: 0.12
+  forgetSeconds: []
+  guardReduction: []
+  guardAngle: 150
+  guardFirmRank: 3
+  guardStun: 1

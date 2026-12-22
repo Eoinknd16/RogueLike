@@ -1,0 +1,72 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e86733718e8b0d544bd02f96dd9cbfe3, type: 3}
+  m_Name: GraftSnailBack
+  m_EditorClassIdentifier: Roguelike.Game::Roguelike.GraftConfig
+  id: snail_back
+  displayName: Snail Back
+  summary: A shell across your shoulders for whatever you didn't see coming.
+  species: {fileID: 11400000, guid: 52cae8b3fae977c4ca6708fa84d65bad, type: 2}
+  mount: back
+  cost: 0a0000000a0000000b000000i
+  rankText:
+  - Hits from behind do half damage.
+  - Two thirds of the damage is stopped.
+  - Four fifths is stopped, you aren't shoved, and what bit you is stunned.
+  mutation: {fileID: 0}
+  trait: 12
+  graftColor: {r: 0.75, g: 0.6, b: 0.9, a: 1}
+  airJumps: 
+  airJumpHeight: []
+  stompRadius: []
+  stompStun: 1.2
+  stompMinFall: 11
+  braceReduction: []
+  braceCooldown: []
+  braceFirmRank: 3
+  mineDamage: []
+  mineRadius: []
+  mineCount: 
+  mineArmTime: 0.4
+  mineTrigger: 1.6
+  mineLife: 12
+  quillDamage: []
+  quillRadius: []
+  quillCooldown: []
+  bloodPoison: []
+  bloodPoisonSeconds: 4
+  poisonedKillHeal: []
+  mendDelay: []
+  mendPerSecond: []
+  mendUpTo: []
+  springHeight: []
+  springMinSlope: 12
+  springRadius: []
+  springDamage: 10
+  assistAngle: []
+  airborneDamage: []
+  senseRange: []
+  surpriseMultiplier: []
+  joltRadius: []
+  joltStun: []
+  joltDamage: []
+  stillSeconds: []
+  stillSpeed: 0.3
+  hiddenSight: 0.12
+  forgetSeconds: []
+  guardReduction:
+  - 0.5
+  - 0.66
+  - 0.8
+  guardAngle: 150
+  guardFirmRank: 3
+  guardStun: 1

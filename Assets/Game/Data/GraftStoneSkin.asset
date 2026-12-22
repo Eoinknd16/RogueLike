@@ -1,0 +1,75 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e86733718e8b0d544bd02f96dd9cbfe3, type: 3}
+  m_Name: GraftStoneSkin
+  m_EditorClassIdentifier: Roguelike.Game::Roguelike.GraftConfig
+  id: stone_skin
+  displayName: Stone Skin
+  summary: Stand still and you're just another rock.
+  species: {fileID: 11400000, guid: 6f986795ffd904949aa70f834e055693, type: 2}
+  mount: skin
+  cost: 080000000800000009000000i
+  rankText:
+  - Stay still for 1.5 seconds without firing and creatures barely see you.
+  - It takes 1 second, and hunters that aren't on top of you give up.
+  - Half a second, and they give up almost at once.
+  mutation: {fileID: 0}
+  trait: 11
+  graftColor: {r: 0.6, g: 0.58, b: 0.55, a: 1}
+  airJumps: 
+  airJumpHeight: []
+  stompRadius: []
+  stompStun: 1.2
+  stompMinFall: 11
+  braceReduction: []
+  braceCooldown: []
+  braceFirmRank: 3
+  mineDamage: []
+  mineRadius: []
+  mineCount: 
+  mineArmTime: 0.4
+  mineTrigger: 1.6
+  mineLife: 12
+  quillDamage: []
+  quillRadius: []
+  quillCooldown: []
+  bloodPoison: []
+  bloodPoisonSeconds: 4
+  poisonedKillHeal: []
+  mendDelay: []
+  mendPerSecond: []
+  mendUpTo: []
+  springHeight: []
+  springMinSlope: 12
+  springRadius: []
+  springDamage: 10
+  assistAngle: []
+  airborneDamage: []
+  senseRange: []
+  surpriseMultiplier: []
+  joltRadius: []
+  joltStun: []
+  joltDamage: []
+  stillSeconds:
+  - 1.5
+  - 1
+  - 0.5
+  stillSpeed: 0.3
+  hiddenSight: 0.12
+  forgetSeconds:
+  - 0
+  - 3
+  - 1.5
+  guardReduction: []
+  guardAngle: 150
+  guardFirmRank: 3
+  guardStun: 1

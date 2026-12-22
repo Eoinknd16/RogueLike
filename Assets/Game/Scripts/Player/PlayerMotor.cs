@@ -76,6 +76,9 @@ namespace Roguelike
         /// <summary>Flight left this trip, 0 to 1.</summary>
         public float Flight01 => FlightSeconds > 0f ? flightLeft / FlightSeconds : 0f;
 
+        /// <summary>Multiple of the normal jump height, set by whoever knows the ground (cactus legs on a slope).</summary>
+        public float JumpScale { get; set; } = 1f;
+
         int airJumpsLeft, airDashesLeft;
         float flightLeft;
         bool wasGrounded = true;
@@ -183,7 +186,7 @@ namespace Roguelike
                     Planar = slideDir * Mathf.Min(slideSpeed + cfg.slideJumpBoost, cfg.maxCarrySpeed);
                     State = MoveState.Run;
                 }
-                Vertical = Mathf.Sqrt(2f * cfg.gravity * cfg.jumpHeight);
+                Vertical = Mathf.Sqrt(2f * cfg.gravity * cfg.jumpHeight * JumpScale);
                 timeSinceJumpPressed = float.MaxValue;
                 timeSinceGrounded = float.MaxValue;
                 Jumped?.Invoke();

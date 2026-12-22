@@ -1,0 +1,75 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e86733718e8b0d544bd02f96dd9cbfe3, type: 3}
+  m_Name: GraftBeetleStomach
+  m_EditorClassIdentifier: Roguelike.Game::Roguelike.GraftConfig
+  id: beetle_stomach
+  displayName: Beetle Stomach
+  summary: Your blood turns to acid. Whatever bites you regrets it.
+  species: {fileID: 11400000, guid: 57f7a6d1d0aa21041afe194ec3f57f9e, type: 2}
+  mount: organs
+  cost: 080000000800000009000000i
+  rankText:
+  - Anything that bites you is poisoned.
+  - Each poisoned creature that dies heals you a little.
+  - Stronger poison, and more health back.
+  mutation: {fileID: 0}
+  trait: 5
+  graftColor: {r: 0.65, g: 0.9, b: 0.2, a: 1}
+  airJumps: 
+  airJumpHeight: []
+  stompRadius: []
+  stompStun: 1.2
+  stompMinFall: 11
+  braceReduction: []
+  braceCooldown: []
+  braceFirmRank: 3
+  mineDamage: []
+  mineRadius: []
+  mineCount: 
+  mineArmTime: 0.4
+  mineTrigger: 1.6
+  mineLife: 12
+  quillDamage: []
+  quillRadius: []
+  quillCooldown: []
+  bloodPoison:
+  - 4
+  - 5
+  - 8
+  bloodPoisonSeconds: 4
+  poisonedKillHeal:
+  - 0
+  - 3
+  - 5
+  mendDelay: []
+  mendPerSecond: []
+  mendUpTo: []
+  springHeight: []
+  springMinSlope: 12
+  springRadius: []
+  springDamage: 10
+  assistAngle: []
+  airborneDamage: []
+  senseRange: []
+  surpriseMultiplier: []
+  joltRadius: []
+  joltStun: []
+  joltDamage: []
+  stillSeconds: []
+  stillSpeed: 0.3
+  hiddenSight: 0.12
+  forgetSeconds: []
+  guardReduction: []
+  guardAngle: 150
+  guardFirmRank: 3
+  guardStun: 1

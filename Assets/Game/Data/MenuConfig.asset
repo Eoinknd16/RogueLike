@@ -15,10 +15,11 @@ MonoBehaviour:
   title: ARSENAL
   subtitle: Feed the gun.
   introVideo: {fileID: 32900000, guid: 048ee279b6db70547a42ef77e0aeedb4, type: 3}
+  introAtLaunch: 0
   skipPrompt: Press again to skip
   skipWindow: 2.5
   fadeIn: 1.4
-  watchIntroLabel: Watch intro
+  watchIntroLabel: 
   titleFont: {fileID: 12800000, guid: 7fe60fc10329351428c1a850b6434b12, type: 3}
   bodyFont: {fileID: 12800000, guid: 24bd825b3512e2246a8d2b4ab0b3498d, type: 3}
   titleOutline: {r: 0.22, g: 0.08, b: 0.05, a: 1}

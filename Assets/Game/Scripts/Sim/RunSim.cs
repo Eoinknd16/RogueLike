@@ -133,7 +133,7 @@ namespace Roguelike
         public void UseCampaignRules(bool keepHunger)
         {
             Mutations.GrowsFromEating = false;
-            Body = new BodyGraftSim(Horde);
+            Body = new BodyGraftSim(Horde, Health);
             if (!keepHunger) Hunger = null;
         }
 
@@ -158,6 +158,7 @@ namespace Roguelike
             Venom?.BeginTick();
             Thorns?.BeginTick();
             Plates?.BeginTick();
+            Body?.BeginTick();
             lastMuzzle = muzzle;
             Spawner.Enabled = alive && Waves;
             Spawner.Tick(dt, playerFeet, isVisible);
@@ -179,14 +180,23 @@ namespace Roguelike
             }
             if (Body != null && alive)
             {
-                damage = Body.Brace(dt, damage);
-                if (Body.FirmThisTick) Horde.PlayerHits.Clear();
+                damage = Body.Defend(dt, damage, Horde.PlayerHits, playerFeet);
             }
-            if (damage > 0f) Health.TakeDamage(damage);
+            if (damage > 0f)
+            {
+                if (alive) Body?.Hurt(Horde.PlayerHits, playerFeet);
+                Health.TakeDamage(damage);
+            }
+            Body?.Settle(Horde.PlayerHits);
             Knockback = KnockbackFrom(Horde.PlayerHits, playerFeet);
             Plates?.Tick(dt);
 
             ApplyHunger();
+            if (Body != null)
+            {
+                Gun.AssistAngle = Body.AimAssist;
+                Gun.DamageMultiplier = Body.ShotDamage;
+            }
             Gun.Tick(dt, alive, playerFeet, muzzle, gunInput ?? GunInput.None);
             Tongue.Tick(dt, alive ? Mutations.Level(Config.tongue) : 0, muzzle, playerFeet,
                 TongueBombComboActive ? Config.tongueBombCombo : null, player);
@@ -239,6 +249,7 @@ namespace Roguelike
         {
             if (!byPlayer) return;
             Kills++;
+            Body?.Killed(Horde.KillPoisoned);
             if (Horde.KillElder >= 0) EldersSlain++;
             // Swallowed whole by the tongue, or no morsels in this config: eaten now. Otherwise it
             // drops a morsel the gun has to go and slurp up.

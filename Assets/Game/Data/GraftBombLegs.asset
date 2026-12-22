@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Bomb Legs
   summary: Your dodge leaves a mine behind. It breaks cracked walls too, if something sets it off beside one.
   species: {fileID: 11400000, guid: 7b22e9036df54ac59eef30c44a8f646a, type: 2}
-  mount: body
+  mount: legs
   cost: 0a0000000a0000000b000000i
   rankText:
   - One mine at a time.
@@ -24,6 +24,7 @@ MonoBehaviour:
   - Three mines with a wide blast.
   mutation: {fileID: 0}
   trait: 3
+  graftColor: {r: 1, g: 0.55, b: 0.15, a: 1}
   airJumps: 
   airJumpHeight: []
   stompRadius: []
@@ -44,4 +45,31 @@ MonoBehaviour:
   mineArmTime: 0.4
   mineTrigger: 1.6
   mineLife: 12
-  mineColor: {r: 1, g: 0.55, b: 0.15, a: 1}
+  quillDamage: []
+  quillRadius: []
+  quillCooldown: []
+  bloodPoison: []
+  bloodPoisonSeconds: 4
+  poisonedKillHeal: []
+  mendDelay: []
+  mendPerSecond: []
+  mendUpTo: []
+  springHeight: []
+  springMinSlope: 12
+  springRadius: []
+  springDamage: 10
+  assistAngle: []
+  airborneDamage: []
+  senseRange: []
+  surpriseMultiplier: []
+  joltRadius: []
+  joltStun: []
+  joltDamage: []
+  stillSeconds: []
+  stillSpeed: 0.3
+  hiddenSight: 0.12
+  forgetSeconds: []
+  guardReduction: []
+  guardAngle: 150
+  guardFirmRank: 3
+  guardStun: 1

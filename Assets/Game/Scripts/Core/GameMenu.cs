@@ -100,7 +100,7 @@ namespace Roguelike
             if (cfg.introVideo != null)
             {
                 intro = IntroVideo.Create(transform);
-                screen = Screen.Intro;
+                if (cfg.introAtLaunch) screen = Screen.Intro;
             }
         }
 
@@ -122,7 +122,9 @@ namespace Roguelike
         public void ShowMainMenu() => Show(Screen.Main);
 
         bool OnMainMenu => screen == Screen.Main || screen == Screen.Campaign || screen == Screen.Heroes || (screen == Screen.Settings && settingsReturn == Screen.Main);
-        bool StageUp => screen == Screen.Intro || OnMainMenu;
+        bool StageUp => (screen == Screen.Intro && afterCutscene == null) || OnMainMenu;
+        /// <summary>Set while the cutscene plays in the middle of a game: what happens when it ends.</summary>
+        Action afterCutscene;
 
         void Show(Screen s)
         {
@@ -156,7 +158,7 @@ namespace Roguelike
             if (s == Screen.Intro)
             {
                 skipPromptLeft = 0f;
-                if (intro == null || cfg.introVideo == null) { Show(Screen.Main); return; }
+                if (intro == null || cfg.introVideo == null) { IntroDone(); return; }
                 if (!intro.Playing) intro.Play(cfg.introVideo, IntroDone);
             }
 
@@ -170,6 +172,13 @@ namespace Roguelike
         void IntroDone()
         {
             fadeLeft = cfg.fadeIn;
+            if (afterCutscene != null)
+            {
+                var next = afterCutscene;
+                afterCutscene = null;
+                next();
+                return;
+            }
             Show(Screen.Main);
         }
 

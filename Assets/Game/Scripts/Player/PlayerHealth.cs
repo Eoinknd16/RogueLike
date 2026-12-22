@@ -27,6 +27,12 @@ namespace Roguelike
         /// <summary>Carries health over from another world build.</summary>
         public void Restore(float current) => Current = Mathf.Clamp(current, 1f, Max);
 
+        /// <summary>Gives health back, up to the maximum. Does nothing for the dead.</summary>
+        public void Heal(float amount)
+        {
+            if (!IsDead && amount > 0f) Current = Mathf.Min(Max, Current + amount);
+        }
+
         public void TakeDamage(float amount)
         {
             if (IsDead || Invincible || amount <= 0f) return;

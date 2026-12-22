@@ -103,7 +103,7 @@ namespace Roguelike
             controller.skinWidth = pc.capsuleRadius * 0.1f;
 
             if (campaign) GameSession.Campaign ??= CampaignSession.LoadOrCreate(SaveStore.Default(config.campaign.saveFolder), config.campaign);
-            var hero = config.campaign == null ? null : previewHero != null ? config.campaign.Hero(previewHero)
+            var hero = config.campaign == null ? null : !string.IsNullOrEmpty(previewHero) ? config.campaign.Hero(previewHero)
                      : campaign ? config.campaign.Hero(GameSession.Campaign.Character.heroId) : null;
             bodyConfig = pc;
             var bodyModel = SpawnBody(hero, playerGo.transform, out var bodyAnimator);
@@ -186,7 +186,7 @@ namespace Roguelike
         GameObject body;
         CharacterAnimator bodyMotion;
         /// <summary>The character being looked at on the menu, or null.</summary>
-        string previewHero;
+        [System.NonSerialized] string previewHero;
 
         GameObject SpawnBody(HeroDef hero, Transform player, out Animator animator)
         {
@@ -215,7 +215,7 @@ namespace Roguelike
         void PreviewHero(string id)
         {
             previewHero = id;
-            if (id == null || body == null || config.campaign == null) return;
+            if (string.IsNullOrEmpty(id) || body == null || config.campaign == null) return;
             body.SetActive(false);
             Destroy(body);
             if (bodyMotion != null) Destroy(bodyMotion);

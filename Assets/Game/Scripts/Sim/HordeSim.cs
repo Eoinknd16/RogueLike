@@ -267,6 +267,12 @@ namespace Roguelike
 
         /// <summary>Nothing wakes or hurts the player: the campaign before Pip is a weapon.</summary>
         public bool Peaceful { get; set; }
+        /// <summary>Share of their normal sight creatures have of the player (stone skin). 1: normal.</summary>
+        public float PlayerSight { get; set; } = 1f;
+        /// <summary>While above 0, hunters that aren't close lose the player after this many seconds.</summary>
+        public float PlayerForgetSeconds { get; set; }
+        /// <summary>Multiplier on the player's damage to a creature that hasn't noticed them (sandworm spine).</summary>
+        public float SurpriseMultiplier { get; set; } = 1f;
 
         /// <summary>Wakes a calm creature. It wakes its calm neighbours next tick, and they theirs.</summary>
         public void WakeUp(int id)
@@ -311,6 +317,7 @@ namespace Roguelike
         {
             if (!pool.IsLive(id) || amount <= 0f) return false;
             var fam = families[Family[id]];
+            if (byPlayer && !Awake[id]) amount *= SurpriseMultiplier;
             Health[id] -= amount * fam.damageTakenMultiplier;
             if (flash) HitFlash[id] = 1f;
             Lurking[id] = false;
@@ -632,7 +639,7 @@ namespace Roguelike
                 float pace = 1f;
                 if (terr != null)
                 {
-                    if (!Awake[id] && dist <= terr.sightRange && CanSee(p, player.position)) WakeUp(id);
+                    if (!Awake[id] && dist <= terr.sightRange * PlayerSight && CanSee(p, player.position)) WakeUp(id);
                     if (!Awake[id])
                     {
                         dir = Wander(id, p, dt);
@@ -640,8 +647,10 @@ namespace Roguelike
                     }
                     else if (HomeRadius[id] > 0f)
                     {
-                        lostFor[id] = dist > terr.loseRange ? lostFor[id] + dt : 0f;
-                        if (lostFor[id] >= terr.loseSeconds)
+                        // Lost from far away, or from anywhere but right beside it while the player passes for a rock.
+                        bool hidden = PlayerForgetSeconds > 0f && dist > terr.sightRange * PlayerSight;
+                        lostFor[id] = dist > terr.loseRange || hidden ? lostFor[id] + dt : 0f;
+                        if (lostFor[id] >= (hidden ? PlayerForgetSeconds : terr.loseSeconds))
                         {
                             Awake[id] = false;
                             wanderTarget[id] = Home[id];
