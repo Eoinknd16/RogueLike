@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 509be07a68e58ae42b5b3fa49aa5df11, type: 3}
   m_Name: Pufferbeast
   m_EditorClassIdentifier: Roguelike.Game::Roguelike.EnemyFamilyConfig
+  speciesId: pufferbeast
   displayName: Pufferbeast
   uiColor: {r: 1, g: 0.75, b: 0.3, a: 1}
   radius: 0.6
@@ -57,6 +58,14 @@ MonoBehaviour:
   floatHeight: 0
   bobHeight: 0
   bobSpeed: 0
+  diveHeight: 0
+  diveSpeed: 0
+  burrows: 0
+  surfaceRange: 0
+  burrowTime: 0.5
+  burrowSpeedMultiplier: 1
+  burrowDepth: 1
+  ambushRange: 0
   anim:
     stepsPerMetre: 1.3
     stepBounce: 0.07

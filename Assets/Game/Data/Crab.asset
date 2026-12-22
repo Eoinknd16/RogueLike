@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 509be07a68e58ae42b5b3fa49aa5df11, type: 3}
   m_Name: Crab
   m_EditorClassIdentifier: 
+  speciesId: crab
   displayName: Crab
   uiColor: {r: 0.75, g: 0.4, b: 0.85, a: 1}
   radius: 0.75
@@ -87,6 +88,14 @@ MonoBehaviour:
   floatHeight: 0
   bobHeight: 0
   bobSpeed: 0
+  diveHeight: 0
+  diveSpeed: 0
+  burrows: 0
+  surfaceRange: 0
+  burrowTime: 0.5
+  burrowSpeedMultiplier: 1
+  burrowDepth: 1
+  ambushRange: 0
   anim:
     stepsPerMetre: 3.2
     stepBounce: 0.04

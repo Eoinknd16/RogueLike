@@ -15,6 +15,8 @@ namespace Roguelike
         public HordeSim Horde { get; }
         public BulletSim Bullets { get; }
         public SpawnerSim Spawner { get; }
+        /// <summary>Survival waves. Off in the campaign, where creatures live in their territories.</summary>
+        public bool Waves { get; set; } = true;
         /// <summary>Null when the config has no territories (everything hunts the player).</summary>
         public TerritorySim Territory { get; }
         public EatingTracker Eating { get; }
@@ -145,7 +147,7 @@ namespace Roguelike
             Thorns?.BeginTick();
             Plates?.BeginTick();
             lastMuzzle = muzzle;
-            Spawner.Enabled = alive;
+            Spawner.Enabled = alive && Waves;
             Spawner.Tick(dt, playerFeet, isVisible);
             lastFeet = playerFeet;
             Territory?.Tick(dt, playerFeet, Spawner.HealthMultiplier);

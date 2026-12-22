@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 509be07a68e58ae42b5b3fa49aa5df11, type: 3}
   m_Name: StoneMimic
   m_EditorClassIdentifier: 
+  speciesId: stone_mimic
   displayName: Stone Mimic
   uiColor: {r: 0.78, g: 0.72, b: 0.6, a: 1}
   radius: 0.75

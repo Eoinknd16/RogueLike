@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 509be07a68e58ae42b5b3fa49aa5df11, type: 3}
   m_Name: ShockJellyfish
   m_EditorClassIdentifier: Roguelike.Game::Roguelike.EnemyFamilyConfig
+  speciesId: shock_jellyfish
   displayName: Shock Jellyfish
   uiColor: {r: 0.4, g: 0.9, b: 1, a: 1}
   radius: 0.5
@@ -54,6 +55,14 @@ MonoBehaviour:
   floatHeight: 0.6
   bobHeight: 0.25
   bobSpeed: 0.6
+  diveHeight: 0
+  diveSpeed: 0
+  burrows: 0
+  surfaceRange: 0
+  burrowTime: 0.5
+  burrowSpeedMultiplier: 1
+  burrowDepth: 1
+  ambushRange: 0
   anim:
     stepsPerMetre: 1.6
     stepBounce: 0.08

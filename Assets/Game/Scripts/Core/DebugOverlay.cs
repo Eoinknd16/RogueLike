@@ -125,6 +125,14 @@ namespace Roguelike
             }
             Line($"Bullets {run.Bullets.Count}   Spawn ramp {run.Spawner.Ramp * 100f:0}%");
             Line($"Invincible {(run.PlayerHealth.Invincible ? "ON" : "off")}");
+            var campaign = GameSession.Mode == GameMode.Campaign ? GameSession.Campaign : null;
+            if (campaign != null)
+            {
+                int research = 0;
+                foreach (var r in campaign.Character.research) research += r.points;
+                Line($"Campaign  research {research} over {campaign.Character.research.Count} species, played {campaign.Character.playSeconds / 60.0:0.0} min");
+            }
+            else Line("Survival");
 
             y += 8;
             Line("<b>Eaten</b>");

@@ -23,6 +23,8 @@ namespace Roguelike
         public VisualConfig visual;
         [Tooltip("Optional. A hand-built map to play on instead of the flat square arena.")]
         public MapConfig map;
+        [Tooltip("The campaign mode. Optional: without it the menu only offers survival.")]
+        public CampaignConfig campaign;
         [Tooltip("Optional. Settings for the pacing bot and the F11 debug autopilot.")]
         public BotConfig bot;
         [Tooltip("Optional. Main menu, pause menu, settings and run-over screen. Empty = straight into the run, R restarts.")]

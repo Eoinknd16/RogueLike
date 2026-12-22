@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 509be07a68e58ae42b5b3fa49aa5df11, type: 3}
   m_Name: CactusHopper
   m_EditorClassIdentifier: 
+  speciesId: cactus_hopper
   displayName: Cactus Hopper
   uiColor: {r: 0.35, g: 0.8, b: 0.55, a: 1}
   radius: 0.55

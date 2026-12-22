@@ -32,6 +32,7 @@ namespace Roguelike
         MenuConfig cfg;
         GameInput input;
         Action restart;
+        bool hasCampaign;
         RunController run;
         PlayerHealth health;
         ThirdPersonCamera follow;
@@ -85,11 +86,12 @@ namespace Roguelike
 
         readonly List<Item> items = new();
 
-        public void Init(MenuConfig config, GameInput gameInput, Action restartWorld)
+        public void Init(MenuConfig config, GameInput gameInput, Action restartWorld, bool campaignAvailable = false)
         {
             cfg = config;
             input = gameInput;
             restart = restartWorld;
+            hasCampaign = campaignAvailable;
             white = Texture2D.whiteTexture;
             if (cfg.introVideo != null)
             {
@@ -177,7 +179,8 @@ namespace Roguelike
             switch (screen)
             {
                 case Screen.Main:
-                    Button("New Run", () => Show(Screen.Playing));
+                    if (hasCampaign) Button("Campaign", () => StartMode(GameMode.Campaign));
+                    Button(hasCampaign ? "Survival" : "New Run", () => StartMode(GameMode.Survival));
                     Button("Settings", () => OpenSettings(Screen.Main));
                     if (intro != null && !string.IsNullOrEmpty(cfg.watchIntroLabel)) Button(cfg.watchIntroLabel, () => Show(Screen.Intro));
                     Button("Quit Game", Quit);
@@ -206,6 +209,16 @@ namespace Roguelike
             }
             slide.Clear();
             for (int i = 0; i < items.Count; i++) slide.Add(0f);
+        }
+
+        /// <summary>Starts playing a mode, rebuilding the world if it was built for the other one.</summary>
+        void StartMode(GameMode mode)
+        {
+            if (GameSession.Mode == mode) { Show(Screen.Playing); return; }
+            GameSession.Mode = mode;
+            Cue?.Invoke(GameAudio.UiCue.RunStart);
+            screen = Screen.Playing;
+            restart();
         }
 
         void Button(string label, Action press) => items.Add(new Item { label = label, press = press });

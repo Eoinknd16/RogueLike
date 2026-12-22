@@ -1,3 +1,4 @@
+using Roguelike.Campaign;
 using UnityEngine;
 
 namespace Roguelike
@@ -19,7 +20,9 @@ namespace Roguelike
         PlayerHealth playerHealth;
         PlayerController playerController;
         /// <summary>The map's own look when it has one, else the game's.</summary>
-        VisualConfig Look => config.map != null && config.map.look != null ? config.map.look : config.visual;
+        VisualConfig Look => ActiveMap != null && ActiveMap.look != null ? ActiveMap.look : config.visual;
+        /// <summary>The campaign plays on its own copy of the map; survival on the original.</summary>
+        MapConfig ActiveMap => GameSession.Mode == GameMode.Campaign && config.campaign != null && config.campaign.map != null ? config.campaign.map : config.map;
 
         // The map is slow to build, so it outlives the world and is reused on restart.
         MapInstance map;
@@ -37,7 +40,7 @@ namespace Roguelike
             if (config.menu != null)
             {
                 menu = gameObject.AddComponent<GameMenu>();
-                menu.Init(config.menu, input, Restart);
+                menu.Init(config.menu, input, Restart, config.campaign != null && config.campaign.map != null);
             }
             if (config.sound != null)
             {
@@ -62,11 +65,18 @@ namespace Roguelike
         {
             world = new GameObject("World").transform;
 
-            ArenaBuilder.Build(config.arena, materials, world, Look, config.map);
-            if (config.map != null && map == null)
+            var mapConfig = ActiveMap;
+            if (map != null && map.Config != mapConfig)
             {
-                map = MapBuilder.Build(config.map, materials);
-                Debug.Log($"Map {config.map.name}: spawned in {map.SpawnSeconds:F2}s, ground sampled in {map.GroundSeconds:F2}s, " +
+                // Switched mode: the other mode has its own map.
+                Destroy(map.Root);
+                map = null;
+            }
+            ArenaBuilder.Build(config.arena, materials, world, Look, mapConfig);
+            if (mapConfig != null && map == null)
+            {
+                map = MapBuilder.Build(mapConfig, materials);
+                Debug.Log($"Map {mapConfig.name}: spawned in {map.SpawnSeconds:F2}s, ground sampled in {map.GroundSeconds:F2}s, " +
                           $"{map.Ground.WalkableCount} walkable cells of {map.Ground.Width * map.Ground.Depth}.");
             }
 
@@ -124,6 +134,12 @@ namespace Roguelike
             runGo.transform.SetParent(world, false);
             var run = runGo.AddComponent<RunController>();
             run.Init(config, playerController, playerHealth, cam, materials, map?.Ground);
+            if (GameSession.Mode == GameMode.Campaign && config.campaign != null)
+            {
+                run.Sim.Waves = config.campaign.waves;
+                GameSession.Campaign ??= CampaignSession.LoadOrCreate(SaveStore.Default(config.campaign.saveFolder), config.campaign);
+                GameSession.Campaign.Bind(run.Sim, config.families);
+            }
 
             var hud = new GameObject("HUD").AddComponent<Hud>();
             hud.transform.SetParent(world, false);
@@ -150,6 +166,7 @@ namespace Roguelike
 
         void Restart()
         {
+            GameSession.Campaign?.Save();
             // Destroy is deferred to end of frame, so detach first to keep this frame's lookups clean.
             world.gameObject.SetActive(false);
             Destroy(world.gameObject);
@@ -158,12 +175,15 @@ namespace Roguelike
 
         void Update()
         {
+            if (GameSession.Mode == GameMode.Campaign && !GameMenu.Frozen) GameSession.Campaign?.Tick(Time.deltaTime);
             // Without a menu config: R restarts, Esc frees the mouse and a click takes it back.
             if (menu != null) return;
             if (input.RestartPressed) Restart();
             if (input.PausePressed) SetCursorCaptured(false);
             else if (input.ClickPressed && Cursor.lockState != CursorLockMode.Locked) SetCursorCaptured(true);
         }
+
+        void OnApplicationQuit() => GameSession.Campaign?.Save();
 
         static void SetCursorCaptured(bool captured)
         {

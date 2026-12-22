@@ -1,0 +1,2584 @@
+ WORLD DESIGN / SYSTEMS / PRODUCTION
+
+LIVING ARSENAL
+
+The campaign plan
+
+One scavenger. One very unwilling weapon.
+
+An open-world journey from the Sun Gate to the First Nest.
+Designed for solo play and crews of up to four.
+
+DESIGN PROPOSAL / VERSION 01  SUNFALL BASIN / AFTERGLOW
+LIVING ARSENAL / CAMPAIGN DESIGN                              NAVIGATION
+
+Contents
+
+Select a page title to jump there. Use the footer to return.
+
+03 The weapon remembers                   29 What the points buy
+04 The road to the First Nest             30 Research without a slot machine
+05 Two maps from one Basin                31 Surgery table flow
+06 Sunfall route survey                   32 Two bodies, two budgets
+07 The expanded route network             33 Nine frames with a purpose
+08 The eight outer crossings              34 Twelve ways to fire
+09 Every district earns its space         35 Cores, care and resentment
+10 Sixteen routes with a purpose          36 Fifty species, one readable rule
+11 The eight vaults                       37 Basin wildlife
+12 The craft standard                     38 Salt and canopy
+13 The first hour, minute by minute       39 Tide and flame
+14 People worth returning to              40 Bone and ice
+15 How the wardens fit together           41 The infected frontier
+16 Sunfall Basin                          42 A full tree for the frog
+17 Salt Flats                             43 Combos that change decisions
+18 Hollowroot Wilds                       44 Wearable equipment and loot
+19 The Drowned Kingdom                    45 Four builds to test in the same room
+20 Cinderfall                             46 Design fights as moving puzzles
+21 The Bonefields                         47 Death, rescue and the stolen build
+22 Frostbite Peaks                        48 One world, four independent builds
+23 The Infestation                        49 Online rules and failure tests
+24 The First Nest                         50 Making the world feel alive
+25 The First Mother                       51 Build the smallest complete campaign
+26 Three endings and the next morning     52 A repeatable region build sheet
+27 A level curve you can audit            53 Prove each upgrade earns its slot
+28 What if players skip the detours?      54 Launch review and open risks
+
+DESIGN PROPOSAL / 01  RETURN TO CONTENTS                                           02
+LIVING ARSENAL / CAMPAIGN DESIGN                                   DIRECTION
+
+The weapon remembers
+
+The opening ends with Pip glaring at the person who turned him into a gun.
+The campaign asks whether that person will ever give him a choice.
+
+What the player actually does
+
+Follow a landmark through the ruins. Study a creature's tell, fight it and earn permanent
+research. Install the trait you wanted at a surgery table. Use it on the next stretch of
+terrain, then discover a second use nobody spelled out. A route that felt impossible
+yesterday becomes your favourite approach today.
+
+One setting, two promises
+
+Mode                  What persists                       Where uncertainty belongs
+
+Campaign              Character, research, builds,        Enemy combinations, roaming
+                      discoveries, equipment and world    hunts and where you choose to go
+                      decisions.                          next.
+
+Roguelike             Separate run data and its existing  Run rolls, disposable builds,
+                      unlocks. Keep the original Basin    escalating waves and score.
+                      playable.
+                                                          Never transfer campaign power
+Shared                Asset references, controls,         into a scored run or require arena
+                      creature tells and optional         luck for a story build.
+                      cosmetic unlocks.
+
+The design contract
+
+One to four scavengers. No mandatory matchmaking, random perk drafts or level locks at
+regional borders. The first table shows exact sources, costs, incompatibilities and
+outcomes. A build remains recoverable even after a disastrous death. A boss can punish a
+poor decision, but its answer must be visible.
+
+What counts as finished
+
+The working target is a 25-40 hour first clear with optional exploration. A knowledgeable
+player can finish much faster. The numbers in this book are proposals to test. No
+campaign systems, extra regions or Unity playtests are claimed as complete.
+
+First production decision / Fork the Basin and build the complete
+frog-to-table-to-boss loop before expanding the perimeter.
+
+DESIGN PROPOSAL / 01  RETURN TO CONTENTS                                                   03
+LIVING ARSENAL / CAMPAIGN DESIGN                                                             DIRECTION
+
+The road to the First Nest
+
+The map opens immediately. The story follows what the party discovers, even
+when regions are cleared out of order.
+
+A sample first playthrough
+
+Time                  Player goal and turning point          What changes
+
+0-1 h                 Take Pip, survive the Trailhead and    Pip can swallow research specimens.
+                      choose a first graft. See a previous   The player can undo surgery.
+                      owner walking after death.
+
+1-4 h                 Reopen the Basin waterworks. The       First heart imprint. A clutch of eggs
+                      Mother Toad guards eggs numbered       moves into the settlement.
+                      like ammunition.
+
+4-10 h                Trace the seed trade through Salt      Second imprint opens remote build
+                      Flats and Hollowroot. Find the first   storage. Pip starts copying words.
+                      labels bearing people's names.
+
+10-17 h               Follow the drowned bell or the         Third imprint reveals the Nest route.
+                      furnace railway. Learn that the old    Fourth lets Pip speak in his own voice.
+                      foundries mass-produced living
+                      weapons.
+
+17-24 h               Choose a fifth hunt. Recover survivor  Five distinct imprints can silence the
+                      evidence in the Bonefields or climb    lock below Sun Gate.
+                      the ice shelves for a safer descent.
+
+24-32 h               Trace the revolt through the           The world reflects the choice. Open
+                      Infestation or take the direct         leads and unclaimed hunts remain
+                      descent. Face the First Mother and     available.
+                      choose Pip's fate.
+
+32-40+ h              Finish missed regions, resolve         Optional rematches, challenge
+                      companions, hunt the previous          contracts and an opt-in second
+                      owner and refine a signature build.    journey.
+
+Progression rules
+
+The eight surface wardens each leave an imprint. Any five power the descent. A single clearance
+grants its full regional reward. The imprint is a permanent flag, never spent on gear. The final
+region requires no particular core, movement trait or ending quest. Every optional boss remains
+reachable after the credits.
+
+Sequence break / If Frostbite is your first kill, the nearest table plays the first memory.
+Region-specific testimony stays local. The journal orders memories by discovery.
+
+DESIGN PROPOSAL / 01        RETURN TO CONTENTS                                                       04
+LIVING ARSENAL / CAMPAIGN DESIGN                           WORLD
+
+Two maps from one Basin
+
+Preserve the recognisable approach to Sun Gate. Spend the new land budget
+on different routes, elevation and consequences.
+
+Baseline from the project
+
+The Afterglow map occupies 800 × 640 metres including the canyon perimeter. Its nine
+district markers, Vault_0 through Vault_7, sixteen main links and eight spurs are the seed of
+the campaign. The current doors, tents, water and planting are scenery. Every interaction
+below needs implementation.
+
+Branch without breaking survival
+
+Layer                 Campaign work                        Regression check
+
+Shared art            Reference the same mesh, rig,        Compare a fixed roguelike seed,
+                      material and audio sources. Use      spawn points, lighting and collision
+                      prefab variants for campaign         before merging.
+                      changes.
+                                                           Disable all campaign layers. The
+Campaign Basin        Copy the scene under a new ID.       original survival routes must remain
+                      Add interiors, tables, lifts, NPCs,  intact.
+                      breakable walls and return paths in
+                      additive scenes.                     Traverse each seam on foot in both
+                                                           directions while a second player
+Outer terrain         Author transition valleys that       approaches another seam.
+                      conceal streaming. Replace only
+                      selected perimeter sectors on the    Save a half-finished route, play a
+                      campaign copy.                       run and reload. The gate and
+                                                           equipment states must survive.
+Persistence           Key changes by world, region,
+                      object ID and state version. Keep
+                      score and run inventories isolated.
+
+Expansion budget
+
+Plan eight additional regions around the original, roughly 550-900 m across per exterior plus
+authored underground spaces. Aim for 4-6 km² of total exterior envelope including cliffs,
+about eight to twelve times the current footprint. Size is a ceiling. Remove empty distance
+first. Build the first extension at half size and time its routes before committing.
+
+Evidence / Ember/README.md, layout.json and route_checks.json describe the existing
+map. The 24 successful grid checks do not certify controller clearance, camera
+behaviour or navigation.
+
+DESIGN PROPOSAL / 01  RETURN TO CONTENTS                                             05
+LIVING ARSENAL / CAMPAIGN DESIGN                                                                                                                                          WORLD
+
+Sunfall route survey
+
+The original paths form the campaign's first network. Numbers mark the
+eight existing vault ends. North is positive Y in the source layout.
+
+AFTERGLOW / PLAN VIEW                                    The Crown                                          N 
+
+              High Aqueduct                                         6
+
+                                                                                Glass Reach
+
+                                                     5
+
+4
+                                                                                                                                                                       7
+
+       Springwell                                        Sun Gate                  Bloom Mesa
+
+0                                                                                                                   3
+                                                                    2
+
+                                                      1             Rib Flats
+
+        Spore Hollow                                     Trailhead
+
+100 m
+
+How to read the survey
+
+The dark branches follow the authored layout samples. The copper branches lead to
+vaults. Coordinates are Blender plan metres, before conversion to Unity. Place doors on
+actual surfaces and raycast to ground. Recheck all branches after changing terrain or
+adding combat props.
+
+Keep the fork legible
+
+The sampled vault climb gains 6.44 m over 51.67 m, the aqueduct route gains 4.43 m
+over 38.58 m, and the plaza line gains 5.38 m over 40 m. Preserve those contrasting
+profiles. Let the player see the gold vault edge, cold blue water and plaza crown from
+shoulder height.
+
+DESIGN PROPOSAL / 01         RETURN TO CONTENTS                                                                                                                           06
+LIVING ARSENAL / CAMPAIGN DESIGN                                                       WORLD
+
+The expanded route network
+
+All eight surface wardens are accessible from the start. The First Nest lies
+beneath the network. Only its final descent needs five imprints.
+
+Frostbite                           Bonefields                   Infestation
+
+    35-48                                28-40                         42-55
+
+Drowned                             Sunfall Basin                     Cinderfall
+
+    15-28                                   01-10                             22-35
+
+ Hollowroot                                          5 imprints  Salt Flats
+
+        10-22                         First Nest                     05-15
+
+                                           50-60
+
+Two directions through every border
+
+Basin landmark        Outward clue                               What makes the reverse trip useful
+
+Spore Hollow          Pollen bends against the wind.             A root sluice drops near the first
+Hollowroot                                                       surgeon.
+
+Rib Flats  Salt       A mirrored caravan signals from the        Shade sails become a fast line home.
+Flats                 east.
+                                                                 The restored ferry brings the healer
+Springwell            Fresh water flows up the spillway.         back.
+Drowned
+                                                                 The ore lift delivers a chassis to the
+Glass Reach           A red rail glows under the glass.          forge.
+Cinderfall
+                                                                 The bone bridge gives a clear
+The Crown             A funeral procession crosses the           sightline to the Nest.
+Bonefields            ridge.
+
+Outer ring / Thin lines are two-way crossings. The northern ice and infestation paths
+reward early exploration. The diagram describes adjacency, not measured terrain.
+
+DESIGN PROPOSAL / 01  RETURN TO CONTENTS                                               07
+LIVING ARSENAL / CAMPAIGN DESIGN            WORLD
+
+The eight outer crossings
+
+Each border is a miniature journey. Show the next biome while the player can
+still retreat. Put a table on the safe side and a recoverable landing on the far
+side.
+
+Crossing                Outbound choice and return payoff
+Salt to Cinderfall ·
+Glass Furnace           A field of mirror shards slowly focuses sunlight onto rail tracks. Ride the
+                        moving patch of shade or follow the cool ore trench. Divert the beam
+Cinderfall to           to weld a broken rail and bring an empty carriage back.
+Infestation · Red Seam
+                        The ash falls upwards near a breathing crack. Time the steam bursts or
+Infestation to          push a slag shield ahead. Pin a steel brace in the mouth to leave a safe
+Bonefields · The Spine  gap for the return.
+
+Bonefields to Peaks ·   Follow a tendon through three vertebrae. The middle ring turns with the
+Pall Road               heartbeat. Cross inside it or drop to a beetle tunnel where a stranded
+                        courier can be rescued. Lower the spine lift from the graveyard.
+Peaks to Drowned ·
+Blue Spill              Wind chimes fall silent before every gust. Move with a funeral cart or
+                        climb the sheltered wall. Pull the cart brake at the summit to leave a
+Drowned to              rope crossing behind.
+Hollowroot · Green
+Lock                    Look down through a frozen cascade at the bell tower. Take a long ice
+Hollowroot to Peaks ·   shelf or a short covered ladder. Open the spillway from the bell landing
+The Chimney             to start a counterweighted platform.
+
+Peaks to Infestation ·  Fungal rafts rise with the tide. Ride one under the bridge or turn a sluice
+Fever Ward              to reveal a damp market alley. A seed carried back grows a fixed
+                        footbridge.
+
+                        Warm pollen floats through tree roots into falling snow. Chain two
+                        launch flowers or walk inside the hollow trunk. Release a canvas tube
+                        for a fast descent to the Root Clinic.
+
+                        A pulse shines through thin ice ahead of a moving fissure. Walk the
+                        glass observation tunnel or cross the unstable ward for a rare
+                        testimony. Restore power to light the safe line home.
+
+How to signal "come back later"
+
+Show a resident predator winning a familiar fight before the player enters its territory. A
+cracked sign gives the recommended band and a counter hint. The first shelter stays
+reachable without combat. Retreat breaks pursuit at the last landmark. A skilled visitor can
+take the shortcut loot without killing a single enemy.
+
+DESIGN PROPOSAL / 01    RETURN TO CONTENTS                                                    08
+LIVING ARSENAL / CAMPAIGN DESIGN                                            WORLD
+
+Every district earns its space
+
+These are changes to the campaign copy. Keep the old district silhouettes
+visible from the same over-the-shoulder approaches.
+
+District and position First visit                         Return visit and permanent payoff
+
+Trailhead 0, -232     A mimic takes a pack. Its spit      Turn the empty tent into the Nest
+                      cracks a brittle wall. Follow its   camp. Stored builds and a moving
+                      angle to the first bench.           target range arrive here.
+
+Spore Hollow -253,    Follow blue spores through split    Return with any area hit to clear a
+-181                  boulders. Vent one mushroom to      nursery. Open Hollowroot's lower
+                      expose a healer.                    entrance.
+
+Rib Flats 245, -177   Use ribs to interrupt a sandworm    Trade recovered glass for a Scout
+                      charge. It exposes a buried         frame pattern. The salt caravan
+                      caravan.                            starts moving.
+
+Springwell -256, 0    Divert water to lift a maintenance  Choose irrigation for food or a ferry
+                      raft. Learn how charged water is    discount. Switch at the sluice for
+                      marked.                             free.
+
+Sun Gate 0, 0         Read five empty sockets and a       Each imprint restores a spoke. At
+                      mural of the original conversion.   five, walk down the dry throat
+                      Meet the archivist.                 beneath the plaza.
+
+Bloom Mesa 257, 0     Red pods burst in sequence.         Rescued runner sells maps with
+                      Shoot a gap for the trapped post    real sightline sketches and marks a
+                      runner.                             bomb nest.
+
+High Aqueduct         Walk the lower channel or brave     Open a sluice to feed the Crown
+-253, 182             the wall top. Drop a ladder at the  arena. Reveals a submerged
+                      midpoint.                           sniping perch.
+
+The Crown 0, 198      A drowned amphitheatre holds        Refill pools for training or drain
+                      the Mother Toad. Read her           them for a crypt and the northern
+                      reflection in shallow water.        road.
+
+Glass Reach 251,      Watch a razorbird turn before it    Use the quarry mirror to signal a
+184                   dives. Its reflection telegraphs a  rail stop. Unlock a low route to
+                      blind corner.                       Cinderfall.
+
+Placement rule / Never hide a sole mandatory interaction behind a camera
+obstruction. Preview each approach from the shortest and tallest equipment
+silhouettes.
+
+DESIGN PROPOSAL / 01  RETURN TO CONTENTS                                    09
+LIVING ARSENAL / CAMPAIGN DESIGN          WORLD
+
+Sixteen routes with a purpose
+
+Each link gets one memorable decision. Keep some stretches quiet so travel has rhythm.
+The directions below describe the first approach, not one-way restrictions.
+
+Main link             What the player reads, chooses or changes
+Trailhead  Hollow
+Trailhead  Ribs       A torn scarf moves in the wind. Follow it through cover to rescue the spore
+Trailhead  Gate       picker or pass on the high ledge.
+Hollow  Spring
+Ribs  Bloom           A worm trail crosses broken shade. Sprint the gaps or bait it through the buried
+Spring  Gate          cart for a stash.
+Gate  Bloom
+Spring  Aqueduct      Two frogs guard a fallen bell. Hit the bell to group them or take the dry channel
+Gate  Crown           to its rear.
+Bloom  Glass
+Aqueduct  Crown       Floating spores reveal draft direction. Close the grate to clear the path at the
+Crown  Glass          cost of a launch plume.
+Hollow  Gate
+Ribs  Gate            Shoot three exposed pod stems from the spine walk. Missing wakes a bomb
+Gate  Aqueduct        convoy below.
+Gate  Glass
+                      Quiet market causeway. A bootmaker demonstrates the scuff of heavy shoes
+                      on stone.
+
+                      A staggered staircase frames a puffer. Shoot between volleys or slide behind a
+                      wheel.
+
+                      A reflection shows a crab behind a column. Bait a shield rush through the
+                      cracked grate.
+
+                      Listen to the choir of frogs. Match the rest between croaks to cross three
+                      jumping lanes.
+
+                      A mirrored fence makes the first bird look like two. Its single moving shadow
+                      gives it away.
+
+                      Open a maintenance bridge above arena water. A lever lets late friends bypass
+                      the jump.
+
+                      Rest beneath a camp awning. The keeper points out two entrances to the
+                      furnace line.
+
+                      Shorter but exposed. A spring cap flings you onto the market balcony above
+                      the main steps.
+
+                      Two mimic caches face each other. Strike one so it spits into the other to open
+                      the arch.
+
+                      Underpass stays clear of snipers. Reopen its stair from above for a straight
+                      return.
+
+                      Broken ramp rises into glare. Swing to a shade ledge or wind the hoist for a
+                      quieter climb.
+
+DESIGN PROPOSAL / 01  RETURN TO CONTENTS  10
+LIVING ARSENAL / CAMPAIGN DESIGN                                                                WORLD
+
+The eight vaults
+
+Each old decorative door becomes a small, authored excursion with a discovery,
+a twist and a quick way out. A blank door should never ask the player to guess
+which key is missing.
+
+Marker and position    Room sequence                          Guaranteed first clear
+0 -327, -104 · Lung
+Room                   A spore filter inhales then reverses.  Filter scarf. A gust lifts you through a
+                       Stand in the dead air pocket, wait     skylight into the Hollow.
+1 -123, -165 ·         for the reversal and shoot a
+Nursery                jammed fan.
+
+2 139, -103 · Dry      Track tadpoles through a broken        Frog specimen worth 10 research.
+Lock                   window. Two adult frogs pull you       Release a rope to Trailhead.
+                       towards a safe wall before the
+3 333, -74 · The       dangerous pit.
+Cask
+                       Roll a bomb into a steel cradle. A     Crab Shotgun base plan. Breach the
+4 -329, 92 · Spill     second bomb starts behind you. A       upper ramp from inside.
+Room                   hand crank is slower and safe.
+
+5 -117, 107 · Surgery  Move between the shadows of            Glass flask adds a healing charge.
+Six                    rotating ribs. The last shelter is a   Roll the cask into a shortcut.
+                       disguised mimic.
+6 147, 232 · Bone
+Choir                  Raise the water twice. A jelly         Insulated boots. Ride a drain to
+                       charges the upper platform. Ground     Springwell.
+7 333, 79 · Furnace    it by breaking the hanging chain.
+Mail
+                       Reassemble an eye mount from           First testimony and Eye adapter. Lift
+                       illuminated shadows. A failed fit      to the aqueduct path.
+                       plays a recorded protest.
+
+                       Silence resonating teeth in pitch      Twin Bell amulet. A door opens
+                       order. Matching illuminated shapes     behind the Crown seats.
+                       carry the same clue.
+
+                       Escort a cooling canister between      Mechanical feed plan. Rail stair
+                       shade pools. Put it down to fight or   reaches Glass Reach.
+                       kick it along the rail.
+
+Failure and replay
+
+Reset puzzle objects locally in five seconds at a labelled pull ring. A failed escort never
+consumes a key item. Opened vaults stay open. Replays can supply tissue and practice, never
+another copy of a unique progression reward.
+
+DESIGN PROPOSAL / 01   RETURN TO CONTENTS                                                               11
+LIVING ARSENAL / CAMPAIGN DESIGN                                                         WORLD
+
+The craft standard
+
+Every traversable stretch needs a reason to exist. A quiet view, a place to line up
+a shot or a clean sprint can earn that space as readily as a chest.
+
+Author each approach in both directions
+
+Mark the eye line at entry, the first decision, a safe observation point, the pressure point, the
+reveal and the return view. Sketch where the player will aim while running. Give each junction a
+distinct silhouette, a ground material and an audio cue. Never rely on colour alone.
+
+Scale                 Starting budget                         Reject the layout when...
+10 seconds
+                      A change in footing, a view opening     A required turn disappears behind
+30-60 seconds         up or space to build speed. Use the     the gun or loose props snag the roll.
+3-6 minutes           actual sprint speed.
+
+10-15 minutes         A choice, a lead, a useful shortcut or  Three consecutive stretches ask only
+                      an intentionally peaceful panorama.     for forward movement.
+
+                      Resolve a small problem and grant       The only exit is walking the same
+                      its promised reward. A detour           corridor backwards.
+                      should rejoin ahead or above.
+
+                      A safe return, a table or a permanent   A death repeats a solved puzzle or a
+                      world change. Long expeditions          conversation.
+                      need a midpoint escape.
+
+Geometry and art pass
+
+Start at 6 m/s run and 9 m/s sprint. Allow 5-8 m for main paths, 3 m for ordinary side trails and a
+4 m recovery area at blind landings. Set combat steps flush under a visual stair proxy. Bank
+paths around rocks. Cut shallow channels for runoff and let the soil darken beneath leaks. Root
+every vine on a cornice, crack or tree. Cluster plants by moisture with bare patches between
+colonies.
+
+Camera and accessibility pass
+
+Start from the existing 6.16 m rear, 2.55 m right and 3.31 m high study, with 57° vertical field of
+view. Sweep a camera volume, retract before impact and fade intervening leaves. Test shoulder
+swap, ultrawide, narrow FOV and the biggest mutation. Give every timed jump a slow route. Let
+players reduce shake, flash, motion blur, gore and repeated inputs independently.
+
+Sign-off / Walk, sprint, dodge, aim backwards, grapple and revive on every route. Capture
+the view after each weather or quest change. Record the worst camera collision as a test
+case.
+
+DESIGN PROPOSAL / 01  RETURN TO CONTENTS                                                             12
+LIVING ARSENAL / CAMPAIGN DESIGN                                                        STORY
+
+The first hour, minute by minute
+
+The opening should make the player smile, feel a little guilty, then
+immediately want to see what else Pip can do.
+
+Clock  Playable sequence                         Pass condition and recovery
+00-03
+03-08  Play the existing 43.25-second Splice     Skip resumes outdoors with Pip and
+08-14  cut. Fade from the glare to the same      the starter pistol. Reduced gore cuts
+14-20  eye in the player's hands. Give control   from the lamp shadow to the eye.
+20-29  before showing a map.
+29-40
+40-60  Follow a stolen bag downhill. The         A miss leaves a permanent crack. No
+       mimic fires a seed through a brittle      ammunition starvation. A signalled
+       wall. Let the player shoot another wall   safe ledge gives time to learn aim.
+       or flank it.
+
+       Two frogs telegraph a pull on a flat      Three eaten frogs yield 9 research.
+       bank. Meet a third by a cliff. One        The field note on the exit gives the
+       host-independent consumption shows        final point. A fourth frog or nursery
+       a shared research toast.                  sample covers missed meals.
+
+       Open the tent on the direct Gate          A practice gap, a winch and a target
+       route. Surgeon Mara displays a tongue     let players compare both before
+       mount and a leg tendon side by side.      leaving. No forced mutation.
+       Install either for free.
+
+       Pick a route. Take the tongue to reach    The high path reveals a nest. The
+       a high winch, jump a canal with the       lower path saves a trader. Both remain
+       legs or crank open the low road. All      available on return.
+       witness a corpse walk away.
+
+       At the plaza the archivist shows five     The map records the objective
+       unlit sockets. Pick a visible side hunt,  without taking the camera. One visible
+       take the Crown road or leave the Basin    danger landmark leads out of the
+       immediately.                              region.
+
+       A shielded crab blocks a pump below       The kit funds one tier II operation
+       the aqueduct. Pull its shield, shoot its  when research is ready. A bypass
+       exposed back or bait the ram. Collect     opens on the way out. Rest and plan
+       the first upgrade kit.                    the Crown hunt.
+
+Skip-proof / A wanderer who misses the tent can do the same tutorial at any table. All
+four clients receive their own install prompt. The table pauses danger only inside its
+shelter.
+
+DESIGN PROPOSAL / 01  RETURN TO CONTENTS                                                 13
+LIVING ARSENAL / CAMPAIGN DESIGN                                                          STORY
+
+People worth returning to
+
+Give the camp a physical record of decisions. A rescued person appears at work,
+a repaired structure carries traffic and Pip reacts to the consequences.
+
+Character             First impression and secret          Three playable beats and payoff
+Mara, field surgeon   She recognises the clamps on Pip.
+                      She once fitted the same pattern to  Open the tent. Recover the Surgery
+Tern, route runner    a volunteer who withdrew consent.    Six recording. Ask the old volunteer
+                                                           in the ice hospice who signed it. Gain
+Odo, chassis smith    Carries a pack full of blank maps.   reversible graft previews and the
+                      Maps drawn for the old regime led    liberation testimony.
+Iri, the previous     hunters to nurseries.
+owner                                                      Save Tern at Bloom. Place three
+Pip                   Recognises the number under the      sighting flags at any borders. Choose
+                      handle as a prison inventory mark.   a wildlife route or a trade route.
+                                                           Change travelling NPCs and receive a
+                      A voice from inside a closed helmet  map pin that tracks a researched
+                      begs for help. The weapon and the    species.
+                      body want different things.
+                                                           Repair the salt caravan, lift a furnace
+                      Resents the surgery, hunts when      die and return it to the Basin. Choose
+                      hungry and reads the player's        a free frame trial. Keep the pattern
+                      choices.                             and a mechanical-only route to the
+                                                           finale.
+
+                                                           Follow a funeral line, capture the
+                                                           moving shell and separate the
+                                                           voices. Gain a choice of two
+                                                           recovery tools. Trade between them
+                                                           at camp.
+
+                                                           Hear his first imitation after two
+                                                           imprints. At four he says "I
+                                                           remember." At five ask him what he
+                                                           wants. He gives a different answer if
+                                                           the player respected his warnings.
+
+Prevent broken quest order
+
+Store discoveries as independent facts. If the player brings the die before meeting Odo, he
+recognises it and skips the fetch stage. Unclaimed rewards wait in camp storage. If a guide
+leaves, their ledger provides directions. A camp bell replays missed scenes with subtitles. No
+conversation is the sole source of a required flag.
+
+Recurring joke / Each time someone unrolls a surgical cloth Pip hides his eye behind his
+handle. After a successful voluntary treatment he reluctantly holds the lamp himself.
+
+DESIGN PROPOSAL / 01  RETURN TO CONTENTS                                                        14
+LIVING ARSENAL / CAMPAIGN DESIGN                                            STORY
+
+How the wardens fit together
+
+Eight surface hunts feed a single descent. Assign the next memory by total
+imprints, not by the identity of the boss just defeated.
+
+Imprints              World event                          Direction for the next expedition
+0
+1                     A torn map shows eight silhouettes   The nearest two silhouettes become
+2                     and a ninth shape below. Pip         visible from the first lookout. All can
+3                     watches the clamps.                  be marked manually.
+4
+                      The first memory shows a willing     A second region's table records the
+5                     bond forged to save an injured       local monsters and the cheapest
+                      traveller.                           counter build.
+6-8
+                      Pip imitates the word "open".        Offer one safer hunt and one
+                      Discovered tables share stored       high-risk hunt. Neither
+                      gear and loadouts.                   recommendation locks the other.
+
+                      A life-size projection points down   The map gives a count and highlights
+                      beneath the Sun Gate. Mara           undiscovered wardens. The direct
+                      recognises the patient mark.         return lift is repaired.
+
+                      "I remember." Pip shows the          Reveal the ending requirements,
+                      opening from inside the chassis.     including the short alternative
+                      The camp is silent on return.        quests for players who skipped the
+                                                           Peaks.
+                      Open the descent. Tern offers an
+                      optional preparation route, a        A low-level party sees the danger
+                      practice boss and a free catch-up    readout and can train, explore or
+                      kit.                                 enter immediately.
+
+                      Every extra imprint unlocks its own  Spend one token per attempt for a
+                      account of the revolt and one        raised cover slab, a healing refill or a
+                      optional aid token.                  longer rescue. Reset after a wipe.
+
+Why go early?
+
+A level 7 player can sprint to Cinderfall, grab the rail station's heat-resistant scarf and take it
+home. The scarf answers a hazard, while the nearby Siegeframe still requires an earned victory.
+A level 45 player returning to the Basin should flatten ordinary enemies but still find a useful
+alternate branch and a shortcut.
+
+World order test / Clear one save without the Toad, one without the Surgeon and one
+without the Scavenger. Check all three endings remain reachable through their alternate
+preparations.
+
+DESIGN PROPOSAL / 01  RETURN TO CONTENTS                                                 15
+LIVING ARSENAL / CAMPAIGN DESIGN             HUNT 01 / LEVEL 01-10
+
+Sunfall Basin
+
+The numbered eggs / Trailhead camp · early teaching region · 2-4 h
+
+The sun wheel frames an amphitheatre full of croaking. Below the seats, numbered eggs
+move on a conveyor. The player can enter the arena directly or change it by working the
+sluices.
+
+Route and objectives     Action and consequence
+
+  Beat                   Read the pressure marks at Springwell. Free the crab guarding the
+ Follow the broken pump  counterweight. The spare gear opens a side gate beside the bench.
+ Choose the water level
+                         High water floats cover and changes the boss's landing shadows.
+ Stop the sorting belt   Low water exposes safe steps and echoing floor traps. The lever
+                         can be reversed before the fight.
+
+                         Break the belt latch or bait a slam. Let three eggs roll into a straw
+                         basket. A moving crate carries the player up to the Crown entrance.
+
+Warden / The Mother Toad
+
+A swollen throat precedes a tongue sweep. Sidestep across the line or shoot the bell behind
+her. On impact the tongue sticks for two seconds. At half health she leaps between wet
+rings. Dust or ripples mark the landing. The last jump exposes her throat. Leave a dry revival
+strip around the wall.
+
+Reward / Brood Reel
+
+Hold the grapple button for a second anchor. Without the tongue, fit the mechanical reel to
+the pack instead. A hanging egg cage on the exit demonstrates a swing into a previously
+visible balcony.
+
+Side hunts and secret
+
+The Brassback at Springwell drops a guard plate. The Pack Thief beneath the plaza drops a
+second tool pocket. A hidden mural behind the belt shows weapons escorting their owners
+in chains.
+
+Aftermath / Release the eggs into a nursery or send them to Mara for care. Either
+choice stops the conveyor. The safe camp gains a new creature pen and the first quiet
+conversation with Pip.
+
+DESIGN PROPOSAL / 01     RETURN TO CONTENTS                                              16
+LIVING ARSENAL / CAMPAIGN DESIGN            HUNT 02 / LEVEL 05-15
+
+Salt Flats
+
+A caravan made of light / Shade Exchange · east from Rib Flats · 2-3 h
+
+The road vanishes in a mirrored salt pan. A walking mill to the east casts the only moving
+shade. Smugglers use false reflections to redirect thirsty travellers.
+
+Route and objectives    Action and consequence
+
+  Beat                  Three silhouettes move across the pan. Only one leaves tracks and
+ Find the real caravan  rings harness bells. Following a decoy leads to a short ambush and
+                        a visible route back.
+ Break the monopoly
+                        Climb a wind spindle and turn two mirrors into a shade corridor.
+ Board the mill         The lower path follows a dry trench under shell fire. Either path
+                        exposes the mill's foot.
+
+                        Use the footfall to reach a platform or lower its cargo ramp.
+                        Disconnect a brake. The mill kneels beside a table, establishing a
+                        permanent shortcut.
+
+Warden / The Thousand-Legged King
+
+Pairs of legs glow in marching order. Stand between beats and crack two exposed joints.
+When he falls, a side hatch exposes the driver. At 45% he spins a wall of legs. Crouch
+behind a rib or run with the gap. A whistle warns of the final reversal.
+
+Reward / Walker carriage
+
+Deploy the weapon on folding legs for eight seconds of covering fire. Carrying it again
+refunds unused time. A solo player can cover a valve and a group can cover a revive. Try it
+on the moving cargo ramp.
+
+Side hunts and secret
+
+The Glass Drover drops a split prism that redirects a charged shot. The Salt Widow turns
+mirages into decoys and awards a decoy flask. An underground toll office contains Odo's
+original bill of sale.
+
+Aftermath / Free the mill to follow the caravan or anchor it as a bridge to the furnaces.
+Its wandering route provides cheaper supplies. The anchored route shortens the
+crossing. Change this order at the wheelhouse.
+
+DESIGN PROPOSAL / 01    RETURN TO CONTENTS                                                   17
+LIVING ARSENAL / CAMPAIGN DESIGN            HUNT 03 / LEVEL 10-22
+
+Hollowroot Wilds
+
+The garden that listens / Root Clinic · west through Spore Hollow · 2-4 h
+
+A canopy seals out the sun. Flowers turn towards each discharge. The forest is replaying
+sounds stolen from its dead keepers, including the tune Pip hums at camp.
+
+Route and objectives    Action and consequence
+
+  Beat                  A repeating bird call leads to a mimic flower. The real keeper
+ Follow the wrong song  whistles back in a different key. Subtitled call shapes carry the clue
+                        if sound is off.
+ Grow the crossing
+                        Escort a pollen beetle by clearing predators or irrigate a lower root
+ Separate the choir     path. Both make a permanent bridge. A detour underneath opens
+                        the clinic from behind.
+
+                        Shut two of three resonators in any order. The remaining one adds
+                        vines, poison or a decoy to the fight. Change the choice by
+                        returning to the switches.
+
+Warden / The Hollow Shepherd
+
+Three puppets copy the last loud attack. Listen for the off-beat call and follow the pulsing
+root to the real body. Cut the tether with any damage. At 50% the real body flees through
+the canopy. Its pollen trail opens a launch flower and a walkable ramp. Ground attacks
+remain viable.
+
+Reward / Seedling whistle
+
+Call a small ally that inherits one installed elemental effect for 12 seconds. If no element is
+equipped it distracts. The exit offers a pressure mat to hold and a split wave to distract.
+
+Side hunts and secret
+
+The Bell Wasp awards a delayed sting. The Moss Nurse drops a healing seed that sticks to
+terrain. A secret grove responds to Pip's hungry call and lets you plant the first camp shade
+tree.
+
+Aftermath / Give the keeper her voice back or ask her to leave a warning song for
+travellers. Rescued creatures spread to camp. The new canopy route overlooks the
+drowned bell tower.
+
+DESIGN PROPOSAL / 01    RETURN TO CONTENTS                                                18
+LIVING ARSENAL / CAMPAIGN DESIGN          HUNT 04 / LEVEL 15-28
+
+The Drowned Kingdom
+
+Bells under water / Bell Quay · west from Springwell · 3-4 h
+
+An inverted city hangs from the underside of a dam. A bell rings below the surface each
+time a weapon takes over an owner. Ringing it deliberately brings the ferryman.
+
+Route and objectives  Action and consequence
+
+  Beat                Use a dry model of the city to raise one district and lower another.
+ Map the tide         The ferry returns to the dial from every landing. A fixed high path
+                      prevents accidental isolation.
+ Recover a second
+ heartbeat            Follow a pulse under the hospital floor. Power two relays in
+                      sequence. Solo players wedge the first with a weight. Friends can
+ Flood the armoury    hold it while the other crosses.
+
+                      Break a seal or persuade the ferryman with the old duty roster.
+                      Water carries a battery to the gate. A maintenance chair brings the
+                      party to a dry checkpoint.
+
+Warden / The Walking Arsenal
+
+Left and right cores alternate mortar arcs and harpoons. Face the harpoon towards a
+flooded battery to interrupt the mortar. Shooting either winch works too. At half health
+both cores fire together. Hide behind the fallen bell until the cannons overheat. The quiet
+window is the damage phase.
+
+Reward / Echo cradle
+
+Equip a secondary core's passive at half strength with a 15 biomass reservation. Pip
+remains the speaking core. Swap the passive at tables. A ferry attack on the way home lets
+you feel the extra effect immediately.
+
+Side hunts and secret
+
+The Silt Bailiff gives a pressure shield. The Bell Eater gives a sonar amulet. A bubble of air
+inside a sunken bedroom contains a letter written by a gun to its child.
+
+Aftermath / Raise the clinic or reopen the docks first. The other returns through a
+supply quest. The restored bell rings differently when an owned corpse is active
+anywhere in the party's region.
+
+DESIGN PROPOSAL / 01  RETURN TO CONTENTS                                                 19
+LIVING ARSENAL / CAMPAIGN DESIGN                HUNT 05 / LEVEL 22-35
+
+Cinderfall
+
+The last shift / Kiln Nine · rail from Glass Reach · 3-4 h
+
+A walking refinery moves between ash towers. Its owners have long since died. The shift
+horn still orders the weapons inside to keep producing replacement bodies.
+
+Route and objectives
+
+Beat                    Action and consequence
+
+Ride the line           Hop a slow ore train or take the cool service path. Breakable steam
+                        vents let cautious players cross a furnace lane between pulses.
+
+Choose a shutdown       Save the cooling crew to slow the boss or steal the casting die to
+                        open a heavy chassis trial. The second objective stays accessible
+                        after the fire wall drops.
+
+Get inside the furnace  Use a slag bucket as moving cover. Drop the counterweight to
+                        lower the last span. A service lift connects the forge directly to the
+                        boss camp.
+
+Warden / The Living Fortress
+
+Shockwaves radiate from a glowing heel. Jump, dodge or hide on a raised pad. Break the
+ankle latches to board the tilted deck. When the vents flare, move into the cooled strip
+behind each valve. At 35% choose a risky direct core shot or destroy both exhaust stacks
+for a long safe opening.
+
+Reward / Siege stance
+
+Anchor to cancel recoil and widen blast radius. Release to vent stored recoil as a
+backwards hop. The first shot through the exit breaks a wall and the hop crosses its
+molten lip. The Siegeframe pattern drops alongside it.
+
+Side hunts and secret
+
+Ash Foreman grants a heat sink. The Rivet Twins drop a paired reload lever. A sealed
+punching station under the railway still logs the first day of the revolt.
+
+Aftermath / Shut the line or retool it for prosthetics. Both stop production of living
+ammunition. Camp smiths gain a test bench and Odo can finish his mould. An ash-free
+tunnel leads to the Bonefields.
+
+DESIGN PROPOSAL / 01    RETURN TO CONTENTS                                                  20
+LIVING ARSENAL / CAMPAIGN DESIGN             HUNT 06 / LEVEL 28-40
+
+The Bonefields
+
+A body on loan / The Wake · north from the Crown · 2-4 h
+
+A funeral train walks beneath a skeleton the length of a village. One coffin is moving against
+the current. The weapon inside wants to bury its owner properly.
+
+Route and objectives     Action and consequence
+
+  Beat                   Match three pieces of equipment to memorial stones. The wrong
+ Identify the walker     grave reveals a short memory and a landmark, never a permanent
+                         failure.
+ Split the procession
+                         Ring the low bell to send the mourners underground or guide them
+ Prepare the separation  along the exposed ridge for a harder escort with a shortcut at the
+                         end.
+
+                         Find Iri's harness in the jaw chapel. A practice husk demonstrates
+                         three cuttable tethers. The checkpoint stores your recovery tool
+                         even after death.
+
+Warden / The Forgotten Owner
+
+The boss uses a recorded version of the lead attacker's last weapon family. A glowing copy
+gesture gives time to change tactics. Destroy two shoulder tethers. At half health the shell
+crawls independently. Stagger it near the cradle to free the host or defeat it by damage. No
+real player inventory is taken.
+
+Reward / Recall hook
+
+Once per recovery fight, briefly pin your corpse and silence its strongest mutation.
+Alternatively fit the escape spool to pull yourself to cover. Try both against a harmless
+recording at the gate.
+
+Side hunts and secret
+
+The Marrow Ox grants a charge shoulder. Pallbearer Nine drops a revive charm. Crawl
+behind the memorial wall for a list of people buried under the names of their guns.
+
+Aftermath / Choose whose name goes on the grave. Iri's testimony changes the final
+conversation and the camp memorial. The funeral line becomes a guide through the ice
+pass.
+
+DESIGN PROPOSAL / 01     RETURN TO CONTENTS                                                  21
+LIVING ARSENAL / CAMPAIGN DESIGN          HUNT 07 / LEVEL 35-48
+
+Frostbite Peaks
+
+The white workshop / Lantern Hospice · beyond the Bonefields or Hollowroot ·
+3-4 h
+
+The snowline is visible from the aqueduct. An abandoned hospital operates by itself. Each night
+its furnace sends a line of patient numbers into the sky.
+
+Route and objectives  Action and consequence
+
+  Beat                Read flags, powder and a low tone before a gust. Cross behind moving
+ Learn the wind       ice or descend to the still cable trench. Every exposed shelf has a
+                      catch ledge.
+ Find the volunteer
+                      Thaw three records using a portable lantern. Warmth drains faster
+ Set the theatre      when sprinting. Place it in sockets to save progress. The last record is
+                      a living witness.
+
+                      Turn the mirrors to light two operating bays. Leave the third dark to
+                      decide which tool the surgeon cannot use. A cable lift returns to the
+                      ward.
+
+Warden / The Surgeon
+
+A lamp paints the footprint of the next cut. Move off the line and fire at its arm mount. Clamps
+close on the last known position. Bait them onto a joint. At 40% a projected graft mimics a
+perk. Break its visible tether or wait eight seconds. Installed player equipment is never
+modified.
+
+Reward / Split graft
+
+Install a second minor branch on one rank V trait for 12 extra capacity. Only its utility node
+applies. A loaner maxed trait in the ward lets low-research players test the reward
+immediately.
+
+Side hunts and secret
+
+The Avalanche Hound grants a midair brace. The White Orderly grants a temporary revive
+shield. A covered observation booth contains the original consent form with a forged signature.
+
+Aftermath / Return the witness to Mara or let them take charge of the hospice. Both
+preserve their testimony. Restored lanterns make the return journey easier and expose a
+cave into the Infestation.
+
+DESIGN PROPOSAL / 01  RETURN TO CONTENTS                                                 22
+LIVING ARSENAL / CAMPAIGN DESIGN           HUNT 08 / LEVEL 42-55
+
+The Infestation
+
+Where the first shot landed / Quiet Scar · north of the furnaces · 3-5 h
+
+The trail itself breathes. A repeating compression wave exposes safe shell islands. Behind the
+membrane is the first scavenger's workshop, laid out exactly like the tent where Pip was
+changed.
+
+Route and objectives   Action and consequence
+
+  Beat                 Watch three slow contractions from safety. Advance during
+ Read the pulse        relaxation or take the longer rib tunnel. Permanent stakes let allies
+                       cross without repeating the timing.
+ Choose what to sever
+                       Stop a defensive nerve to silence turrets or clear an infected sac to
+ Play back the memory  remove poison fog. An optional lower path can do both and opens
+                       the southern escape.
+
+                       Fit the workshop lens into an empty socket. The audience sees a
+                       weapon save its owner, then be restrained. Pip turns the lens away
+                       before the final cut.
+
+Warden / The First Scavenger
+
+The rival swaps between pistol, shotgun and harpoon in an audible three-click sequence.
+Disarm a stance by shooting its discarded clamp. At 50% the gun turns on its owner. Break
+the line joining them during a lunge. Either target can be defeated. The survivor gives different
+testimony.
+
+Reward / Ancient coupler
+
+Store a second firing pattern compatible with the frame. Swap after a full reload, keeping heat
+and ammunition debt. The escape alternates a distant valve with a close swarm. A loaner
+carbine covers incompatible builds.
+
+Side hunts and secret
+
+The Choir of Teeth grants an echo decoy. The Pale Heart grants a pulse compass. A room that
+opens only while standing still records the first weapon asking to be released.
+
+Aftermath / Give the workshop to the liberated group or burn the restraint mould. One
+opens a friendly forge, the other removes a roaming patrol. A direct tunnel reaches the
+underside of Sun Gate.
+
+DESIGN PROPOSAL / 01   RETURN TO CONTENTS                                                     23
+LIVING ARSENAL / CAMPAIGN DESIGN             HUNT 09 / LEVEL 50-60
+
+The First Nest
+
+The last order / Five imprints · beneath Sun Gate · 2-3 h
+
+The Sun Gate rotates downwards. Below it lies a nursery built to resemble the sky. Five
+recovered memories are projected onto the walls. Each has a gap where the weapon's
+account should be.
+
+Route and objectives     Action and consequence
+
+  Beat                   Pick any two of three routes. Cross a nursery without waking
+ Descend together        sentries, redirect an assembly belt, or escort a loose core. Each
+                         permanently removes one matching threat from the approach.
+ Listen to Pip
+                         At the listening chamber remove your hand from the trigger. Pip tells
+ Prepare the last build  his version of the opening. A text log and a short alternate line
+                         support a different equipped core. There is no penalty for firing.
+
+                         A final table offers free temporary respecs, a target range, unclaimed
+                         rewards and fast travel. Display which choices are available and how
+                         to unlock missing alternatives. Confirm the party is ready.
+
+Warden / The First Mother
+
+The first phase tests movement around three root lines. The second separates firing and
+movement for a brief, clearly marked rescue. The last phase makes the player choose when to
+stop firing. The next section specifies the full encounter.
+
+Reward / Memory seed
+
+After the decision, receive a cosmetic eye pattern and a camp replay of the fight. Every
+ending leaves the player with working builds and the option to pursue the three missed
+regions.
+
+Side hunts and secret
+
+Two optional sentries stand on side routes. The Empty Crown grants an ornamental sight. The
+Last Midwife grants a nursery music box. Their joint vault contains the full names of the first
+living cores.
+
+Aftermath / Return to the Trailhead at dawn. The world remembers the choice, the camp
+changes and the surviving core chooses where to sleep. A new journey is available only
+through a separate confirmation at the campfire.
+
+DESIGN PROPOSAL / 01     RETURN TO CONTENTS                                              24
+LIVING ARSENAL / CAMPAIGN DESIGN                                                        FINALE
+
+The First Mother
+
+A 6-9 minute first victory with a short return from the last table. The
+spectacle should teach the story through play even if the player skipped every
+line of dialogue.
+
+Arena and phase script
+
+Health                Tell, action and decision             Recovery and fairness
+
+100-70% · Root        Three roots rise in order with a      One quarter of the arena stays safe.
+cage                  travelling gold knot and low note.    A destroyed knot supplies healing
+                      Move through the gap or shoot a       once. Damage any visible eye when
+                      knot. A second pattern follows the    the shell opens.
+                      player's previous direction.
+
+70-40% ·              A two-second chain locks onto         Solo slow-motion marks the tether.
+Repossession          one weapon. Its jaws snap shut for    Nobody loses movement. The same
+                      up to six seconds. Shoot the tether   client cannot be chosen twice in
+                      with the reserve tool, break line of  sequence when another is eligible.
+                      sight or let a friend cut it.
+
+40-10% · Reversal     The Mother copies your loudest        Boss copies never inherit player
+                      attack once. Its echo leaves an       damage values. Model three attack
+                      opening behind a raised petal.        families and cap the number of
+                      Wait, redirect it into a root or      simultaneous copies at two.
+                      punish the exposed vent.
+
+10-0% · Silence       A crying core shields the last vent.  A visible ring fills even with sound
+                      Release fire for two seconds to       off. Auto-fire, DOTs and summons
+                      hear the shield fall. A nearby        pause against the shield. No ally can
+                      manual switch provides the            reset another player's progress.
+                      assisted route. One clean hit ends
+                      the combat.
+
+After the final hit
+
+The room becomes safe. Show the terminal and an open route back to camp. Confirm that
+choices are personal before starting a vote on the shared sanctuary. Never end the entire
+campaign because a player accidentally hit interact. Save a separate pre-decision
+checkpoint.
+
+Combat acceptance / Clear solo with a starter pistol, no grafts and loaner tools. Then
+clear with four different silhouettes. Count unavoidable hits, camera losses and time
+waiting for the boss to become vulnerable.
+
+DESIGN PROPOSAL / 01    RETURN TO CONTENTS                                                     25
+LIVING ARSENAL / CAMPAIGN DESIGN                                          FINALE
+
+Three endings and the next morning
+
+The relationship changes the conversation. The player chooses the ending
+explicitly. No hidden affection bar overrides a 30-hour build.
+
+Personal decisions
+
+Ending                Preparation and fallback               What survives in play
+
+Release               Recover the consent record at the      Pip walks beside the player and
+                      hospice and the Surgery Six tape, or   climbs into the cradle voluntarily. A
+                      rescue a witness after four imprints   replica organ preserves the same
+                      by opening the camp cellar and         combat statistics. At camp he can
+                      carrying its voice cylinder to the     leave the table.
+                      ward.
+                                                             Pip and the player share an eye flash
+Bond                  Complete two voluntary care events     during a perfect dodge. At camp he
+                      and speak to Pip at the last table. A  rests on the player's shoulder.
+                      short trust exercise in the listening  Mutation and chassis swaps remain
+                      room covers missed opportunities.      available.
+
+Command               Accept the control lever after the     Pip obeys, but never shuts his eye
+                      last fight. The preview makes the      around the player. The camp forge
+                      cost explicit. Always available.       uses mechanical attendants and the
+                                                             final glare repeats on loading the save.
+
+Shared sanctuary decision
+
+Each connected player picks a personal outcome. The group then votes to preserve the nursery,
+convert it into a clinic or seal it. Resolve ties with the host's recorded vote. A disconnected player
+keeps their own unresolved choice. Shared scenery never forces another player's relationship
+ending.
+
+Postgame
+
+Resume in the same world after credits with all nine regions accessible. Unsolved quests remain
+live. A memory dais replays any defeated warden with optional modifiers and a build summary.
+Scoreboards belong to the separate roguelike. The personal memorial lists recovered owners and
+the creatures never consumed.
+
+Second journey
+
+Make a new world slot. Preserve equipment, mutations, discoveries, cosmetics and attributes.
+Reset story flags, travel access and first-clear objectives. Replace duplicate one-time prizes with
+appearance dyes. Add enemy pairings and alternate tells before adding health. Keep the original
+ending save.
+
+DESIGN PROPOSAL / 01  RETURN TO CONTENTS                                  26
+LIVING ARSENAL / CAMPAIGN DESIGN           PROGRESSION
+
+A level curve you can audit
+
+Level 1 to 60 gives 177 spendable points. Each level gives three points, a small
+health increase and no automatic percentage increase to weapon damage.
+
+First tuning pass
+
+XP from level L to the next is 100 + 20 × (L - 1). Total XP at level L is 100n + 10n(n - 1), where
+n = L - 1. Carry overflow forward. At level 60, extra XP fills a cosmetic dye track. Research
+uses a different counter. High-level characters still earn full research in old regions.
+
+Target  Cumulative XP             What a first-time player should have tried
+5       520                       First table, one installed trait and a reversible comparison.
+10      1,620                     A regional reward, two base patterns and an alternate route.
+20      5,320                     First specialisation, a gear interaction and a second loadout.
+30      11,020                    A dedicated build with an answer to a resistant enemy.
+40      18,720                    Two combinations and a route completed against its
+                                  recommended order.
+50      28,420                    A ready finale build, an alternate weapon and a recovery plan.
+60      40,120                    A mastered trait, optional wardens and an endgame build
+                                  test.
+
+Funding different routes
+
+Budget 600 XP for the opening, then 1,200 / 3,600 / 5,600 / 7,600 / 9,900 for the first five
+regions cleared in any order. Allocate 40% of each to the warden, 35% to three local
+objectives and 25% to discovery and fights. This gives 28,500 XP at five full clears, just
+over level 50. A straight boss rush deliberately enters underlevelled.
+
+Keep order-independent rewards honest
+
+Settle the 40% warden reward by defeat order. For the other 60%, bank fractional regional
+completion and settle it against that region's final budget on victory. Pay objectives
+immediately at the current next-clear rate and record the amount already paid. Never
+re-award a discovery. Regions six to eight offer 2,400 each, the Nest 4,500. The baseline
+total is 40,200 before early exploration bonuses and contracts.
+
+DESIGN PROPOSAL / 01   RETURN TO CONTENTS                                                         27
+LIVING ARSENAL / CAMPAIGN DESIGN                         PROGRESSION
+
+What if players skip the detours?
+
+At five imprints the door always opens. The XP curve should reward exploration
+while preserving an underlevelled victory for players who want the challenge.
+
+Income along the way
+
+Within each hunt split the 35% objective pool into 10% for finding the problem, 10% for changing
+the route and 15% for resolving the local crisis. Split the 25% field pool into five 5% awards for
+distinctive discoveries or fight families. Do not count the same spawn twice. A missed objective
+keeps its original value after the warden dies.
+
+Three simulated paths through five hunts
+
+Route                 XP earned from a 27,900 pool plus  What the player sees
+                      600 opening
+                                                         The target band begins at 28,420 XP.
+Completes             100% gives 28,500. Level 50.       A full route earns it without
+everything                                               respawning a single enemy.
+
+Skips two field       90% gives 25,710. Level 47.        The door opens. Finishing the missing
+awards per region                                        field leads gives 2,790, enough to
+                                                         reach level 50.
+Kills only the        40% gives 11,760. Level 31.
+wardens                                                  An intentional challenge. Show the
+                                                         expected danger and offer the three
+                                                         highest-value missed objectives. No
+                                                         compulsory catch-up.
+
+Worked example of switching regions
+
+After the Basin, start two neighbouring hunts. A 10% discovery in each pays 360 XP at the current
+second-clear value. Complete one region. The remaining hunt moves to the third-clear value of
+5,600. Its 10% discovery is now worth 560, so award a 200 XP adjustment when the player next
+visits. The discovery stays checked off. Show the adjustment as a separate log entry.
+
+Keep a comeback route open
+
+Each newly cleared rank reserves its 40% for the boss. Never reduce earned XP. Once five regions
+are complete the remaining three contribute a 2,400 base each. If provisional payments exceed
+the 1,440 field and objective allowance, count the excess as a one-time exploration bonus and pay
+only the outstanding balance. The full-clear curve is a baseline rather than a hard ceiling.
+
+XP and research are separate / Familiar enemies still provide tissue and research after field XP
+is exhausted. An optional rotating contract can award 150 XP once per distinct contract,
+outside this calculation.
+
+DESIGN PROPOSAL / 01  RETURN TO CONTENTS                                                            28
+LIVING ARSENAL / CAMPAIGN DESIGN                           PROGRESSION
+
+What the points buy
+
+Show the before and after value under the cursor. A player should be able to say
+which fight will feel different after spending points.
+
+Attribute             First 20 points, per point           Threshold choice at 20
+Vitality
+                      +4 health on a base of 100. Gain     Choose a refill on a successful
+Endurance             another 2 per character level        rescue or a solo low-health shield.
+Strength              automatically.
+Agility                                                    One extra aerial correction or a
+Ingenuity             +2 stamina on a base of 100.         cheaper sprint start.
+Biology               Standard dodge costs 25.
+Fortune                                                    Brace while moving slowly or draw
+                      +1 equipment load and 1% less        heavy weapons faster.
+Symbiosis             sustained recoil.
+                                                           Choose a directional slide or a
+                      0.6% faster aim recovery and 0.3%    quicker shoulder swap.
+                      greater sprint speed.
+                                                           Hold a spare magazine or vent heat
+                      0.8% faster conventional reload.     with a perfect reload.
+                      Mechanical toggles share this stat.
+                                                           Choose less hunger or longer status
+                      +1 biomass. Every second point also  duration.
+                      adds one stability.
+                                                           Choose map clues for caches or a
+                      +1 percentage point chance of a      second cosmetic roll.
+                      bonus common material. No rare
+                      exclusives.                          Choose a wider shared feed radius or
+                                                           a precise assisted bite.
+                      1% faster biological cooldown
+                      recovery and clearer hunger
+                      warnings.
+
+Guardrails
+
+Points 21-40 give half the listed continuous gain. Points 41-60 give a quarter. Sum fractions
+before rounding displayed capacities down. Cap each stat at 60. Threshold choices are free
+swaps at a table. Cap total biological cooldown reduction at 35% and sprint speed bonus at
+12%. Never shorten the accessibility timing window.
+
+Respec and milestones
+
+Give one free full respec before level 15, one per new warden and unlimited changes in the
+practice room. Returning from practice restores the prior build. A repeatable recovery contract
+earns a respec token. At levels 5, 15, 25 and 35 add a saved preset. At 10, 20, 30 and 40 improve
+healing efficiency by 5% each. At 45, 50, 55 and 60 award dye, title, banner and camp trophy.
+
+DESIGN PROPOSAL / 01  RETURN TO CONTENTS                   29
+LIVING ARSENAL / CAMPAIGN DESIGN                                          PROGRESSION
+
+Research without a slot machine
+
+A discovered species reveals both results, every upgrade cost, a guaranteed
+hunting place and one example combo. Both paths use the same research counter.
+
+Rank  Total species   What is permanent                     Additional cost per track
+Seen  research
+I     1               Creature page, habitat and            Nothing
+II    10              counterplay.
+III   30
+IV    75              Gun and body versions available to    Free on both
+V     150             fit.
+      300
+                      Reliability improvement visible on a  4 tissue and 1 relevant material
+                      target.
+
+                      Choose and freely swap one of three   8 tissue and 3 relevant materials
+                      branches.
+
+                      Branch-specific timing or chaining    12 tissue, 5 materials and 1
+                      payoff.                               pristine organ
+
+                      A new active decision with a visible  18 tissue, 8 materials, 2 pristine
+                      tell.                                 organs and 1 master specimen
+
+How points arrive
+
+Ordinary kills give 1. Eating adds 2. Elite kills give 5 plus 10 if eaten. A matching species boss grants
+50 once. A field specimen grants 10 once. The introductory note gives 1 instead. Each corpse pays
+once to every eligible participant. Research persists after extraction, death and uninstalling a graft.
+
+Avoid the 100-frog problem
+
+After rank II, a species hunt supplies 30 points for completing a bespoke challenge. At III and IV,
+grant 60 and 120 for harder trials. Each tier pays once. Example route to 300 is 10 eaten frogs (30),
+three trials (210), two eaten elites (30) and three field specimens (30). Completing the first trial and
+an elite already opens III. Every species gets a repeatable 15-point tracking contract as backup.
+
+Materials that can be targeted
+
+Common enemies guarantee one tissue. Each third defeat of a family guarantees its material. Elite
+hunts give two materials plus a pristine organ on first clear. A pinned mastery contract grants the
+exact master specimen after 150 research. No random gate. Boss hearts are reserved for optional
+sidegrades. Display counters and locations in the journal.
+
+Anti-grind test / Time 10 players to their chosen rank III. If more than two deliberately reload
+an area to farm, add an alternative task before increasing the research rate.
+
+DESIGN PROPOSAL / 01  RETURN TO CONTENTS                                                          30
+LIVING ARSENAL / CAMPAIGN DESIGN                                                             PROGRESSION
+
+Surgery table flow
+
+Tables are found in clinics, caravans and shelters. A freestanding sanctuary restores
+health and travel. Only a table changes the biological build.
+
+The interaction, from approach to exit
+
+State                 What appears                            What happens on input or failure
+
+Approach              Pip retracts his tongue at the hanging  Hold or toggle interact. A chase
+                      lamp. Show the table icon and whether   prevents use. Allow an immediate
+                      danger is nearby.                       cancel and skip repeated animations.
+
+Inspect               Place the actual chassis in view. Show  Tab between Gun, Body, Chassis, Base,
+                      current biomass, body stability, final  Research, Gear, Presets and
+                      weapon stats and a rotatable            Reconstruction. Compare both
+                      silhouette.                             equipped and proposed stats.
+
+Plan                  Ghost the selected graft on its         Add, remove or move several parts
+                      physical socket. Highlight blocked      without charging. Preview locked forms
+                      parts and list exact conflicts.         in the range. Pin a missing component
+                                                              directly to the map.
+
+Test                  A paper target, moving runner, armour   Use the draft in a private range. No loot,
+                      plate and marked gap measure            research, death or hunger. Restore the
+                      damage, handling and mobility.          original loadout on exit unless
+                                                              confirmed.
+
+Confirm               Show spent materials, empty slots,      Validate capacity, ownership, revision
+                      threshold changes and any ability       and compatibility together. Write once.
+                      remap.                                  A disconnect before commit discards
+                                                              the draft.
+
+Exit                  Show a short reaction, save icon and Cancel returns the exact prior state.
+
+                      the closest place to try the change.    Let the player take a named snapshot
+
+                                                              and restore it here for free.
+
+What stays free
+
+Equip and remove researched traits, change owned frames, switch learned branches, apply legal
+presets and move gear without charge. Upgrade payments unlock permanent ranks for that track. A
+player can downrank voluntarily. Never charge for equipping the same organ twice across separate
+presets.
+
+Persistence edge cases
+
+Start with two presets. Store stable IDs, ranks, branches, linked buttons, core, chassis, base,
+equipment and both graft sets. Stats stay outside the preset. When an item is missing after trading or
+a patch, show the conflicts and keep the original preset intact. Offer a separately saved legal copy.
+
+DESIGN PROPOSAL / 01  RETURN TO CONTENTS                                                             31
+LIVING ARSENAL / CAMPAIGN DESIGN                         PROGRESSION
+
+Two bodies, two budgets
+
+The weapon's silhouette is an inventory. If a part cannot mount cleanly, show the
+conflict in the preview before the player spends anything.
+
+Weapon layout
+
+One mouth, one projectile gland, left and right flank, upper shell, underbelly, eye, tail and
+internal organ. Each physical mount takes one component. An unlocked chassis only exposes
+its listed sockets. Any flank trait fits either side. Pip's eye, the grip and a free seed shot remain
+even if every mutation is removed.
+
+Load                  Effect                             How to protect control
+Below 40%             10% faster weapon raise. Small
+40 to under 70%       silhouette.                        A light playstyle remains competitive
+70 to under 90%       Baseline handling.                 through aim and mobility.
+90 to 100%
+Over capacity         8% slower weapon raise, 5% slower  No threshold ambiguity. Display the
+                      recovery after heavy shots.        exact fraction.
+                      15% slower raise and 20% faster
+                      hunger drain.                      No movement penalty. Keep camera
+                      Illegal draft.                     speed unchanged.
+
+                                                         Warn before applying. Hunger
+                                                         cannot disable a build.
+
+                                                         Suggest a compatible replacement
+                                                         or show the exact points needed.
+
+Self surgery
+
+Nine body sites are eyes, skin, arms, legs, lungs, heart, spine, stomach and back. Start with 30
+stability. Add Biology and equipment bonuses, cap at 65. One graft per site. Cosmetic changes
+show through matching clothing cutouts. A cosmetic suppression toggle leaves a readable ally
+icon. Human-only play retains all weapon, quest and travel access.
+
+Upgrade slot costs
+
+The catalogue lists rank I costs. Add 2 weapon biomass at III and 2 at V. Body grafts add 1
+stability at III and 1 at V. Ranks II and IV cost no extra capacity. A rank V trait can be equipped
+at rank II if a build is tight. The Echo cradle and split graft surcharge count before rounding.
+Split graft uses the relevant body or weapon budget.
+
+Implementation rule / Test mounts at rest, sprint, maximum recoil, reload, grapple, crouch
+and against a wall. Block a failing combination with a visible reason until an adapter exists.
+
+DESIGN PROPOSAL / 01  RETURN TO CONTENTS                                                        32
+LIVING ARSENAL / CAMPAIGN DESIGN                                                             ARMOURY
+
+Nine frames with a purpose
+
+Every frame changes weapon behaviour and mounting space. Each source is
+deterministic. A player can preview the pattern in the range before travelling.
+
+Chassis / base        Mounts and special rule                   Where to get it
+biomass
+Scrapframe / 40       Mouth, gland, one flank, internal.        Starting inventory. Replacement
+Scout / 55            Clearing a jam gives a free seed.         always available.
+Ironjaw / 72
+Hiveframe / 92        Mouth, gland, eye, tail, flank. Faster    Rib Flats caravan rescue. No boss
+                      draw after sprint.                        required.
+Prototype / 65
+Boneframe / 85        Mouth, gland, shell, belly, internal.     Crack Brassback's plate or
+                      Bite staggers guarded enemies.            complete Mara's armour test.
+Siegeframe / 120
+                      Mouth, gland, both flanks, belly,         Hollowroot root clinic. Rescue the
+Symbiote / 95         internal, eye. Increases summon           beetle colony.
+                      limit by one.
+Ancient / 110
+                      Gland, both flanks, eye, tail, internal.  Odo's furnace die or Drowned
+                      Second mechanical attachment.             hospital's relay puzzle.
+
+                      Mouth, gland, shell, flank, eye,          Escort the coffin to the jaw chapel.
+                      internal. Convert excess healing to
+                      temporary armour.
+
+                      Gland, both flanks, shell, belly, tail,   Defeat the Living Fortress.
+                      internal. Slower ready, stable
+                      continuous fire.
+
+                      Mouth, gland, both flanks, shell, eye,    Answer Pip in the listening chamber
+                      internal. One body graft may use          or rescue the hospice volunteer.
+                      biomass at twice the cost.
+
+                      All nine. Secondary pattern               First Scavenger's workshop.
+                      requires the Ancient coupler. Extra       Complete the memory even if the
+                      hunger on swap.                           boss survives.
+
+Compatibility policy
+
+Pistol fits every chassis. Scout excludes heavy bases. Siege excludes mouth patterns. Living
+feeds need a gland. Require a clear barrel for sniper optics. A tongue may retract for a
+precision shot. Only one belly attachment can be active. Publish a fit list for each
+combination before modelling its adapter.
+
+DESIGN PROPOSAL / 01  RETURN TO CONTENTS                                                              33
+LIVING ARSENAL / CAMPAIGN DESIGN                                                             ARMOURY
+
+Twelve ways to fire
+
+Patterns define the primary attack, handling and a weakness. Cores define living behaviour.
+Chassis hold both. Base plans remain owned after transfer.
+
+Pattern               Distinct decision                             First guaranteed source
+Starter pistol                                                      Opening
+Crab Shotgun          Tap accurately or hold for a slower           Dry Lock vault
+Mantis Carbine        automatic rhythm. Free backup seeds.          Bloom runner
+Spur revolver                                                       Salt toll office
+Bone Sniper           Trade range for a cone. An aimed shot         Bonefields ridge
+Mouth Minigun         tightens the spread.                          Kiln rail yard
+Puffer Launcher                                                     Salt Widow den
+Spore Thrower         Burst in threes. Release on the third         Root Clinic
+Squid Cannon          round to shorten recovery.                    Bell Quay dock
+Ember jet                                                           Cooling crew reward
+Tendon harpoon        Bank one precise ricochet per reload.         Aqueduct winch
+Jaw blade             Misses waste the bank.                        Hollowroot old keeper
+
+                      Time a breath for penetration. Walk
+                      slowly while charging.
+
+                      Heavy. Spin up behind cover. Heat
+                      persists between bursts.
+
+                      Heavy. Bounce a timed payload or
+                      detonate on direct hit.
+
+                      Living feed. Paint ground or spend
+                      pressure for a cloud.
+
+                      Living feed. Knock foes back or use recoil
+                      for a jump.
+
+                      Heavy. Maintain a short flame or
+                      consume heat in a vent blast.
+
+                      Pull small targets or draw yourself to a
+                      heavy one. Uses mouth.
+
+                      Melee. Time a parry to refill the bite. Uses
+                      mouth.
+
+Rules that keep swapping safe
+
+A normal fitting needs the pattern's physical mount. Mechanical feeds use the gland. Gland mutations
+modify a feed without competing with its base. A melee blade occupies the mouth and cannot share it with
+a tongue. Heavy bases need Ironjaw, Hiveframe, Siegeframe, Symbiote or Ancient. Harpoon and blade both
+keep a weak ranged seed for puzzles. Blueprint access and a trial chassis are separate from permanent
+ownership.
+
+First art pass / Starter Gun, Crab Shotgun, Mantis Carbine, Bone Sniper, Mouth Minigun, Puffer
+Launcher, Spore Thrower and Squid Cannon have existing FBX references. Verify pivots and hand
+poses before treating any as modular.
+
+DESIGN PROPOSAL / 01  RETURN TO CONTENTS                                                        34
+LIVING ARSENAL / CAMPAIGN DESIGN                      ARMOURY
+
+Cores, care and resentment
+
+Each living core has one reliable passive and a readable personality. You recruit
+companions by finishing their story. No core is permanently lost on death or
+replaced without confirmation.
+
+Core                  Acquisition                     Passive and limit
+Pip                   Story opening
+                                                      After taking damage, bank one
+Gullet                Rescue the caravan stowaway     stronger seed. Four-second cooldown.
+Twitch                Repair the shade spindle        Practice on a padded dummy.
+Munch                 Save the Root Clinic brood
+Blight                Drain the hidden bell garden    Consume staggered medium targets
+Grudge                Save the cooling crew           below 15% health. Bosses excluded.
+Mimic                 Return the empty helmet to Iri
+Hollow                Free the Scar laboratory core   Third accurate burst grants a short
+                                                      firing-speed window. Heat still applies.
+
+                                                      Eating creates one small shared
+                                                      healing fruit every 15 seconds.
+
+                                                      A charged hit leaves a small poison
+                                                      pool. Keep one at a time.
+
+                                                      Three close kills bank a blast. Spend it
+                                                      deliberately with the next alt-fire.
+
+                                                      Copy a marked attack family for one
+                                                      shot. One stored copy.
+
+                                                      A nearby death restores a little ability
+                                                      charge. Cap it per second.
+
+Four visible signals
+
+Hunger starts at 80/100 and falls one point per minute of active combat. A meal restores 15. Free
+camp food restores 60. Below 20 Pip complains and pauses a bonus flourish. He never steals an
+item, spoils aiming or removes a paid ability. Offer an accessibility setting for fewer vocal reminders.
+
+Trust rises through care and shared victories. Resentment tracks ignored distress or a deliberate
+coercive quest choice. Intelligence rises at story milestones and grants communication. Show the
+reason for every change. Reversible loadout experiments incur no penalty. Offer short recovery
+interactions at camp, never a real-time waiting period.
+
+The joke grows with the character
+
+Introduce one new reaction per region. A fed gun watches the surgeon's hands. A nervous one pulls
+its legs in. In co-op two idle guns can squabble over a scrap of food. Suppress these barks when an
+important attack tell, another player's speech or a quest line is playing.
+
+DESIGN PROPOSAL / 01  RETURN TO CONTENTS                                           35
+LIVING ARSENAL / CAMPAIGN DESIGN                    RESEARCH
+
+Fifty species, one readable rule
+
+Every field guide entry pairs a recognisable attack with a power the player can steal.
+A player should be able to guess the reward before the first kill.
+
+Read the following field pages
+
+Each row names a hunting ground and an enemy tell. The other columns give the mount or body
+site, base cost and first unlocked action. The 12 Basin entries correspond to existing enemy models.
+The other 38 are new designs. The Nest recombines known enemies to test mastery and never
+hides a required build component behind the ending.
+
+Control the workload
+
+Ship one weapon trait and one body trait per species in the full plan. The earlier stretch target of 70
+gun mutations is deferred. Reach 50 before adding another 20. Share animation skeletons where
+silhouettes allow it. An elite is a behaviour variant with a new tell. It never pads out the species
+count or forces a duplicate unlock.
+
+Family                Guaranteed material           Research challenge example
+
+Tongues and feeders Neural fibre                    Interrupt a pull, consume a staggered
+                                                    prey and swing past a marked bell.
+Shells and burrowers Cartilage
+                                                    Bait a charge into cover and punish
+Explosive and         Volatile gland                the exposed rear without taking the
+thermal               Venom extract                 next hit.
+
+Venom and spore                                     Chain two threats without damaging
+                                                    the protected cart.
+Flight, ice and       Mutagenic fluid
+energy                                              Spread a mark to three moving
+                                                    enemies, then stop it at the nursery
+                                                    edge.
+
+                                                    Mark a moving weak point, avoid its
+                                                    attack and break its channel.
+
+Protect build diversity
+
+Assign each species a primary family in its data. A hunter can exchange three unwanted materials
+for one chosen material after reaching a second table. Offer a loaner for trials requiring a power the
+player has not fitted. No trial depends on bringing a friend. Never make a research choice erase the
+other track.
+
+Elite budget / Two elite rules per region for the first pass. Add a third only if it changes target
+selection, movement or ability timing. Test one elite plus a normal group before combining
+elites.
+
+DESIGN PROPOSAL / 01            RETURN TO CONTENTS                                                   36
+LIVING ARSENAL / CAMPAIGN DESIGN                                        FIELD GUIDE / 01
+
+Basin wildlife
+
+Sunfall Basin         Habitat and tell      Weapon / cost               Body / cost
+                                            Mouth 10 · pull small       Legs 8 · double jump
+  Species             Bell bank · throat    targets
+ Frog                 fills                 Shell 16 · timed block      Skin 10 · brace a hit
+ Armoured Crab
+ Walking Bomb         Pump · raises         Flank 18 · delayed blast    Legs 10 · leave a mine
+ Pufferbeast          shield
+ Acid Beetle                                Gland 15 · spike fan        Back 9 · retaliate in
+ Mushroom             Pod lane · fuse                                   spikes
+ Crawler              hisses                Gland 12 · venom lob        Stomach 8 · filter
+ Cactus Hopper                                                          venom
+ Razorbird            Mesa steps · puffs    Flank 14 · spore bloom      Heart 10 · heal after
+ Sandworm             up                                                cover
+ Shock Jellyfish                            Tail 9 · kickback volley    Legs 7 · spring off
+ Stone Mimic          Glare ditch · tilts                               slopes
+ Armoured Snail       abdomen               Eye 7 · mark a dive         Eyes 6 · track airborne
+                                                                        prey
+                      Spore vent · cap      Belly 20 · burrow shot      Spine 9 · sense
+                      lifts                                             tremors
+                                            Flank 14 · arc between      Skin 11 · stun on dodge
+                      Rib fork · folds      foes
+                      knees                 Internal 8 · hold a return  Skin 8 · stillness
+                                            shot                        camouflage
+                      Quarry · shadow       Shell 13 · reflect a seed   Back 10 · rear guard
+                      tightens
+
+                      Cart · moving sand
+                      wake
+
+                      Spill Room · ring
+                      contracts
+
+                      Trail cache · blinks
+
+                      Lower canal · shell
+                      chatters
+
+DESIGN PROPOSAL / 01  RETURN TO CONTENTS                                37
+LIVING ARSENAL / CAMPAIGN DESIGN                                                        FIELD GUIDE / 02
+
+Salt and canopy                                                       Body / cost
+                                                                      Eyes 6 · see decoys
+Salt Flats            Habitat and tell      Weapon / cost             Arms 10 · latch to walls
+                                            Eye 8 · bank ricochets    Legs 8 · low skipping
+  Species             Glass shelf · splits                            dash
+ Prism Skink          outline               Mouth 12 · bind legs      Back 9 · glide
+ Salt Widow                                                           downwind
+ Brine Flea           Toll booth · web      Gland 10 · bouncing       Legs 6 · keep speed in
+ Sail Lizard          hums                  seeds                     sand
+                                            Tail 11 · side gust
+                      Shallow pan · skips
+                      twice
+
+                      Caravan · sail rises
+
+Hourglass Ant         Sand clock · opens    Belly 16 · sand vortex
+                      pit
+
+Hollowroot Wilds
+
+Species               Habitat and tell      Weapon / cost             Body / cost
+                                                                      Legs 11 · air dash
+Bell Wasp             Choir · abdomen       Gland 13 · delayed
+                      pulses                homing sting              Heart 12 · spare heal
+                                                                      charge
+Moss Nurse            Root clinic ·         Flank 15 · plant healing  Arms 8 · catch a ledge
+                      sprouts glow          seeds
+                                                                      Back 11 · brief hover
+Spindle Spider        Trunk pass · taps     Belly 13 · tripwire
+                      silk                                            Arms 12 · parry
+                                                                      counter
+Glasswing             Crown walk · wings    Eye 7 · tag through       Stomach 9 · bank
+                      shut                  leaves                    extra healing
+
+Briar Mantis          Orchard · arms        Belly 16 · execute close
+                      cross                 foes
+
+Sap Tick              Amber pond ·          Internal 10 · convert
+                      swells                overkill
+
+DESIGN PROPOSAL / 01  RETURN TO CONTENTS                              38
+LIVING ARSENAL / CAMPAIGN DESIGN                                       FIELD GUIDE / 03
+
+Tide and flame
+
+The Drowned Kingdom
+
+Species               Habitat and tell     Weapon / cost               Body / cost
+                                                                       Heart 12 · heal after a
+Leech                 Ward · wake splits   Internal 16 · siphon on     parry
+                                           bite                        Skin 10 · smoke
+Ink Squid             Quay · fins fold                                 escape
+                                           Gland 13 · blind a group    Skin 12 · ground
+Copper Eel            Floodgate · sparks                               lightning
+Diving Beetle         pair up              Flank 16 · charge a         Lungs 6 · longer dive
+Lantern Ray                                puddle
+Barnacle Ox           Jetty · silver                                   Eyes 7 · dark sight
+                      bubbles              Tail 8 · backwards water
+                                           jet                         Spine 11 · resist
+                      Belfry · shadow                                  knockback
+                      widens               Eye 8 · expose weak
+                                           spots
+                      Bell pier · hooves
+                      grind                Shell 19 · ram shield
+
+Cinderfall
+
+Species               Habitat and tell     Weapon / cost               Body / cost
+                                           Gland 14 · prime ignition   Skin 9 · heat
+Fire Salamander       Rail · tail burns                                resistance
+                      white                Belly 15 · leave molten     Legs 8 · burning sprint
+                                           trails
+Slag Slug             Gutter · boils over  Mouth 12 · sonic            Eyes 6 · echo locate
+                                           interruption
+Furnace Bat           Chimney · clicks     Internal 11 · store excess  Lungs 7 · ignore ash
+Cinder Mite           twice                heat                        cough
+                                           Shell 17 · blast on block   Back 12 · vent a
+                      Conveyor · curls                                 shockwave
+                                           Tail 10 · shed seeking      Arms 8 · quick tool
+Coalback              Casting pit · vents  rivets                      draw
+Rivet Finch           open
+
+                      Gantry · rattles
+                      beak
+
+DESIGN PROPOSAL / 01  RETURN TO CONTENTS                                                        39
+LIVING ARSENAL / CAMPAIGN DESIGN                                                         FIELD GUIDE / 04
+
+Bone and ice                                                           Body / cost
+                                                                       Arms 11 · charge
+The Bonefields                                                         shoulder
+                                                                       Stomach 9 · scavenge
+Species               Habitat and tell    Weapon / cost                health
+                                          Belly 17 · bone lance        Legs 8 · silent dodge
+Marrow Ox             Jaw path · lowers
+                      skull               Eye 10 · detonate            Skin 9 · vanish on
+                                          remains                      revive
+Wake Vulture          Hearse · circles    Tail 9 · throw a lure        Lungs 8 · track a
+                      low                                              wounded foe
+                                          Flank 14 · confuse
+Rattle Hare           Bone flute · ears   pursuers
+                      flatten             Mouth 15 · mark and
+                                          maul
+Grave Moth            Lantern · wings
+                      flash
+
+Ossuary Hound Tomb · crouches
+
+Frostbite Peaks
+
+Species               Habitat and tell    Weapon / cost                Body / cost
+                                                                       Legs 10 · midair brace
+Avalanche             Pass · shakes snow  Belly 16 · sliding
+Hound                                     shockwave                    Skin 8 · resist freezing
+
+Frost Newt            Bathhouse · throat  Gland 13 · slow a target     Eyes 8 · reveal
+                      chills                                           ambushers
+                                                                       Back 10 · shatter on
+Rime Owl              Lift · sound cuts   Eye 9 · silent first strike  impact
+                      out                                              Lungs 9 · gust
+                                                                       resistance
+Icicle Urchin         Eave · spines fan   Flank 16 · suspended
+                      out                 shards
+
+Steam Yak             Furnace · snorts    Internal 11 · rapid thaw
+
+DESIGN PROPOSAL / 01  RETURN TO CONTENTS                                                         40
+LIVING ARSENAL / CAMPAIGN DESIGN                                                     FIELD GUIDE / 05
+
+The infected frontier                                              Body / cost
+                                                                   Spine 12 · decoy after
+The Infestation                                                    dodge
+                                                                   Heart 15 · survive one
+Species               Habitat and tell    Weapon / cost            lethal hit
+                                                                   Arms 12 · chain two
+Choir Larva           Scar · echoes a     Tail 13 · repeat a weak  grapples
+                      shot                echo                     Eyes 9 · show
+                                                                   resistance
+Pale Heartling        Valve · pulse       Internal 15 · second     Stomach 12 · longer
+                      doubles             heartbeat                meal buffs
+
+Graft Spider          Rib tunnel ·        Belly 18 · pull enemies
+                      threads tighten     together
+
+Mirror Wasp           Lens · copies a     Eye 10 · copy status
+                      colour              type
+
+Hunger Bloom          Old theatre · jaws  Mouth 19 · consume a
+                      open                projectile
+
+What waits below
+
+The First Nest introduces no new grind. Put the Pale Heartling behind a pair of familiar
+crabs. Let a Choir Larva echo the original frog attack. In the last nursery, a lone Stone
+Mimic faces the same brittle wall as the opening. This time the player can whistle and
+walk past it.
+
+How to build an elite
+
+Change one decision. For example, an elite frog catches the player's shot, swells and
+fires it back along a clearly drawn line. An elite crab braces the adjacent frog, exposing
+the hinge behind its own shield. The first meeting shows each separately. The next asks
+which to interrupt first.
+
+Reuse test / A different palette or a bigger health pool does not count as a new
+behaviour. Keep the original tell readable underneath the variant.
+
+DESIGN PROPOSAL / 01  RETURN TO CONTENTS                                                    41
+LIVING ARSENAL / CAMPAIGN DESIGN                 RESEARCH
+
+A full tree for the frog
+
+Use this as the quality bar for the other species. Every rank changes reach,
+timing or an available decision that can be demonstrated in the same practice
+room.
+
+Rank  Tongue · mouth                             Tendons · legs
+I
+II    Grab light targets within 12 m. Heavy      One extra jump with a visible landing
+III   targets pull you. Cooldown 6 seconds.      marker. Refresh on grounded contact.
+IV
+V     Reach 16 m. A visible snap on a valid      Hold to change the second jump's height.
+      target refunds a missed input              Release early to avoid a low ceiling.
+      immediately.
+                                                 Choose a forward bound, vertical vault or
+      Choose Predator, Traversal or Devourer     heavy stomp. They share the
+      below. Branches switch freely.             second-jump input.
+
+      Predator can strip shields. Traversal      Bound clears a slow field. Vault catches
+      stores exit speed. Devourer heals 5% on a  ledges. Stomp sends a narrow stagger
+      qualifying bite.                           cone.
+
+      Predator gathers three nearby light foes.  A timed landing refunds the second jump
+      Traversal chains a free second swing.      once per airborne sequence. Delay the
+      Devourer swallows a staggered non-boss     next jump to keep the benefit for two
+      below 20%.                                 seconds.
+
+The three rank III verbs
+
+Predator lets the player aim a dragged target sideways into another enemy. Traversal
+permits swinging from marked beams and carries momentum on release. Devourer lets a bite
+follow a pull automatically if the target is staggered. The player can disable the follow-up.
+Every branch still performs a basic grab.
+
+Alternate the same encounter
+
+At the practice gate a crab holds a shield, a light frog waits on a balcony and the floor floods
+every 12 seconds. Predator clears the shield. Traversal avoids the floor. Devourer restores a
+mistake. Legs and the hand winch provide two independent alternatives. Record time,
+damage and chosen route.
+
+Balance stop / If all testers pick Traversal just to cross a required gap, repair the level. If
+nobody uses it once the winch exists, add optional high-speed lines and an aerial attack
+window.
+
+DESIGN PROPOSAL / 01  RETURN TO CONTENTS                                                         42
+LIVING ARSENAL / CAMPAIGN DESIGN                                                                   RESEARCH
+
+Combos that change decisions
+
+A pair can live on one build or be shared between friends. The second player gets a
+short response window, and the same effect cannot trigger itself.
+
+Pair                  Trigger and payoff                         Bound
+Bomb + Puffer
+                      Hit a marked bomb with a spike fan.        Fragments share 80% of parent
+Frog + Acid           Scatter five delayed fragments             damage. None create bombs.
+                      towards nearby targets.
+Eel + Jelly
+                      Drag a poisoned target through a           One trail per gun. Reapplication
+Spider + Bomb         group. Leave a narrow trail for two        refreshes.
+Frog + Mantis         seconds.
+Crab + Puffer
+Spore + Leech         Hit an electrified pool with a jelly arc.  Do not stun bosses. Fill stagger
+Frost + Ember         It jumps to two enemies outside the        instead.
+Skink + Finch         pool.
+Mimic + Larva
+                      Place a charge on a tripwire. The first    One armed line. Safe for allies.
+                      crossing launches it down the wire.
+
+                      Pull a light enemy into a timed blade.     Maximum one refund per pull.
+                      A perfect cut refunds half the grapple.
+
+                      Block at impact. Release stored spikes     Three stored hits. Empty after firing.
+                      in the direction the player aims.
+
+                      Consume an infected target. Leave a        One patch, two ticks, no stacking.
+                      healing patch where it stood.
+
+                      Rapid heating shatters a chilled plate,    Six-second target cooldown.
+                      creating a brief exposed weak point.
+
+                      Ricochet a rivet off stone to bypass       One bounce and no automatic crit.
+                      the next shield.
+
+                      Store a return shot, then let its weaker   No loop. Echo has no proc tags.
+                      echo intercept an incoming missile.
+
+Make discovery understandable
+
+When compatible parts enter a party, show two interlocking icons on the target and a short optional
+training prompt. Record the first successful combination in every participant's journal. An ally can
+decline forced displacement. Shared damage never consumes someone else's research reward.
+
+Performance guard / Cap chained effects at one secondary generation. Display a combined
+burst for dense swarms. Preserve primary impact sounds and hostile warnings ahead of
+repeated friendly effects.
+
+DESIGN PROPOSAL / 01  RETURN TO CONTENTS                                                                 43
+LIVING ARSENAL / CAMPAIGN DESIGN                              GEAR
+
+Wearable equipment and loot
+
+Give visible clothing a job. Reserve the strangest playstyle changes for items with a story
+behind them. Let favourite looks survive an upgrade.
+
+Slot                  Named example and source                Decision
+Head                  Previous Owner's Hood · Iri's memorial
+Chest                 Butcher's Apron · nursery delivery      Highlights loose tethers during a takeover.
+Hands                 Switchman's Gloves · furnace station    Gives away your position to echo hunters.
+Legs                  Courier Wraps · Tern's survey
+Feet                  Unfortunate Frog Boots · Crown crypt    Shorter eating recovery. Slightly slower
+Backpack              Specimen Case · Dry Lock cart           healing flask use.
+Scarf                 Filter scarf · Lung Room
+Amulet                Shared Suffering · Bell hospital        Perfect reload vents heat. Early input
+Ring I                Gluttony · mobile mill                  keeps the ordinary reload.
+Ring II               Second Chances · jaw chapel
+Relic                 Ancient Seed · memory dais              Slide around corners and keep lateral
+                                                              speed. Shorter slide on ice.
+
+                                                              Shockwave on an accurate landing.
+                                                              Occasional squeak never draws aggro.
+
+                                                              Carry one additional field tool. Blocked by
+                                                              wings until straps are adjusted.
+
+                                                              Cross spore pockets safely for six
+                                                              seconds after leaving fresh air.
+
+                                                              Redirect part of one hit to gun heat.
+                                                              Cannot overheat an already full gun.
+
+                                                              Gain 10 biomass and double active
+                                                              hunger consumption.
+
+                                                              An interrupted revive retains half its
+                                                              progress for three seconds.
+
+                                                              Store a spare charged shot by forgoing
+                                                              an immediate heal.
+
+Load, loot and cosmetics
+
+Base equipment load is 45. Under 60% gives a long roll, 60-100% gives the standard roll and over 100%
+blocks a new equip. Keep invulnerable frames equal. Show both dodge endpoints. Gear and biological limits
+stay separate. Two ring slots cannot stack identical named effects. Cosmetics inherit functional
+attachment clearances.
+
+Supply policy
+
+Named rewards have a guaranteed first source and a journal trail. Normal encounters drop common
+crafting stock. Salvage duplicate plans into a choice of materials. Full personal storage routes unique gear
+to the camp locker. Start with one authored item per slot and six alternatives. Grow towards 150 only after
+comparison tests show useful choices.
+
+DESIGN PROPOSAL / 01  RETURN TO CONTENTS                      44
+LIVING ARSENAL / CAMPAIGN DESIGN          GEAR
+
+Four builds to test in the same room
+
+Use the same shield crab, balcony and timed flood for each test. The totals
+below count base frame capacity and rank costs before optional attribute
+bonuses.
+
+The collector · early control
+
+Scrapframe 40, pistol, Pip. Rank I frog mouth 10, puffer gland 15 and jelly flank 14 use
+39/40. At 97.5% handling feels heavy. Remove the jelly to reach 25/40 and compare the
+faster draw. Equip frog legs for 8/30 stability. Pull a light foe onto dry ground and hit it
+with the fan. Long-range armour is the weakness.
+
+The plague gardener · sustained damage
+
+Hiveframe 92, Spore Thrower, Blight. Rank III acid gland 14, rank III mushroom flank 16, rank
+I leech internal 16, spider belly 13 and frog mouth 10 total 69/92. Mimic skin 8 and nurse
+heart 12 use 20/30. Lay a wire, drag a poisoned target through the group and eat it for a
+patch. Fails against fast isolated fliers without a swap.
+
+The walking siege · area denial
+
+Siegeframe 120, Puffer Launcher, Grudge. Rank V bomb flank 22, rank III puffer gland 17,
+rank III crab shell 18, rank I worm belly 20 and skink eye 8 total 85/120. Skin heat
+resistance 9 and spine bracing 11 use 20/30. Prime a choke and time a block. Slow ready
+and cramped corners are intentional risks.
+
+The untouched · precision
+
+Prototype 65, Bone Sniper, Pip. Rank III ray eye 10 and no self surgery. Use the
+mechanical reel, a heat sink and a precision sight. Shoot through an open plate to hit the
+valve behind. Cross by winch. Tends to lose space against swarms. A backup pistol and a
+ground lure are always available.
+
+What to measure
+
+Repeat against an open-flight encounter, a short escort and a high-health target.
+Compare median clear time, damage received, movement time, setup cost and which
+action made the win possible. A build may dominate its speciality. No build should win
+every comparison or need a mandatory damage charm.
+
+DESIGN PROPOSAL / 01  RETURN TO CONTENTS                                                45
+LIVING ARSENAL / CAMPAIGN DESIGN                                         COMBAT
+
+Design fights as moving puzzles
+
+A third-person horde needs empty ground. Keep the player moving through
+lanes they can read while staring at the creature they want to eat.
+
+First tuning sheet
+
+Threat                Target at local kit level             Counterplay
+
+Fodder                1-3 clean starter hits. Group in      An attack line or posture changes at
+                      3-6. Allow quick consumption.         least 0.6 seconds before contact.
+
+Disruptor             4-7 direct hits. Limit simultaneous   Break sight, interrupt or dodge
+                      pulls to one per target.              across the line. Give two seconds of
+                                                            pull immunity.
+
+Armoured              One deliberate opening and 3-5        Flank, lure a heavy hit or wait for the
+                      exposed hits. Body damage             recovery tell.
+                      remains possible.
+
+Elite                 20-40 seconds solo with a clean       Kill support, exploit an environment
+                      build. One changed behaviour plus     prop or use the opening after its
+                      one familiar tell.                    signature move.
+
+Warden                3-6 minutes on a first clear. Two or  Show a readable damage window
+                      three distinct phases. No hidden      within the first 15 seconds. Revive
+                      immunity cycle.                       lanes cannot be permanent traps.
+
+An encounter to prototype at the fork
+
+At 0 m a puffer displays its danger fan across the trail. At 12 m a slab breaks the line. At 22 m
+two frogs emerge on the lower lane only after the player crosses the bell rope. At 35 m the
+crab holds the pump. The left lane offers a flank and the right a grapple. Once the pump falls
+the upper trail folds back into the junction.
+
+Director rules
+
+Budget 10 threat points for a normal solo encounter. Cost fodder 1, disruptor 3, armour 4 and
+elite 6. Let a player see the first wave before adding reinforcements. Never spawn inside a
+clear camera view without an emergence animation or within 10 m behind the player. Reserve
+at least one escape sector and suspend random patrols near story dialogue.
+
+Feel tests / Give a direct hit a short reaction, a distinct armour miss and an audible crack
+on break. Shake the local camera only. Scale shake to zero independently. Keep input
+active through cosmetic hit pauses.
+
+DESIGN PROPOSAL / 01  RETURN TO CONTENTS                                                          46
+LIVING ARSENAL / CAMPAIGN DESIGN          COMBAT
+
+Death, rescue and the stolen build
+
+The best story a group can tell should be the time yesterday's perfect build
+tried to kill them. Recovery must still be fair to a solo beginner.
+
+State progression     Rule and limits
+
+  State               Start a 20-second rescue window. A friend needs three
+ Downed               uninterrupted seconds. The solo player gets one self-revive per rest.
+ Takeover             A final bite can stabilise once before takeover.
+ Fallback
+ Roaming              Snapshot the defeated player's silhouette, shot family and two
+ Recovery             strongest installed effects. Drop at most 25% of loose salvage. Bank
+ Escape valve         research, levels, unique gear and all unlocks immediately.
+
+                      Respawn at the last sanctuary with a reserve frame, the equipped
+                      base in recovery form and access to stored alternatives. Show the
+                      corpse on the map. A reserve weapon cannot create another boss.
+
+                      Follow a marked outdoor circuit near the defeat. Two feeds can add
+                      visible traits. Cap growth at two. No growth offline, during cutscenes
+                      or while a guest is absent.
+
+                      Destroy its tethers, stagger and reclaim, or win by damage. Friends
+                      can help. Only the owner receives the bound gear. Restore it once
+                      and offer a choice of current or recovered preset.
+
+                      After two failed recoveries, Mara can lure the shell to a small arena
+                      without adds. A recall at camp forfeits only the salvage and returns
+                      the original build immediately.
+
+Cases that usually break recovery
+
+Inside a boss arena place the husk outside the entrance after the wipe. A fall into water or
+a streaming seam uses the nearest validated recovery pad. Keep one husk per owner. The
+next death moves the contract rather than copying the inventory. Restore a guest's build
+to escrow before unloading their scene. A crash replays the last committed state.
+
+Optional friend control
+
+Only enable player-controlled takeovers in an opt-in private session. Use a short timer, a
+restricted arena and a simplified kit. A controller cannot delete, trade or consume bound
+equipment. Default to the AI version until recovery is proven safe.
+
+DESIGN PROPOSAL / 01  RETURN TO CONTENTS                                                      47
+LIVING ARSENAL / CAMPAIGN DESIGN               CO-OP
+
+One world, four independent builds
+
+A friend should be able to join your hunt halfway through, make meaningful progress
+and take that character home without changing your story behind your back.
+
+Record                Owner and commit rule
+Character
+                      Personal level, equipment, research, upgrade ranks, core relationships,
+World                 presets and unclaimed rewards. Save across worlds with a durable character
+Warden                ID.
+
+Party                 Host records terrain, shortcuts, NPC decisions, world phase and available
+                      travel points. Guests keep a discovery note and replayable testimony.
+
+                      Every participant receives their own heart and personal credit once. A
+                      guest's home world retains its undefeated boss. Show a "witnessed
+                      elsewhere" marker and let them replay for story.
+
+                      Readiness, shared pins, temporary assistance and revive state. Recreate on
+                      reconnect. No duplicated personal items.
+
+Sharing rule
+
+Grant full species research and a personal loot roll to every active participant in the encounter
+volume, plus recent damage, healing, control and objective contributors within 30 seconds. Downed
+players count. A distant explorer doing another dungeon gets their own local credit. One shared
+feed bonus per corpse is awarded even if two tongues arrive together.
+
+Scaling hypothesis
+
+Active     Encounter              Boss health  Fairness constraint
+players    budget
+                                  1.00×        Solo weights, fallback tools and self-revive.
+1          10                     1.60×        One shared disruptor at first. No unavoidable
+                                               simultaneous pulls.
+2          15                     2.10×        Two approach lanes and a cover island for recovery.
+                                  2.55×        Two heavy threats at most. Keep hostile effects
+3          20                                  distinct from friendly ones.
+
+4          24
+
+Session boundaries
+
+Scale by engaged players, never everyone online. Lock a boss's count at entry. A late join waits at a
+nearby overlook or plays a side hunt. If someone leaves, rescale remaining health proportionally at
+the next phase. Give a returning player a spectator seat until the next reset. Never increase a dying
+boss's health on reconnect.
+
+DESIGN PROPOSAL / 01  RETURN TO CONTENTS       48
+LIVING ARSENAL / CAMPAIGN DESIGN                                                                 CO-OP
+
+Online rules and failure tests
+
+Prototype host-authoritative friend sessions first. Keep public matchmaking, host
+migration, player trading and dedicated servers outside the first playable release.
+
+Who resolves what
+
+The local client predicts movement, aim, muzzle flash and UI. The host resolves collisions, hits,
+corpse ownership, research awards and quest changes. Replicate the seed and outcome of a
+swarm volley, then interpolate cosmetic fragments locally. Never replicate every loose tooth,
+blood drop or bouncing case.
+
+Atomic rewards
+
+Use a transaction key containing world, objective or spawn, player and reward type. Write intent
+and eligibility, apply the award, persist a receipt, then acknowledge. Replaying a receipt must
+return the original result. Retain the last valid save and one rolling backup. Prevent a loadout ID
+from referencing a mutable inventory index.
+
+Fault to inject         Required result
+
+Two friends eat the     One visible swallow, one research bonus per eligible player, no duplicated
+same body on the same   material or hung tongue.
+tick
+
+Host exits during       Rejoin at the last shelter. Either the full confirmed build and cost or the
+surgery                 last saved build with no cost. No half-applied mutation.
+
+Client drops as a       A durable reward receipt waits for the guest. The world still registers
+warden dies             exactly one clear.
+
+Level 50 joins level 4  Offer voluntary mentor mode that limits raw damage and health to local
+                        bands. Keep unusual movement and status combinations. Display the
+                        choice to both.
+
+Four players split      Keep the host simulation authoritative per active cell. If memory fails, use
+across borders          an explicit party transition at gates with a ready prompt. Never invisibly
+                        leash a player.
+
+High latency during a   Predict the tongue line. Confirm the victim before displacement. On
+pull                    rejection retract without spending the cooldown or moving a friendly
+                        player.
+
+Party etiquette
+
+Friendly fire off. Ally displacement requires consent. Downed player pings have a short cooldown.
+Shared story choices use a visible vote. A private range freezes no one else's simulation. If the
+host leaves, save, return guests to their own camp and show the last received reward.
+
+DESIGN PROPOSAL / 01    RETURN TO CONTENTS                                                            49
+LIVING ARSENAL / CAMPAIGN DESIGN                               PRODUCTION
+
+Making the world feel alive
+
+The expansion should retain the low-poly silhouettes, warm rim light and
+expressive eyes of the existing art. Let each region change how the player moves
+and listens.
+
+Region                Silhouette and colour script             Acoustic landmark and ground
+Basin
+Salt                  Sun wheel, red walls, turquoise leaves,  Gate wind drops inside the plaza. Soft
+Hollowroot            long orange light.                       sand turns to ringing stone.
+Drowned
+                      Flat horizon broken by sail triangles.   Cloth snaps at wind changes. Crisp
+Cinderfall            Bleached coral and blue shade.           gravel under a duller sand layer.
+Bonefields
+Peaks                 Vertical root arches and warm pollen     A three-note call narrows as you
+Infestation           against deep green.                      approach. Add a soft leaf footstep set.
+
+Nest                  Hanging roofs and a bell reflected       The bell gains low end below streets.
+                      upside down. Jade shadows.               Record wet stone and shallow
+                                                               splashes.
+
+                      Moving chimney skyline, cold ash         Shift horn announces the train. Metal
+                      interrupted by white-hot seams.          grates differ from hollow rail decks.
+
+                      Huge ribs repeat the Gate's curve in     Air sounds through hollow teeth. Add
+                      chalk and lilac.                         dry bone ticks to gravel.
+
+                      Lantern strings on a dark sawtooth       Wind briefly falls silent before a gust.
+                      skyline. Blue shade and amber rooms.     Add compressed snow and ice cracks.
+
+                      Breathing membranes interrupt            Pulse comes from the walls. Add soft
+                      familiar ruins. Plum shadows and         contact, flex and recoil layers.
+                      luminous tissue.
+
+                      An artificial dawn beneath black         Reuse the opening chirp, then remove
+                      roots. Repeat the first lamp and scarf   the music before the choice.
+                      colours.
+
+Playback rules
+
+The existing pack supplies sand, stone, gravel, wood and metal variants. Trigger one sound per
+planted foot using surface weights under that foot. Avoid immediate repeats. Fade gear
+independently. Never run a step loop over animation events. Mix simultaneous tongues and volleys
+into nearby groups. Protect warnings, Pip's first words and incoming revival calls.
+
+Art review / Capture lighting from player height at both ends of each route. Repeat in
+greyscale. A readable enemy, exit and safe floor must survive without glow or floating labels.
+
+DESIGN PROPOSAL / 01  RETURN TO CONTENTS                                                              50
+LIVING ARSENAL / CAMPAIGN DESIGN                              PRODUCTION
+
+Build the smallest complete campaign
+
+A solo production should earn each expansion. Start with one piece of the
+world that already includes saving, a return journey, co-op and a conclusion.
+
+Milestone             Playable deliverable                    Exit test before spending more art
+0 · Freeze                                                    time
+1 · Movement
+2 · First surgery     Version the original map. Clone the     A survival run still starts, scores and
+3 · Complete Basin    campaign shell. Log IDs, save           reloads with the campaign enabled.
+4 · Prove openness    schema, cameras, audio mounts
+5 · Expand in pairs   and four controller profiles.
+6 · Release
+                      Trailhead to the fork. Aim, sprint,     Ten return laps with no snags or
+                      dodge, shoulder swap, walkable          hard camera jumps. Two players see
+                      stairs, safe slopes and foot contact.   the same hit and recovery.
+
+                      Frog, crab and bomb. One table,         A new player chooses a trait and
+                      one body slot, two weapon mounts,       changes route within 20 minutes.
+                      a range, an undo path and               Save and rejoin cannot lose a part.
+                      persistent research.
+
+                      Levels 1-10, all nine districts, eight  Finish solo and with friends. At least
+                      vaults, 12 species, three frames,       three builds solve the pump. The
+                      four bases, two optional bosses,        menu points clearly to the next
+                      Toad and a husk.                        road.
+
+                      Add Salt and Hollowroot in greybox      Guests can separate, trade places,
+                      with different travel rules.            reconnect and finish without
+                      Complete them in both orders. Add       resetting the host. Measure cost per
+                      a low-detail Nest test room.            completed route.
+
+                      Drowned with Cinderfall, then           Regions pass route sign-off, boss
+                      Bonefields with Peaks. Build the        readability, economy and save
+                      Scar, finish the Nest and record all    migration before the next pair
+                      ending permutations.                    reaches final art.
+
+                      Accessibility, audio mix, controller    No progression blockers, duplicate
+                      polish, recovery tests, offline mode,   unlocks or lost characters. Confirm
+                      credits, localisation, clean install    survival mode parity against the
+                      and migration.                          frozen baseline.
+
+If the project runs long
+
+Cut optional elite variants, extra weapon cores and cosmetic volume first. Keep reversible
+builds, a coherent ending, boss counterplay and a recoverable save. Release a complete Basin
+chapter clearly labelled as a chapter if the larger production is unproven.
+
+DESIGN PROPOSAL / 01  RETURN TO CONTENTS                                                               51
+LIVING ARSENAL / CAMPAIGN DESIGN                                    PRODUCTION
+
+A repeatable region build sheet
+
+Use this checklist for every piece of campaign terrain. A finished screenshot is
+one check. The owner signs off after movement, combat and return visits work.
+
+Required design records
+
+Record                Fields that must be written before final art
+
+Route                 Two endpoints, approach views, landmark, sightline break, alternate
+                      path, traversal time, return change, surface audio, recovery anchor and
+                      worst camera corner.
+
+Encounter             Entry speed, enemy budget, arrivals, cover, opening tell, interrupt,
+                      easiest retreat, solo fallback, ally revive space and what ends pursuit.
+
+Reward                Named owner, source, first acquisition, exact cost, visible change, first
+                      useful test, duplicate handling, reroute if a quest giver leaves.
+
+Mutation              Species ID, unlock track, cost, family, mount, incompatible tags, input
+                      action, authority, effects budget, LOD, removal behaviour and save
+                      migration.
+
+Quest                 Prerequisite facts, alternate entries, event that advances it, persistent
+                      world change, reconnect state and post-credits version.
+
+Working example · VAULT_02
+
+Entry is the rising trail towards marker (139, -103). First show a steel cradle behind a grille,
+with a round dent, ash marks and a walking bomb beyond. A small slope rolls the first
+stunned bomb towards the target. No lethal fall. The player can deliberately use the hand
+crank. The second fuse introduces timing without closing the exit.
+
+A successful blast flips dry_lock_open once, grants the Crab Shotgun pattern to eligible
+players and rotates the back wall into a ramp. An eye-height target immediately
+demonstrates the tighter aimed cone. Revisit from above, open the chest as a guest and
+restore a save with the bomb halfway down the slope. A reset returns the puzzle to neutral
+but never retracts the bridge.
+
+Production sizing
+
+Track actual hours separately for first greybox, traversal fixes, encounter scripting, art,
+networking and repair. Forecast the next cluster using the measured median and a high
+estimate from the slowest comparable route. Reserve a full integration pass. Avoid promising
+a release date from raw square kilometres.
+
+DESIGN PROPOSAL / 01     RETURN TO CONTENTS                                                      52
+LIVING ARSENAL / CAMPAIGN DESIGN                                              VALIDATION
+
+Prove each upgrade earns its slot
+
+Test the claim before adding more content. A player should notice a new
+opportunity in the world, not need the patch notes to discover what improved.
+
+Question               Starting acceptance target                If it fails
+
+Can a new player       8 of 10 first-timers install their        Expose the source, preview and exact
+build on purpose?      intended trait without help by minute     count in the same view. Remove one
+                       20 and can explain how to remove it.      transaction.
+
+Does an upgrade        8 of 10 identify a new action or a        Add a timing window, new target type
+feel different?        changed tactic within two fights. A       or spatial change. Avoid another
+                       specialised damage branch should          invisible percentage.
+                       improve its target case by roughly
+                       15-25%.
+
+Is traversal           8 of 10 choose to take a second route     Rebuild the landing, sightline or turn
+enjoyable?             voluntarily. No hard stalls on ten        before adding signs. Shorten dead
+                       sprint laps each way with a heavy         stretches.
+                       gun.
+
+Are routes really      Finish with three different sets of five  Restore a mechanical interaction,
+open?                  wardens, including a late region first,   supply retreat cover or move a
+                       without a specific graft or permanent     checkpoint.
+                       death spiral.
+
+Are choices            Across 30 diverse test builds, flag any   Inspect encounter bias, access time
+genuine?               single non-starter trait above 60%        and readability before changing
+                       use or below 5% after discovery.          damage.
+
+Is the recovery story  Most first husks are recovered within     Expose the recall option earlier and fix
+fun?                   six minutes. No player loses a unique     persistence before revisiting difficulty.
+                       item across 100 forced disconnects.
+
+Is co-op worth it?     Two-, three- and four-player median       Adjust adds and recovery pressure
+                       boss clears stay within 25% of solo       first. Do not inflate every enemy's
+                       times at matched gear. Test 150 ms        health.
+                       latency and packet loss.
+
+Test method
+
+Capture anonymised local events for route entry and exit, deaths, equips, removals, first successful
+uses, damage source, avoided hits and return time. Ask players to describe the last three choices
+without opening a menu. Repeat after a week. Small test groups are diagnostic, not statistical proof.
+
+Greenlight / Expand beyond the first two outer borders only when players can name a desired
+future build, locate its creature and explain why they would return to the Basin.
+
+DESIGN PROPOSAL / 01   RETURN TO CONTENTS                                                                53
+LIVING ARSENAL / CAMPAIGN DESIGN                            VALIDATION
+
+Launch review and open risks
+
+A playable campaign must hold together when people ignore the expected order,
+join halfway through or return to an old save after an update.
+
+Must-pass journeys
+
+Save                  Deliberate stress                     Proof
+
+A · Natural           Basin, Salt, Hollowroot, Drowned,     The direct story reaches a viable
+                      Cinderfall. Release through the       finale without optional Peaks. The
+                      alternate witness rescue.             remaining three wardens still pay out.
+
+B · Reverse           Peaks, Bonefields, Infestation,       Other tables teach grafting. The fifth
+                      Cinderfall, Drowned. Never visit the  imprint opens Sun Gate. Boss credit
+                      first tent before surgery.            and dialogue never require the Toad.
+
+C · Human             No body grafts. No living movement    Every puzzle can be completed solo
+                      upgrade. Use pistol, machinery and    and scenery never assumes wings,
+                      foot routes. Choose Command.          grapple or a particular weapon.
+
+D · Mixed party       Four different levels. Split at a     No doubled receipts, lost research,
+                      border, interrupt a revive,           forced ending or trapped player.
+                      disconnect a guest during loot and    Restore all builds in home saves.
+                      record all four players' choices.
+                                                            Missing item is explained and
+E · Returning         Load a pre-update preset with a       refunded. The prior world remains
+                      retired graft. Enter New Game Plus,   playable. Survival does not inherit
+                      then open the original save and a     campaign stats.
+                      survival run.
+
+Performance and production risks
+
+Set a reference PC and a 60 fps target before final art. Profile a four-player worst case with
+tongues, swarm volleys, simultaneous boss telegraphs and an active border. Track frame time,
+peak memory, bandwidth, projectile count and pooled audio voices. First reduce distant
+simulation and decorative particles. Never remove a damaging tell for performance.
+
+What remains unproven
+
+The existing map and models are reference assets. The timetable, prices, pacing and combat
+thresholds need play data. The most expensive unknowns are separated co-op streaming,
+unusual silhouettes at walls, graft interactions and distinct traversal for every region. Turn these
+into prototypes before commissioning more terrain.
+
+Final design question / When Pip gives the player that last glare, can they remember one
+decision they made for him and one decision they made for themselves?
+
+DESIGN PROPOSAL / 01  RETURN TO CONTENTS                                                  54
+

@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 509be07a68e58ae42b5b3fa49aa5df11, type: 3}
   m_Name: ArmouredSnail
   m_EditorClassIdentifier: Roguelike.Game::Roguelike.EnemyFamilyConfig
+  speciesId: armoured_snail
   displayName: Armoured Snail
   uiColor: {r: 0.85, g: 0.62, b: 0.42, a: 1}
   radius: 0.6

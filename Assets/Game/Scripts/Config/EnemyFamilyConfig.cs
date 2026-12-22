@@ -15,6 +15,8 @@ namespace Roguelike
     [CreateAssetMenu(menuName = "Roguelike/Enemy Family", fileName = "EnemyFamily")]
     public class EnemyFamilyConfig : ScriptableObject
     {
+        [Tooltip("Stable ID for saves and research. Never change it once players have saves.")]
+        public string speciesId;
         public string displayName;
         [Tooltip("Colour used for this family's name and count in the HUD.")]
         public Color uiColor;

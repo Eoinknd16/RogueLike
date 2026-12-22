@@ -2,6 +2,31 @@
 
 This is the full plan agreed in planning so far. Read it before writing any code. The concept art is in `docs/concept/`. Open the images; they are the art target.
 
+## 0. Direction change: the campaign (2026-12-22)
+
+Eoin's **campaign plan** is now the main track: `docs/Living_Arsenal_Campaign.pdf` (54 pages; a text copy is in `docs/Living_Arsenal_Campaign.txt`). It describes an open-world campaign from the Sun Gate to the First Nest for 1 to 4 players: eight surface wardens and the Nest, surgery tables, research per species, frames, firing patterns, cores, gear, death and husk recovery, and co-op rules. Its numbers are proposals to test.
+
+Eoin's decisions on 2026-12-22:
+- **The campaign is the main track.** The roguelike stays as a separate mode, **Survival**, and must keep working (the plan's "freeze"). Campaign power never carries into Survival. The 12-family cap in section 3 and the stage plan in section 5 now apply to Survival only.
+- **Solo first, but net-ready.** Co-op comes later. Campaign state is kept in plain records with stable string IDs, and every change goes through one place (`CampaignSession`), so a host can own it later.
+- **Networking, when it comes:** Netcode for GameObjects, host-authoritative, with Steam P2P (Facepunch.Steamworks) for friend invites.
+- **Build order is the plan's:** Milestone 0 Freeze, 1 Movement, 2 First surgery, 3 Complete Basin, 4 Prove openness, 5 Expand in pairs, 6 Release.
+
+**Milestone 0 (built 2026-12-22):**
+- **Modes:** the main menu offers **Campaign** and **Survival** (`GameSession.Mode`). Picking the other mode rebuilds the world; picking the same one just starts.
+- **Basin fork:** `Data/CampaignBasinMap.asset` is a copy of `SunfallMap` with the same art. Campaign-only layers (interiors, tables, lifts, NPCs, return paths) go on top of the copy, never into Survival's map.
+- **Campaign rules:** `Data/Campaign.asset` (`CampaignConfig`, on GameConfig > Campaign) holds the map, the save folder, the autosave interval (60 s), waves (off: creatures only live in their dens and roam) and research per kill (1) and per eat (2).
+- **Saves** (`Scripts/Campaign/`):
+  - `CharacterRecord`: one player. Durable `characterId`, level, xp, research per species, unlocks and play time.
+  - `WorldRecord`: one world, owned by a character. Flags are keyed `region/object` (for example `basin/dry_lock_open`), and each change bumps a version.
+  - `SaveStore`: JSON under `persistentDataPath/campaign/`. Writes go to a temp file, the previous save becomes a `.bak`, and a corrupt save falls back to its backup.
+  - `CampaignSession`: loads or creates the latest character and its world, earns research, sets flags, and saves on autosave, restart and quit.
+- **Species IDs:** every family has a stable `speciesId` (frog, bomb, crab, pufferbeast, shock_jellyfish, mushroom_crawler, acid_beetle, armoured_snail, razorbird, cactus_hopper, sandworm, stone_mimic). Never change them once players have saves.
+- **Debug:** the F1 overlay shows "Campaign research N over M species, played X min", or "Survival".
+- **Tests:** `Tests/EditMode/CampaignSaveTests.cs` covers round trips, flag versions, backup fallback, continuing a session and research from kills and eating.
+
+**Next: Milestone 1, Movement.** The plan asks for a 6 m/s run, a 9 m/s sprint, a dodge with stamina, shoulder swap, walkable stairs, safe slopes and foot contact, all on the Trailhead to the fork. Its exit test is ten return laps with no snags or hard camera jumps. That test also asks for two players to see the same hit, which waits for networking.
+
 ## 1. Project facts
 
 - Solo project by Eoin. Target: a paid Steam game, around $10.

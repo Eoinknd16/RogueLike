@@ -23,6 +23,7 @@ MonoBehaviour:
   feel: {fileID: 11400000, guid: 45ea700edb44d5749b20f74667318d17, type: 2}
   visual: {fileID: 11400000, guid: fbc76c5fc802bef4aae5dba70ed10ab8, type: 2}
   map: {fileID: 11400000, guid: 2e809b64e66e5ed4a8953df19c1ed166, type: 2}
+  campaign: {fileID: 11400000, guid: 96da480d693898549bdd669b4615f42d, type: 2}
   bot: {fileID: 11400000, guid: 251bba9d5de8bf544bfcd32c49914652, type: 2}
   menu: {fileID: 11400000, guid: 221ddda010d0a5545934858e5114d8ab, type: 2}
   menuStage: {fileID: 11400000, guid: c451b63c86593c14f9592bd3164e6439, type: 2}

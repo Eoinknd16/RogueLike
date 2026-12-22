@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 509be07a68e58ae42b5b3fa49aa5df11, type: 3}
   m_Name: Sandworm
   m_EditorClassIdentifier: Roguelike.Game::Roguelike.EnemyFamilyConfig
+  speciesId: sandworm
   displayName: Sandworm
   uiColor: {r: 0.95, g: 0.72, b: 0.45, a: 1}
   radius: 0.55
