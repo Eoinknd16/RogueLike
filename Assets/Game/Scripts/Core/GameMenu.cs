@@ -19,6 +19,13 @@ namespace Roguelike
         public static bool Frozen { get; private set; }
         /// <summary>True while any menu is up, so the HUD stays out of its way.</summary>
         public static bool HideHud { get; private set; }
+        /// <summary>The screen showing now.</summary>
+        public static Screen Current { get; private set; }
+        /// <summary>True while the menu scene is up (intro or main menu), not the run.</summary>
+        public static bool InMenuScene { get; private set; }
+        /// <summary>Menu sounds: GameAudio listens.</summary>
+        public static event Action<GameAudio.UiCue> Cue;
+        int cueSelected;
 
         const float ReferenceHeight = 1080f;
 
@@ -72,6 +79,7 @@ namespace Roguelike
             public Action<float> set;
             public float min, max, step;
             public bool toggle;
+            public bool percent;
             public bool IsSlider => get != null && !toggle;
         }
 
@@ -113,8 +121,14 @@ namespace Roguelike
         void Show(Screen s)
         {
             if (s != screen) shownFor = 0f;
+            if (s == Screen.Paused && screen == Screen.Playing) Cue?.Invoke(GameAudio.UiCue.Pause);
+            else if (s == Screen.Playing && screen == Screen.Main) Cue?.Invoke(GameAudio.UiCue.RunStart);
+            else if (s == Screen.RunOver && screen != Screen.RunOver) Cue?.Invoke(GameAudio.UiCue.RunEnd);
+            Current = s;
+            cueSelected = 0;
             screen = s;
             selected = 0;
+            InMenuScene = StageUp;
             pendingPress = -1;
             draggingSlider = false;
             bool menuUp = s != Screen.Playing;
@@ -184,6 +198,8 @@ namespace Roguelike
                     Slider("Mouse sensitivity", () => GameSettings.MouseSensitivity, v => GameSettings.MouseSensitivity = v);
                     Slider("Controller sensitivity", () => GameSettings.StickSensitivity, v => GameSettings.StickSensitivity = v);
                     Toggle("Invert look Y", () => GameSettings.InvertY, v => GameSettings.InvertY = v);
+                    Volume("Sound volume", () => GameSettings.SoundVolume, v => GameSettings.SoundVolume = v);
+                    Volume("Ambience volume", () => GameSettings.AmbienceVolume, v => GameSettings.AmbienceVolume = v);
                     Toggle("Fullscreen", () => GameSettings.Fullscreen, v => GameSettings.Fullscreen = v);
                     Button("Back", () => Show(settingsReturn));
                     break;
@@ -196,6 +212,9 @@ namespace Roguelike
 
         void Slider(string label, Func<float> get, Action<float> set) =>
             items.Add(new Item { label = label, get = get, set = set, min = cfg.sensitivityMin, max = cfg.sensitivityMax, step = cfg.sensitivityStep });
+
+        void Volume(string label, Func<float> get, Action<float> set) =>
+            items.Add(new Item { label = label, get = get, set = set, min = 0f, max = 1f, step = 0.05f, percent = true });
 
         void Toggle(string label, Func<bool> get, Action<bool> set) =>
             items.Add(new Item { label = label, toggle = true, get = () => get() ? 1f : 0f, set = v => set(v > 0.5f), press = () => set(!get()) });
@@ -267,10 +286,16 @@ namespace Roguelike
 
             if (input.PausePressed || input.BackPressed)
             {
+                if (screen == Screen.Paused || screen == Screen.Settings) Cue?.Invoke(GameAudio.UiCue.Back);
                 if (screen == Screen.Paused) { Show(Screen.Playing); return; }
                 if (screen == Screen.Settings) { Show(settingsReturn); return; }
             }
             Navigate();
+            if (selected != cueSelected)
+            {
+                cueSelected = selected;
+                Cue?.Invoke(GameAudio.UiCue.Navigate);
+            }
 
             for (int i = 0; i < slide.Count; i++)
                 slide[i] = Mathf.MoveTowards(slide[i], i == selected ? 1f : 0f, cfg.selectSpeed * dt);
@@ -335,6 +360,7 @@ namespace Roguelike
             var it = items[selected];
             if (it.toggle) it.press();
             else if (it.IsSlider) it.set(Mathf.Clamp(Snap(it.get() + sign * it.step, it), it.min, it.max));
+            Cue?.Invoke(GameAudio.UiCue.Navigate);
         }
 
         static float Snap(float v, in Item it) => Mathf.Round(v / it.step) * it.step;
@@ -342,6 +368,7 @@ namespace Roguelike
         void Press(int i)
         {
             if (i < 0 || i >= items.Count) return;
+            if (!items[i].IsSlider) Cue?.Invoke(items[i].label == "Back" ? GameAudio.UiCue.Back : GameAudio.UiCue.Confirm);
             items[i].press?.Invoke();
         }
 
@@ -796,7 +823,7 @@ namespace Roguelike
                     float t = Mathf.InverseLerp(it.min, it.max, it.get());
                     Fill(bar, new Color(1f, 1f, 1f, 0.15f));
                     Fill(new Rect(bar.x, bar.y, bar.width * t, bar.height), sel ? cfg.accent : cfg.dimText);
-                    Shadowed(new Rect(bar.xMax + 16, row.y + 4, 120, row.height), $"{it.get():0.00}x", itemStyle, cfg.dimText);
+                    Shadowed(new Rect(bar.xMax + 16, row.y + 4, 120, row.height), it.percent ? $"{Mathf.RoundToInt(it.get() * 100f)}%" : $"{it.get():0.00}x", itemStyle, cfg.dimText);
                 }
 
                 if (e.type == EventType.MouseDown && e.button == 0 && over)

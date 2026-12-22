@@ -13,6 +13,7 @@ namespace Roguelike
 
         GameInput input;
         GameMenu menu;
+        GameAudio sound;
         MaterialFactory materials;
         Transform world;
         PlayerHealth playerHealth;
@@ -37,6 +38,11 @@ namespace Roguelike
             {
                 menu = gameObject.AddComponent<GameMenu>();
                 menu.Init(config.menu, input, Restart);
+            }
+            if (config.sound != null)
+            {
+                sound = gameObject.AddComponent<GameAudio>();
+                sound.Init(config.sound);
             }
             BuildWorld();
             if (menu == null) SetCursorCaptured(true);
@@ -123,8 +129,13 @@ namespace Roguelike
             hud.transform.SetParent(world, false);
             hud.Init(playerHealth, playerController, run);
 
+            CharacterAnimator animator = null;
             if (pc.animation != null && bodyModel != null)
-                playerGo.AddComponent<CharacterAnimator>().Init(pc.animation, playerController, pc, bodyModel.transform, run.Gun);
+            {
+                animator = playerGo.AddComponent<CharacterAnimator>();
+                animator.Init(pc.animation, playerController, pc, bodyModel.transform, run.Gun);
+            }
+            if (sound != null) sound.Bind(run, animator, camGo.transform);
 
             var debug = new GameObject("Debug Overlay").AddComponent<DebugOverlay>();
             debug.transform.SetParent(world, false);

@@ -1,0 +1,14 @@
+Living Arsenal • Audio sources
+
+Footsteps use edited samples and newly synthesised layers. Source files were selected from Minetest Game's default sound library, whose credit list identifies the following recordings as CC0 1.0.
+https://github.com/minetest/minetest_game/tree/master/mods/default/sounds
+https://github.com/minetest/minetest_game/blob/master/mods/default/README.md
+https://creativecommons.org/publicdomain/zero/1.0/
+
+worthahep88 • default_sand_footstep • https://freesound.org/people/worthahep88/sounds/319224/
+Ryding • default_snow_footstep • https://freesound.org/people/Ryding/sounds/94337/
+lolamadeus • default_gravel_dig and default_gravel_dug • https://freesound.org/people/lolamadeus/sounds/179341/
+Sheyvan • default_dig_choppy • https://freesound.org/people/Sheyvan/sounds/476113/
+mypantsfelldown • default_metal_footstep • https://freesound.org/people/mypantsfelldown/sounds/398937/
+
+Samples were cut, resampled, filtered, mixed with individual impacts and debris textures and levelled. Stone is a designed hard-sole contact built from short attack layers. No unmodified source recordings are included. Movement, weapon, creature, impact, interface and ambience effects were synthesised for this pack.

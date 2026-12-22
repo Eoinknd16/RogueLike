@@ -13,10 +13,13 @@ namespace Roguelike
         const string StickKey = "settings.stickSensitivity";
         const string InvertKey = "settings.invertY";
         const string BestKey = "stats.bestTime";
+        const string SoundKey = "settings.soundVolume";
+        const string AmbienceKey = "settings.ambienceVolume";
 
         static bool loaded;
         static float mouse = 1f, stick = 1f;
         static bool invert;
+        static float sound = 1f, ambience = 1f;
 
         static void Load()
         {
@@ -25,6 +28,8 @@ namespace Roguelike
             mouse = PlayerPrefs.GetFloat(MouseKey, 1f);
             stick = PlayerPrefs.GetFloat(StickKey, 1f);
             invert = PlayerPrefs.GetInt(InvertKey, 0) != 0;
+            sound = PlayerPrefs.GetFloat(SoundKey, 1f);
+            ambience = PlayerPrefs.GetFloat(AmbienceKey, 1f);
         }
 
         public static float MouseSensitivity
@@ -44,6 +49,20 @@ namespace Roguelike
         {
             get { Load(); return invert; }
             set { Load(); invert = value; PlayerPrefs.SetInt(InvertKey, value ? 1 : 0); PlayerPrefs.Save(); }
+        }
+
+        /// <summary>Master volume, 0 to 1.</summary>
+        public static float SoundVolume
+        {
+            get { Load(); return sound; }
+            set { Load(); sound = Mathf.Clamp01(value); PlayerPrefs.SetFloat(SoundKey, sound); PlayerPrefs.Save(); GameAudio.ApplyVolume(); }
+        }
+
+        /// <summary>Ambience level on top of the master volume, 0 to 1.</summary>
+        public static float AmbienceVolume
+        {
+            get { Load(); return ambience; }
+            set { Load(); ambience = Mathf.Clamp01(value); PlayerPrefs.SetFloat(AmbienceKey, ambience); PlayerPrefs.Save(); }
         }
 
         public static bool Fullscreen

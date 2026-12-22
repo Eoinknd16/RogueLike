@@ -29,6 +29,8 @@ namespace Roguelike
         public MenuConfig menu;
         [Tooltip("Optional. The scene behind the main menu. Empty: the camera circles the player instead.")]
         public MenuStageConfig menuStage;
+        [Tooltip("Every sound in the game. Optional: without it the game is silent.")]
+        public SoundConfig sound;
         [Tooltip("Every enemy family in the game. Order sets the HUD order.")]
         public List<EnemyFamilyConfig> families = new();
 

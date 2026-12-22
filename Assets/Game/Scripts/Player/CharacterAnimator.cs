@@ -26,6 +26,9 @@ namespace Roguelike
         Bone body, head, scarf, thighL, shinL, thighR, shinR;
         Bone gripUpper, gripFore, gripHand, supUpper, supFore, supHand;
 
+        /// <summary>A foot touched down, at this ground speed (m/s).</summary>
+        public event System.Action<float> Footstep;
+
         float phase;              // 0..1 over one stride
         float lastStep;
         float squash, squashVel;  // + stretches tall, - squashes flat
@@ -130,6 +133,8 @@ namespace Roguelike
             if (grounded && !sliding) phase = Mathf.Repeat(phase + stepDir * Mathf.Min(speed / cfg.strideLength, cfg.maxStrideRate) * dt, 1f);
             float step = Mathf.Repeat(phase * 2f, 1f);
             if (step < lastStep && runWeight > 0.3f) squashVel -= cfg.stepSquash * runWeight;
+            // A foot touches down twice a stride.
+            if (Mathf.Abs(step - lastStep) > 0.5f && grounded && !sliding && !dashing && speed > 0.5f && !GameMenu.Frozen) Footstep?.Invoke(speed);
             lastStep = step;
 
             // Squash and stretch spring, with dash stretch and breathing as its rest target.

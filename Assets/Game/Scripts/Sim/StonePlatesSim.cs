@@ -17,6 +17,8 @@ namespace Roguelike
 
         /// <summary>Slams since the last BeginTick: where, and how wide.</summary>
         public readonly List<(Vector3 at, float radius)> Slams = new();
+        /// <summary>Slams so far this run.</summary>
+        public int TotalSlams { get; private set; }
 
         public StonePlatesSim(StonePlatesMutationConfig config, HordeSim hordeSim)
         {
@@ -38,6 +40,7 @@ namespace Roguelike
             float radius = MutationConfig.PerLevel(cfg.slamRadius, level);
             if (damage <= 0f || radius <= 0f || cooldown > 0f || fallSpeed < cfg.slamMinFallSpeed) return false;
             cooldown = cfg.slamCooldown;
+            TotalSlams++;
 
             horde.QueryRadius(feet, radius, scratch);
             caught.Clear();
