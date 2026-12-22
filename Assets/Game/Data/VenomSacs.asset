@@ -30,8 +30,8 @@ MonoBehaviour:
     model:
       prefab: {fileID: 919132149155446097, guid: ccc250fb7d5f3e84c84ff7ee8911873f, type: 3}
       scale: 0.3
-      offset: {x: -0.08, y: -0.15, z: -0.13}
-      rotation: {x: 0, y: -90, z: 0}
+      offset: {x: 0.06, y: -0.15, z: -0.13}
+      rotation: {x: 0, y: 0, z: 0}
       mirror: 0
     spikes:
       count: 0
@@ -42,6 +42,7 @@ MonoBehaviour:
       maxForward: 0
       minUp: 0
       lengthJitter: 0
+      sink: 0
     bones: []
     growthPerLevel: 0.25
     motion:
@@ -66,8 +67,8 @@ MonoBehaviour:
     model:
       prefab: {fileID: 919132149155446097, guid: ccc250fb7d5f3e84c84ff7ee8911873f, type: 3}
       scale: 0.3
-      offset: {x: 0.08, y: -0.15, z: -0.13}
-      rotation: {x: 0, y: 90, z: 0}
+      offset: {x: -0.06, y: -0.15, z: -0.13}
+      rotation: {x: 0, y: 180, z: 0}
       mirror: 0
     spikes:
       count: 0
@@ -78,6 +79,7 @@ MonoBehaviour:
       maxForward: 0
       minUp: 0
       lengthJitter: 0
+      sink: 0
     bones: []
     growthPerLevel: 0.25
     motion:

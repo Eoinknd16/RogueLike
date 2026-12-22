@@ -94,5 +94,7 @@ namespace Roguelike
         [Range(-1, 1)] public float minUp;
         [Tooltip("Random spread in length, as a share of it.")]
         [Range(0, 1)] public float lengthJitter;
+        [Tooltip("How much of each spike sinks into the gun's surface, as a share of its length, so the base never floats.")]
+        [Range(0, 0.6f)] public float sink;
     }
 }

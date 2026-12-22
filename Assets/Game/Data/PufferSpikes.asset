@@ -42,6 +42,7 @@ MonoBehaviour:
       maxForward: 0.7
       minUp: -0.3
       lengthJitter: 0.3
+      sink: 0.2
     bones: []
     growthPerLevel: 0.2
     motion:

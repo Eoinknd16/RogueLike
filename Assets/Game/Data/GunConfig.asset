@@ -131,6 +131,8 @@ MonoBehaviour:
   eyeWide: 1.3
   eyeSquint: 0.35
   tongueModule: Tongue_Mesh
+  tongueAlwaysOut: 1
+  lollStretchLocked: 5
   lollStretch: 7.5
   lollStretchPerLevel: 1
   lollThickness: 4.5
@@ -144,7 +146,8 @@ MonoBehaviour:
   lollDamping: 5
   lollRegrow: 12
   growthPerLevel: 0.06
-  maxScale: 2
+  maxScale: 1.7
+  growthAnchor: {x: -1.8, y: -1, z: -1.3}
   partStiffness: 170
   partDamping: 9
   partLevelUpDip: 0.55

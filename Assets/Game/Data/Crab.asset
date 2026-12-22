@@ -21,31 +21,37 @@ MonoBehaviour:
     offset: {x: 0, y: 0.45, z: 0}
     scale: {x: 1.5, y: 0.6, z: 1.1}
     color: {r: 0.5, g: 0.26, b: 0.52, a: 1}
+    rotation: {x: 0, y: 0, z: 0}
   - name: Shell
     shape: 0
     offset: {x: 0, y: 0.6, z: -0.05}
     scale: {x: 1.2, y: 0.4, z: 0.9}
     color: {r: 0.38, g: 0.18, b: 0.42, a: 1}
+    rotation: {x: 0, y: 0, z: 0}
   - name: ClawL
     shape: 3
     offset: {x: -0.75, y: 0.4, z: 0.55}
     scale: {x: 0.45, y: 0.35, z: 0.55}
     color: {r: 0.82, g: 0.32, b: 0.27, a: 1}
+    rotation: {x: 0, y: 0, z: 0}
   - name: ClawR
     shape: 3
     offset: {x: 0.75, y: 0.4, z: 0.55}
     scale: {x: 0.45, y: 0.35, z: 0.55}
     color: {r: 0.82, g: 0.32, b: 0.27, a: 1}
+    rotation: {x: 0, y: 0, z: 0}
   - name: EyeL
     shape: 0
     offset: {x: -0.2, y: 0.85, z: 0.42}
     scale: {x: 0.2, y: 0.2, z: 0.2}
     color: {r: 1, g: 0.85, b: 0.2, a: 1}
+    rotation: {x: 0, y: 0, z: 0}
   - name: EyeR
     shape: 0
     offset: {x: 0.2, y: 0.85, z: 0.42}
     scale: {x: 0.2, y: 0.2, z: 0.2}
     color: {r: 1, g: 0.85, b: 0.2, a: 1}
+    rotation: {x: 0, y: 0, z: 0}
   model:
     mesh: {fileID: 4300000, guid: 0964d2b53da8b0045ad0e8b7266c8c8b, type: 2}
     materials:
@@ -79,6 +85,32 @@ MonoBehaviour:
   floatHeight: 0
   bobHeight: 0
   bobSpeed: 0
+  anim:
+    stepsPerMetre: 3.2
+    stepBounce: 0.04
+    waddle: 4
+    stepTwist: 12
+    stepSquash: 0.04
+    lean: 3
+    turnLean: 4
+    breath: 0.04
+    breathRate: 1.1
+    lookAround: 25
+    lookRate: 0.45
+    floatSway: 0
+    floatSwayRate: 0.6
+    pulse: 0
+    pulseRate: 1
+    hopCrouch: 0.25
+    hopCrouchTime: 0.15
+    landSquash: 0.3
+    landTime: 0.16
+    hopPitch: 15
+    wakeJump: 0.4
+    wakeTime: 0.35
+    hitTilt: 8
+    fuseShake: 8
+    slamRear: 22
   explodes: 0
   fuseRange: 0
   fuseTime: 0

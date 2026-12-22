@@ -33,7 +33,12 @@ namespace Roguelike
             holder = player;
             materials = mats;
 
-            var model = cfg.model.Spawn(transform, "Body Model");
+            // Everything but the grip hangs off this node, which shifts as the gun grows so the body
+            // grows away from the player (see SetScale). The grip stays in the hand.
+            growth = new GameObject("Growth").transform;
+            growth.SetParent(transform, false);
+
+            var model = cfg.model.Spawn(growth, "Body Model");
             mats.Convert(model);
             bodyModel = model;
             if (model != null)
@@ -50,7 +55,7 @@ namespace Roguelike
             {
                 foreach (var part in cfg.parts)
                 {
-                    var t = mats.Primitive(part.shape, part.color, transform, part.name, keepCollider: false).transform;
+                    var t = mats.Primitive(part.shape, part.color, growth, part.name, keepCollider: false).transform;
                     t.localPosition = part.offset;
                     t.localScale = part.scale;
                 }
@@ -59,7 +64,7 @@ namespace Roguelike
             foreach (var socket in cfg.sockets)
             {
                 var t = new GameObject($"Socket {socket.name}").transform;
-                t.SetParent(transform, false);
+                t.SetParent(growth, false);
                 t.localPosition = bodyCenter + socket.localPosition;
                 // A "Socket_<name>" empty in the model overrides the position from data.
                 var marker = model != null ? FindChild(model.transform, "Socket_" + socket.name) : null;
@@ -90,6 +95,22 @@ namespace Roguelike
 
         // Centre and half size of the model's main body mesh, in the gun's local space (before growth).
         Vector3 bodyCenter, bodyExtents = new(0.2f, 0.2f, 0.25f);
+        // The body mesh's surface in gun space, relative to bodyCenter, for planting spikes on it.
+        Vector3[] bodyVerts;
+        int[] bodyTris;
+        Transform growth;
+
+        /// <summary>
+        /// Scales the gun about the hand, and shifts the body so its growth anchor (by default the
+        /// corner nearest the player: left, back, bottom) stays put. The gun grows outwards, never into the player.
+        /// </summary>
+        void SetScale(float s)
+        {
+            transform.localScale = Vector3.one * s;
+            if (growth == null) return;
+            Vector3 anchor = bodyCenter + Vector3.Scale(bodyExtents, cfg.growthAnchor);
+            growth.localPosition = anchor * (1f / Mathf.Max(0.01f, s) - 1f);
+        }
 
         void MeasureBody(Transform model)
         {
@@ -109,6 +130,14 @@ namespace Roguelike
                 }
                 bodyCenter = (min + max) * 0.5f;
                 bodyExtents = (max - min) * 0.5f;
+                if (mesh.isReadable)
+                {
+                    var verts = mesh.vertices;
+                    bodyVerts = new Vector3[verts.Length];
+                    for (int i = 0; i < verts.Length; i++)
+                        bodyVerts[i] = transform.InverseTransformPoint(r.transform.TransformPoint(verts[i])) - bodyCenter;
+                    bodyTris = mesh.triangles;
+                }
                 return;
             }
             Debug.LogWarning($"Gun model has no mesh named '{cfg.bodyMesh}*'. Sockets are placed from the hand.");
@@ -137,6 +166,13 @@ namespace Roguelike
                 // Point along the ellipsoid's surface normal, so spikes stand straight out of a long body.
                 Vector3 n = new Vector3(dir.x / Mathf.Max(shell.x, 1e-4f), dir.y / Mathf.Max(shell.y, 1e-4f), dir.z / Mathf.Max(shell.z, 1e-4f)).normalized;
                 float len = def.length * (1f - def.lengthJitter * (float)rng.NextDouble());
+                // On the real body: plant the spike where a ray out from the centre leaves the mesh,
+                // sunk in a little so its base never shows a gap, leaning toward the surface normal.
+                if (SurfaceHit(Vector3.Scale(dir, bodyExtents).normalized, out Vector3 hitPos, out Vector3 hitNormal))
+                {
+                    n = (hitNormal + dir).normalized;
+                    basePos = hitPos - n * (len * def.sink);
+                }
                 Vector3 tip = basePos + n * len;
                 Vector3 u = Vector3.Cross(n, Mathf.Abs(n.y) < 0.9f ? Vector3.up : Vector3.right).normalized;
                 Vector3 v = Vector3.Cross(n, u);
@@ -158,6 +194,37 @@ namespace Roguelike
             mesh.SetTriangles(tris, 0);
             mesh.RecalculateBounds();
             return mesh;
+        }
+
+        // Where a ray from the body centre along dir last leaves the body mesh (its outer skin), in the
+        // same space as bodyVerts, with that triangle's outward normal. False without a readable body mesh.
+        bool SurfaceHit(Vector3 dir, out Vector3 point, out Vector3 normal)
+        {
+            point = normal = Vector3.zero;
+            if (bodyVerts == null || bodyTris == null) return false;
+            float best = -1f;
+            for (int t = 0; t + 2 < bodyTris.Length; t += 3)
+            {
+                Vector3 a = bodyVerts[bodyTris[t]], b = bodyVerts[bodyTris[t + 1]], c = bodyVerts[bodyTris[t + 2]];
+                // Möller–Trumbore, from the origin, both faces.
+                Vector3 e1 = b - a, e2 = c - a, p = Vector3.Cross(dir, e2);
+                float det = Vector3.Dot(e1, p);
+                if (Mathf.Abs(det) < 1e-9f) continue;
+                float inv = 1f / det;
+                Vector3 s = -a;
+                float u = Vector3.Dot(s, p) * inv;
+                if (u < 0f || u > 1f) continue;
+                Vector3 q = Vector3.Cross(s, e1);
+                float v = Vector3.Dot(dir, q) * inv;
+                if (v < 0f || u + v > 1f) continue;
+                float dist = Vector3.Dot(e2, q) * inv;
+                if (dist <= best) continue;
+                best = dist;
+                point = dir * dist;
+                normal = Vector3.Cross(e1, e2).normalized;
+                if (Vector3.Dot(normal, dir) < 0f) normal = -normal;
+            }
+            return best > 0f;
         }
 
         // Point i of n spread evenly over a unit sphere (a Fibonacci sphere), top to bottom.
@@ -276,8 +343,9 @@ namespace Roguelike
             if (jawLower != null) jawLowerRestRot = jawLower.localRotation;
             eyeL = string.IsNullOrEmpty(cfg.eyeBoneL) ? null : FindChild(root, cfg.eyeBoneL);
             eyeR = string.IsNullOrEmpty(cfg.eyeBoneR) ? null : FindChild(root, cfg.eyeBoneR);
-            if (eyeL != null) eyeLRest = eyeL.localScale;
-            if (eyeR != null) eyeRRest = eyeR.localScale;
+            if (eyeL != null) { eyeLRest = eyeL.localScale; eyeLRestRot = eyeL.localRotation; }
+            if (eyeR != null) { eyeRRest = eyeR.localScale; eyeRRestRot = eyeR.localRotation; }
+            FindEyeColor(root);
             modelRestPos = root.localPosition;
             modelRestRot = root.localRotation;
             modelRestScale = root.localScale;
@@ -461,8 +529,129 @@ namespace Roguelike
             root.localScale = Vector3.Scale(modelRestScale, new Vector3(1f + sq * 0.5f, 1f + sq * 0.5f, 1f - sq));
 
             float squash = Mathf.Lerp(1f, cfg.eyeSquint, Mathf.Sin(Mathf.Clamp01(squint) * Mathf.PI));
-            if (eyeL != null) eyeL.localScale = Vector3.Scale(eyeLRest, new Vector3(eyeGrow, eyeGrow * squash, eyeGrow));
-            if (eyeR != null) eyeR.localScale = Vector3.Scale(eyeRRest, new Vector3(eyeGrow, eyeGrow * squash, eyeGrow));
+            AnimateEyes(dt, squash);
+        }
+
+        // ---- Eye moods ----
+        /// <summary>0 calm to 1 crazed. Set every frame from Pip's hunger.</summary>
+        public float Crazed { get; set; }
+        Quaternion eyeLRestRot = Quaternion.identity, eyeRRestRot = Quaternion.identity;
+        float blinkT = -1f, nextBlink = 2f, hurtLeft, startleLeft, nextDartL, nextDartR;
+        int flutterLeft;
+        Vector2 dartL, dartR, dartTargetL, dartTargetR;
+        Renderer eyeRenderer;
+        int eyeColorIndex = -1;
+        Color eyeBaseColor;
+        MaterialPropertyBlock eyeBlock;
+        static readonly int BaseColorId = Shader.PropertyToID("_BaseColor"), EmissionColorId = Shader.PropertyToID("_EmissionColor");
+
+        /// <summary>The scavenger got hurt: Pip winces.</summary>
+        public void Flinch() => hurtLeft = cfg != null ? cfg.hurtTime : 0f;
+
+        /// <summary>A mutation grew: Pip's eyes pop wide.</summary>
+        public void Startle() => startleLeft = cfg != null ? cfg.startleTime : 0f;
+
+        void FindEyeColor(Transform root)
+        {
+            if (string.IsNullOrEmpty(cfg.eyeColorMaterial)) return;
+            foreach (var r in root.GetComponentsInChildren<Renderer>(true))
+            {
+                var mats = r.sharedMaterials;
+                for (int i = 0; i < mats.Length; i++)
+                {
+                    if (mats[i] == null || !mats[i].name.StartsWith(cfg.eyeColorMaterial, System.StringComparison.OrdinalIgnoreCase)) continue;
+                    eyeRenderer = r;
+                    eyeColorIndex = i;
+                    eyeBaseColor = mats[i].HasProperty(BaseColorId) ? mats[i].GetColor(BaseColorId) : Color.white;
+                    eyeBlock = new MaterialPropertyBlock();
+                    return;
+                }
+            }
+        }
+
+        // Blinks, glances, winces and pops, plus the crazed look that grows with hunger: bigger and
+        // mismatched eyes, twitching, darting that gets wild and splits between the eyes, nervous
+        // fluttering blinks and an amber that flushes red and glows.
+        void AnimateEyes(float dt, float swallowSquash)
+        {
+            if (eyeL == null && eyeR == null) return;
+            float c = Mathf.Clamp01(Crazed), t = Time.time;
+
+            nextBlink -= dt;
+            if (nextBlink <= 0f)
+            {
+                blinkT = 0f;
+                flutterLeft = Random.value < cfg.crazedFlutter * c ? 2 : 0;
+                nextBlink = Random.Range(cfg.blinkEvery.x, cfg.blinkEvery.y) * Mathf.Lerp(1f, 0.6f, c);
+            }
+            float blink = 0f;
+            if (blinkT >= 0f)
+            {
+                blinkT += dt;
+                float u = blinkT / (cfg.blinkTime * (flutterLeft > 0 ? 0.6f : 1f));
+                if (u >= 1f) { if (flutterLeft > 0) { flutterLeft--; blinkT = 0f; } else blinkT = -1f; }
+                else blink = Mathf.Sin(u * Mathf.PI);
+            }
+
+            float dartAngle = Mathf.Lerp(cfg.dartAngle, cfg.crazedDartAngle, c);
+            float dartScale = Mathf.Lerp(1f, cfg.crazedDartEvery, c);
+            nextDartL -= dt;
+            nextDartR -= dt;
+            if (nextDartL <= 0f)
+            {
+                dartTargetL = Random.insideUnitCircle * dartAngle;
+                nextDartL = Random.Range(cfg.dartEvery.x, cfg.dartEvery.y) * dartScale;
+                // Calm eyes look together; crazed ones wander apart.
+                if (Random.value > c * 0.8f) { dartTargetR = dartTargetL; nextDartR = nextDartL; }
+            }
+            if (nextDartR <= 0f)
+            {
+                dartTargetR = Random.insideUnitCircle * dartAngle;
+                nextDartR = Random.Range(cfg.dartEvery.x, cfg.dartEvery.y) * dartScale;
+            }
+            float snap = 1f - Mathf.Exp(-cfg.dartSpeed * dt);
+            dartL = Vector2.Lerp(dartL, dartTargetL, snap);
+            dartR = Vector2.Lerp(dartR, dartTargetR, snap);
+
+            hurtLeft = Mathf.Max(0f, hurtLeft - dt);
+            startleLeft = Mathf.Max(0f, startleLeft - dt);
+            float hurt = cfg.hurtTime > 0f ? Mathf.Sin(Mathf.PI * hurtLeft / cfg.hurtTime * 0.5f) : 0f;
+            float startle = cfg.startleTime > 0f ? Mathf.Sin(Mathf.PI * Mathf.Sqrt(startleLeft / cfg.startleTime)) : 0f;
+
+            float tw = c * c;
+            float jitL = (Mathf.PerlinNoise(t * 19f, 0.3f) - 0.5f) * 2f * cfg.crazedTwitch * tw;
+            float jitR = (Mathf.PerlinNoise(t * 21f, 7.1f) - 0.5f) * 2f * cfg.crazedTwitch * tw;
+            float angJ = cfg.crazedTwitchAngle * tw;
+            float size = eyeGrow * (1f + cfg.crazedWiden * c + cfg.startleWiden * startle);
+            float lid = swallowSquash * (1f - 0.95f * blink) * (1f - cfg.hurtSquint * hurt);
+            // Startled eyes don't blink or squint.
+            lid = Mathf.Lerp(lid, 1f, startle);
+
+            if (eyeL != null)
+            {
+                float s = size * (1f + cfg.crazedMismatch * c + jitL);
+                eyeL.localScale = Vector3.Scale(eyeLRest, new Vector3(s, s * lid, s));
+                eyeL.localRotation = eyeLRestRot * Quaternion.Euler(
+                    dartL.y + (Mathf.PerlinNoise(t * 17f, 2f) - 0.5f) * angJ,
+                    dartL.x + (Mathf.PerlinNoise(t * 15f, 4f) - 0.5f) * angJ, 0f);
+            }
+            if (eyeR != null)
+            {
+                float s = size * (1f - cfg.crazedMismatch * 0.6f * c + jitR);
+                eyeR.localScale = Vector3.Scale(eyeRRest, new Vector3(s, s * lid, s));
+                eyeR.localRotation = eyeRRestRot * Quaternion.Euler(
+                    dartR.y + (Mathf.PerlinNoise(t * 16f, 9f) - 0.5f) * angJ,
+                    -dartR.x + (Mathf.PerlinNoise(t * 18f, 11f) - 0.5f) * angJ, 0f);
+            }
+
+            if (eyeRenderer != null)
+            {
+                float pulse = 0.75f + 0.25f * Mathf.Sin(t * Mathf.Lerp(2f, 9f, c));
+                eyeRenderer.GetPropertyBlock(eyeBlock, eyeColorIndex);
+                eyeBlock.SetColor(BaseColorId, Color.Lerp(eyeBaseColor, cfg.crazedTint, cfg.crazedTintAmount * c));
+                eyeBlock.SetColor(EmissionColorId, cfg.crazedTint * (cfg.crazedGlow * c * c * pulse));
+                eyeRenderer.SetPropertyBlock(eyeBlock, eyeColorIndex);
+            }
         }
 
         GameObject FindModule(string moduleName)
@@ -646,7 +835,7 @@ namespace Roguelike
                         if (!spikeMeshes.TryGetValue((m, i), out var spikeMesh))
                             spikeMeshes[(m, i)] = spikeMesh = BuildSpikes(mp.spikes, m * 31 + i);
                         var spikeGo = new GameObject(string.IsNullOrEmpty(mp.part.name) ? "Spikes" : mp.part.name);
-                        spikeGo.transform.SetParent(transform, false);
+                        spikeGo.transform.SetParent(growth != null ? growth : transform, false);
                         spikeGo.transform.localPosition = bodyCenter;
                         spikeGo.AddComponent<MeshFilter>().sharedMesh = spikeMesh;
                         var spikeRenderer = spikeGo.AddComponent<MeshRenderer>();
@@ -683,7 +872,7 @@ namespace Roguelike
             }
 
             baseScale = Mathf.Min(1f + cfg.growthPerLevel * mutations.TotalLevels, cfg.maxScale);
-            transform.localScale = Vector3.one * baseScale;
+            SetScale(baseScale);
             return grewAny && !first;
         }
 
@@ -755,7 +944,7 @@ namespace Roguelike
             {
                 gulpLeft = Mathf.Max(0f, gulpLeft - Time.deltaTime);
                 float k = gulpLeft / gulpDuration;   // 1 at the gulp, falling to 0
-                transform.localScale = Vector3.one * (baseScale * (1f + gulpAmount * Mathf.Sin(k * Mathf.PI)));
+                SetScale(baseScale * (1f + gulpAmount * Mathf.Sin(k * Mathf.PI)));
                 if (gulpLeft <= 0f) gulpAmount = 0f;
             }
             // The mouth's velocity, from where it ended up last frame (after the character placed the

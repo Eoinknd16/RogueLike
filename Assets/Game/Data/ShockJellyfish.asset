@@ -21,6 +21,7 @@ MonoBehaviour:
     offset: {x: 0, y: 0.5, z: 0}
     scale: {x: 1, y: 1, z: 1}
     color: {r: 0.4, g: 0.9, b: 1, a: 1}
+    rotation: {x: 0, y: 0, z: 0}
   model:
     mesh: {fileID: 4300000, guid: 70d7b98c4a650bd41b028af0abd1a620, type: 2}
     materials:
@@ -51,6 +52,32 @@ MonoBehaviour:
   floatHeight: 0.6
   bobHeight: 0.25
   bobSpeed: 0.6
+  anim:
+    stepsPerMetre: 1.6
+    stepBounce: 0.08
+    waddle: 9
+    stepTwist: 0
+    stepSquash: 0.06
+    lean: 12
+    turnLean: 4
+    breath: 0
+    breathRate: 1.1
+    lookAround: 10
+    lookRate: 0.3
+    floatSway: 10
+    floatSwayRate: 0.5
+    pulse: 0.16
+    pulseRate: 1.1
+    hopCrouch: 0.25
+    hopCrouchTime: 0.15
+    landSquash: 0.3
+    landTime: 0.16
+    hopPitch: 15
+    wakeJump: 0.5
+    wakeTime: 0.35
+    hitTilt: 14
+    fuseShake: 8
+    slamRear: 22
   explodes: 0
   fuseRange: 0
   fuseTime: 0

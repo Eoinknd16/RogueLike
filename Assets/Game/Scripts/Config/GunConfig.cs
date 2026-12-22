@@ -124,11 +124,50 @@ namespace Roguelike
         [Tooltip("How fast it grows back out to full length after a strike, lengths per second.")]
         [Min(0.1f)] public float lollRegrow = 12f;
 
+        [Header("Eye moods")]
+        [Tooltip("Seconds between blinks (random in this range).")]
+        public Vector2 blinkEvery = new(2.5f, 6f);
+        [Min(0.02f)] public float blinkTime = 0.14f;
+        [Tooltip("How far the eyes glance about, degrees, and how often (seconds, random in this range).")]
+        [Min(0)] public float dartAngle = 10f;
+        public Vector2 dartEvery = new(0.7f, 2.4f);
+        [Tooltip("How fast the eyes snap to a new glance. Higher is snappier.")]
+        [Min(1)] public float dartSpeed = 28f;
+        [Tooltip("Squint when the scavenger gets hit (share of the eye closed) and how long it lasts.")]
+        [Range(0, 1)] public float hurtSquint = 0.55f;
+        [Min(0.01f)] public float hurtTime = 0.35f;
+        [Tooltip("Eyes pop wide on a mutation level-up: extra size, and seconds.")]
+        [Min(0)] public float startleWiden = 0.45f;
+        [Min(0.01f)] public float startleTime = 0.7f;
+
+        [Header("Crazed eyes (rise with Pip's hunger)")]
+        [Tooltip("Extra eye size at full hunger.")]
+        [Min(0)] public float crazedWiden = 0.3f;
+        [Tooltip("At full hunger one eye is this much bigger, the other a bit smaller.")]
+        [Range(0, 0.6f)] public float crazedMismatch = 0.22f;
+        [Tooltip("Twitching: size jitter and angle jitter (degrees) at full hunger.")]
+        [Range(0, 0.3f)] public float crazedTwitch = 0.07f;
+        [Min(0)] public float crazedTwitchAngle = 7f;
+        [Tooltip("Glances at full hunger: wider (degrees), much more often, and each eye on its own.")]
+        [Min(0)] public float crazedDartAngle = 28f;
+        [Range(0.05f, 1)] public float crazedDartEvery = 0.22f;
+        [Tooltip("Chance at full hunger that a blink becomes a nervous flutter of three.")]
+        [Range(0, 1)] public float crazedFlutter = 0.6f;
+        [Tooltip("The amber flushes toward this colour as hunger rises, and glows.")]
+        public Color crazedTint = new(1f, 0.22f, 0.12f);
+        [Range(0, 1)] public float crazedTintAmount = 0.75f;
+        [Min(0)] public float crazedGlow = 0.6f;
+        [Tooltip("Name of the eye material whose colour flushes (matched by prefix).")]
+        public string eyeColorMaterial = "amber";
+
         [Header("Growth")]
         [Tooltip("Extra gun scale per mutation level, summed over all mutations. 0.1 = 10% bigger per level.")]
         [Min(0)] public float growthPerLevel;
         [Tooltip("Largest the gun gets, as a multiple of its base size, however many levels it has.")]
         [Min(1)] public float maxScale = 2f;
+        [Tooltip("The point of the gun body that stays put as it grows, from -1 to 1 on each axis of the body's box. " +
+                 "(-1, -1, -1) is the left, bottom, back corner: the one nearest the player, so the gun grows out and away.")]
+        public Vector3 growthAnchor = new(-1f, -1f, -1f);
 
         [Header("Mutation parts")]
         [Tooltip("Spring every mutation part's size rides on. A new part grows in from nothing on it and overshoots; " +

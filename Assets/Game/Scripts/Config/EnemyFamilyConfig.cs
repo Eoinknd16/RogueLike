@@ -60,6 +60,9 @@ namespace Roguelike
         [Tooltip("Bobs per second.")]
         [Min(0)] public float bobSpeed;
 
+        [Tooltip("Cartoon body animation: waddles, bounces, leans, squash and stretch.")]
+        public CreatureAnim anim = new();
+
         [Header("Exploding")]
         public bool explodes;
         [Tooltip("The fuse lights when the player is this close, metres.")]

@@ -6,7 +6,8 @@ namespace Roguelike
     /// <summary>
     /// Draws every enemy from HordeSim's arrays with GPU instancing. A family with a real model gets
     /// one batch per submesh; otherwise one batch per placeholder part.
-    /// Motion is faked with transform tricks (hop stretch, hit squash, fuse pulse), not skeletons.
+    /// Motion is faked with transform tricks, not skeletons: hop stretch, hit squash, fuse pulse, and each
+    /// family's cartoon animation (EnemyFamilyConfig.anim: walk cycles, breathing, floating, reactions).
     /// </summary>
     public sealed class HordeRenderer
     {
@@ -28,6 +29,15 @@ namespace Roguelike
                     mats.GetTransparent(new Color(pc.r, pc.g, pc.b, config.effectOpacity)), hordeSim.Capacity, castShadows: false);
             horde = hordeSim;
             cfg = config;
+            int cap = horde.Capacity;
+            animGen = new int[cap];
+            for (int i = 0; i < cap; i++) animGen[i] = -1;
+            prevPos = new Vector3[cap];
+            speed = new float[cap]; gait = new float[cap]; prevYaw = new float[cap]; yawRate = new float[cap];
+            wakeT = new float[cap]; landT = new float[cap]; seed = new float[cap];
+            for (int i = 0; i < cap; i++) wakeT[i] = -1f;
+            wasHopping = new bool[cap];
+            horde.Woke += OnWoke;
             batches = new InstancedBatch[horde.FamilyCount][];
             parts = new List<PartDef>[horde.FamilyCount];
             usesModel = new bool[horde.FamilyCount];
@@ -61,6 +71,9 @@ namespace Roguelike
                 foreach (var b in family) b.Clear();
             poisonBatch?.Clear();
 
+            float dt = lastTime < 0f ? 0f : Mathf.Clamp(time - lastTime, 0f, 0.1f);
+            lastTime = time;
+
             int[] live = horde.Live;
             for (int k = 0; k < horde.Count; k++)
             {
@@ -81,8 +94,9 @@ namespace Roguelike
                 if (horde.FuseLeft[id] >= 0f)
                     s *= 1f + Mathf.Abs(Mathf.Sin(time * cfg.fusePulseSpeed * Mathf.PI)) * cfg.fusePulseScale;
 
-                Quaternion rot = Quaternion.LookRotation(horde.Facing[id], Vector3.up);
                 Vector3 pos = horde.Position[id];
+                Animate(id, fam, dt, time, ref pos, ref s, out Quaternion pose);
+                Quaternion rot = Quaternion.LookRotation(horde.Facing[id], Vector3.up) * pose;
 
                 if (poisonBatch != null && horde.PoisonLeft[id] > 0f)
                 {
@@ -113,6 +127,173 @@ namespace Roguelike
             foreach (var family in batches)
                 foreach (var b in family) b.Draw();
             poisonBatch?.Draw();
+        }
+
+        // ---- Cartoon body animation ----
+        // Per-creature motion state, by horde slot. A new generation in a slot means a new creature.
+        readonly int[] animGen;
+        readonly Vector3[] prevPos;
+        readonly float[] speed, gait, prevYaw, yawRate, wakeT, landT, seed;
+        readonly bool[] wasHopping;
+        float lastTime = -1f;
+
+        void OnWoke(int id) => wakeT[id] = 0f;
+
+        /// <summary>
+        /// Adds the family's cartoon motion on top of the sim's position: walk cycle, breathing, looking
+        /// around, floating sway and pulse, hop crouch and splat, a startled jump on waking, hit recoil,
+        /// fuse panic and an elder's rear-up. Works on the feet position, the body scale and an extra
+        /// rotation in the creature's facing frame (pitch forward, yaw, roll).
+        /// </summary>
+        void Animate(int id, EnemyFamilyConfig fam, float dt, float time, ref Vector3 pos, ref Vector3 s, out Quaternion pose)
+        {
+            var a = fam.anim;
+            float r = fam.radius * horde.Scale[id];
+            Vector3 facing = horde.Facing[id];
+            float yaw = Mathf.Atan2(facing.x, facing.z);
+
+            if (animGen[id] != horde.Generation[id])
+            {
+                animGen[id] = horde.Generation[id];
+                prevPos[id] = horde.Position[id];
+                speed[id] = 0f;
+                gait[id] = 0f;
+                prevYaw[id] = yaw;
+                yawRate[id] = 0f;
+                landT[id] = 99f;
+                wasHopping[id] = false;
+                seed[id] = Mathf.Repeat(id * 0.6180339f + animGen[id] * 0.3819660f, 1f) * Mathf.PI * 2f;
+                if (wakeT[id] > 0f) wakeT[id] = -1f;   // a wake from the slot's last owner
+            }
+
+            if (dt > 0f)
+            {
+                Vector3 v = horde.Position[id] - prevPos[id];
+                v.y = 0f;
+                float sp = v.magnitude / dt;
+                if (sp > 30f) sp = 0f;   // teleported (pulled by the tongue, thrown, respawned)
+                speed[id] = Mathf.Lerp(speed[id], sp, 1f - Mathf.Exp(-10f * dt));
+                float turn = Mathf.DeltaAngle(prevYaw[id] * Mathf.Rad2Deg, yaw * Mathf.Rad2Deg) * Mathf.Deg2Rad / dt;
+                yawRate[id] = Mathf.Lerp(yawRate[id], Mathf.Clamp(turn, -12f, 12f), 1f - Mathf.Exp(-8f * dt));
+            }
+            prevPos[id] = horde.Position[id];
+            prevYaw[id] = yaw;
+
+            float pitch = 0f, twist = 0f, roll = 0f, lift = 0f;
+            float sy = 1f, sxz = 1f;
+            float run = Mathf.Clamp01(speed[id] / Mathf.Max(0.5f, fam.moveSpeed * fam.chargeSpeedMultiplier));
+            float rest = 1f - run;
+
+            switch (fam.movement)
+            {
+                case EnemyMovement.Walk:
+                {
+                    gait[id] += speed[id] * a.stepsPerMetre * Mathf.PI * dt;   // half a turn per step
+                    float step = Mathf.Sin(gait[id]);
+                    float foot = Mathf.Abs(step);   // 0 as a foot lands, 1 mid-step
+                    lift += foot * a.stepBounce * r * run;
+                    roll += step * a.waddle * run;
+                    twist += step * a.stepTwist * run;
+                    pitch += a.lean * run;
+                    float land = (1f - foot) * a.stepSquash * run;
+                    sy *= 1f - land;
+                    sxz *= 1f + land * 0.5f;
+                    break;
+                }
+                case EnemyMovement.Float:
+                {
+                    roll += Mathf.Sin(time * a.floatSwayRate * Mathf.PI * 2f + seed[id]) * a.floatSway;
+                    pitch += Mathf.Cos(time * a.floatSwayRate * 1.3f * Mathf.PI * 2f + seed[id]) * a.floatSway * 0.6f + a.lean * run;
+                    float p = Mathf.Sin(time * a.pulseRate * Mathf.PI * 2f + seed[id]);
+                    sy *= 1f + p * a.pulse;
+                    sxz *= 1f - p * a.pulse * 0.6f;
+                    break;
+                }
+                case EnemyMovement.Hop:
+                {
+                    bool hopping = horde.HopTime[id] >= 0f;
+                    if (wasHopping[id] && !hopping) landT[id] = 0f;
+                    wasHopping[id] = hopping;
+                    if (hopping)
+                    {
+                        float u = Mathf.Clamp01(horde.HopTime[id] / fam.hopDuration);
+                        pitch += Mathf.Lerp(-a.hopPitch, a.hopPitch, u);
+                        rest = 0f;
+                    }
+                    else
+                    {
+                        float left = horde.RestTime[id];
+                        if (left < a.hopCrouchTime && horde.Awake[id])
+                        {
+                            float c = 1f - Mathf.Clamp01(left / a.hopCrouchTime);
+                            sy *= 1f - a.hopCrouch * c;
+                            sxz *= 1f + a.hopCrouch * 0.5f * c;
+                            pitch -= a.hopPitch * 0.3f * c;
+                        }
+                    }
+                    landT[id] += dt;
+                    if (landT[id] < a.landTime)
+                    {
+                        float c = 1f - landT[id] / a.landTime;
+                        sy *= 1f - a.landSquash * c;
+                        sxz *= 1f + a.landSquash * 0.6f * c;
+                    }
+                    break;
+                }
+            }
+
+            // Standing about: breathing and glancing around, more while calm.
+            if (a.breath > 0f)
+            {
+                float b = Mathf.Sin(time * a.breathRate * Mathf.PI * 2f + seed[id]) * a.breath * (0.4f + 0.6f * rest);
+                sy *= 1f + b;
+                sxz *= 1f - b * 0.4f;
+            }
+            if (a.lookAround > 0f)
+            {
+                float calm = horde.Awake[id] ? 0.35f : 1f;
+                float look = Mathf.Sin(time * a.lookRate * Mathf.PI * 2f + seed[id] * 1.7f)
+                           + 0.5f * Mathf.Sin(time * a.lookRate * 2.3f * Mathf.PI * 2f + seed[id]);
+                twist += look * a.lookAround * rest * calm * 0.67f;
+            }
+
+            // Lean into turns.
+            roll += Mathf.Clamp(-yawRate[id] * a.turnLean, -18f, 18f) * (0.3f + 0.7f * run);
+
+            // Startled: a jump with a stretch when it first spots the player.
+            if (wakeT[id] >= 0f)
+            {
+                wakeT[id] += dt;
+                if (wakeT[id] < a.wakeTime)
+                {
+                    float u = Mathf.Sin(Mathf.PI * wakeT[id] / a.wakeTime);
+                    lift += u * a.wakeJump * r;
+                    sy *= 1f + u * 0.25f;
+                    sxz *= 1f - u * 0.12f;
+                    pitch -= u * 10f;
+                }
+                else wakeT[id] = -1f;
+            }
+
+            pitch -= horde.HitFlash[id] * a.hitTilt;
+            if (horde.FuseLeft[id] >= 0f)
+            {
+                roll += Mathf.Sin(time * 47f + seed[id]) * a.fuseShake;
+                twist += Mathf.Sin(time * 31f + seed[id]) * a.fuseShake * 0.6f;
+            }
+            if (horde.Elder[id] >= 0 && horde.SlamWindup[id] >= 0f && horde.Territory != null)
+            {
+                float windup = Mathf.Max(0.01f, horde.Territory.elders[horde.Elder[id]].slamWindup);
+                float c = 1f - Mathf.Clamp01(horde.SlamWindup[id] / windup);
+                pitch -= a.slamRear * c;
+                sy *= 1f + 0.15f * c;
+            }
+
+            pos.y += lift;
+            s.y *= sy;
+            s.x *= sxz;
+            s.z *= sxz;
+            pose = Quaternion.Euler(pitch, twist, roll);
         }
     }
 }

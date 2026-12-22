@@ -151,6 +151,22 @@ This is the hook. Every system serves it.
 - **Debug:** F12 jumps to the next stage.
 - **Not built yet:** Dominant's look (Pip physically wrapping around the scavenger's arm).
 
+**Polish pass** (Eoin, 2026-12-22):
+- **The gun grows away from the player.** Everything but the grip now sits under a `Growth` node. `GunController.SetScale` shifts it as the gun scales, so the body's `growthAnchor` point stays put. That point is (-1.8, -1, -1.3) on the chassis box: left of it, to leave room for side parts, and at the bottom and back. The gun grows right, forward and up, never into the chest, and the grip stays in the hand. `maxScale` is now 1.7 (was 2).
+- **Spikes sit on the gun.** Each Puffer spike is ray-cast from the body centre onto the real chassis mesh (`SurfaceHit`), leans toward the surface normal, and sinks `SpikeDef.sink` (0.2) of its length into it. Before, they sat on an ellipse fitted to the body's box and floated off the real shape.
+- **Venom Sacs lie along the gun's lower flanks** (rotation 0 and 180, 6 cm in toward the body). Before, they stuck straight out sideways.
+- **Creatures are animated** (`EnemyFamilyConfig.anim`, a `CreatureAnim`; drawn in `HordeRenderer.Animate`). Horde enemies have no skeletons, so the whole body moves, in shares of the radius so elders match:
+  - **Walkers:** a step cycle from real ground speed, with bounce, waddle roll, scuttle twist (crab, beetle), foot-strike squash and forward lean. All of them lean into turns.
+  - **Standing:** breathing and looking around, more while calm.
+  - **Floaters (jellyfish):** sway and a squeeze-and-relax pulse.
+  - **Hoppers (frog):** crouch before take-off, nose up then down through the hop, splat on landing.
+  - **Reactions:** a startled jump when a creature wakes, rocking back when hit, frantic shaking while a fuse burns, and an elder rearing back while it winds up a slam.
+- **Pip's eye has moods** (GunConfig > Eye moods and Crazed eyes):
+  - Blinks, and quick glances about.
+  - Winces when the scavenger is hit (`GunController.Flinch`). Pops wide on a level-up (`Startle`).
+  - **Crazed** (0 to 1, from hunger; from total mutation levels without hunger): the eyes grow bigger and mismatched, twitch, dart wider and more often and stop looking the same way, blinks become nervous flutters, and the amber flushes toward red and glows.
+  - The pupil is part of the eye mesh, so it can't shrink on its own. A pinprick pupil needs a model change.
+
 ## 3. Content cap and scope guard
 
 The design must not sprawl. Rules:
@@ -341,7 +357,7 @@ He also asked for game feel work: hit sparks, death bursts, screen shake and a h
   - `holdOffset` is (0.42, 0.85, 0.3): the hand is at chest height, out to the right.
 - **The hand never lets go:** the arm is about 0.43 m long. When the hips lag a fast aim swing, the hold point can be out of reach. `CharacterAnimator.SolveArms` pulls the gun to the farthest point the hand can reach. The hand-to-grip gap measured 0.000.
 - **Sockets follow the body:** a socket with no `Socket_<name>` marker in the model is now placed from the centre of the body mesh (`GunConfig.bodyMesh`, "Chassis"), not from the hand. Before this, moving the body left parts like the Venom Sacs floating behind the gun.
-- **Venom Sacs** are now two racks, one on each lower flank (`Left` and `Right` sockets, turned 90° so they run along the gun).
+- **Venom Sacs** are now two racks, one on each lower flank (`Left` and `Right` sockets; see the 2026-12-22 polish pass for their orientation).
 - **Puffer Spikes** used the whole Pufferbeast enemy model as its part, so a pufferfish floated over the gun. It's now a coat of spikes made in code (`MutationPart.spikes`, a `SpikeDef`):
   - 26 pale orange cones stand out of the body, kept off the mouth (`maxForward`) and off the underside where the hand is (`minUp`).
   - The art pack has no puffer-spikes gun part; a real model can replace this later.

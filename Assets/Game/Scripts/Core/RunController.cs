@@ -34,6 +34,7 @@ namespace Roguelike
         System.Func<Vector3, bool> isVisible;
 
         public RunSim Sim { get; private set; }
+        int maxTotalLevels;
         public HordeSim Horde => Sim.Horde;
         public BulletSim Bullets => Sim.Bullets;
         public SpawnerSim Spawner => Sim.Spawner;
@@ -62,6 +63,8 @@ namespace Roguelike
             if (Sim.Morsels != null) morselRenderer = new MorselRenderer(Sim.Morsels, config, mats);
             // The gun gulps whenever something actually goes down its throat: a morsel, or a tongue catch.
             Sim.Eating.Eaten += (family, count) => { if (feel != null) gun.Gulp(feel.gulpScale, feel.gulpDuration); };
+            Sim.Health.Damaged += taken => gun.Flinch();
+            for (int m = 0; m < Mutations.Count; m++) maxTotalLevels += Mutations.Config(m).MaxLevel;
             fxRenderer = new FxRenderer(Bullets, config.gun.bulletColor, config.gun.bulletCapacity, Fx, FxCapacity, mats, config.horde.effectOpacity);
             deathPopColor = new int[config.families.Count];
             for (int f = 0; f < deathPopColor.Length; f++)
@@ -149,6 +152,7 @@ namespace Roguelike
         void OnMutationLevelChanged(int m, int level)
         {
             if (!gun.ApplyMutations(Mutations) || feel == null) return;
+            gun.Startle();
             gun.Gulp(feel.unlockGulpScale, feel.unlockGulpDuration, force: true);
             int family = config.families.IndexOf(Mutations.Config(m).family);
             int color = family >= 0 ? deathPopColor[family] : sparkColor;
@@ -271,6 +275,8 @@ namespace Roguelike
             Sim.Tick(dt, player.transform.position, gun.MuzzlePosition, isVisible, GunInput);
 
             gun.UpdateAim(dt);
+            // Pip's eyes go wilder as he gets hungrier (or, without hunger, as the gun grows).
+            gun.Crazed = Sim.Hunger != null ? Sim.Hunger.Fraction : maxTotalLevels > 0 ? (float)Mutations.TotalLevels / maxTotalLevels : 0f;
             gun.SetTongue(Sim.Tongue.IsOut, Sim.Tongue.Tip, Sim.Tongue.Reaching >= 0);   // the gun's rig applies it in LateUpdate
             foreach (var at in Sim.CrabPlates.SnapsThisTick)
             {
