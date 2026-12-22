@@ -28,11 +28,14 @@ MonoBehaviour:
       color: {r: 0.78, g: 0.52, b: 0.3, a: 1}
       rotation: {x: 0, y: 0, z: 0}
     model:
-      prefab: {fileID: 0}
-      scale: 0
-      offset: {x: 0, y: 0, z: 0}
+      prefab: {fileID: 6259903861442726566, guid: 182837ef2cb691946b6959b34606b25b, type: 3}
+      scale: 0.27
+      offset: {x: 0.025, y: 0.05, z: 0.05}
       rotation: {x: 0, y: 0, z: 0}
       mirror: 0
+    settle: {x: -0.3, y: 0, z: 0}
+    feet: {x: 0, y: 0.1}
+    hug: 0
     spikes:
       count: 0
       length: 0
@@ -44,81 +47,7 @@ MonoBehaviour:
       lengthJitter: 0
       sink: 0
     bones: []
-    growthPerLevel: 0.15
-    motion:
-      pulse: 0.03
-      pulseRate: 0.5
-      sway: 0
-      swayRate: 0
-      swayAxis: {x: 0, y: 0, z: 0}
-      fireKick: 0
-      actionKick: 0.25
-  - level: 1
-    lastLevel: 0
-    bodyModule: 
-    socket: Tail
-    part:
-      name: Stock
-      shape: 0
-      offset: {x: 0.07, y: 0.08, z: -0.02}
-      scale: {x: 0.05, y: 0.14, z: 0.14}
-      color: {r: 0.55, g: 0.32, b: 0.18, a: 1}
-      rotation: {x: 0, y: 0, z: 0}
-    model:
-      prefab: {fileID: 0}
-      scale: 0
-      offset: {x: 0, y: 0, z: 0}
-      rotation: {x: 0, y: 0, z: 0}
-      mirror: 0
-    spikes:
-      count: 0
-      length: 0
-      radius: 0
-      color: {r: 0, g: 0, b: 0, a: 0}
-      shell: 0
-      maxForward: 0
-      minUp: 0
-      lengthJitter: 0
-      sink: 0
-    bones: []
-    growthPerLevel: 0.15
-    motion:
-      pulse: 0.03
-      pulseRate: 0.5
-      sway: 0
-      swayRate: 0
-      swayAxis: {x: 0, y: 0, z: 0}
-      fireKick: 0
-      actionKick: 0.25
-  - level: 1
-    lastLevel: 0
-    bodyModule: 
-    socket: Tail
-    part:
-      name: Stock
-      shape: 0
-      offset: {x: -0.07, y: 0.08, z: -0.02}
-      scale: {x: 0.05, y: 0.14, z: 0.14}
-      color: {r: 0.55, g: 0.32, b: 0.18, a: 1}
-      rotation: {x: 0, y: 0, z: 0}
-    model:
-      prefab: {fileID: 0}
-      scale: 0
-      offset: {x: 0, y: 0, z: 0}
-      rotation: {x: 0, y: 0, z: 0}
-      mirror: 0
-    spikes:
-      count: 0
-      length: 0
-      radius: 0
-      color: {r: 0, g: 0, b: 0, a: 0}
-      shell: 0
-      maxForward: 0
-      minUp: 0
-      lengthJitter: 0
-      sink: 0
-    bones: []
-    growthPerLevel: 0.15
+    growthPerLevel: 0.12
     motion:
       pulse: 0.03
       pulseRate: 0.5
@@ -146,6 +75,19 @@ MonoBehaviour:
   reflectPush: 9
   reflectLift: 4
   reflectGravity: 25
-  shieldColor: {r: 0.55, g: 0.85, b: 1, a: 0.18}
-  bubbleSize: 1.7
+  plate:
+    mesh: {fileID: 4300000, guid: a4510172eb3da4a4e9b7e6d08a192e22, type: 2}
+    materials:
+    - {fileID: 2100000, guid: 73ee3b4bcfb9d5541a0a5a1d2b1bdd4d, type: 2}
+    - {fileID: 2100000, guid: e4982f1984e29e04787d8d7170ba6422, type: 2}
+    - {fileID: 2100000, guid: 7c00c6e29a16a5f4eb481818a39d887e, type: 2}
+    scale: 0.42
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+  plates: 7
+  plateThick: 0.55
+  shieldColor: {r: 0.69, g: 0.28, b: 0.19, a: 1}
+  ringSize: 2.1
+  plateHeight: 0.38
+  plateSpin: 70
   hitFlash: 0.25

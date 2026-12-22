@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Roguelike.Game::Roguelike.VisualConfig
   useToon: 1
   toonShader: {fileID: 4800000, guid: 9723d21375afa534d99fa8f832f0ac2f, type: 3}
+  puffShader: {fileID: 4800000, guid: a61733c49b6d0764ab6fd76244ba53a2, type: 3}
   shadowTint: {r: 0.72, g: 0.58, b: 0.74, a: 1}
   shadeThreshold: 0.5
   shadeSoftness: 0.2
@@ -207,6 +208,38 @@ MonoBehaviour:
     count: 18
     scale: {x: 15, y: 30}
     sink: 0.25
+  sceneryLitGradient: 0
+  modelLitGradient: 0
+  weathering: 0
+  weatheringScale: 0.15
+  groundWeathering: 0
+  sandRipples: 0
+  sandRippleSpacing: 0.7
+  strata: 0
+  strataSpacing: 1.6
+  settledDustColor: {r: 0.95, g: 0.75, b: 0.62, a: 1}
+  settledDust: 0
+  grime: 0
+  cracks: 0
+  crackColor: {r: 0.35, g: 0.2, b: 0.22, a: 1}
+  heightFogColor: {r: 1, g: 0.74, b: 0.68, a: 1}
+  heightFogBase: 0
+  heightFogFalloff: 0.12
+  heightFogDensity: 0
+  heightFogMaxOpacity: 0.6
+  cloudCoverage: 0
+  cloudColor: {r: 1, g: 0.93, b: 0.9, a: 1}
+  cloudShade: {r: 0.85, g: 0.66, b: 0.78, a: 1}
+  cloudScale: 1.4
+  cloudSpeed: 0.004
+  motesShader: {fileID: 0}
+  motesMax: 0
+  motesPerSecond: 60
+  motesSize: {x: 0.03, y: 0.1}
+  motesLifetime: {x: 2, y: 5}
+  motesColor: {r: 1, g: 0.82, b: 0.55, a: 0.5}
+  motesArea: {x: 22, y: 9, z: 18}
+  motesWind: {x: 0.8, y: 0.05, z: 0.1}
   tonemapping: 1
   bloomIntensity: 1
   bloomThreshold: 1
@@ -216,4 +249,9 @@ MonoBehaviour:
   saturation: 6
   colorFilter: {r: 1, g: 0.98, b: 0.95, a: 1}
   vignetteIntensity: 0.22
+  splitShadows: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+  splitHighlights: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+  splitBalance: 0
+  whiteBalanceTemperature: 0
+  whiteBalanceTint: 0
   antialiasing: 1

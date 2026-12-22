@@ -40,6 +40,15 @@ namespace Roguelike
         [Min(0)] public float deathPopScale;
         [Min(0.01f)] public float deathPopDuration;
         public Color explosionColor;
+        [Tooltip("The flash in the middle of an explosion, and the smoke it leaves.")]
+        [ColorUsage(true, true)] public Color explosionFlash = new(2.2f, 1.7f, 0.8f, 1f);
+        [Tooltip("The fireballs: hot side and cooler side. Above 1 glows.")]
+        [ColorUsage(true, true)] public Color explosionFire = new(2f, 0.75f, 0.12f, 0.95f);
+        [ColorUsage(true, true)] public Color explosionEmber = new(1.1f, 0.12f, 0.04f, 1f);
+        public Color explosionSmoke = new(0.28f, 0.2f, 0.26f, 0.75f);
+        [Tooltip("The dust and stones an elder's slam throws up.")]
+        public Color slamDust = new(0.78f, 0.56f, 0.42f, 0.75f);
+        public Color slamStones = new(0.52f, 0.33f, 0.26f);
         [Min(0.01f)] public float explosionFxDuration;
         [Tooltip("Opacity of effect spheres (explosions, death pops, claw snaps). 1 = solid.")]
         [Range(0.05f, 1f)] public float effectOpacity = 0.35f;

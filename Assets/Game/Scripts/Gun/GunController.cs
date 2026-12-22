@@ -195,13 +195,24 @@ namespace Roguelike
         // The surface of every part that always shows, in gun space, for resting things on.
         Vector3[] skinVerts = System.Array.Empty<Vector3>();
         int[] skinTris = System.Array.Empty<int>();
+        float rotorWide;   // half the width of the barrels that turn, 0 for a gun without
 
         void MeasureSkin(Transform model)
         {
             var verts = new List<Vector3>();
             var tris = new List<int>();
+            rotorWide = 0f;
             foreach (var r in model.GetComponentsInChildren<Renderer>(true))
             {
+                if (cfg.spin != null && ShortName(cfg, r.name) == cfg.spin.hotModule)
+                {
+                    var barrels = r is SkinnedMeshRenderer turning ? turning.sharedMesh : r.GetComponent<MeshFilter>()?.sharedMesh;
+                    if (barrels != null && barrels.isReadable)
+                    {
+                        Vector3 axis = transform.InverseTransformPoint(r.transform.TransformPoint(barrels.bounds.center));
+                        foreach (var v in barrels.vertices) rotorWide = Mathf.Max(rotorWide, ((Vector2)(transform.InverseTransformPoint(r.transform.TransformPoint(v)) - axis)).magnitude);
+                    }
+                }
                 bool body = !string.IsNullOrEmpty(cfg.bodyMesh) && r.name.StartsWith(cfg.bodyMesh);
                 if (!body && !(ShortName(cfg, r.name) is { } part && cfg.baseModules.Contains(part) && !(cfg.spin != null && part == cfg.spin.hotModule))) continue;   // nothing rests on a rotor
                 Mesh mesh = r is SkinnedMeshRenderer s ? s.sharedMesh : r.GetComponent<MeshFilter>()?.sharedMesh;
@@ -372,6 +383,25 @@ namespace Roguelike
                 for (int z = -1; z <= 1; z++)
                     nearest = Mathf.Min(nearest, Reach(start + new Vector3(x * part.feet.x * 0.5f, 0f, z * part.feet.y * 0.5f), way));
             return float.IsInfinity(nearest) ? Vector3.zero : way * Mathf.Min(nearest - back, most);
+        }
+
+        /// <summary>How many times bigger a part that wraps round the gun has to be here. 1 for any other part.</summary>
+        public float Hug(in MutationPart part)
+        {
+            var socket = GetSocket(part.socket);
+            if (part.hug <= 0f || socket == null || skinTris.Length == 0) return 1f;
+            // The sides and underneath only: eyes and scopes stand on top.
+            const float far = 0.5f;
+            Vector3 at = socket.localPosition + part.model.offset;
+            float widest = Mathf.Max(0.03f, rotorWide);
+            for (int i = 0; i <= 8; i++)
+            {
+                float a = Mathf.Lerp(-195f, 15f, i / 8f) * Mathf.Deg2Rad;
+                var dir = new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0f);
+                float reach = Reach(at + dir * far, -dir);
+                if (reach < far) widest = Mathf.Max(widest, far - reach);
+            }
+            return widest * part.hug;
         }
 
         // Cone spikes over an ellipsoid around the body, all in one mesh, relative to the body centre.
@@ -1252,6 +1282,7 @@ namespace Roguelike
                         go.transform.localScale = mp.part.scale;
                     }
                     go.transform.localPosition += Settle(mp);
+                    go.transform.localScale *= Hug(mp);
                     mutationParts.Add(go);
                     live.shown = go;
                     live.targets = new[] { go.transform };

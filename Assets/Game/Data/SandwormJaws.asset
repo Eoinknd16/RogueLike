@@ -28,11 +28,14 @@ MonoBehaviour:
       color: {r: 0.95, g: 0.88, b: 0.74, a: 1}
       rotation: {x: 90, y: 0, z: 0}
     model:
-      prefab: {fileID: 0}
-      scale: 0
-      offset: {x: 0, y: 0, z: 0}
+      prefab: {fileID: 56066024187379823, guid: 2d2be528fd8ed804fbbc6bf6e89d1636, type: 3}
+      scale: 1
+      offset: {x: 0, y: 0, z: -0.12}
       rotation: {x: 0, y: 0, z: 0}
       mirror: 0
+    settle: {x: 0, y: 0, z: 0}
+    feet: {x: 0, y: 0}
+    hug: 1.05
     spikes:
       count: 0
       length: 0
@@ -44,44 +47,7 @@ MonoBehaviour:
       lengthJitter: 0
       sink: 0
     bones: []
-    growthPerLevel: 0.15
-    motion:
-      pulse: 0.05
-      pulseRate: 1.2
-      sway: 0
-      swayRate: 0
-      swayAxis: {x: 0, y: 0, z: 0}
-      fireKick: 0
-      actionKick: 0.5
-  - level: 1
-    lastLevel: 0
-    bodyModule: 
-    socket: Muzzle
-    part:
-      name: Muzzle
-      shape: 2
-      offset: {x: 0, y: 0, z: -0.19}
-      scale: {x: 0.13, y: 0.03, z: 0.13}
-      color: {r: 0.4, g: 0.14, b: 0.14, a: 1}
-      rotation: {x: 90, y: 0, z: 0}
-    model:
-      prefab: {fileID: 0}
-      scale: 0
-      offset: {x: 0, y: 0, z: 0}
-      rotation: {x: 0, y: 0, z: 0}
-      mirror: 0
-    spikes:
-      count: 0
-      length: 0
-      radius: 0
-      color: {r: 0, g: 0, b: 0, a: 0}
-      shell: 0
-      maxForward: 0
-      minUp: 0
-      lengthJitter: 0
-      sink: 0
-    bones: []
-    growthPerLevel: 0.15
+    growthPerLevel: 0.04
     motion:
       pulse: 0.05
       pulseRate: 1.2

@@ -104,6 +104,8 @@ namespace Roguelike
         [Min(0)] public float eyeDartRate = 0.9f;
         [Tooltip("Eyes go wide when it spots the player, as a share.")]
         [Range(0, 1)] public float eyeWiden = 0.35f;
+        [Tooltip("A mouth modelled into the body never gets shorter than this share of its size. 1 for one with a hole behind it, or you can see through the creature.")]
+        [Range(0.1f, 1)] public float mouthLeast = 0.3f;
         [Tooltip("Jaws and mouths chatter while hunting, degrees.")]
         public float jawChatter = 7f;
         [Min(0)] public float jawChatterRate = 1.4f;

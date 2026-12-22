@@ -105,6 +105,8 @@ namespace Roguelike
         public event Action<int, Vector3, bool> Killed;
         /// <summary>position, radius</summary>
         public event Action<Vector3, float> Exploded;
+        /// <summary>True while Exploded is raised for an elder hitting the ground: dust and stones, not fire.</summary>
+        public bool BlastIsSlam { get; private set; }
         /// <summary>A calm creature just woke up and is coming for the player. Its id.</summary>
         public event Action<int> Woke;
         /// <summary>An elder started its slam wind-up: id, slam radius, wind-up seconds. For the warning ring.</summary>
@@ -855,7 +857,9 @@ namespace Roguelike
             {
                 if (!pool.IsLive(id) || Elder[id] < 0 || Territory == null) continue;
                 var ed = Territory.elders[Elder[id]];
+                BlastIsSlam = families[Family[id]].explosionRadius <= 0f;   // a bomb slams with a bang
                 damageToPlayer += HitPlayer(id, Position[id], Explode(Position[id], ed.slamRadius, 0f, ed.slamDamage, false, player), true);
+                BlastIsSlam = false;
             }
 
             // Explosions run after the loop so removals can't disturb the iteration.

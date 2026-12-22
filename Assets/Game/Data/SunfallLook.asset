@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Roguelike.Game::Roguelike.VisualConfig
   useToon: 1
   toonShader: {fileID: 4800000, guid: 9723d21375afa534d99fa8f832f0ac2f, type: 3}
+  puffShader: {fileID: 4800000, guid: a61733c49b6d0764ab6fd76244ba53a2, type: 3}
   shadowTint: {r: 0.8, g: 0.66, b: 0.8, a: 1}
   shadeThreshold: 0.5
   shadeSoftness: 0.2

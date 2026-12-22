@@ -39,6 +39,10 @@ namespace Roguelike
         float aimYawWorld;
         bool hipInit;
         float freeArmRun;         // run weight, for the free arm's swing
+        Vector3 leanDir;          // world, level: the way the body is tipping
+        bool wasDashing, backing;
+        Vector3 scarfTip, scarfDir;   // the tail's direction in its bone's space, and where it points now
+        readonly System.Collections.Generic.List<Bone> loose = new();
         float time;
         bool wasGrounded = true;
         float lastVertical;
@@ -74,6 +78,12 @@ namespace Roguelike
             thighR = Find(cfg.thighR); shinR = Find(cfg.shinR);
             gripUpper = Find(cfg.gripUpperArm); gripFore = Find(cfg.gripForearm); gripHand = Find(cfg.gripHand);
             supUpper = Find(cfg.supportUpperArm); supFore = Find(cfg.supportForearm); supHand = Find(cfg.supportHand);
+
+            if (scarf.Valid) scarfTip = Quaternion.Inverse(scarf.t.rotation) * (transform.rotation * cfg.scarfPoints.normalized);
+            loose.Clear();
+            foreach (var t in model.GetComponentsInChildren<Transform>(true))
+                foreach (var start in cfg.looseBones)
+                    if (!string.IsNullOrEmpty(start) && t.name.StartsWith(start)) loose.Add(new Bone { t = t, rest = t.localRotation });
 
             // The clips are replaced entirely.
             foreach (var a in model.GetComponentsInChildren<Animator>()) a.enabled = false;
@@ -128,6 +138,12 @@ namespace Roguelike
 
             TurnHips(dt);
 
+            // Which way the body tips: into the movement, whatever way it's facing.
+            Vector3 going = speed > 0.2f ? planar / speed : Forward;
+            leanDir = Vector3.Slerp(leanDir.sqrMagnitude > 0.5f ? leanDir : going, going, 1f - Mathf.Exp(-14f * dt));
+            if (dashing && !wasDashing) leanDir = going;
+            wasDashing = dashing;
+
             // Stride phase and footfalls. Moving backwards relative to the hips runs the cycle backwards: a backpedal.
             float runWeight = speed01 * (1f - airBlend) * (1f - slideBlend);
             freeArmRun = runWeight;
@@ -135,7 +151,7 @@ namespace Roguelike
             float stepDir = along < -0.25f * speed ? -1f : 1f;
             if (grounded && !sliding) phase = Mathf.Repeat(phase + stepDir * Mathf.Min(speed / cfg.strideLength, cfg.maxStrideRate) * dt, 1f);
             float step = Mathf.Repeat(phase * 2f, 1f);
-            if (step < lastStep && runWeight > 0.3f) squashVel -= cfg.stepSquash * runWeight;
+            if (Mathf.Abs(step - lastStep) > 0.5f && runWeight > 0.3f) squashVel -= cfg.stepSquash * runWeight;
             // A foot touches down twice a stride.
             if (Mathf.Abs(step - lastStep) > 0.5f && grounded && !sliding && !dashing && speed > 0.5f && !GameMenu.Frozen) Footstep?.Invoke(speed);
             lastStep = step;
@@ -148,7 +164,8 @@ namespace Roguelike
             PoseModel(runWeight, step, speed);
             PoseLegs(runWeight);
             PoseTorso(speed01, step, runWeight, dt);
-            PoseScarf(speed);
+            PoseScarf(speed, dt);
+            PoseLoose(speed);
             PlaceGun(dt, runWeight, step);
             SolveArms();
         }
@@ -173,7 +190,18 @@ namespace Roguelike
                 Vector3 aim = Vector3.ProjectOnPlane(gun.forward, Vector3.up);
                 if (aim.sqrMagnitude > 1e-4f) aimYawWorld = Yaw(aim);
             }
-            float target = aimYawWorld + Mathf.Clamp(Mathf.DeltaAngle(aimYawWorld, facing), -cfg.maxTwist, cfg.maxTwist);
+            // Feet follow the way they're going: sideways steps turn the hips, and going back runs them in reverse.
+            float want = facing;
+            Vector3 planar = player.Motor.Planar;
+            if (planar.magnitude > 0.8f)
+            {
+                float travel = Mathf.DeltaAngle(facing, Yaw(planar));
+                // A little give past a right angle, so strafing doesn't flip them back and forth.
+                backing = Mathf.Abs(travel) > (backing ? 96f : 112f);
+                if (backing) travel -= Mathf.Sign(travel) * 180f;
+                want += Mathf.Clamp(travel, -cfg.travelTwist, cfg.travelTwist) * Mathf.Clamp01(planar.magnitude / Mathf.Max(0.1f, playerCfg.moveSpeed));
+            }
+            float target = aimYawWorld + Mathf.Clamp(Mathf.DeltaAngle(aimYawWorld, want), -cfg.maxTwist, cfg.maxTwist);
             if (!hipInit) { hipYaw = target; hipInit = true; }
             hipYaw = Mathf.MoveTowardsAngle(hipYaw, target, cfg.twistSpeed * dt);
             // Hard limit: the aim can swing faster than the hips turn, but never past the twist
@@ -189,8 +217,11 @@ namespace Roguelike
             // Whole-body: hop, lean into speed and turns, lean back in a slide, squash about the feet.
             float hop = Mathf.Pow(Mathf.Sin(step * Mathf.PI), 0.7f) * cfg.bobHeight * runWeight;
             float lean = Mathf.Min(cfg.maxLean, speed * cfg.leanPerSpeed) * (1f - slideBlend) * (1f - airBlend * 0.5f);
+            // Backing off, the body stays more upright than it does charging in.
+            lean *= Mathf.Lerp(0.45f, 1f, Mathf.InverseLerp(-0.2f, 0.4f, Vector3.Dot(leanDir, Forward)));
             lean += cfg.dashLean * dashBlend;
             lean -= cfg.slideLean * slideBlend;
+            leaning = Tip(lean);
             float side = Vector3.Dot(smoothAccel, Right);
             float roll = Mathf.Clamp(-side * cfg.turnRollPerAccel, -cfg.maxTurnRoll, cfg.maxTurnRoll) * (1f - slideBlend);
             roll += Mathf.Sin(step * Mathf.PI * 2f) * cfg.stepSway * runWeight * 0.5f;
@@ -198,11 +229,15 @@ namespace Roguelike
 
             model.localPosition = modelBasePos + Vector3.up * (hop - cfg.slideDrop * slideBlend);
             // Lean and roll stay in the movement frame; the hips turn inside it.
-            model.localRotation = Quaternion.Euler(lean, 0f, roll) * HipRot * modelBaseRot;
+            model.localRotation = Quaternion.Inverse(transform.rotation) * leaning * transform.rotation * Quaternion.Euler(0f, 0f, roll) * HipRot * modelBaseRot;
             float tall = 1f + squash;
             float wide = 1f / Mathf.Sqrt(Mathf.Max(0.2f, tall));
             model.localScale = Vector3.Scale(modelBaseScale, new Vector3(wide, tall, wide));
         }
+
+        // Tipped this many degrees into the movement, as a turn in the world.
+        Quaternion Tip(float degrees) => Quaternion.AngleAxis(degrees, Vector3.Cross(Vector3.up, leanDir.sqrMagnitude > 0.5f ? leanDir : Forward).normalized);
+        Quaternion leaning = Quaternion.identity;
 
         void PoseLegs(float runWeight)
         {
@@ -218,14 +253,14 @@ namespace Roguelike
             kneeL = Mathf.Lerp(kneeL, cfg.airShin, airBlend);
             kneeR = Mathf.Lerp(kneeR, cfg.airShin * 0.7f, airBlend);
 
-            // Dash: legs scissor apart. Slide: lead leg straight out, the other tucked.
+            // Dash: legs scissor apart. Slide: the leg away from the gun goes straight out, the other is tucked.
             swingL = Mathf.Lerp(swingL, cfg.dashLegSpread, dashBlend);
             swingR = Mathf.Lerp(swingR, -cfg.dashLegSpread * 0.8f, dashBlend);
             kneeR = Mathf.Lerp(kneeR, 50f, dashBlend);
-            swingL = Mathf.Lerp(swingL, cfg.slideLeadThigh, slideBlend);
-            kneeL = Mathf.Lerp(kneeL, 5f, slideBlend);
-            swingR = Mathf.Lerp(swingR, cfg.slideTuckThigh, slideBlend);
-            kneeR = Mathf.Lerp(kneeR, cfg.slideTuckShin, slideBlend);
+            swingR = Mathf.Lerp(swingR, cfg.slideLeadThigh, slideBlend);
+            kneeR = Mathf.Lerp(kneeR, 5f, slideBlend);
+            swingL = Mathf.Lerp(swingL, cfg.slideTuckThigh, slideBlend);
+            kneeL = Mathf.Lerp(kneeL, cfg.slideTuckShin, slideBlend);
 
             Swing(thighL, swingL); Bend(shinL, kneeL);
             Swing(thighR, swingR); Bend(shinR, kneeR);
@@ -260,20 +295,46 @@ namespace Roguelike
             if (head.Valid)
             {
                 head.t.localRotation = head.rest;
-                float counter = -(Mathf.Min(cfg.maxLean, player.Motor.Speed * cfg.leanPerSpeed) - cfg.slideLean * slideBlend) * cfg.headCounterLean;
+                // The head stays nearly level however the body tips.
+                Quaternion level = Quaternion.Slerp(Quaternion.identity, Quaternion.Inverse(leaning), cfg.headCounterLean);
                 float nod = -squash * 40f;   // nods on landings and footfalls
                 float look = (Mathf.Clamp(aimYaw, -110f, 110f) - twist) * cfg.headAimFollow;
-                head.t.rotation = Quaternion.AngleAxis(look, Vector3.up) * Quaternion.AngleAxis(counter + nod, BodyRight) * head.t.rotation;
+                head.t.rotation = Quaternion.AngleAxis(look, Vector3.up) * level * Quaternion.AngleAxis(nod, BodyRight) * head.t.rotation;
             }
         }
 
-        void PoseScarf(float speed)
+        // The tail hangs behind the shoulder and streams out behind the movement, always a little to its own
+        // side so it never crosses the body.
+        void PoseScarf(float speed, float dt)
         {
             if (!scarf.Valid) return;
             scarf.t.localRotation = scarf.rest;
-            float lift = Mathf.Min(cfg.scarfMaxLift, speed * cfg.scarfLiftPerSpeed + airBlend * 25f);
-            float flap = Mathf.Sin(time * cfg.scarfFlapRate) * cfg.scarfFlap * (0.3f + Mathf.Clamp01(speed / 6f));
-            scarf.t.rotation = Quaternion.AngleAxis(flap, Vector3.up) * Quaternion.AngleAxis(lift, Right) * scarf.t.rotation;
+            Quaternion torso = Quaternion.AngleAxis(hipRel + twist, Vector3.up) * Quaternion.LookRotation(Forward, Vector3.up);
+            float stream = Mathf.Clamp01(speed * cfg.scarfLiftPerSpeed / Mathf.Max(1f, cfg.scarfMaxLift));
+            Vector3 behind = speed > 0.2f ? -player.Motor.Planar / speed : torso * Vector3.back;
+            Vector3 streaming = behind + torso * new Vector3(Mathf.Sign(cfg.scarfPoints.x) * 0.4f, 0f, -0.35f) + Vector3.up * Mathf.Clamp(-player.Motor.Vertical * 0.08f * airBlend, -0.6f, 1.2f);
+            // Round its own side of the body and behind, never through the pack or the neck.
+            Vector3 outward = torso * Vector3.right * Mathf.Sign(cfg.scarfPoints.x);
+            float clear = Vector3.Dot(streaming, outward);
+            if (clear < 0.55f) streaming += outward * (0.55f - clear);
+            Vector3 want = Vector3.Slerp(torso * cfg.scarfHangs.normalized, streaming.normalized, Mathf.Max(stream, airBlend * 0.6f));
+            scarfDir = Vector3.Slerp(scarfDir.sqrMagnitude > 0.5f ? scarfDir : want, want, 1f - Mathf.Exp(-cfg.scarfFollow * dt));
+            float flap = Mathf.Sin(time * Mathf.Lerp(cfg.scarfFlapRate * 0.2f, cfg.scarfFlapRate, stream)) * cfg.scarfFlap * (0.25f + 0.75f * stream);
+            Vector3 to = Quaternion.AngleAxis(flap, Vector3.Cross(scarfDir, Right).sqrMagnitude > 0.01f ? Vector3.Cross(scarfDir, Right) : Vector3.up) * Quaternion.AngleAxis(flap * 0.7f, Vector3.up) * scarfDir;
+            scarf.t.rotation = Quaternion.FromToRotation(scarf.t.rotation * scarfTip, to) * scarf.t.rotation;
+        }
+
+        // Antennae and wings: a slow sway, thrown back by speed and flicked by every change of it.
+        void PoseLoose(float speed)
+        {
+            float back = Mathf.Min(cfg.looseMost, speed * cfg.loosePerSpeed + squashVel * -4f);
+            for (int i = 0; i < loose.Count; i++)
+            {
+                var b = loose[i];
+                b.t.localRotation = b.rest;
+                float sway = Mathf.Sin(time * cfg.looseRate * Mathf.PI * 2f + i * 1.7f) * cfg.looseSway * (1f + speed * 0.1f);
+                b.t.rotation = Quaternion.AngleAxis(-back + sway, BodyRight) * Quaternion.AngleAxis(sway * 0.6f, BodyForward) * b.t.rotation;
+            }
         }
 
         void PlaceGun(float dt, float runWeight, float step)
@@ -294,7 +355,9 @@ namespace Roguelike
 
             float hop = Mathf.Pow(Mathf.Sin(step * Mathf.PI), 0.7f) * cfg.bobHeight * runWeight;
             Vector3 hold = Vector3.Scale(holdOffset, model.localScale.y > 0f ? new Vector3(1f, 1f + squash, 1f) : Vector3.one);
-            Vector3 pos = transform.position + torso * hold;
+            hold.x += Mathf.Max(0f, gun.localScale.x - 1f) * cfg.gunGrowthOut;   // a big gun sits further out, clear of the hood
+            // Diving into a dodge, the gun goes with the shoulder.
+            Vector3 pos = transform.position + Quaternion.Slerp(Quaternion.identity, leaning, dashBlend * cfg.gunDashFollow) * (torso * hold);
             pos += Vector3.up * ((hop - cfg.slideDrop * slideBlend) * cfg.gunBobFollow);
             pos += gunLag;
             gun.position = pos;
@@ -302,7 +365,7 @@ namespace Roguelike
 
         void SolveArms()
         {
-            if (gun == null) return;
+            if (gun == null || !gunHeld()) return;   // empty hands stay where PlaceGun left them
             // The gun's origin is the hand point (the model's grip is lined up there, then the body slides off it).
             Vector3 grip = gun.position;
             if (gripUpper.Valid && gripFore.Valid && gripHand.Valid)

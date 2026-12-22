@@ -140,9 +140,9 @@ namespace Roguelike
             if (bone.StartsWith("EyeStalk")) return Role.EyeStalk;
             if (bone.StartsWith("Eye")) return Role.Eye;
             if (bone == "JawUpper") return Role.JawUpper;
-            if (bone.StartsWith("Jaw") || bone == "Muzzle") return Role.Jaw;
+            if (bone.StartsWith("Jaw")) return Role.Jaw;
             if (bone == "Tongue") return Role.Tongue;
-            if (bone == "Mouth") return Role.Mouth;
+            if (bone == "Mouth" || bone == "Muzzle") return Role.Mouth;
             if (bone.StartsWith("PincerInner")) return Role.PincerInner;
             if (bone.StartsWith("PincerOuter")) return Role.PincerOuter;
             if (bone.StartsWith("ClawArm")) return Role.ClawArm;
@@ -306,7 +306,8 @@ namespace Roguelike
                     // Blink, squint when hurt, glare while winding up an attack, widen on spotting the
                     // player and on the strike, glance about.
                     float blink = Every(t, a.blinkEvery * (0.75f + 0.5f * Mathf.Repeat(sd * 0.37f, 1f)), a.blinkTime, sd * 2.1f);
-                    float open = (1f - blink * 0.92f) * (1f - p.hit * 0.6f) * (1f - p.windup * 0.45f);
+                    // Never shut to nothing: the socket shrinks with it, and would hang there as a thin line.
+                    float open = Mathf.Max(0.2f, (1f - blink * 0.8f) * (1f - p.hit * 0.5f) * (1f - p.windup * 0.45f));
                     float wide = 1f + Mathf.Max(p.startle, p.bite) * a.eyeWiden;
                     float yaw = Glance(t, a.eyeDartRate, sd * 3f) * a.eyeDart * (p.awake ? 0.6f : 1f) * (1f - p.windup);
                     float pitch = Glance(t, a.eyeDartRate * 0.7f, sd * 5f + 9f) * a.eyeDart * 0.4f * (1f - p.windup);
@@ -334,7 +335,7 @@ namespace Roguelike
                     // A mouth modelled into the body: it gapes wide in the wind-up and gulps on the strike.
                     float chat = (0.5f + 0.5f * Mathf.Sin(t * a.jawChatterRate * Mathf.PI * 2f + sd)) * hunting * (1f - p.windup);
                     float open = chat * a.jawChatter / 60f + Ease(p.windup) * a.biteOpen / 60f - p.bite * 0.25f;
-                    return About(i, Quaternion.identity, new Vector3(1f + open * 0.35f, Mathf.Max(0.3f, 0.82f + open), 1f));
+                    return About(i, Quaternion.identity, new Vector3(1f + open * 0.35f, Mathf.Max(a.mouthLeast, 0.82f + open), 1f));
                 }
                 case Role.Tongue:
                 {
@@ -357,7 +358,7 @@ namespace Roguelike
                 {
                     // Claws rise up and back in the wind-up, then hammer forward and down.
                     Step(i, p, out float sw, out _, out _);
-                    float raise = a.clawRaise * (p.awake ? 1f : 0.2f) + Ease(p.windup) * a.clawRaise * 1.5f - p.bite * a.clawRaise * 2f;
+                    float raise = a.clawRaise * (p.awake ? 1f : 0.2f) + Ease(p.windup) * a.clawRaise * 1.5f - p.bite * a.clawRaise * 1.15f;   // as far as the ground, not into it
                     float pull = -Ease(p.windup) * a.armSwing + p.bite * a.armSwing * 1.5f;
                     return About(i, Quaternion.AngleAxis(-sw * 0.4f + pull, Vector3.up * side[i]) * Quaternion.AngleAxis(raise, liftAxis[i]));
                 }
@@ -414,7 +415,7 @@ namespace Roguelike
                 }
                 case Role.Lid:
                 {
-                    float peek = Every(t, 3.2f, 1.1f, sd) * a.lidOpen * (p.awake ? 1f : 0.5f) * (1f - p.windup) + Ease(p.windup) * a.lidOpen * 2.5f - p.bite * a.lidOpen * 0.3f;
+                    float peek = Every(t, 3.2f, 1.1f, sd) * a.lidOpen * (p.awake ? 1f : 0.5f) * (1f - p.windup) + Ease(p.windup) * a.lidOpen * 1.1f - p.bite * a.lidOpen * 0.3f;
                     return About(i, Quaternion.AngleAxis(-peek, Vector3.right));
                 }
                 case Role.Pulse:

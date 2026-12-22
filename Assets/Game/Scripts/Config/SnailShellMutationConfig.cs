@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace Roguelike
 {
@@ -28,10 +29,17 @@ namespace Roguelike
         [Min(0.1f)] public float reflectGravity = 25f;
 
         [Header("Look")]
-        public Color shieldColor = new(0.55f, 0.85f, 1f, 0.22f);
-        [Tooltip("Bubble size around the player, metres across.")]
-        [Min(0)] public float bubbleSize = 2.4f;
-        [Tooltip("Bubble flash on a hit, seconds.")]
+        [Tooltip("The little shells that circle the player: the model (standing in YZ, facing +X), how many when full, and how thick they are for their width.")]
+        public ModelDef plate;
+        [Min(1)] public int plates = 7;
+        [Min(0.01f)] public float plateThick = 0.6f;
+        [Tooltip("Colour of the bits when they shatter.")]
+        public Color shieldColor = new(0.69f, 0.28f, 0.19f);
+        [Tooltip("Size of the ring they make, metres across, how high it is and how fast it turns, degrees a second. Low, so it clears the gun.")]
+        [FormerlySerializedAs("bubbleSize"), Min(0)] public float ringSize = 1.7f;
+        [Min(0)] public float plateHeight = 0.5f;
+        public float plateSpin = 70f;
+        [Tooltip("How long the plates jump outwards on a hit, seconds.")]
         [Min(0)] public float hitFlash = 0.25f;
     }
 }

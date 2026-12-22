@@ -82,6 +82,11 @@ namespace Roguelike
         [Range(0, 1)] public float headAimFollow = 0.4f;
         public float scarfLiftPerSpeed = 7f;
         public float scarfMaxLift = 70f;
+        [Tooltip("Which way the scarf's tail points in the model, and which way it hangs when standing, in the character's space (right, up, forward).")]
+        public Vector3 scarfPoints = new(0.65f, -0.2f, -0.38f);
+        public Vector3 scarfHangs = new(0.32f, -0.8f, -0.5f);
+        [Tooltip("How quickly it swings to a new direction. Lower floats more.")]
+        [Min(0.1f)] public float scarfFollow = 7f;
         public float scarfFlap = 14f;
         public float scarfFlapRate = 11f;
 
@@ -109,5 +114,22 @@ namespace Roguelike
         public float maxGunLag = 0.18f;
         [Min(0)] public float gunSpringStiffness = 140f;
         [Min(0)] public float gunSpringDamping = 9f;
+
+        [Header("Loose parts (antennae, wings)")]
+        [Tooltip("Bones whose name starts with one of these bob and trail on their own.")]
+        public string[] looseBones = { "Antenna", "Wing" };
+        [Tooltip("Degrees they sway while standing, how many times a second, and degrees they're thrown back for each m/s of speed.")]
+        [Min(0)] public float looseSway = 6f;
+        [Min(0)] public float looseRate = 0.7f;
+        [Min(0)] public float loosePerSpeed = 2.4f;
+        [Min(0)] public float looseMost = 34f;
+
+        [Header("Moving one way, facing another")]
+        [Tooltip("How far the hips turn towards where the feet are going while the aim is elsewhere, degrees. Further round than a right angle they run backwards instead.")]
+        [Range(0, 90)] public float travelTwist = 62f;
+        [Tooltip("How much the gun goes with the body as it dives into a dodge, 0 to 1, so the head never dips into it.")]
+        [Range(0, 1)] public float gunDashFollow = 1f;
+        [Tooltip("Metres further from the body the gun is held for each time its size it has grown.")]
+        [Min(0)] public float gunGrowthOut = 0.2f;
     }
 }

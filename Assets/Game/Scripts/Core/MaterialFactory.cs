@@ -47,6 +47,8 @@ namespace Roguelike
         readonly VisualConfig look;
         readonly Dictionary<Color, Material> cache = new();
         readonly Dictionary<Color, Material> transparentCache = new();
+        readonly Dictionary<Color, Material> puffCache = new(), glowCache = new();
+        readonly Dictionary<(Color, float, float), Material> shinyCache = new();
         readonly Dictionary<Material, Material> toonCache = new();
         readonly Dictionary<Material, Material> sceneryCache = new();
         readonly Dictionary<Material, Material> solidSceneryCache = new();
@@ -66,6 +68,27 @@ namespace Roguelike
 
         public bool Toon => look != null && look.useToon && look.toonShader != null;
 
+        /// <summary>A colour that gives off its own light, like the glowing parts of models.</summary>
+        public Material Glow(Color color)
+        {
+            if (glowCache.TryGetValue(color, out var mat)) return mat;
+            mat = new Material(Get(color)) { enableInstancing = true };
+            mat.EnableKeyword("_EMISSION");
+            mat.SetColor(EmissionId, color * (look != null ? look.glowIntensity : 1.5f));
+            extra.Add(mat);
+            return glowCache[color] = mat;
+        }
+
+        /// <summary>The same as Get, with a wet or polished highlight. Its own material, so the plain colour stays plain.</summary>
+        public Material Shiny(Color color, float strength, float size)
+        {
+            if (shinyCache.TryGetValue((color, strength, size), out var mat)) return mat;
+            mat = new Material(Get(color)) { enableInstancing = true };
+            if (mat.HasProperty(SpecStrengthId)) { mat.SetFloat(SpecStrengthId, strength); mat.SetFloat(SpecSizeId, size); }
+            extra.Add(mat);
+            return shinyCache[(color, strength, size)] = mat;
+        }
+
         /// <summary>An opaque flat colour, toon-shaded when toon shading is on.</summary>
         public Material Get(Color color)
         {
@@ -82,6 +105,20 @@ namespace Roguelike
             }
             cache[color] = mat;
             return mat;
+        }
+
+        /// <summary>A soft puff of this colour, for instanced spheres. Alpha is how solid it is.</summary>
+        /// <param name="shaded">The side away from the sun. Null: the colour, darkened towards purple.</param>
+        public Material Puff(Color color, Color? shaded = null)
+        {
+            if (look == null || look.puffShader == null) return GetTransparent(color);
+            if (puffCache.TryGetValue(color, out var mat)) return mat;
+            mat = new Material(look.puffShader) { name = $"Puff {ColorUtility.ToHtmlStringRGBA(color)}", enableInstancing = true };
+            mat.SetColor(BaseColorId, color);
+            Color shade = shaded ?? Color.Lerp(color, new Color(0.3f, 0.2f, 0.42f), 0.45f);
+            mat.SetColor("_ShadeColor", new Color(shade.r, shade.g, shade.b, 1f));
+            extra.Add(mat);
+            return puffCache[color] = mat;
         }
 
         /// <summary>A see-through flat colour (URP Lit, alpha blended). Alpha comes from the colour.</summary>

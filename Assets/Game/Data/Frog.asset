@@ -125,6 +125,7 @@ MonoBehaviour:
     eyeDart: 14
     eyeDartRate: 0.9
     eyeWiden: 0.35
+    mouthLeast: 1
     jawChatter: 10
     jawChatterRate: 1.4
     biteOpen: 30

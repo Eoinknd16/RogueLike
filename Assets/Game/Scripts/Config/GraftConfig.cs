@@ -93,6 +93,8 @@ namespace Roguelike
         [Tooltip("An armed mine goes off when a creature comes this close, metres.")]
         [Min(0)] public float mineTrigger = 1.6f;
         [Min(0.1f)] public float mineLife = 12f;
+        [Tooltip("The bomb itself. Its cap and spark are the graft's colour.")]
+        public Color mineSkin = new(0.24f, 0.2f, 0.3f);
 
         [Header("Quills when hurt (per rank)")]
         public float[] quillDamage = Array.Empty<float>();

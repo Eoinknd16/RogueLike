@@ -15,6 +15,11 @@ namespace Roguelike
         public readonly float[] HeightScale;
         public readonly Vector3[] Velocity;
         public readonly float[] Gravity;
+        /// <summary>A flying bit, even once it has landed.</summary>
+        public readonly bool[] Shard;
+        /// <summary>Different for every effect, so the view can vary them.</summary>
+        public readonly int[] Serial;
+        int serial;
         readonly SlotPool pool;
 
         public FxSim(int capacity)
@@ -28,6 +33,8 @@ namespace Roguelike
             HeightScale = new float[capacity];
             Velocity = new Vector3[capacity];
             Gravity = new float[capacity];
+            Shard = new bool[capacity];
+            Serial = new int[capacity];
             pool = new SlotPool(capacity);
         }
 
@@ -50,6 +57,8 @@ namespace Roguelike
             HeightScale[id] = heightScale;
             Velocity[id] = Vector3.zero;
             Gravity[id] = 0f;
+            Shard[id] = false;
+            Serial[id] = ++serial;
         }
 
         /// <summary>A flying shard: moves and falls instead of staying put. Purely visual.</summary>
@@ -66,6 +75,8 @@ namespace Roguelike
             HeightScale[id] = 1f;
             Velocity[id] = velocity;
             Gravity[id] = gravity;
+            Shard[id] = true;
+            Serial[id] = ++serial;
         }
 
         /// <summary>Current diameter of an effect: grows quickly, then shrinks away at the end.</summary>

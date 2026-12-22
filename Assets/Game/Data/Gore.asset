@@ -17,6 +17,7 @@ MonoBehaviour:
   meat: {r: 0.75, g: 0.16, b: 0.2, a: 1}
   bone: {r: 0.95, g: 0.88, b: 0.72, a: 1}
   shine: 0.7
+  stainShine: 0
   maxDrops: 1600
   maxStains: 420
   maxChunks: 160

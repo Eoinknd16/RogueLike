@@ -3,9 +3,8 @@ using UnityEngine;
 namespace Roguelike
 {
     /// <summary>
-    /// Bare-bones stage 1 HUD drawn with IMGUI: health, dash, run time, eaten counts with
-    /// progress to the next mutation level, and a banner when a mutation grows.
-    /// Replaced by real UI in a later stage.
+    /// The HUD, drawn with IMGUI in the menu's style: health, stamina and the dodge, what's been eaten and how
+    /// far it has got, and a banner when something grows.
     /// </summary>
     public partial class Hud : MonoBehaviour
     {
@@ -66,15 +65,14 @@ namespace Roguelike
             if (hunger != null) hunger.StageChanged -= OnHungerStage;
             if (run != null && run.Mutations != null) run.Mutations.LevelChanged -= OnLevelChanged;
             if (health != null) health.Damaged -= OnDamaged;
+            DropLook();
             EndCampaign();
         }
 
         void OnGUI()
         {
             if (health == null || GameMenu.HideHud) return;
-            label ??= new GUIStyle(GUI.skin.label) { fontSize = 22, richText = true };
-            big ??= new GUIStyle(GUI.skin.label) { fontSize = 48, alignment = TextAnchor.MiddleCenter };
-            banner ??= new GUIStyle(GUI.skin.label) { fontSize = 56, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter, richText = true };
+            MakeLook();
 
             DrawHurtFlash();
 
@@ -82,54 +80,16 @@ namespace Roguelike
             GUI.matrix = Matrix4x4.Scale(new Vector3(s, s, 1f));
             float w = Screen.width / s;
 
-            // Dark backing panel so the text reads on any floor colour.
-            int lines = 4 + (hunger != null ? 2 : 0) + (site != null ? CampaignLines : run.Eating.FamilyCount) + (run.TongueBombComboActive ? 1 : 0);
-            var prev = GUI.color;
-            GUI.color = new Color(0f, 0f, 0f, 0.55f);
-            GUI.DrawTexture(new Rect(12, 12, 430, lines * 30 + 26), Texture2D.whiteTexture);
-            GUI.color = prev;
-
-            float y = 20;
-            Line($"HP {Mathf.CeilToInt(health.Current)} / {Mathf.CeilToInt(health.Max)}{(health.Invincible ? "  (invincible)" : "")}");
-            string dash = player.DashCooldown01 <= 0f ? "ready" : $"{Mathf.RoundToInt((1f - player.DashCooldown01) * 100f)}%";
-            var motor = player.Motor;
-            if (motor != null && motor.UsesStamina)
-            {
-                // Campaign: a stamina bar, and the dodge in place of the dash.
-                int filled = Mathf.RoundToInt(motor.Stamina01 * 20f);
-                string colour = motor.Exhausted ? "#ff7060" : motor.Sprinting ? "#ffd84a" : "#ffffff";
-                string bar = $"<color={colour}>{new string('|', filled)}</color><color=#ffffff40>{new string('|', 20 - filled)}</color>";
-                Line($"Stamina {bar}{(motor.Sprinting ? "  sprint" : "")}");
-                Line($"Dodge {dash}");
-            }
-            else Line($"Dash {dash}");
-
-            int t = Mathf.FloorToInt(run.Spawner.Elapsed);
-            Line($"Time {t / 60}:{t % 60:00}");
-
-            y += 12;
-            if (site != null) DrawCampaignLines(Line);
-            else Line("<b>Eaten</b>");
-            for (int f = 0; site == null && f < run.Eating.FamilyCount; f++)
-            {
-                var fam = run.Config.families[f];
-                string text = $"<color=#{ColorUtility.ToHtmlStringRGB(fam.uiColor)}>{fam.displayName}</color>  {run.Eating.Count(f)}";
-                int m = run.Mutations.MutationForFamily(f);
-                if (m >= 0)
-                {
-                    var c = run.Mutations.Config(m);
-                    int level = run.Mutations.Level(m);
-                    int next = run.Mutations.NextThreshold(m);
-                    text += next < 0
-                        ? $"   {c.displayName} MAX"
-                        : $" / {next}   {c.displayName} {(level > 0 ? $"Lv {level}" : "locked")}";
-                }
-                Line(text);
-            }
-            if (run.TongueBombComboActive)
-                Line($"<color=#FFB347>Combo: {run.Config.tongueBombCombo.displayName}</color>");
-
+            float y = 38f;
+            DrawVitals(ref y);
+            y += 14f;
+            float listTop = y;
+            // Shade behind the list, as tall as it was a moment ago, so it reads on bright sand.
+            if (listHeight > 0f) Fill(new Rect(0f, listTop - 26f, 540f, listHeight + 52f), Faded(look.panelBottom, 0.62f), shadeTex);
+            if (site != null) DrawCampaignLines(ref y);
+            else DrawEaten(ref y);
             if (hunger != null) DrawHunger(ref y);
+            if (Event.current.type == EventType.Repaint) listHeight = y - listTop;
 
             if (site != null) DrawCampaignWorld(w, s);
             if (run.BossBarElder >= 0) DrawBossBar(w, run.BossBarElder);
@@ -139,7 +99,6 @@ namespace Roguelike
                 ShadowLabel(new Rect(0, ReferenceHeight * 0.22f, w, 90), bannerText, bannerColor, banner, 3f);
                 if (!string.IsNullOrEmpty(bannerSub))
                 {
-                    bannerSubStyle ??= new GUIStyle(GUI.skin.label) { fontSize = 28, alignment = TextAnchor.MiddleCenter, richText = true };
                     ShadowLabel(new Rect(0, ReferenceHeight * 0.22f + 80, w, 44), bannerSub, new Color(1f, 0.95f, 0.86f), bannerSubStyle, 2f);
                 }
             }
@@ -162,11 +121,23 @@ namespace Roguelike
                 DrawReload(w * 0.5f, ReferenceHeight * 0.5f);
             }
 
-            void Line(string text)
+        }
+
+        // Survival: the time, and what each family has fed.
+        void DrawEaten(ref float y)
+        {
+            int t = Mathf.FloorToInt(run.Spawner.Elapsed);
+            Kicker(ref y, $"{t / 60}:{t % 60:00}");
+            for (int f = 0; f < run.Eating.FamilyCount; f++)
             {
-                GUI.Label(new Rect(24, y, 900, 32), text, label);
-                y += 30;
+                var fam = run.Config.families[f];
+                int m = run.Mutations.MutationForFamily(f);
+                if (m < 0) { SpeciesRow(ref y, fam.uiColor, fam.displayName, $"{run.Eating.Count(f)}"); continue; }
+                int next = run.Mutations.NextThreshold(m);
+                Pips(270f, y + 14f, run.Mutations.Level(m), 3);
+                SpeciesRow(ref y, fam.uiColor, fam.displayName, next < 0 ? "full" : $"{run.Eating.Count(f)} / {next}");
             }
+            if (run.TongueBombComboActive) Row(ref y, $"Combo: {run.Config.tongueBombCombo.displayName}", new Color(1f, 0.7f, 0.28f));
         }
 
         // Text with a dark shadow under it, so it reads on bright sand and red rock alike.
@@ -185,20 +156,14 @@ namespace Roguelike
         void DrawHunger(ref float y)
         {
             var st = hunger.Stage;
-            y += 8;
-            GUI.Label(new Rect(24, y, 900, 32), $"<b>{hunger.Config.gunName}</b>  <color=#{ColorUtility.ToHtmlStringRGB(st.color)}>{st.name}</color>", label);
-            y += 32;
-            float bw = 380f, bh = 12f;
-            var prev = GUI.color;
-            GUI.color = new Color(0f, 0f, 0f, 0.7f);
-            GUI.DrawTexture(new Rect(24, y, bw, bh), Texture2D.whiteTexture);
-            GUI.color = st.color;
-            GUI.DrawTexture(new Rect(24, y, bw * Mathf.Clamp01(hunger.Fraction), bh), Texture2D.whiteTexture);
-            GUI.color = new Color(1f, 1f, 1f, 0.6f);
+            y += 10f;
+            Kicker(ref y, hunger.Config.gunName);
+            Write(new Rect(230f, y - 33f, 260f, 32f), st.name, row, st.color);
+            var bar = new Rect(50f, y + 4f, 330f, 14f);
+            Bar(bar, hunger.Fraction, st.color);
             foreach (var s in hunger.Config.stages)
-                if (s.start > 0f) GUI.DrawTexture(new Rect(24 + bw * s.start / hunger.Config.max - 1f, y - 2f, 2f, bh + 4f), Texture2D.whiteTexture);
-            GUI.color = prev;
-            y += bh + 4;
+                if (s.start > 0f) Fill(new Rect(bar.x + bar.width * s.start / hunger.Config.max - 1f, bar.y, 2f, bar.height), Faded(look.cream, 0.7f));
+            y += 30f;
         }
 
         // Top-centre boss bar for the nearest awake elder: its name and a health bar in its family's colour.
@@ -207,15 +172,9 @@ namespace Roguelike
             var h = run.Horde;
             var def = run.Config.territory.elders[h.Elder[id]];
             float frac = Mathf.Clamp01(h.Health[id] / Mathf.Max(1f, h.MaxHealth(id)));
-            float bw = 620f, bh = 22f, x = (w - bw) * 0.5f, y = 40f;
-            var prev = GUI.color;
-            GUI.color = new Color(0f, 0f, 0f, 0.65f);
-            GUI.DrawTexture(new Rect(x - 4, y - 4, bw + 8, bh + 8), Texture2D.whiteTexture);
-            GUI.color = def.family != null ? def.family.uiColor : Color.red;
-            GUI.DrawTexture(new Rect(x, y, bw * frac, bh), Texture2D.whiteTexture);
-            GUI.color = prev;
-            bossName ??= new GUIStyle(GUI.skin.label) { fontSize = 28, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter, richText = true };
-            GUI.Label(new Rect(0, y + bh + 4, w, 36), $"<color=#FFE6C8>{def.displayName}</color>", bossName);
+            var bar = new Rect((w - 640f) * 0.5f, 78f, 640f, 24f);
+            Write(new Rect(0f, 30f, w, 40f), def.displayName.ToUpperInvariant(), bossName, look.cream, 2f);
+            Bar(bar, frac, def.family != null ? def.family.uiColor : Color.red);
         }
 
         // A living feed's pressure: a curved-in bar beside the crosshair, with a notch where there's enough for a cloud.

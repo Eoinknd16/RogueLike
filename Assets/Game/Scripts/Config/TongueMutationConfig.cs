@@ -28,6 +28,8 @@ namespace Roguelike
         [Min(0.01f)] public float eatDistance;
         [Min(0.01f)] public float tongueWidth;
         public Color tongueColor;
+        [Tooltip("Wet shine, 0 to 1.")]
+        [Range(0, 1)] public float tongueShine = 0.6f;
     }
 }
 

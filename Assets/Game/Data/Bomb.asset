@@ -128,6 +128,7 @@ MonoBehaviour:
     eyeDart: 14
     eyeDartRate: 0.9
     eyeWiden: 0.35
+    mouthLeast: 0.3
     jawChatter: 7
     jawChatterRate: 1.4
     biteOpen: 38
@@ -135,7 +136,7 @@ MonoBehaviour:
     tongueEvery: 4
     tongueFlick: 1.6
     tongueTime: 0.35
-    partSway: 14
+    partSway: 7
     partSwayRate: 0.7
     tentacleSway: 20
     tentacleRate: 0.6

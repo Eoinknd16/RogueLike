@@ -23,7 +23,7 @@ namespace Roguelike
         MorselRenderer morselRenderer;
         FxRenderer fxRenderer;
         BoltRenderer boltRenderer;
-        Transform tongueVisual;
+        TongueRenderer tongueRenderer;
         int[] deathPopColor;
         int explosionColor, clawColor, sporeColor, sparkColor;
         FeelConfig feel;
@@ -31,10 +31,8 @@ namespace Roguelike
         int venomColor, allyColor;
         int shellIndex = -1, wingsIndex = -1, thornsIndex = -1, jawsIndex = -1, platesIndex = -1;
         int featherColor, jawsColor, slamColor, shieldColor;
-        Transform shieldBubble;
-        Material shieldMaterial;
+        ShieldRenderer shieldRenderer;
         float vacuumFxIn;
-        readonly List<Transform> extraTongues = new();
         MaterialFactory materials;
         float slowMoLeft;
         ThirdPersonCamera follow;
@@ -106,26 +104,21 @@ namespace Roguelike
             Sim.Gun.Fired += () => { if (GunInUse.shotShake > 0f) follow?.AddShake(Sim.Gun.TimedShot ? GunInUse.breath.timedShake : GunInUse.shotShake); };
             gun.ApplyMutations(Mutations);  // Hides module meshes that aren't unlocked yet.
 
-            tongueVisual = mats.Primitive(PrimitiveType.Cube, config.tongue.tongueColor, transform, "Tongue", keepCollider: false).transform;
-            tongueVisual.gameObject.SetActive(false);
+            tongueRenderer = new TongueRenderer(config.tongue, mats, 8);
 
             Horde.Killed += OnEnemyKilled;
             if (config.territory != null)
             {
                 int wakeColor = fxRenderer.ColorIndex(config.territory.alertColor);
                 // A flash over its head the moment a calm creature notices you.
-                int slamColor = fxRenderer.ColorIndex(config.territory.slamWarningColor);
-                // A flat ring on the ground that grows to where an elder's slam will land, over its wind-up.
-                Horde.SlamStarted += (id, radius, windup) =>
-                    Fx.Spawn(Horde.Position[id] + Vector3.up * 0.1f, radius * 0.3f, radius * 2f, windup, slamColor, 0.03f);
+                slamWarnings = new SlamWarningRenderer(Horde, config.territory.slamWarningColor, mats);
                 Horde.Woke += id =>
                 {
                     Vector3 head = Horde.Center(id) + Vector3.up * (Horde.Radius(id) * 1.6f);
                     if (IsOnScreen(head)) Fx.Spawn(head, config.territory.alertFxSize * 0.3f, config.territory.alertFxSize, config.territory.alertFxDuration, wakeColor);
                 };
             }
-            Horde.Exploded += (at, radius) =>
-                Fx.Spawn(at, radius * 0.5f, radius * 2f, config.horde.explosionFxDuration, explosionColor);
+            Horde.Exploded += Boom;
             Mutations.LevelChanged += OnMutationLevelChanged;
             crabIndex = config.crabPlates != null ? Mutations.IndexOf(config.crabPlates) : -1;
             shockIndex = config.shockTentacle != null ? Mutations.IndexOf(config.shockTentacle) : -1;
@@ -181,15 +174,7 @@ namespace Roguelike
             shieldColor = FamilyColor(config.snailShell);
             if (config.razorWings != null) featherColor = fxRenderer.ColorIndex(config.razorWings.featherColor);
 
-            if (config.snailShell != null)
-            {
-                shieldBubble = materials.Primitive(PrimitiveType.Sphere, Color.white, transform, "Shield", keepCollider: false).transform;
-                shieldMaterial = new Material(materials.GetTransparent(config.snailShell.shieldColor));
-                var r = shieldBubble.GetComponent<Renderer>();
-                r.sharedMaterial = shieldMaterial;
-                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                shieldBubble.gameObject.SetActive(false);
-            }
+            if (config.snailShell != null) shieldRenderer = new ShieldRenderer(config.snailShell, materials);
 
             var motor = player.Motor;
             if (motor == null) return;
@@ -231,6 +216,56 @@ namespace Roguelike
             };
         }
 
+        // An explosion: a flash, fire thrown out along the ground, smoke that climbs, and burning bits.
+        void Boom(Vector3 at, float radius)
+        {
+            if (Horde.BlastIsSlam) { Slam(at, radius); return; }
+            float Next() => (float)fxRng.NextDouble();
+            var h = config.horde;
+            int fire = fxRenderer.SoftIndex(h.explosionFire, h.explosionEmber), flash = fxRenderer.SoftIndex(h.explosionFlash, h.explosionFire), smoke = fxRenderer.SoftIndex(h.explosionSmoke);
+            float last = Mathf.Max(0.25f, h.explosionFxDuration);
+            Vector3 mid = at + Vector3.up * (radius * 0.25f);
+            Fx.Spawn(mid, radius * 0.9f, radius * 1.7f, last * 0.45f, flash);
+            for (int i = 0; i < 11; i++)
+            {
+                float a = (i + Next() * 0.7f) * Mathf.PI * 2f / 11f, up = 0.1f + 0.7f * Next(), out01 = radius * (1.1f + 0.8f * Next()) / last;
+                Vector3 dir = new Vector3(Mathf.Cos(a), up, Mathf.Sin(a)).normalized;
+                Fx.SpawnShard(mid + dir * (radius * 0.2f), dir * out01, 0f, radius * (0.45f + 0.35f * Next()), last * (0.7f + 0.5f * Next()), fire);
+                if (i % 2 == 0) Fx.SpawnShard(mid + dir * (radius * 0.35f), dir * (out01 * 0.35f) + Vector3.up * (0.8f + Next()), -1.2f, radius * (0.45f + 0.4f * Next()), last * 2.2f + 0.5f * Next(), smoke);
+                Fx.SpawnShard(mid, dir * (radius * (3f + 3f * Next())) + Vector3.up * 3f, 16f, 0.07f + 0.09f * Next(), 0.6f + 0.4f * Next(), explosionColor);
+            }
+        }
+
+        // Something heavy hits the ground: a ring of dust rolls out to the edge and stones jump.
+        void Slam(Vector3 at, float radius)
+        {
+            float Next() => (float)fxRng.NextDouble();
+            int dust = fxRenderer.SoftIndex(config.horde.slamDust), stones = fxRenderer.ColorIndex(config.horde.slamStones);
+            const int puffs = 26;
+            for (int i = 0; i < puffs; i++)
+            {
+                float a = (i + Next()) * Mathf.PI * 2f / puffs, last = 0.55f + 0.35f * Next();
+                var dir = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+                Vector3 from = at + dir * (radius * (0.25f + 0.3f * Next()));
+                Fx.SpawnShard(OnFloor(from) + Vector3.up * 0.35f, dir * (radius * 0.55f / last) + Vector3.up * (0.5f + 1.2f * Next()), 0f, radius * (0.16f + 0.14f * Next()), last, dust);
+            }
+            for (int i = 0; i < 34; i++)
+            {
+                float a = Next() * Mathf.PI * 2f, out01 = Mathf.Sqrt(Next());
+                var dir = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+                Fx.SpawnShard(OnFloor(at + dir * (radius * out01)) + Vector3.up * 0.1f, dir * (2f * Next()) + Vector3.up * (3f + 4f * Next()), 16f, 0.08f + 0.2f * Next(), 0.9f, stones);
+            }
+        }
+
+        /// <summary>Dust and stones, for something heavy coming down. Looks only.</summary>
+        public void Rubble(Vector3 at, float radius) => Slam(at, radius);
+
+        Vector3 OnFloor(Vector3 p)
+        {
+            if (Horde.Ground != null) p.y = Horde.Ground.Height(p);
+            return p;
+        }
+
         /// <summary>The gun Pip is in.</summary>
         public GunConfig GunInUse { get; private set; }
 
@@ -242,7 +277,7 @@ namespace Roguelike
         {
             var jet = GunInUse.jet;
             if (jet == null) return;
-            int cloud = fxRenderer.SoftIndex(jet.ink, jet.puffShader), drops = fxRenderer.ColorIndex(jet.drops);
+            int cloud = fxRenderer.SoftIndex(jet.ink), drops = fxRenderer.LiquidIndex(jet.drops);
             float Next() => (float)fxRng.NextDouble();
             for (int i = 0; i < jet.puffs * 2; i++)
             {
@@ -298,7 +333,7 @@ namespace Roguelike
             var spin = GunInUse.spin;
             steamIn = 0.06f;
             Vector3 off = new Vector3((float)fxRng.NextDouble() - 0.5f, (float)fxRng.NextDouble(), (float)fxRng.NextDouble() - 0.5f);
-            int steam = fxRenderer.SoftIndex(spin.steamColor, spin.puffShader);
+            int steam = fxRenderer.SoftIndex(spin.steamColor);
             Fx.SpawnShard(gun.MuzzlePosition + new Vector3(off.x, 0f, off.z) * 0.2f, new Vector3(off.x * 0.8f, 1.1f + off.y, off.z * 0.8f), -0.6f, spin.steamSize * (0.5f + 0.5f * off.y), 0.8f, steam);
         }
         float steamIn;
@@ -365,7 +400,8 @@ namespace Roguelike
 
         public int FxColor(Color color) => fxRenderer.ColorIndex(color);
 
-        readonly List<Transform> mineVisuals = new();
+        MineRenderer mineRenderer;
+        SlamWarningRenderer slamWarnings;
         float mendFxIn;
 
         // The body graft: dodge mines on the ground and a flash when a hit is braced.
@@ -384,22 +420,21 @@ namespace Roguelike
             mendFxIn -= Time.deltaTime;
             if (body.Mending && mendFxIn <= 0f)
             {
-                Fx.Spawn(player.transform.position + Vector3.up * 0.1f, 1.4f, 0.4f, 0.5f, body.FxColor(BodyTrait.Mend, fxRenderer.ColorIndex), 0.1f);
-                mendFxIn = 0.6f;
+                // Motes drifting up round the body as it knits together.
+                float a = (float)fxRng.NextDouble() * Mathf.PI * 2f;
+                Vector3 beside = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * 0.55f;
+                Fx.SpawnShard(player.transform.position + beside + Vector3.up * (0.2f + 0.5f * (float)fxRng.NextDouble()), new Vector3(0f, 0.9f, 0f), 0f, 0.07f + 0.06f * (float)fxRng.NextDouble(), 0.9f, body.FxColor(BodyTrait.Mend, fxRenderer.LiquidIndex));
+                mendFxIn = 0.12f;
             }
-            var minesGraft = body.Graft(BodyTrait.DodgeMine);
-            for (int i = 0; i < Mathf.Max(body.Mines.Count, mineVisuals.Count); i++)
-            {
-                if (i >= mineVisuals.Count)
-                    mineVisuals.Add(materials.Primitive(PrimitiveType.Sphere, minesGraft.graftColor, transform, "Dodge Mine", keepCollider: false).transform);
-                bool show = i < body.Mines.Count;
-                if (mineVisuals[i].gameObject.activeSelf != show) mineVisuals[i].gameObject.SetActive(show);
-                if (!show) continue;
-                var mine = body.Mines[i];
-                bool armed = mine.age >= minesGraft.mineArmTime;
-                mineVisuals[i].position = mine.at + Vector3.up * 0.15f;
-                mineVisuals[i].localScale = Vector3.one * (armed ? 0.4f + 0.06f * Mathf.Sin(Time.time * 14f) : 0.25f);
-            }
+        }
+
+        void DrawMines()
+        {
+            if (Sim.Body == null || Sim.Body.Mines.Count == 0) return;
+            var graft = Sim.Body.Graft(BodyTrait.DodgeMine);
+            if (graft == null) return;
+            mineRenderer ??= new MineRenderer(graft, materials);
+            mineRenderer.Render(Sim.Body.Mines, Time.time, player.transform.position);
         }
 
         // Wings set the motor's air moves from the current level.
@@ -429,21 +464,17 @@ namespace Roguelike
             if (Sim.Shell != null)
             {
                 var s = Sim.Shell;
-                bool show = s.Shield > 0f && !Sim.Health.IsDead;
-                if (shieldBubble.gameObject.activeSelf != show) shieldBubble.gameObject.SetActive(show);
-                if (show)
-                {
-                    float size = config.snailShell.bubbleSize * (0.85f + 0.15f * s.Shield01) * (1f + 0.08f * s.Flash01);
-                    shieldBubble.position = player.transform.position + Vector3.up * (config.player.capsuleHeight * 0.5f);
-                    shieldBubble.localScale = Vector3.one * size;
-                    var c = config.snailShell.shieldColor;
-                    c.a = Mathf.Lerp(c.a * (0.5f + 0.5f * s.Shield01), Mathf.Min(1f, c.a * 3f), s.Flash01);
-                    shieldMaterial.SetColor("_BaseColor", c);
-                }
                 if (s.BrokeThisTick)
                 {
-                    Vector3 mid = player.transform.position + Vector3.up * (config.player.capsuleHeight * 0.5f);
-                    Fx.Spawn(mid, config.snailShell.bubbleSize, config.snailShell.bubbleSize * 1.6f, 0.3f, shieldColor);
+                    // Every plate shatters where it was.
+                    Vector3 feet = player.transform.position;
+                    int bits = fxRenderer.ColorIndex(config.snailShell.shieldColor);
+                    for (int i = 0; i < shieldRenderer.Plates * 4; i++)
+                    {
+                        Vector3 from = shieldRenderer.PlateAt(i % shieldRenderer.Plates, feet, Time.time), off = from - feet;
+                        off.y = 0f;
+                        Fx.SpawnShard(from, off * (2f + 4f * (float)fxRng.NextDouble()) + Vector3.up * (2f + 3f * (float)fxRng.NextDouble()), 14f, 0.08f + 0.12f * (float)fxRng.NextDouble(), 0.9f, bits);
+                    }
                 }
                 foreach (int id in s.ReflectedThisTick)
                 {
@@ -524,7 +555,7 @@ namespace Roguelike
 
         void OnDestroy()
         {
-            if (shieldMaterial != null) Destroy(shieldMaterial);
+            tongueRenderer?.Dispose();
             if (slowMoLeft > 0f && !GameMenu.Frozen) Time.timeScale = 1f;
         }
 
@@ -673,51 +704,25 @@ namespace Roguelike
             if (config == null) return;
             hordeRenderer.Render(Time.time);
             morselRenderer?.Render(Time.time);
-            fxRenderer.Render();
+            if (Sim.Shell != null) shieldRenderer?.Render(player.transform.position, Sim.Shell, !Sim.Health.IsDead, Time.time, Time.deltaTime);
+            fxRenderer.Render(Time.time);
             DrawGore();
             sporeRenderer.Render(Time.time);
             payloadRenderer.Render(Time.time, player.transform.position);
             boltRenderer?.Render();
+            DrawMines();
+            slamWarnings?.Render(Time.time);
             UpdateTongueVisual();
         }
 
-        // Level 3 tongues beyond the gun's own: plain stretched cubes from the mouth to each tip.
-        void DrawExtraTongues()
-        {
-            var t = Sim.Tongue;
-            for (int i = 1; i < Mathf.Max(t.Count, extraTongues.Count + 1); i++)
-            {
-                if (i - 1 >= extraTongues.Count)
-                    extraTongues.Add(materials.Primitive(PrimitiveType.Cube, config.tongue.tongueColor, transform, "Tongue" + i, keepCollider: false).transform);
-                var cube = extraTongues[i - 1];
-                bool show = i < t.Count && t.IsOutAt(i);
-                if (cube.gameObject.activeSelf != show) cube.gameObject.SetActive(show);
-                if (!show) continue;
-                Vector3 from = gun.MuzzlePosition, d = t.TipAt(i) - from;
-                float len = d.magnitude;
-                if (len < 1e-3f) continue;
-                float w = config.tongue.tongueWidth;
-                cube.SetPositionAndRotation(from + d * 0.5f, Quaternion.LookRotation(d / len, Vector3.up));
-                cube.localScale = new Vector3(w, w * 0.5f, len);
-            }
-        }
-
+        // A rigged gun model stretches its own first tongue. These are the rest.
         void UpdateTongueVisual()
         {
-            // A rigged gun model stretches its own tongue; the cube is the placeholder for the rest.
-            bool show = Sim.Tongue.IsOut && !gun.HasTongueRig;
-            if (tongueVisual.gameObject.activeSelf != show) tongueVisual.gameObject.SetActive(show);
-            if (!show) { DrawExtraTongues(); return; }
-
-            Vector3 from = gun.MuzzlePosition;
-            Vector3 to = Sim.Tongue.Tip;
-            Vector3 d = to - from;
-            float len = d.magnitude;
-            if (len < 1e-3f) return;
-            float w = config.tongue.tongueWidth;
-            tongueVisual.SetPositionAndRotation(from + d * 0.5f, Quaternion.LookRotation(d / len, Vector3.up));
-            tongueVisual.localScale = new Vector3(w, w * 0.5f, len);
-            DrawExtraTongues();
+            tongueRenderer.Clear();
+            var t = Sim.Tongue;
+            for (int i = gun.HasTongueRig ? 1 : 0; i < t.Count; i++)
+                if (t.IsOutAt(i)) tongueRenderer.Add(gun.MuzzlePosition, t.TipAt(i), Time.time + i * 1.7f);
+            tongueRenderer.Draw();
         }
     }
 }

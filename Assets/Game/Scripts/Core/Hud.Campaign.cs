@@ -16,7 +16,6 @@ namespace Roguelike
 
         // The species hunted last, at most this many, so twelve species don't fill the screen.
         const int ShownSpecies = 5;
-        int CampaignLines => site.InOpening ? 2 : Mathf.Max(1, Mathf.Min(ShownSpecies, researched.Count)) + session.Character.build.fitted.Count + (site.InRange ? 6 : 2);
 
         void InitCampaign(CampaignSite campaignSite, CampaignConfig config)
         {
@@ -68,34 +67,42 @@ namespace Roguelike
             if (name != null) ShowBanner($"{name} research: rank {rank}", $"{parts} can be fitted at a surgery table");
         }
 
-        void DrawCampaignLines(Action<string> line)
+        void DrawCampaignLines(ref float y)
         {
-            if (site.InRange) line("<color=#ffd84a>Practice range: nothing counts</color>");
+            if (site.InRange) Row(ref y, "Practice range: nothing counts", look.gold);
             if (site.InOpening)
             {
-                line("<b>Next</b>");
-                line(site.Objective);
+                Kicker(ref y, "Next");
+                Row(ref y, site.Objective, look.cream);
                 return;
             }
-            line("<b>Research</b>");
-            if (researched.Count == 0) line("Hunt and eat something");
+            int ranks = campaign.researchForRank.Length;
+            Kicker(ref y, "Research");
+            if (researched.Count == 0) Row(ref y, "Hunt and eat something", Faded(look.cream, 0.8f));
             for (int i = 0; i < Mathf.Min(ShownSpecies, researched.Count); i++)
             {
                 var f = researched[i];
                 int have = session.Character.Research(CampaignSession.SpeciesOf(f));
                 int rank = Surgery.RankFor(have, campaign.researchForRank);
-                string next = rank < campaign.researchForRank.Length ? $" / {campaign.researchForRank[rank]}" : "";
-                line($"<color=#{ColorUtility.ToHtmlStringRGB(f.uiColor)}>{f.displayName}</color>  {have}{next}   {(rank > 0 ? $"rank {rank}" : "no rank yet")}");
+                Pips(270f, y + 14f, rank, ranks);
+                SpeciesRow(ref y, f.uiColor, f.displayName, rank < ranks ? $"{have} / {campaign.researchForRank[rank]}" : "full");
             }
+            y += 8f;
             var build = GameSession.InPractice ? GameSession.Practice.draft : session.Character.build;
-            if (campaign.Frame(build.frame) is { } frame) line($"<b>{(campaign.Pattern(build.pattern) is { } pattern ? pattern.displayName + ", " : "")}{frame.displayName}</b>");
+            if (campaign.Frame(build.frame) is { } frame)
+            {
+                Kicker(ref y, campaign.Pattern(build.pattern) is { } pattern ? pattern.displayName : frame.displayName);
+                Write(new Rect(232f, y - 33f, 240f, 32f), frame.displayName, small, Faded(look.cream, 0.7f));
+            }
             foreach (var m in campaign.mounts)
             {
                 var fitted = build.Get(m.id);
                 if (fitted == null) continue;
-                var g = fitted != null ? campaign.Graft(fitted.graftId) : null;
-                string wait = g != null && g.mutation == null ? BodyNote(g.trait) : "";
-                line($"{m.displayName}:  {(g == null ? "unknown part" : $"{g.displayName} {fitted.rank}")}{wait}");
+                var g = campaign.Graft(fitted.graftId);
+                Pips(270f, y + 12f, fitted.rank, ranks);
+                Write(new Rect(330f, y, 180f, 24f), g != null && g.mutation == null ? BodyNote(g.trait).Trim() : "", small, look.gold);
+                Write(new Rect(44f, y, 200f, 24f), g == null ? "Unknown part" : g.displayName, small, look.cream);
+                y += 25f;
             }
         }
 
@@ -134,9 +141,9 @@ namespace Roguelike
                 var at = new Rect(v.x * w - size * 0.5f, (1f - v.y) * ReferenceHeight - size * 0.5f, size, size);
                 var old = GUI.color;
                 GUI.color = new Color(0f, 0f, 0f, c.a * 0.6f);
-                GUI.DrawTexture(new Rect(at.x - 2f, at.y - 2f, size + 4f, size + 4f), Texture2D.whiteTexture);
+                GUI.DrawTexture(new Rect(at.x - 3f, at.y - 3f, size + 6f, size + 6f), diamondTex);
                 GUI.color = c;
-                GUI.DrawTexture(at, Texture2D.whiteTexture);
+                GUI.DrawTexture(at, diamondTex);
                 GUI.color = old;
             }
         }
@@ -144,13 +151,13 @@ namespace Roguelike
         // The prompt under the crosshair, and a marker over the table while it's a walk away.
         void DrawCampaignWorld(float w, float scale)
         {
-            promptStyle ??= new GUIStyle(GUI.skin.label) { fontSize = 30, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter, richText = true };
-            markerStyle ??= new GUIStyle(GUI.skin.label) { fontSize = 22, alignment = TextAnchor.MiddleCenter, richText = true };
             if (site.Prompt != null)
             {
-                string text = site.PromptBlocked ? site.Prompt : $"[E]  {site.Prompt}";
                 float y = site.InRange ? ReferenceHeight - 90f : ReferenceHeight * 0.66f;
-                ShadowLabel(new Rect(0, y, w, 50), text, site.PromptBlocked ? new Color(1f, 0.5f, 0.42f) : new Color(1f, 0.95f, 0.86f), promptStyle, 2f);
+                float wide = promptStyle.CalcSize(new GUIContent(site.Prompt)).x + (site.PromptBlocked ? 0f : 50f), x = (w - wide) * 0.5f;
+                Pointed(new Rect(x - 40f, y - 8f, wide + 80f, 52f), Faded(look.panelBottom, 0.72f));
+                if (!site.PromptBlocked) x = Key(x, y, "E", 1f);
+                Write(new Rect(x, y, wide + 20f, 36f), site.Prompt, promptStyle, site.PromptBlocked ? new Color(1f, 0.55f, 0.46f) : look.cream);
             }
 
             var cam = Camera.main;
@@ -161,8 +168,10 @@ namespace Roguelike
             float distance = Vector3.Distance(player.transform.position, goal);
             Vector3 v = cam.WorldToViewportPoint(table);
             if (distance < 8f || (!site.InOpening && distance > campaign.tableMarkerRange) || v.z <= 0f || v.x < 0f || v.x > 1f || v.y < 0f || v.y > 1f) return;
-            var at = new Rect(v.x * w - 150f, (1f - v.y) * ReferenceHeight - 20f, 300f, 40f);
-            ShadowLabel(at, $"{(site.InOpening ? site.ObjectiveLabel : "Surgery table")}  {Mathf.RoundToInt(distance)} m", new Color(1f, 0.82f, 0.29f), markerStyle, 1.5f);
+            var at = new Rect(v.x * w - 200f, (1f - v.y) * ReferenceHeight - 20f, 400f, 40f);
+            Write(at, $"{(site.InOpening ? site.ObjectiveLabel : "Surgery table")}  {Mathf.RoundToInt(distance)} m", markerStyle, look.cream);
+            Diamond(at.center.x, at.yMax + 6f, 22f, look.goldDark);
+            Diamond(at.center.x, at.yMax + 6f, 14f, look.gold);
         }
     }
 }

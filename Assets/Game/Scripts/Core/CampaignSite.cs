@@ -14,7 +14,7 @@ namespace Roguelike
     {
         sealed class Specimen
         {
-            public Transform visual;
+            public Transform visual, floating;
             public string key, species, label;
         }
 
@@ -107,7 +107,7 @@ namespace Roguelike
             crackColor = run.FxColor(cfg.crackedColor);
             if (practice)
             {
-                foreach (var part in cfg.rangeParts) Spawn(part, transform);
+                foreach (var part in cfg.rangeParts) RangeBlock(part);
                 run.PlayerHealth.Invincible = true;
                 SpawnTargets();
                 return;
@@ -156,6 +156,7 @@ namespace Roguelike
             root.SetParent(transform, false);
             root.SetPositionAndRotation(tableAt, Quaternion.Euler(0f, yaw, 0f));
             foreach (var part in cfg.tableParts) Spawn(part, root);
+            DressTable(root);
             if (cfg.lampRange > 0f)
             {
                 var lamp = new GameObject("Lamp").AddComponent<Light>();
@@ -198,19 +199,41 @@ namespace Roguelike
             float top = high + cfg.vaultWallHeight, bottom = low - 0.5f;
             float t = cfg.vaultWallThickness, door = cfg.vaultDoorWidth, side = (cfg.vaultSize + t - door) * 0.5f;
 
-            GameObject Wall(string wallName, float x, float z, float sx, float sz, Color color)
+            // What stops you is a plain slab. What you see is the brick around it.
+            GameObject Wall(string wallName, float x, float z, float sx, float sz)
             {
-                var go = mats.Primitive(PrimitiveType.Cube, color, root, wallName);
+                var go = new GameObject(wallName);
+                go.transform.SetParent(root, false);
                 go.transform.position = new Vector3(c.x + x, (top + bottom) * 0.5f, c.z + z);
-                go.transform.localScale = new Vector3(sx, top - bottom, sz);
+                go.AddComponent<BoxCollider>().size = new Vector3(sx, top - bottom, sz);
                 return go;
             }
-            // The cracked panel faces -X, toward the trail.
-            Wall("Vault Wall", half, 0f, t, cfg.vaultSize + t, cfg.vaultColor);
-            Wall("Vault Wall", 0f, half, cfg.vaultSize - t, t, cfg.vaultColor);
-            Wall("Vault Wall", 0f, -half, cfg.vaultSize - t, t, cfg.vaultColor);
-            Wall("Vault Wall", -half, (door + side) * 0.5f, t, side, cfg.vaultColor);
-            Wall("Vault Wall", -half, -(door + side) * 0.5f, t, side, cfg.vaultColor);
+            // The blocked archway faces -X, toward the trail.
+            Wall("Vault Wall", half, 0f, t, cfg.vaultSize + t);
+            Wall("Vault Wall", 0f, half, cfg.vaultSize - t, t);
+            Wall("Vault Wall", 0f, -half, cfg.vaultSize - t, t);
+            Wall("Vault Wall", -half, (door + side) * 0.5f, t, side);
+            Wall("Vault Wall", -half, -(door + side) * 0.5f, t, side);
+
+            Vector3 Corner(float x, float z) => c + new Vector3(x * half, 0f, z);
+            Bricks(root, Corner(1f, -half), Corner(1f, half), bottom, top);
+            Bricks(root, Corner(-1f, half), Corner(1f, half), bottom, top);
+            Bricks(root, Corner(1f, -half), Corner(-1f, -half), bottom, top);
+            Bricks(root, Corner(-1f, half), Corner(-1f, door * 0.5f), bottom, top);
+            Bricks(root, Corner(-1f, -door * 0.5f), Corner(-1f, -half), bottom, top);
+            foreach (float x in new[] { -1f, 1f })
+                foreach (float z in new[] { -half, half })
+                    Stretch(cfg.vaultPillar, root, "Pillar", new Vector3(c.x + x * half, bottom, c.z + z), 0f, new Vector3(1f, (top + 0.35f - bottom) / 2.4f, 1f));
+            // Its opening is 1.45 wide and it stands 2.8 high at scale 1.
+            float gate = OnGround(Corner(-1f, 0f)).y - 0.1f;
+            Stretch(cfg.vaultArch, root, "Archway", new Vector3(c.x - half, gate, c.z), 90f, new Vector3(door / 1.45f, (top + 0.7f - gate) / 2.8f, t / 0.5f));
+            float tile = (cfg.vaultSize - t) * 0.5f;
+            foreach (float x in new[] { -0.5f, 0.5f })
+                foreach (float z in new[] { -0.5f, 0.5f })
+                {
+                    Vector3 on = OnGround(c + new Vector3(x * tile, 0f, z * tile));
+                    Stretch(cfg.vaultFloor, root, "Floor", on + Vector3.down * 0.15f, x * z > 0f ? 0f : 90f, new Vector3(tile * 0.5f, 1f, tile * 0.5f));
+                }
 
             foreach (var species in cfg.vaultSpecimens)
             {
@@ -218,26 +241,19 @@ namespace Roguelike
                 int i = specimens.Count;
                 string id = CampaignSession.SpeciesOf(species);
                 string key = WorldKey.Of(cfg.region, cfg.vaultId + "/" + id);
-                var jar = mats.Primitive(PrimitiveType.Capsule, species.uiColor, root, "Specimen " + id, keepCollider: false).transform;
-                float spread = (i - (cfg.vaultSpecimens.Count - 1) * 0.5f) * 1.2f;
-                jar.position = OnGround(c + new Vector3(half * 0.4f, 0f, spread)) + Vector3.up * 0.5f;
-                jar.localScale = Vector3.one * 0.4f;
-                var s = new Specimen { visual = jar, key = key, species = id, label = species.displayName };
+                float spread = (i - (cfg.vaultSpecimens.Count - 1) * 0.5f) * 1.35f;
+                Vector3 lid = Crate(OnGround(c + new Vector3(half * 0.55f, 0f, spread)), 90f + (i * 37 % 20 - 10), 0.8f, root);
+                var jar = Jar(species, lid, root, out var floating);
+                var s = new Specimen { visual = jar, floating = floating, key = key, species = id, label = species.displayName };
                 specimens.Add(s);
                 if (session.HasReceipt(key)) jar.gameObject.SetActive(false);
             }
 
             if (session.GetFlag(cfg.region, cfg.vaultId + "_open") == 0)
             {
-                var panel = Wall("Cracked Wall", -half, 0f, t * 0.8f, door, cfg.crackedColor);
-                // Dark cracks, so it reads as breakable.
-                foreach (var (y, z, rot) in new[] { (0.25f, -0.15f, 35f), (0.05f, 0.12f, -40f), (-0.1f, -0.1f, 25f) })
-                {
-                    var crack = mats.Primitive(PrimitiveType.Cube, cfg.vaultColor * 0.35f, panel.transform, "Crack", keepCollider: false).transform;
-                    crack.localPosition = new Vector3(-0.51f, y, z);
-                    crack.localRotation = Quaternion.Euler(rot, 0f, 0f);
-                    crack.localScale = new Vector3(0.02f, 0.22f, 0.05f);
-                }
+                var panel = Wall("Blocked Archway", -half, 0f, t * 0.8f, door);
+                float plug = top - 0.35f - gate;
+                RockPlug(panel.transform, new Vector3(c.x - half, gate + plug * 0.5f, c.z), door, plug);
                 cracked = panel.transform;
                 crackedBounds = panel.GetComponent<Collider>().bounds;
             }
@@ -275,9 +291,9 @@ namespace Roguelike
             openCrackedGround?.Invoke();
             session.SetFlag(cfg.region, cfg.vaultId + "_open", 1);
             session.Save();
-            run.Fx.Spawn(at, 1f, 4f, 0.4f, crackColor);
-            for (int i = 0; i < 14; i++)
-                run.Fx.SpawnShard(at + UnityEngine.Random.insideUnitSphere, UnityEngine.Random.onUnitSphere * 6f + Vector3.up * 3f, 20f, 0.25f, 0.9f, crackColor);
+            run.Rubble(OnGround(at), cfg.vaultDoorWidth * 2f);
+            for (int i = 0; i < 46; i++)
+                run.Fx.SpawnShard(at + UnityEngine.Random.insideUnitSphere, UnityEngine.Random.onUnitSphere * 6f + Vector3.up * 3f, 20f, 0.12f + 0.35f * UnityEngine.Random.value, 1.3f, crackColor);
         }
 
         void Update()
@@ -300,7 +316,8 @@ namespace Roguelike
             foreach (var s in specimens)
             {
                 if (!s.visual.gameObject.activeSelf) continue;
-                s.visual.Rotate(0f, 60f * Time.deltaTime, 0f, Space.World);
+                s.floating.localPosition = Vector3.up * (0.025f * Mathf.Sin(Time.time * 1.3f + s.visual.position.z));
+                s.floating.Rotate(0f, 22f * Time.deltaTime, 0f, Space.Self);
                 if ((s.visual.position - (feet + Vector3.up * 0.5f)).sqrMagnitude > cfg.specimenReach * cfg.specimenReach) continue;
                 if (session.CollectSpecimen(s.key, s.species)) run.Gun.Gulp(1.2f, 0.4f, true);
                 s.visual.gameObject.SetActive(false);
@@ -334,7 +351,10 @@ namespace Roguelike
             {
                 if (run.Map.TryMarker(p.marker + "_Front", out var front) && run.Map.TryMarker(p.marker + "_In", out var inside)
                     && run.Map.TryMarker(p.marker + "_Door", out var exit) && run.Map.TryMarker(p.marker + "_Back", out var back))
+                {
                     doors.Add(new Door { def = p, front = front, inside = inside, exit = exit, back = back });
+                    Doorstep(front, back);
+                }
             }
         }
 

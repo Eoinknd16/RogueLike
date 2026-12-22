@@ -22,6 +22,9 @@ MonoBehaviour:
   gravity: 20
   meatTint: 0.6
   meatColor: {r: 0.55, g: 0.1, b: 0.12, a: 1}
+  meatShine: 0.6
+  boneLength: 0.75
+  boneColor: {r: 0.95, g: 0.88, b: 0.72, a: 1}
   capacity: 400
   slurpRadius: 2.5
   slurpRadiusPerTongueLevel: 2.5

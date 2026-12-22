@@ -28,11 +28,14 @@ MonoBehaviour:
       color: {r: 0.72, g: 0.66, b: 0.56, a: 1}
       rotation: {x: 0, y: 0, z: 4}
     model:
-      prefab: {fileID: 0}
-      scale: 0
-      offset: {x: 0, y: 0, z: 0}
-      rotation: {x: 0, y: 0, z: 0}
+      prefab: {fileID: 1293013588475264748, guid: 0897b39cd209427468b68950d5d8019d, type: 3}
+      scale: 0.2
+      offset: {x: 0, y: -0.01, z: 0.02}
+      rotation: {x: 0, y: 20, z: 0}
       mirror: 0
+    settle: {x: 0, y: -0.25, z: 0}
+    feet: {x: 0.05, y: 0.06}
+    hug: 0
     spikes:
       count: 0
       length: 0
@@ -65,11 +68,14 @@ MonoBehaviour:
       color: {r: 0.66240007, g: 0.6072, b: 0.5152, a: 0.92}
       rotation: {x: 0, y: 0, z: -6}
     model:
-      prefab: {fileID: 0}
-      scale: 0
-      offset: {x: 0, y: 0, z: 0}
+      prefab: {fileID: 1293663976191393259, guid: 5a9af0485107f684ab11dd64a0dec659, type: 3}
+      scale: 0.24
+      offset: {x: 0, y: 0, z: -0.02}
       rotation: {x: 0, y: 0, z: 0}
-      mirror: 0
+      mirror: 1
+    settle: {x: 0.2, y: 0, z: 0}
+    feet: {x: 0, y: 0.12}
+    hug: 0
     spikes:
       count: 0
       length: 0
@@ -102,11 +108,14 @@ MonoBehaviour:
       color: {r: 0.66240007, g: 0.6072, b: 0.5152, a: 0.92}
       rotation: {x: 0, y: 0, z: 6}
     model:
-      prefab: {fileID: 0}
-      scale: 0
-      offset: {x: 0, y: 0, z: 0}
+      prefab: {fileID: 1293663976191393259, guid: 5a9af0485107f684ab11dd64a0dec659, type: 3}
+      scale: 0.24
+      offset: {x: 0, y: 0, z: -0.02}
       rotation: {x: 0, y: 0, z: 0}
       mirror: 0
+    settle: {x: -0.2, y: 0, z: 0}
+    feet: {x: 0, y: 0.12}
+    hug: 0
     spikes:
       count: 0
       length: 0

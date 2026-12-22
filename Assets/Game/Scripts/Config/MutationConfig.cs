@@ -25,6 +25,8 @@ namespace Roguelike
         public Vector3 settle;
         [Tooltip("How far apart the part's feet are, across and along the gun, metres. The gun is felt for under each.")]
         public Vector2 feet;
+        [Tooltip("For a model that wraps round the gun, made for one a metre in half-width: scaled to fit this gun where it sits, times this. 0: not that kind of part.")]
+        [Min(0)] public float hug;
         [Tooltip("Spikes bristling out of the gun body, made in code. When Count is above 0 they replace the shape and model, and the socket is ignored.")]
         public SpikeDef spikes;
         [Tooltip("Bones in the gun model that carry this part (e.g. BombSacs). Built-in module meshes are skinned, " +

@@ -485,16 +485,19 @@ namespace Roguelike
 
             float x = Mathf.Max(80f, w * 0.07f);
             float y = ReferenceHeight * 0.2f;
-            float slideIn = (1f - appear) * -60f;
+            // The main menu's panel, coming in from the other side.
+            MakePanelArt();
+            float side = Mathf.Min(x + 960f, w * 0.72f);
+            GUI.DrawTextureWithTexCoords(new Rect((appear - 1f) * side, 0f, side, ReferenceHeight), panelTex, new Rect(1f, 0f, -1f, 1f));
+            GUI.DrawTexture(new Rect(side * appear - 20f, ReferenceHeight * 0.5f - 28f, 34f, 56f), diamondTex);
+            x += (appear - 1f) * 120f;
             switch (screen)
             {
                 case Screen.Paused:
-                    Title(new Rect(x, y, w, 160), "Paused", cfg.accent, 1f);
-                    y += 190;
+                    y = Heading(x, y, w, "Paused", appear);
                     break;
                 case Screen.Settings:
-                    Title(new Rect(x, y, w, 160), "Settings", cfg.accent, 1f);
-                    y += 190;
+                    y = Heading(x, y, w, "Settings", appear);
                     break;
                 case Screen.RunOver:
                     y = DrawRunOver(x, y, w);
@@ -508,6 +511,17 @@ namespace Roguelike
             string hint = screen == Screen.Settings ? "Left / right to change.   Back: Esc / B" : "Select: Enter / A";
             Shadowed(new Rect(w - 760, ReferenceHeight - 64, 700, 40), hint, new GUIStyle(smallStyle) { alignment = TextAnchor.UpperRight }, cfg.dimText);
             DrawFade(w);
+        }
+
+        // A screen's name in the title's lettering, with a gold rule under it.
+        float Heading(float x, float y, float w, string text, float appear)
+        {
+            var size = titleStyle.CalcSize(new GUIContent(text));
+            Plain(new Rect(x + 4f, y + 6f, w, size.y), text, titleStyle, WithAlpha(new Color(0.05f, 0.02f, 0.05f), 0.55f * appear));
+            Plain(new Rect(x, y, w, size.y), text, titleStyle, WithAlpha(cfg.cream, appear));
+            y += size.y + 6f;
+            Fill(new Rect(x + 4f, y, 330f, 2f), WithAlpha(cfg.gold, 0.8f * appear));
+            return y + 34f;
         }
 
         void DrawFade(float w)
@@ -830,9 +844,8 @@ namespace Roguelike
 
         float DrawRunOver(float x, float y, float w)
         {
-            Title(new Rect(x, y - 40, w, 160), "You died", cfg.accent, 1f);
-            y += 120;
-            string best = newBest ? Colour("  New best!", cfg.accent) : Colour($"  Best {Clock(GameSettings.BestTime)}", cfg.dimText);
+            y = Heading(x, y - 40f, w, "You died", 1f);
+            string best = newBest ? Colour("  New best!", cfg.gold) : Colour($"  Best {Clock(GameSettings.BestTime)}", cfg.dimText);
             Plain(new Rect(x + 4, y, w, 48), Colour($"Survived {Clock(runTime)}", cfg.text) + best, statStyle, cfg.text);
             y += 56;
             Plain(new Rect(x + 4, y, w, 40), $"{kills} killed     {eaten} eaten     {elders} elder{(elders == 1 ? "" : "s")} slain", subStyle, cfg.dimText);
@@ -864,12 +877,12 @@ namespace Roguelike
                 if (sl > 0f)
                 {
                     var old = GUI.color;
-                    GUI.color = new Color(cfg.accent.r, cfg.accent.g, cfg.accent.b, 0.4f * sl * rowIn);
+                    GUI.color = new Color(cfg.gold.r, cfg.gold.g, cfg.gold.b, 0.32f * sl * rowIn);
                     GUI.DrawTexture(row, FadeTexture(false));
                     GUI.color = old;
-                    Fill(new Rect(row.x, row.y, 6, row.height), new Color(cfg.accent.r, cfg.accent.g, cfg.accent.b, sl * rowIn));
+                    Fill(new Rect(row.x, row.y, 6, row.height), new Color(cfg.gold.r, cfg.gold.g, cfg.gold.b, sl * rowIn));
                 }
-                var labelColour = Color.Lerp(cfg.dimText, cfg.text, sl);
+                var labelColour = Color.Lerp(WithAlpha(cfg.cream, 0.8f), cfg.cream, sl);
                 labelColour.a = rowIn;
                 Shadowed(new Rect(row.x + 28 + sl * cfg.selectSlide, row.y + 4, 480, row.height), it.label, itemStyle, labelColour);
 
@@ -877,13 +890,13 @@ namespace Roguelike
                 if (it.toggle)
                 {
                     bool on = it.get() > 0.5f;
-                    Shadowed(new Rect(row.x + 520, row.y + 4, 300, row.height), on ? "On" : "Off", itemStyle, on ? cfg.accent : cfg.dimText);
+                    Shadowed(new Rect(row.x + 520, row.y + 4, 300, row.height), on ? "On" : "Off", itemStyle, on ? cfg.gold : cfg.dimText);
                 }
                 else if (it.IsSlider)
                 {
                     float t = Mathf.InverseLerp(it.min, it.max, it.get());
                     Fill(bar, new Color(1f, 1f, 1f, 0.15f));
-                    Fill(new Rect(bar.x, bar.y, bar.width * t, bar.height), sel ? cfg.accent : cfg.dimText);
+                    Fill(new Rect(bar.x, bar.y, bar.width * t, bar.height), sel ? cfg.gold : WithAlpha(cfg.cream, 0.65f));
                     Shadowed(new Rect(bar.xMax + 16, row.y + 4, 120, row.height), it.percent ? $"{Mathf.RoundToInt(it.get() * 100f)}%" : $"{it.get():0.00}x", itemStyle, cfg.dimText);
                 }
 

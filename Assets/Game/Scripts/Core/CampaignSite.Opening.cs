@@ -80,6 +80,7 @@ namespace Roguelike
             root.SetParent(transform, false);
             root.SetPositionAndRotation(chassisAt + Vector3.up * o.chassisLift, Quaternion.Euler(o.chassisRotation));
             EmptyChassis(gun, root);
+            Rest(root, chassisAt + Vector3.up * o.chassisLift);
             if (o.chassisGlowRange > 0f)
             {
                 var glow = new GameObject("Glow").AddComponent<Light>();

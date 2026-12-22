@@ -6,7 +6,6 @@ namespace Roguelike
     /// <summary>Draws a GoreSim with instancing: stretched drops, ragged stains and lumps of meat and bone.</summary>
     public sealed class GoreRenderer
     {
-        static readonly int SpecStrengthId = Shader.PropertyToID("_SpecStrength"), SpecSizeId = Shader.PropertyToID("_SpecSize");
         static Mesh[] stainMeshes;
         static Mesh meatMesh;
 
@@ -24,16 +23,11 @@ namespace Roguelike
             bone = new InstancedBatch(BoneShape, mats.Get(cfg.bone), cfg.maxChunks);
             stains = new InstancedBatch[GoreSim.Shapes];
             for (int i = 0; i < stains.Length; i++)
-                stains[i] = new InstancedBatch(Stain(i), Wet(mats, i % 2 == 0 ? cfg.blood : cfg.darkBlood, cfg.shine), cfg.maxStains, castShadows: false);
+                stains[i] = new InstancedBatch(Stain(i), Wet(mats, i % 2 == 0 ? cfg.blood : cfg.darkBlood, cfg.stainShine), cfg.maxStains, castShadows: false);
         }
 
         /// <summary>The factory's colour with a wet highlight.</summary>
-        public static Material Wet(MaterialFactory mats, Color color, float shine)
-        {
-            var m = mats.Get(color);
-            if (m.HasProperty(SpecStrengthId)) { m.SetFloat(SpecStrengthId, shine); m.SetFloat(SpecSizeId, 0.05f); }
-            return m;
-        }
+        public static Material Wet(MaterialFactory mats, Color color, float shine) => mats.Shiny(color, shine, 0.05f);
 
         /// <summary>One of the ragged flat blots, a metre across.</summary>
         public static Mesh Stain(int i)
@@ -99,19 +93,28 @@ namespace Roguelike
                 {
                     int centre = verts.Count;
                     verts.Add(new Vector3(at.x, 0f, at.y));
+                    // A wavy edge with a few runs: round-ended fingers, each its own width and length.
+                    float w1 = Next() * 6.28f, w2 = Next() * 6.28f;
+                    var runs = new Vector3[rough > 0.3f ? 7 : 0];
+                    for (int i = 0; i < runs.Length; i++) runs[i] = new Vector3((i + 0.7f * Next()) * Mathf.PI * 2f / runs.Length, 0.1f + 0.13f * Next(), 0.15f + 0.6f * Next());
                     for (int i = 0; i < sides; i++)
                     {
                         float a = i * Mathf.PI * 2f / sides;
-                        float r = radius * (1f - rough * 0.5f * Next()) * (Next() < 0.22f ? 1f + rough : 1f);
+                        float r = radius * (1f - rough * (0.2f + 0.12f * Mathf.Sin(a * 3f + w1) + 0.08f * Mathf.Sin(a * 5f + w2)));
+                        foreach (var run in runs)
+                        {
+                            float off = Mathf.DeltaAngle(a * Mathf.Rad2Deg, run.x * Mathf.Rad2Deg) * Mathf.Deg2Rad / run.y;
+                            r += radius * rough * run.z * 1.5f * Mathf.Exp(-off * off * off * off);
+                        }
                         verts.Add(new Vector3(at.x + Mathf.Cos(a) * r, 0f, at.y + Mathf.Sin(a) * r));
                         tris.Add(centre); tris.Add(centre + 1 + (i + 1) % sides); tris.Add(centre + 1 + i);
                     }
                 }
-                Blot(Vector2.zero, 0.31f, 0.55f, 22);
+                Blot(Vector2.zero, 0.31f, 0.55f, 72);
                 for (int i = 0; i < 6; i++)
                 {
                     float a = Next() * Mathf.PI * 2f, d = 0.36f + 0.14f * Next();
-                    Blot(new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * d, 0.02f + 0.045f * Next(), 0.2f, 8);
+                    Blot(new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * d, 0.02f + 0.045f * Next(), 0.2f, 10);
                 }
                 var normals = new Vector3[verts.Count];
                 for (int i = 0; i < normals.Length; i++) normals[i] = Vector3.up;
@@ -181,8 +184,9 @@ namespace Roguelike
             for (int i = 0; i < verts.Length; i++)
             {
                 Vector3 n = verts[i].normalized;
-                float bump = Mathf.Sin(n.x * 5.1f + 1f) * Mathf.Sin(n.y * 6.3f) * Mathf.Sin(n.z * 4.7f + 2f);
-                verts[i] = n * (0.5f * (0.85f + 0.4f * bump));
+                // Fat rounded lumps, a few of them. Finer bumps turn into spikes on a mesh this coarse.
+                float bump = Mathf.Sin(n.x * 3.1f + 1f) * Mathf.Sin(n.y * 2.7f + 0.6f) + 0.7f * Mathf.Sin(n.z * 3.4f + 2f) * Mathf.Cos(n.x * 2.6f);
+                verts[i] = n * (0.5f * (0.84f + 0.17f * bump));
             }
             var mesh = new Mesh { name = "Meat", vertices = verts, triangles = source.triangles };
             mesh.RecalculateNormals();

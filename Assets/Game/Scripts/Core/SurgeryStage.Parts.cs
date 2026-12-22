@@ -146,7 +146,7 @@ namespace Roguelike
                 at.SetParent(parent, false);
                 if (socket != null) at.localPosition = socket.localPosition + pip.Settle(p);
                 var piece = p.model.Spawn(at, p.part.name);
-                if (piece != null) mats.Convert(piece);
+                if (piece != null) { mats.Convert(piece); piece.transform.localScale *= pip.Hug(p); }
                 else Shape(p.part, at);
             }
             if (modules.Count > 0) GunController.SpawnParts(gun, parent, mats, modules.Contains);

@@ -42,6 +42,8 @@ namespace Roguelike
         [Tooltip("Empty in the map it lies at. Empty: it isn't found anywhere (the first gun is always owned).")]
         public string marker;
         public Vector3 offset;
+        [Tooltip("Which way it lies on its crate, degrees.")]
+        public float showYaw;
         [Tooltip("Shown at the table while it's still out there.")]
         public string hint;
     }
@@ -169,7 +171,9 @@ namespace Roguelike
         public List<GunPattern> patterns = new();
         [Min(0)] public float patternReach = 2.6f;
         [Tooltip("How big a gun looks where it lies, against its size in the hand.")]
-        [Min(0.1f)] public float patternShowScale = 1.7f;
+        [Min(0.1f)] public float patternShowScale = 1.25f;
+        [Tooltip("How big the crate under it is.")]
+        [Min(0.1f)] public float patternCrateScale = 1.15f;
         [Tooltip("Room for grafts on the body.")]
         [Min(0)] public int stability = 30;
         [Tooltip("The operating room: its set, light, camera and how rough the work is.")]
@@ -184,6 +188,17 @@ namespace Roguelike
         public Vector3 tablePosition;
         public float tableYaw;
         public List<PartDef> tableParts = new();
+        [Serializable]
+        public struct LooseBone { public Vector3 at, rotation; [Min(0.01f)] public float length; }
+        [Tooltip("Models standing round every table, from its middle. They come down to the ground, then up by their Y.")]
+        public List<PrefabModel> tableProps = new();
+        [Tooltip("Old blood on the bench and the ground. Below 0.1 m it lies on the ground, however that slopes.")]
+        public List<SurgeryConfig.DriedStain> tableStains = new();
+        public List<LooseBone> tableBones = new();
+        public Color boneColor = new(0.95f, 0.88f, 0.72f);
+        [Tooltip("What found guns lie on, and jars stand on. Its lid is this high at scale 1, metres.")]
+        public PrefabModel crate;
+        [Min(0.1f)] public float crateHeight = 0.72f;
         public Vector3 lampOffset = new(0f, 2.2f, 0f);
         public Color lampColor = new(1f, 0.75f, 0.4f);
         [Min(0)] public float lampRange = 7f;
@@ -225,8 +240,16 @@ namespace Roguelike
         [Min(0.5f)] public float vaultDoorWidth = 1.8f;
         [Tooltip("Shots stop at the edge of a wall's ground cell. A Bomb Sacs shot heading for the cracked wall this close breaks it, metres.")]
         [Min(0)] public float crackReach = 3.5f;
-        public Color vaultColor = new(0.55f, 0.42f, 0.4f);
+        [Tooltip("What it's built of: a stretch of brick two metres wide, a corner pillar, the archway, a floor tile, and one of the rocks that block the archway.")]
+        public PrefabModel vaultWall, vaultPillar, vaultArch, vaultFloor, vaultRock;
+        [Tooltip("What shows in the joints between the bricks.")]
+        public Color vaultMortar = new(0.45f, 0.27f, 0.2f);
+        [Tooltip("The bits that fly when the rocks are blown out.")]
         public Color crackedColor = new(0.8f, 0.6f, 0.45f);
+        [Header("Specimen jars")]
+        [Tooltip("Width and height, metres.")]
+        public Vector2 jarSize = new(0.5f, 0.75f);
+        public Color jarMetal = new(0.47f, 0.32f, 0.22f), jarFluid = new(0.55f, 0.95f, 0.6f, 0.42f);
         [Min(0)] public float specimenReach = 1.4f;
         public List<EnemyFamilyConfig> vaultSpecimens = new();
 

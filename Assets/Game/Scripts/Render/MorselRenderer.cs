@@ -2,11 +2,12 @@ using UnityEngine;
 
 namespace Roguelike
 {
-    /// <summary>Draws morsels as chunky tumbling lumps of meat in their family's colour. They blink before they rot.</summary>
+    /// <summary>Draws morsels as wet tumbling lumps of meat, tinged with their family's colour, on a stub of bone. They blink before they rot.</summary>
     public sealed class MorselRenderer
     {
         readonly MorselSim morsels;
         readonly InstancedBatch[] batches;   // one per family
+        readonly InstancedBatch bones;
 
         public MorselRenderer(MorselSim morselSim, GameConfig config, MaterialFactory mats)
         {
@@ -16,13 +17,15 @@ namespace Roguelike
             for (int f = 0; f < batches.Length; f++)
             {
                 Color c = Color.Lerp(config.families[f].uiColor, cfg.meatColor, cfg.meatTint);
-                batches[f] = new InstancedBatch(MeshLibrary.Get(PrimitiveType.Cube), mats.Get(c), cfg.capacity, castShadows: true);
+                batches[f] = new InstancedBatch(GoreRenderer.Lump, GoreRenderer.Wet(mats, c, cfg.meatShine), cfg.capacity, castShadows: true);
             }
+            bones = new InstancedBatch(GoreRenderer.BoneShape, mats.Get(cfg.boneColor), cfg.capacity, castShadows: true);
         }
 
         public void Render(float time)
         {
             foreach (var b in batches) b.Clear();
+            bones.Clear();
             var cfg = morsels.Config;
             int[] live = morsels.Live;
             for (int k = 0; k < morsels.Count; k++)
@@ -39,10 +42,14 @@ namespace Roguelike
                 float spin = time * (morsels.Slurping[id] ? 720f : 40f) + id * 47f;
                 var rot = Quaternion.Euler(spin * 0.7f + id * 13f, spin, id * 29f);
                 float wobble = 1f + 0.12f * Mathf.Sin(time * 9f + id);
-                var scale = new Vector3(s * wobble, s * 0.75f / wobble, s * 0.9f);
+                var scale = new Vector3(s * 1.2f * wobble, s * 0.95f / wobble, s * 1.1f);
                 batches[morsels.Family[id]].Add(Matrix4x4.TRS(morsels.Position[id], rot, scale));
+                // Through the middle and out of one end. The mesh is two metres long.
+                float half = s * cfg.boneLength * 0.5f;
+                if (half > 0f) bones.Add(Matrix4x4.TRS(morsels.Position[id] + rot * new Vector3(s * 0.45f, 0f, 0f), rot * Quaternion.Euler(0f, 0f, 90f), new Vector3(s * 0.26f, half, s * 0.26f)));
             }
             foreach (var b in batches) b.Draw();
+            bones.Draw();
         }
     }
 }

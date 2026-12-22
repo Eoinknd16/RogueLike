@@ -12,6 +12,7 @@ namespace Roguelike
     /// </summary>
     public sealed class HordeRenderer
     {
+        const int Motes = 5;   // bubbles or spores round one creature
         readonly HordeSim horde;
         readonly HordeConfig cfg;
         readonly InstancedBatch[][] batches;  // [family][part or submesh]
@@ -20,7 +21,7 @@ namespace Roguelike
         readonly RigDrawer[] rigs;     // per family; null unless it has a rigged model
         readonly InstancedBatch poisonBatch;   // null when venom sacs aren't in the game
         readonly float poisonBubbleScale;
-        readonly InstancedBatch allyBatch;     // spore haze around charmed creatures; null without spore cap
+        readonly InstancedBatch allyBatch, allyHaze;     // spores drifting round charmed creatures; null without spore cap
         readonly float[] strideOf;             // per family: world metres per step at scale 1, or 0
 
         /// <param name="venom">Draws a bubble around poisoned enemies when set.</param>
@@ -30,15 +31,14 @@ namespace Roguelike
             if (spores != null)
             {
                 var ac = spores.allyColor;
-                allyBatch = new InstancedBatch(MeshLibrary.Get(PrimitiveType.Sphere),
-                    mats.GetTransparent(new Color(ac.r, ac.g, ac.b, config.effectOpacity)), hordeSim.Capacity, castShadows: false);
+                allyBatch = new InstancedBatch(MeshLibrary.Get(PrimitiveType.Sphere), mats.Get(new Color(ac.r, ac.g, ac.b)), hordeSim.Capacity * Motes, castShadows: false);
+                allyHaze = new InstancedBatch(MeshLibrary.Get(PrimitiveType.Sphere), mats.Puff(new Color(ac.r, ac.g, ac.b, 0.3f)), hordeSim.Capacity, castShadows: false);
             }
             strideOf = new float[hordeSim.FamilyCount];
             poisonBubbleScale = venom != null ? venom.bubbleScale : 0f;
             var pc = venom != null ? venom.poisonColor : Color.clear;
             if (venom != null)
-                poisonBatch = new InstancedBatch(MeshLibrary.Get(PrimitiveType.Sphere),
-                    mats.GetTransparent(new Color(pc.r, pc.g, pc.b, config.effectOpacity)), hordeSim.Capacity, castShadows: false);
+                poisonBatch = new InstancedBatch(MeshLibrary.Get(PrimitiveType.Sphere), mats.Get(new Color(pc.r, pc.g, pc.b)), hordeSim.Capacity * Motes, castShadows: false);
             horde = hordeSim;
             cfg = config;
             int cap = horde.Capacity;
@@ -92,6 +92,7 @@ namespace Roguelike
                 foreach (var b in family) b.Clear();
             poisonBatch?.Clear();
             allyBatch?.Clear();
+            allyHaze?.Clear();
             foreach (var r in rigs) r?.Clear();
 
             float dt = lastTime < 0f ? 0f : Mathf.Clamp(time - lastTime, 0f, 0.1f);
@@ -141,14 +142,25 @@ namespace Roguelike
                 }
                 if (allyBatch != null && horde.CharmLeft[id] > 0f)
                 {
-                    float d = rad * 2.6f;
-                    allyBatch.Add(Matrix4x4.TRS(horde.Center(id), Quaternion.identity, new Vector3(d, d, d)));
+                    // Spores circling its head, and a faint haze.
+                    Vector3 head = horde.Center(id) + Vector3.up * (rad * 0.9f);
+                    allyHaze.Add(Matrix4x4.TRS(head, Quaternion.identity, new Vector3(rad * 2f, rad * 1.1f, rad * 2f)));
+                    for (int m = 0; m < Motes; m++)
+                    {
+                        float turn = time * 2.2f + m * Mathf.PI * 2f / Motes + seed[id], bob = Mathf.Sin(time * 3f + m * 2f) * 0.18f;
+                        allyBatch.Add(Matrix4x4.TRS(head + new Vector3(Mathf.Cos(turn), bob, Mathf.Sin(turn)) * (rad * 1.15f), Quaternion.identity, Vector3.one * (rad * 0.24f)));
+                    }
                 }
 
                 if (poisonBatch != null && horde.PoisonLeft[id] > 0f)
                 {
-                    float d = horde.Radius(id) * 2f * poisonBubbleScale;
-                    poisonBatch.Add(Matrix4x4.TRS(horde.Center(id), Quaternion.identity, new Vector3(d, d, d)));
+                    // Bubbles that swell out of its skin, float up and pop.
+                    for (int m = 0; m < Motes; m++)
+                    {
+                        float u = Mathf.Repeat(time * 0.9f + m * 0.37f + seed[id], 1f), around = m * 2.4f + seed[id] + Mathf.Floor(time * 0.9f + m * 0.37f + seed[id]) * 1.9f;
+                        float size = rad * 0.32f * poisonBubbleScale * Mathf.Sin(Mathf.Min(1f, u * 1.15f) * Mathf.PI);
+                        poisonBatch.Add(Matrix4x4.TRS(horde.Center(id) + new Vector3(Mathf.Cos(around) * rad * 0.85f, rad * (u * 1.7f - 0.4f), Mathf.Sin(around) * rad * 0.85f), Quaternion.identity, Vector3.one * Mathf.Max(0.001f, size)));
+                    }
                 }
 
                 if (usesModel[f])
@@ -180,6 +192,7 @@ namespace Roguelike
                 foreach (var b in family) b.Draw();
             poisonBatch?.Draw();
             allyBatch?.Draw();
+            allyHaze?.Draw();
             foreach (var r in rigs) r?.Draw();
         }
 

@@ -59,6 +59,9 @@ MonoBehaviour:
   headAimFollow: 0.4
   scarfLiftPerSpeed: 7
   scarfMaxLift: 70
+  scarfPoints: {x: 0.65, y: -0.2, z: -0.38}
+  scarfHangs: {x: 0.32, y: -0.8, z: -0.5}
+  scarfFollow: 7
   scarfFlap: 14
   scarfFlapRate: 11
   maxTwist: 75
@@ -75,3 +78,13 @@ MonoBehaviour:
   maxGunLag: 0.18
   gunSpringStiffness: 140
   gunSpringDamping: 9
+  looseBones:
+  - Antenna
+  - Wing
+  looseSway: 6
+  looseRate: 0.7
+  loosePerSpeed: 2.4
+  looseMost: 34
+  travelTwist: 62
+  gunDashFollow: 1
+  gunGrowthOut: 0.3

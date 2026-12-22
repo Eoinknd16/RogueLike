@@ -50,6 +50,8 @@ namespace Roguelike
         [Tooltip("Off = the plain URP Lit look, to compare.")]
         public bool useToon = true;
         public Shader toonShader;
+        [Tooltip("Roguelike/Puff: soft smoke, fire and haze. Empty: plain see-through balls.")]
+        public Shader puffShader;
         [Tooltip("Colour the shadow side is multiplied by. A cool purple reads as golden-hour shade.")]
         public Color shadowTint = new(0.55f, 0.45f, 0.62f);
         [Range(0, 1)] public float shadeThreshold = 0.45f;

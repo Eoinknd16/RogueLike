@@ -14,6 +14,8 @@ namespace Roguelike
         public Color bone = new(0.95f, 0.88f, 0.72f);
         [Tooltip("Wet shine, 0 to 1.")]
         [Range(0, 1)] public float shine = 0.7f;
+        [Tooltip("The same for stains. They lie flat, so any shine lights up the whole stain at once.")]
+        [Range(0, 1)] public float stainShine = 0f;
 
         [Header("Limits (the oldest make way)")]
         [Min(1)] public int maxDrops = 1600;

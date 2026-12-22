@@ -26,6 +26,10 @@ namespace Roguelike
         [Tooltip("How much a morsel's colour is darkened towards raw meat (0 = the family's colour).")]
         [Range(0, 1)] public float meatTint = 0.35f;
         public Color meatColor = new(0.55f, 0.1f, 0.12f);
+        [Tooltip("Wet shine, 0 to 1, and how long the bone sticking out of it is as a multiple of its size.")]
+        [Range(0, 1)] public float meatShine = 0.6f;
+        [Min(0)] public float boneLength = 0.75f;
+        public Color boneColor = new(0.95f, 0.88f, 0.72f);
         [Tooltip("Most morsels at once. The oldest are dropped when it's full.")]
         [Min(1)] public int capacity = 400;
 

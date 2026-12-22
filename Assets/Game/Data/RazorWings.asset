@@ -28,11 +28,14 @@ MonoBehaviour:
       color: {r: 0.9, g: 0.42, b: 0.36, a: 1}
       rotation: {x: 0, y: -15, z: -25}
     model:
-      prefab: {fileID: 0}
-      scale: 0
-      offset: {x: 0, y: 0, z: 0}
-      rotation: {x: 0, y: 0, z: 0}
-      mirror: 0
+      prefab: {fileID: 1353501118526495955, guid: 24babcf428791894eb3caca0442a17a8, type: 3}
+      scale: 0.32
+      offset: {x: 0, y: 0.05, z: 0.02}
+      rotation: {x: 75, y: -16, z: 0}
+      mirror: 1
+    settle: {x: 0.2, y: 0, z: 0}
+    feet: {x: 0, y: 0.06}
+    hug: 0
     spikes:
       count: 0
       length: 0
@@ -48,7 +51,7 @@ MonoBehaviour:
     motion:
       pulse: 0
       pulseRate: 0
-      sway: 14
+      sway: 7
       swayRate: 1.4
       swayAxis: {x: 0, y: 0, z: 1}
       fireKick: 0.05
@@ -65,11 +68,14 @@ MonoBehaviour:
       color: {r: 0.9, g: 0.42, b: 0.36, a: 1}
       rotation: {x: 0, y: 15, z: 25}
     model:
-      prefab: {fileID: 0}
-      scale: 0
-      offset: {x: 0, y: 0, z: 0}
-      rotation: {x: 0, y: 0, z: 0}
+      prefab: {fileID: 1353501118526495955, guid: 24babcf428791894eb3caca0442a17a8, type: 3}
+      scale: 0.32
+      offset: {x: 0, y: 0.05, z: 0.02}
+      rotation: {x: 75, y: 16, z: 0}
       mirror: 0
+    settle: {x: -0.2, y: 0, z: 0}
+    feet: {x: 0, y: 0.06}
+    hug: 0
     spikes:
       count: 0
       length: 0
@@ -85,7 +91,7 @@ MonoBehaviour:
     motion:
       pulse: 0
       pulseRate: 0
-      sway: 14
+      sway: 7
       swayRate: 1.4
       swayAxis: {x: 0, y: 0, z: 1}
       fireKick: 0.05

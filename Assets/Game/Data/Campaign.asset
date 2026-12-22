@@ -72,7 +72,7 @@ MonoBehaviour:
     chassisMarker: Trailhead
     chassisOffset: {x: 3, y: 0, z: -16}
     chassisRotation: {x: -12, y: 60, z: 70}
-    chassisLift: 0.15
+    chassisLift: -0.07
     chassisGlow: {r: 1, g: 0.75, b: 0.4, a: 1}
     chassisGlowRange: 5
     chassisGlowIntensity: 1.2
@@ -310,6 +310,7 @@ MonoBehaviour:
     gun: {fileID: 11400000, guid: 131b384cb7424845b0dfe45dc50a776a, type: 2}
     marker: 
     offset: {x: 0, y: 0, z: 0}
+    showYaw: 0
     hint: 
   - id: crab_shotgun
     displayName: Crab Shotgun
@@ -323,6 +324,7 @@ MonoBehaviour:
     gun: {fileID: 11400000, guid: 25f83740147ab3044a546495eb290cbe, type: 2}
     marker: Reward_2
     offset: {x: 0, y: -1, z: 2.7}
+    showYaw: 0
     hint: There's a Crab Shotgun somewhere in the Dry Lock.
   - id: spore_thrower
     displayName: Spore Thrower
@@ -336,6 +338,7 @@ MonoBehaviour:
     gun: {fileID: 11400000, guid: 26ce960711f183743af1ca4bb0fa7a0b, type: 2}
     marker: Root Clinic
     offset: {x: -51.4, y: 0, z: -2}
+    showYaw: 0
     hint: There's a Spore Thrower under a purple mushroom, just before you reach the Root Clinic.
   - id: bone_sniper
     displayName: Bone Sniper
@@ -349,6 +352,7 @@ MonoBehaviour:
     gun: {fileID: 11400000, guid: 6e281e5990cd0f2459a8676089e070c0, type: 2}
     marker: The Wake
     offset: {x: -51, y: 0, z: 50}
+    showYaw: 0
     hint: There's a Bone Sniper inside the great ribcage, on the road from the Crown to The Wake.
   - id: mantis_carbine
     displayName: Mantis Carbine
@@ -362,6 +366,7 @@ MonoBehaviour:
     gun: {fileID: 11400000, guid: 45a41d324fa52954597e65da8d47f35b, type: 2}
     marker: Bloom Mesa
     offset: {x: -19, y: 4, z: -4}
+    showYaw: 0
     hint: There's a Mantis Carbine among the giant cacti on Bloom Mesa.
   - id: mouth_minigun
     displayName: Mouth Minigun
@@ -375,6 +380,7 @@ MonoBehaviour:
     gun: {fileID: 11400000, guid: b121df6dbd8458748a7813dd660dd0c2, type: 2}
     marker: Kiln Nine
     offset: {x: 95, y: 7, z: -33}
+    showYaw: 0
     hint: There's a Mouth Minigun under the first gantry on the road to Kiln Nine.
   - id: puffer_launcher
     displayName: Puffer Launcher
@@ -388,6 +394,7 @@ MonoBehaviour:
     gun: {fileID: 11400000, guid: 9dcfda255af73cc4395402af2cb468c6, type: 2}
     marker: Shade Exchange
     offset: {x: 40, y: -3, z: 38}
+    showYaw: 0
     hint: There's a Puffer Launcher beside the pool at the Shade Exchange.
   - id: squid_cannon
     displayName: Squid Cannon
@@ -401,9 +408,11 @@ MonoBehaviour:
     gun: {fileID: 11400000, guid: b8ae12c328e38e042b98bea8f9e0b80d, type: 2}
     marker: Bell Quay
     offset: {x: -47, y: 2, z: -18}
+    showYaw: 0
     hint: There's a Squid Cannon by the stall on the lake shore at Bell Quay.
   patternReach: 2.6
-  patternShowScale: 1.7
+  patternShowScale: 1.25
+  patternCrateScale: 1.15
   stability: 30
   surgery: {fileID: 11400000, guid: 6748e4684404b55499228eb844154a82, type: 2}
   region: basin
@@ -507,6 +516,69 @@ MonoBehaviour:
     scale: {x: 0.28, y: 0.32, z: 0.28}
     color: {r: 1, g: 0.78, b: 0.35, a: 1}
     rotation: {x: 0, y: 0, z: 0}
+  tableProps:
+  - prefab: {fileID: 919132149155446097, guid: f9e8213d0cd5c7449857c676d2b118f5, type: 3}
+    scale: 0.85
+    offset: {x: 2.1, y: 0, z: -0.7}
+    rotation: {x: 0, y: 20, z: 0}
+    mirror: 0
+  - prefab: {fileID: 919132149155446097, guid: b962989a8e4555d4388b12aed300fd07, type: 3}
+    scale: 0.7
+    offset: {x: -1.75, y: 0, z: 0.75}
+    rotation: {x: 0, y: 35, z: 0}
+    mirror: 0
+  - prefab: {fileID: 919132149155446097, guid: b962989a8e4555d4388b12aed300fd07, type: 3}
+    scale: 0.45
+    offset: {x: 1.6, y: 0, z: 1.45}
+    rotation: {x: 0, y: 100, z: 0}
+    mirror: 0
+  tableStains:
+  - at: {x: 0.15, y: 0.9695, z: 0.02}
+    facing: {x: 0, y: 1, z: 0}
+    size: {x: 0.8, y: 0.6}
+    turn: 20
+    color: {r: 0.5, g: 0.04, b: 0.08, a: 1}
+  - at: {x: -0.5, y: 0.9685, z: -0.15}
+    facing: {x: 0, y: 1, z: 0}
+    size: {x: 0.35, y: 0.3}
+    turn: 70
+    color: {r: 0.5, g: 0.04, b: 0.08, a: 1}
+  - at: {x: 0.5, y: 0, z: -0.95}
+    facing: {x: 0, y: 1, z: 0}
+    size: {x: 1.5, y: 1.2}
+    turn: 30
+    color: {r: 0.4, g: 0.04, b: 0.07, a: 1}
+  - at: {x: -0.8, y: 0, z: 0.9}
+    facing: {x: 0, y: 1, z: 0}
+    size: {x: 1, y: 0.8}
+    turn: 110
+    color: {r: 0.4, g: 0.04, b: 0.07, a: 1}
+  - at: {x: 1.35, y: 0, z: -1.2}
+    facing: {x: 0, y: 1, z: 0}
+    size: {x: 0.7, y: 0.6}
+    turn: 200
+    color: {r: 0.4, g: 0.04, b: 0.07, a: 1}
+  tableBones:
+  - at: {x: 1.95, y: 0.68, z: -0.6}
+    rotation: {x: 80, y: 30, z: 0}
+    length: 0.34
+  - at: {x: -1.72, y: 0.6, z: 0.72}
+    rotation: {x: 18, y: 0, z: 12}
+    length: 0.5
+  - at: {x: -1.82, y: 0.58, z: 0.8}
+    rotation: {x: -14, y: 40, z: -16}
+    length: 0.45
+  - at: {x: 0.9, y: 0.05, z: -1.1}
+    rotation: {x: 88, y: 60, z: 0}
+    length: 0.4
+  boneColor: {r: 0.95, g: 0.88, b: 0.72, a: 1}
+  crate:
+    prefab: {fileID: 919132149155446097, guid: f9e8213d0cd5c7449857c676d2b118f5, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  crateHeight: 0.72
   lampOffset: {x: 0, y: 2.2, z: 0}
   lampColor: {r: 1, g: 0.75, b: 0.4, a: 1}
   lampRange: 7
@@ -620,8 +692,41 @@ MonoBehaviour:
   vaultWallThickness: 0.5
   vaultDoorWidth: 1.8
   crackReach: 3.5
-  vaultColor: {r: 0.55, g: 0.42, b: 0.4, a: 1}
-  crackedColor: {r: 0.8, g: 0.6, b: 0.45, a: 1}
+  vaultWall:
+    prefab: {fileID: 919132149155446097, guid: 362eed86d4f9e2844a34446ccfa91663, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  vaultPillar:
+    prefab: {fileID: 919132149155446097, guid: d8e272fa141d7c94dbdd87a0ac0f87c4, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  vaultArch:
+    prefab: {fileID: 919132149155446097, guid: b081b4cf5306b8c4bb4bd92ebb446c4a, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  vaultFloor:
+    prefab: {fileID: 919132149155446097, guid: 546470a18d094804b9d93ff123d58a01, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  vaultRock:
+    prefab: {fileID: 919132149155446097, guid: 803fc2f838eacec45993ecc914220a9b, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  vaultMortar: {r: 0.45, g: 0.27, b: 0.2, a: 1}
+  crackedColor: {r: 0.86, g: 0.65, b: 0.42, a: 1}
+  jarSize: {x: 0.5, y: 0.75}
+  jarMetal: {r: 0.47, g: 0.32, b: 0.22, a: 1}
+  jarFluid: {r: 0.5, g: 0.95, b: 0.55, a: 0.42}
   specimenReach: 1.4
   vaultSpecimens:
   - {fileID: 11400000, guid: 3691ef4e252046f78bf3abfe9befc632, type: 2}
