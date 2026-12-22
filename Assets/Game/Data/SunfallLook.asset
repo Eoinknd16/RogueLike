@@ -34,6 +34,7 @@ MonoBehaviour:
   - glow
   - Glow
   - honey
+  - Handwork_Honey
   glowIntensity: 1.4
   sceneryColorSwaps:
   - materialName: sandyL
@@ -44,6 +45,8 @@ MonoBehaviour:
     color: {r: 0.5568628, g: 0.33333334, b: 0.21960784, a: 1}
   - materialName: SunfallSand
     color: {r: 1, g: 1.02, b: 1.14, a: 1}
+  - materialName: Pilgrim
+    color: {r: 1, g: 1, b: 1, a: 1}
   modelColorSwaps:
   - materialName: metal
     color: {r: 0.65882355, g: 0.39215687, b: 0.22745098, a: 1}

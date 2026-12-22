@@ -226,6 +226,14 @@ namespace Roguelike
             if (State == MoveState.Slide) State = MoveState.Run;
         }
 
+        /// <summary>Stops dead, for being moved somewhere else.</summary>
+        public void Halt()
+        {
+            Planar = Vector3.zero;
+            Vertical = 0f;
+            if (State != MoveState.Run) State = MoveState.Run;
+        }
+
         /// <summary>Call when the controller bumped its head, so the jump stops rising.</summary>
         public void HitCeiling()
         {

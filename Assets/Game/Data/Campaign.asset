@@ -207,6 +207,12 @@ MonoBehaviour:
   interactRange: 3
   tableDangerRadius: 14
   tableClearRadius: 20
+  denArea:
+    serializedVersion: 2
+    x: -400
+    y: -320
+    width: 800
+    height: 640
   starterDens:
   - marker: Den_frog
     family: {fileID: 11400000, guid: 3691ef4e252046f78bf3abfe9befc632, type: 2}
@@ -223,6 +229,46 @@ MonoBehaviour:
     position: {x: 24, y: 0, z: 133}
     radius: 6
     residents: 5
+  passages:
+  - marker: Way_0
+    displayName: the Lung Room
+    locked: 0
+    lockedText: 
+  - marker: Way_1
+    displayName: the Nursery
+    locked: 0
+    lockedText: 
+  - marker: Way_2
+    displayName: the Dry Lock
+    locked: 0
+    lockedText: 
+  - marker: Way_3
+    displayName: the Cask
+    locked: 0
+    lockedText: 
+  - marker: Way_4
+    displayName: the Spill Room
+    locked: 0
+    lockedText: 
+  - marker: Way_5
+    displayName: Surgery Six
+    locked: 0
+    lockedText: 
+  - marker: Way_6
+    displayName: the Bone Choir
+    locked: 0
+    lockedText: 
+  - marker: Way_7
+    displayName: the Furnace Mail
+    locked: 0
+    lockedText: 
+  - marker: Way_8
+    displayName: the First Nest
+    locked: 1
+    lockedText: Sealed. Five empty sockets wait for something
+  passageReach: 3.5
+  fallMargin: 5
+  safeSpotSeconds: 1
   vaultId: specimen_vault
   vaultMarker: Specimen_Vault
   vaultPosition: {x: 21, y: 0, z: 147.5}

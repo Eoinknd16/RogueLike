@@ -112,5 +112,57 @@ namespace Roguelike.Tests
             int id = h.Spawn(Crab(h), new Vector3(0, 0, 0));
             Assert.IsTrue(h.Awake[id]);
         }
+
+        [Test]
+        public void RandomDensStayInsideTheirArea()
+        {
+            var h = NewHorde();
+            const int size = 200;
+            var walkable = new bool[size * size];
+            System.Array.Fill(walkable, true);
+            h.Ground = new GroundMap(-100f, -100f, 1f, size, size, new float[size * size], walkable, 1f, Vector3.zero);
+            var config = AssetDatabase.LoadAssetAtPath<GameConfig>("Assets/Game/Data/GameConfig.asset");
+            terr.safeRadius = 5f;
+            terr.territoryRadius = 20f;
+            terr.minDenSpacing = 2f;
+            terr.entries.Add(new TerritoryEntry { family = config.families[0], dens = 4, residentsMin = 1, residentsMax = 1, denRadius = 2f });
+            var area = new Rect(-60f, -50f, 80f, 60f);
+            var sim = new TerritorySim(terr, h, config.families, 100f) { Area = area };
+            sim.Tick(0.02f, Vector3.zero, 1f);
+            Assert.Greater(sim.Dens.Count, 6);
+            foreach (var den in sim.Dens)
+                Assert.IsTrue(area.Contains(new Vector2(den.center.x, den.center.z)), $"Den at {den.center} is outside.");
+        }
+
+        [Test]
+        public void TheCreatureGridHoldsExactlyWhatWasPutIn()
+        {
+            var grid = new SpatialGrid(50f, 2f, 100);
+            var at = new Vector3[100];
+            var ids = new int[100];
+            var random = new System.Random(3);
+            for (int round = 0; round < 5; round++)
+            {
+                int count = 100 - round * 20;
+                for (int i = 0; i < count; i++)
+                {
+                    ids[i] = i;
+                    at[i] = new Vector3(random.Next(-12, 12), 0f, random.Next(-12, 12));
+                }
+                grid.Build(at, ids, count);
+                int seen = 0;
+                for (int z = 0; z < grid.Height; z++)
+                for (int x = 0; x < grid.Width; x++)
+                {
+                    grid.CellRange(x, z, out int start, out int end);
+                    for (int k = start; k < end; k++, seen++)
+                    {
+                        Vector3 p = at[grid.Item(k)];
+                        Assert.IsTrue(grid.CellX(p.x) == x && grid.CellZ(p.z) == z, "Listed in the wrong cell.");
+                    }
+                }
+                Assert.AreEqual(count, seen, "Nothing left over from the round before.");
+            }
+        }
     }
 }

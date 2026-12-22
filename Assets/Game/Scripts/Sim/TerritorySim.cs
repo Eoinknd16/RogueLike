@@ -32,6 +32,8 @@ namespace Roguelike
         public IReadOnlyList<Den> Dens => dens;
         /// <summary>Places no random den or territory may touch, set before the first tick (campaign).</summary>
         public List<(Vector3 center, float radius)> KeepClear { get; } = new();
+        /// <summary>Random dens and territories stay inside this (x, z), set before the first tick. Null: the whole map.</summary>
+        public Rect? Area { get; set; }
         /// <summary>Dens that are always there, set before the first tick (campaign).</summary>
         public List<StarterDen> FixedDens { get; } = new();
         /// <summary>Territory centres after the first tick, and the config entry (family) each belongs to.</summary>
@@ -166,7 +168,7 @@ namespace Roguelike
             {
                 float a = horde.NextRandom() * Mathf.PI * 2f, r = Mathf.Sqrt(horde.NextRandom()) * cfg.territoryRadius;
                 at = territory + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * r;
-                if (!OnGround(at)) continue;
+                if (!OnGround(at) || !InArea(at)) continue;
                 if (Flat(at - start) < cfg.safeRadius) continue;
                 bool clear = true;
                 foreach (var (center, radius) in KeepClear)
@@ -195,10 +197,19 @@ namespace Roguelike
 
         bool RandomSpot(out Vector3 p)
         {
-            if (horde.Ground != null) return horde.Ground.TryRandomWalkable(horde.NextRandom, 200, out p);
+            if (horde.Ground != null)
+            {
+                for (int t = 0; t < 40; t++)
+                    if (!horde.Ground.TryRandomWalkable(horde.NextRandom, 200, out p)) return false;
+                    else if (InArea(p)) return true;
+                p = default;
+                return false;
+            }
             p = new Vector3((horde.NextRandom() * 2f - 1f) * halfExtent * 0.9f, 0f, (horde.NextRandom() * 2f - 1f) * halfExtent * 0.9f);
             return true;
         }
+
+        bool InArea(Vector3 p) => Area is not { } area || area.Contains(new Vector2(p.x, p.z));
 
         bool OnGround(Vector3 p) =>
             horde.Ground != null ? horde.Ground.Walkable(p) : Mathf.Abs(p.x) < halfExtent - 1f && Mathf.Abs(p.z) < halfExtent - 1f;

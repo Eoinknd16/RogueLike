@@ -13,8 +13,12 @@ MonoBehaviour:
   m_Name: CampaignBasinMap
   m_EditorClassIdentifier: Roguelike.Game::Roguelike.MapConfig
   models:
-  - {fileID: 919132149155446097, guid: 3958ae74712d95a4ebd5ee8fc75001d3, type: 3}
-  - {fileID: 919132149155446097, guid: f317449b9b2d7184482e8ea766953d6d, type: 3}
+  - {fileID: 919132149155446097, guid: 59117b05f8e53ce439ca7059a141e78f, type: 3}
+  - {fileID: 919132149155446097, guid: e7feef314973a1746be6940d139a7cda, type: 3}
+  - {fileID: 919132149155446097, guid: 0dabbcc312737b64a90b03835350419b, type: 3}
+  - {fileID: 919132149155446097, guid: 28dbbb30943c73a448d10ec79ce5261a, type: 3}
+  - {fileID: 919132149155446097, guid: 3a6610fd789f2f9459da8df236bcf0b2, type: 3}
+  - {fileID: 919132149155446097, guid: f87a7b34b7a59d1419a2134b6602b8ad, type: 3}
   colliderPrefixes:
   - Terrain_
   - Cliffs_
@@ -27,6 +31,9 @@ MonoBehaviour:
   nearFadePrefixes:
   - Garden_
   - Wilds_
+  - Fern_
+  - Wisp_
+  - Trace_
   spawnMarker: Trailhead
   faceMarker: Sun Gate
   look: {fileID: 11400000, guid: 10bfde156e457524591fbd5328e92217, type: 2}
@@ -46,4 +53,4 @@ MonoBehaviour:
   ambientEquator: {r: 0.72, g: 0.55, b: 0.61, a: 1}
   ambientGround: {r: 0.48, g: 0.29, b: 0.3, a: 1}
   fogColor: {r: 1, g: 0.71, b: 0.64, a: 1}
-  fogDensity: 0.0032
+  fogDensity: 0.00245

@@ -42,6 +42,20 @@ namespace Roguelike
         [Min(1)] public int residents;
     }
 
+    /// <summary>
+    /// A door in the map that leads to a room built elsewhere. The map marks it with four empties:
+    /// marker + _Front (outside the door), _In (where you arrive), _Door (the way out) and _Back (outside again).
+    /// </summary>
+    [Serializable]
+    public struct Passage
+    {
+        public string marker;
+        public string displayName;
+        [Tooltip("The way in is shut. Shows Locked Text instead.")]
+        public bool locked;
+        public string lockedText;
+    }
+
     [Serializable]
     public struct RangeTarget
     {
@@ -105,13 +119,27 @@ namespace Roguelike
         [Min(0)] public float lampRange = 7f;
         [Min(0)] public float lampIntensity = 3f;
         [Min(0)] public float interactRange = 3f;
+        [Tooltip("The HUD points to the nearest table within this distance, metres.")]
+        [Min(0)] public float tableMarkerRange = 300f;
         [Tooltip("The table can't be used while an awake creature is this close, metres.")]
         [Min(0)] public float tableDangerRadius = 14f;
         [Tooltip("No den this close to the table, metres.")]
         [Min(0)] public float tableClearRadius = 20f;
 
-        [Header("Starter dens")]
+        [Header("Dens")]
+        [Tooltip("Random dens stay inside this part of the map (x and z, metres). Zero size: the whole map.")]
+        public Rect denArea;
         public List<StarterDen> starterDens = new();
+
+        [Header("Doors to rooms")]
+        public List<Passage> passages = new();
+        [Min(0)] public float passageReach = 3.5f;
+
+        [Header("Falling out of the map")]
+        [Tooltip("This far below the lowest part of the map, the player goes back to where they last stood, metres.")]
+        [Min(0)] public float fallMargin = 5f;
+        [Tooltip("Seconds between remembering where the player stands.")]
+        [Min(0.1f)] public float safeSpotSeconds = 1f;
 
         [Header("Specimen vault")]
         [Tooltip("Saved with the vault's state and its specimens. Never change it once saves exist.")]

@@ -35,6 +35,17 @@ namespace Roguelike
         Vector3 vaultAt;
         float respawnIn;
 
+        sealed class Door
+        {
+            public Passage def;
+            public Vector3 front, inside, exit, back;
+        }
+        readonly List<Door> doors = new();
+        Vector3 safeSpot;
+        float safeYaw, safeIn;
+        /// <summary>The player went through a door into this room.</summary>
+        public event Action<string> EnteredRoom;
+
         public bool InRange { get; private set; }
         /// <summary>What pressing interact would do now, or why it can't. Null: nothing near.</summary>
         public string Prompt { get; private set; }
@@ -60,6 +71,7 @@ namespace Roguelike
             if (sim.Territory == null) return;
             foreach (var (at, _) in Tables(cfg, map)) sim.Territory.KeepClear.Add((at, cfg.tableClearRadius));
             sim.Territory.KeepClear.Add((Vault(cfg, map), cfg.vaultSize + 4f));
+            if (cfg.denArea.width > 0f && cfg.denArea.height > 0f) sim.Territory.Area = cfg.denArea;
             foreach (var den in cfg.starterDens)
             {
                 var placed = den;
@@ -104,6 +116,9 @@ namespace Roguelike
             foreach (var (at, yaw) in Tables(cfg, run.Map)) BuildTable(OnGround(at), yaw);
             vaultAt = Vault(cfg, run.Map);
             BuildVault();
+            FindDoors();
+            safeSpot = run.Player.transform.position;
+            safeYaw = run.Player.transform.eulerAngles.y;
             run.Horde.Exploded += OnExploded;
             run.Bullets.HitWall += OnBulletWall;
         }
@@ -289,6 +304,8 @@ namespace Roguelike
                 s.visual.gameObject.SetActive(false);
             }
 
+            if (KeepOnMap(feet) || UseDoors(feet)) return;
+
             Vector3 tableAt = TablePosition;
             Vector3 to = tableAt - feet;
             if (new Vector2(to.x, to.z).magnitude > cfg.interactRange || Mathf.Abs(to.y) > 3f) return;
@@ -300,6 +317,70 @@ namespace Roguelike
             }
             Prompt = "Surgery table";
             if (input.InteractPressed) openTable();
+        }
+
+        void FindDoors()
+        {
+            if (run.Map == null) return;
+            foreach (var p in cfg.passages)
+            {
+                if (run.Map.TryMarker(p.marker + "_Front", out var front) && run.Map.TryMarker(p.marker + "_In", out var inside)
+                    && run.Map.TryMarker(p.marker + "_Door", out var exit) && run.Map.TryMarker(p.marker + "_Back", out var back))
+                    doors.Add(new Door { def = p, front = front, inside = inside, exit = exit, back = back });
+            }
+        }
+
+        // True when a door has the prompt.
+        bool UseDoors(Vector3 feet)
+        {
+            float reach = cfg.passageReach * cfg.passageReach;
+            foreach (var d in doors)
+            {
+                bool leaving = (d.exit - feet).sqrMagnitude <= reach;
+                if (!leaving && (d.front - feet).sqrMagnitude > reach) continue;
+                if (!leaving && d.def.locked)
+                {
+                    Prompt = d.def.lockedText;
+                    PromptBlocked = true;
+                    return true;
+                }
+                Prompt = (leaving ? "Leave " : "Enter ") + d.def.displayName;
+                if (!input.InteractPressed) return true;
+                if (leaving) WarpTo(d.back, d.back - d.front);
+                else
+                {
+                    WarpTo(d.inside, d.inside - d.exit);
+                    EnteredRoom?.Invoke(d.def.displayName);
+                }
+                return true;
+            }
+            return false;
+        }
+
+        void WarpTo(Vector3 at, Vector3 facing)
+        {
+            if (Physics.Raycast(at + Vector3.up * 1.5f, Vector3.down, out var hit, 6f, ~0, QueryTriggerInteraction.Ignore)) at = hit.point;
+            safeSpot = at;
+            safeYaw = Mathf.Atan2(facing.x, facing.z) * Mathf.Rad2Deg;
+            safeIn = cfg.safeSpotSeconds;
+            run.Player.Warp(at + Vector3.up * 0.05f, safeYaw);
+        }
+
+        // Falling through a gap in the map puts the player back where they last stood. True if it just did.
+        bool KeepOnMap(Vector3 feet)
+        {
+            if (run.Map == null) return false;
+            if (feet.y < run.Map.Bottom - cfg.fallMargin)
+            {
+                run.Player.Warp(safeSpot + Vector3.up * 0.05f, safeYaw);
+                return true;
+            }
+            safeIn -= Time.deltaTime;
+            if (safeIn > 0f || ground == null || !ground.Walkable(feet) || Mathf.Abs(ground.Height(feet) - feet.y) > 0.5f) return false;
+            safeIn = cfg.safeSpotSeconds;
+            safeSpot = feet;
+            safeYaw = run.Player.transform.eulerAngles.y;
+            return false;
         }
 
         // The range's creatures, in a loose row ahead of the start. They come back once all are gone.

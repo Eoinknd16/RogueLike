@@ -72,7 +72,9 @@ namespace Roguelike
             if (map != null) map.Root.SetActive(!practice);
             if (map != null && !practice && map.Config != mapConfig)
             {
-                // Switched mode: the other mode has its own map.
+                // Switched mode: the other mode has its own map. Off first: Destroy waits for the end of the
+                // frame, and the old cliffs would still be in the way while the new ground is sampled.
+                map.Root.SetActive(false);
                 Destroy(map.Root);
                 map = null;
             }

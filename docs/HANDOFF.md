@@ -46,15 +46,25 @@ Eoin's decisions on 2026-12-22:
 - **Hunger:** survival's hunger is off here (`survivalHunger`), because the plan says Pip never spoils aiming.
 - **Simplified from the plan:** no tissue or material costs, no rank III branches, no presets, no load handling bands, and one body slot.
 
-**Milestone 3, Complete Basin: started with the parts that don't need the map (2026-12-22).** Eoin is waiting on new assets and a much larger campaign map, so nothing new is tied to positions in the current Basin copy.
+**Milestone 3, Complete Basin: started with the parts that don't need the map (2026-12-22).** Everything is placed by markers in the map files, never by typed positions.
 
 - **Frames:** Scrapframe (40 biomass: mouth, gland, flank, inside), Scout (55: mouth, gland, flank, tail) and Ironjaw (72: mouth, gland, shell, belly, inside). The frame is part of the build. Changing it takes off parts it has no mount for, and they go back on if you change back before confirming.
 - **Stand-in unlocks:** Scout at 60 total research, Ironjaw at 120 (`unlockResearch`). The plan has them found in the world; replace this when the map is in.
 - **Weapon parts for all 12 Basin species.** They reuse the survival mutations, with the plan's biomass costs where the part matches. Crab Claws moved to the shell mount, as planned, so they need the Ironjaw. Razor Wings sit on the flank (16), because the plan's eye trait is a different power.
 - **Body parts:** still only frog, crab and bomb. The other nine need new behaviour.
 - **Map markers:** empties in the map model place things. `Surgery_Table*` (any number), `Specimen_Vault`, `Den_frog`, `Den_crab`, `Den_bomb`, plus `Trailhead` and `Sun Gate`. Without them the positions in `Campaign.asset` are used.
-- **Not built:** levels 1-10, attributes, the other nine body parts, gun bases, the frames' special rules and looks. Waiting for the map: districts, vaults, pump, bosses, Toad and husk.
-- **When the new map arrives:** check ground sampling time, den counts (they're set for the current size) and run the route laps.
+- **Not built:** levels 1-10, attributes, the other nine body parts, gun bases, the frames' special rules and looks. Still to come: district events, vault puzzles and rewards, the pump, bosses, Toad and the husk.
+- **The Canopy map is in (2026-12-22)** and replaces the Basin copy in `CampaignBasinMap.asset`. Files: `Art/Maps/Canopy/` (six FBXs, two textures) from `Canopy_Campaign_Unity.zip`. Survival keeps the Sunfall map.
+  - **Size:** 1,920 x 1,440 m. The original 800 x 640 m Basin is in the middle, with seven regions around it (Root Clinic, Shade Exchange, Bell Quay, Kiln Nine, The Wake, Lantern Hospice, Quiet Scar) and southern ruins.
+  - **Importing:** the pack's scripts and shaders were left out, because our loader does the same job. Two importer settings matter if the files are replaced: *sRGB Material Color* off (this export stores linear colours, so they come in far too dark otherwise) and *pre-bake triangle collision* on (keeps launch fast). Overwrite the FBXs and keep the `.meta` files.
+  - **Doors:** `Way_0` to `Way_7` lead to eight vault rooms built about 1.5 km away. Press E at a door. `Way_8`, the First Nest at the Sun Gate, is locked in `Campaign.asset` > Passages. The rooms are scenery only: no puzzles, rewards or creatures.
+  - **Creatures** stay in the Basin (`denArea`). The outer regions are empty on purpose, because their species belong to milestone 5.
+  - **Tables:** eight, one at the camp and one per region.
+  - **Falling out of the map** puts the player back where they last stood.
+  - **Loading:** the walkable grid is 2.1 million cells and takes about 3.5 s in the editor.
+  - **Unused markers for later:** district and landmark names, `Reward_0` to `Reward_7` (one per vault room) and 22 `Wayside_*` spots.
+  - **Route test:** ten laps from the Trailhead to the Sun Gate at normal speed gave 0 snags and 0 camera jumps (worst step 0.63 m). A bot also walked between the regions. It stuck in three places by cutting corners off the trail, at (631, 11, 270), (-311, 32, -509) and (-688, 25, 247); a sidestep clears each one.
+  - **Speed:** about 60 to 70 fps in the editor on the main PC, roughly 10% slower than Survival. Not measured on the GTX 1080.
 
 
 

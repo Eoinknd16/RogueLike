@@ -27,6 +27,7 @@ namespace Roguelike
             foreach (var g in campaign.grafts)
                 if (g != null && g.species != null && !researched.Contains(g.species) && session.Character.Research(CampaignSession.SpeciesOf(g.species)) > 0) researched.Add(g.species);
             session.ResearchGained += OnResearch;
+            site.EnteredRoom += room => ShowBanner(char.ToUpperInvariant(room[0]) + room[1..], "");
             if (site.InRange) ShowBanner("Practice range", "Nothing here counts. Press E (Y) to finish.");
         }
 
@@ -109,7 +110,7 @@ namespace Roguelike
             Vector3 table = site.TablePosition + Vector3.up * 3f;
             float distance = Vector3.Distance(player.transform.position, site.TablePosition);
             Vector3 v = cam.WorldToViewportPoint(table);
-            if (distance < 8f || v.z <= 0f || v.x < 0f || v.x > 1f || v.y < 0f || v.y > 1f) return;
+            if (distance < 8f || distance > campaign.tableMarkerRange || v.z <= 0f || v.x < 0f || v.x > 1f || v.y < 0f || v.y > 1f) return;
             var at = new Rect(v.x * w - 150f, (1f - v.y) * ReferenceHeight - 20f, 300f, 40f);
             ShadowLabel(at, $"Surgery table  {Mathf.RoundToInt(distance)} m", new Color(1f, 0.82f, 0.29f), markerStyle, 1.5f);
         }

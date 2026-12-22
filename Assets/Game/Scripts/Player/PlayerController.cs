@@ -66,6 +66,16 @@ namespace Roguelike
 
         }
 
+        /// <summary>Puts the player somewhere else at once, standing still, with the camera behind them.</summary>
+        public void Warp(Vector3 feet, float yaw)
+        {
+            cc.enabled = false;
+            transform.SetPositionAndRotation(feet, Quaternion.Euler(0f, yaw, 0f));
+            cc.enabled = true;
+            Motor.Halt();
+            cam.Warp(yaw);
+        }
+
         void Update()
         {
             if (cfg == null) return;

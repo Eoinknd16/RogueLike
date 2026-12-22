@@ -47,6 +47,18 @@ namespace Roguelike
             Apply(0f);
         }
 
+        /// <summary>The target was moved somewhere else: cut there, don't fly.</summary>
+        public void Warp(float yaw)
+        {
+            Yaw = Mathf.Repeat(yaw, 360f);
+            Pitch = cfg.pitch;
+            smoothedPivot = lastTargetPos = target.position;
+            targetVelocity = Vector3.zero;
+            pulledIn = 1f;
+            Physics.SyncTransforms();
+            Apply(0f);
+        }
+
         /// <summary>Turns on shake and kicks. Null turns them off.</summary>
         public void SetFeel(FeelConfig feelConfig) => feel = feelConfig;
 

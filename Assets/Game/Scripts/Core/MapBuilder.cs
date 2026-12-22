@@ -25,6 +25,8 @@ namespace Roguelike
             return false;
         }
         public GroundMap Ground;
+        /// <summary>Height of the lowest solid thing in the map.</summary>
+        public float Bottom;
         /// <summary>Seconds spent building, split into spawning and ground sampling, for the debug overlay and tuning.</summary>
         public float SpawnSeconds, GroundSeconds;
     }
@@ -87,7 +89,7 @@ namespace Roguelike
 
             clock.Restart();
             Physics.SyncTransforms();
-            map.Ground = SampleGround(cfg, map.Root, map.Spawn);
+            map.Ground = SampleGround(cfg, map.Root, map.Spawn, out map.Bottom);
             map.GroundSeconds = (float)clock.Elapsed.TotalSeconds;
 
             // Stand the player on the ground under the marker, not floating at the marker's height.
@@ -107,7 +109,7 @@ namespace Roguelike
         /// Casts a ray down through every grid cell and keeps the lowest surface that is flat enough
         /// and has room to stand, so ground under arches and bridges counts and the tops of props don't.
         /// </summary>
-        static GroundMap SampleGround(MapConfig cfg, GameObject root, Vector3 seed)
+        static GroundMap SampleGround(MapConfig cfg, GameObject root, Vector3 seed, out float bottom)
         {
             var bounds = new Bounds();
             bool first = true;
@@ -117,6 +119,7 @@ namespace Roguelike
                 else bounds.Encapsulate(c.bounds);
             }
 
+            bottom = bounds.min.y;
             float cell = cfg.cellSize;
             int width = Mathf.Max(1, Mathf.CeilToInt(bounds.size.x / cell));
             int depth = Mathf.Max(1, Mathf.CeilToInt(bounds.size.z / cell));
@@ -125,9 +128,12 @@ namespace Roguelike
             float top = bounds.max.y + 1f;
             float reach = top - bounds.min.y + 2f;
 
+            // In strips of rows, so a map a couple of kilometres across doesn't need gigabytes for its hits.
             const int MaxHits = 6;
-            var commands = new NativeArray<RaycastCommand>(n, Allocator.TempJob);
-            var results = new NativeArray<RaycastHit>(n * MaxHits, Allocator.TempJob);
+            const int SampleBatch = 65536;   // rays per strip; memory only, not tuning
+            int strip = Mathf.Min(depth, Mathf.Max(1, SampleBatch / width));
+            var commands = new NativeArray<RaycastCommand>(width * strip, Allocator.TempJob);
+            var results = new NativeArray<RaycastHit>(width * strip * MaxHits, Allocator.TempJob);
             var heights = new float[n];
             var walkable = new bool[n];
             bool backfaces = Physics.queriesHitBackfaces;
@@ -135,36 +141,39 @@ namespace Roguelike
             try
             {
                 var query = new QueryParameters(~0, false, QueryTriggerInteraction.Ignore, false);
-                for (int z = 0; z < depth; z++)
-                for (int x = 0; x < width; x++)
-                    commands[z * width + x] = new RaycastCommand(
-                        new Vector3(ox + (x + 0.5f) * cell, top, oz + (z + 0.5f) * cell), Vector3.down, query, reach);
-                RaycastCommand.ScheduleBatch(commands, results, 256, MaxHits).Complete();
-
                 float minNormalY = Mathf.Cos(cfg.maxSlope * Mathf.Deg2Rad);
                 float r = cfg.clearanceRadius;
                 // Lift the capsule just enough that it clears the ground itself on the steepest allowed slope.
                 float lift = r / Mathf.Max(minNormalY, 0.05f) - r + 0.05f;
                 float capBottom = r + lift;
                 float capTop = Mathf.Max(cfg.clearanceHeight - r, capBottom);
-                for (int i = 0; i < n; i++)
+                for (int z0 = 0; z0 < depth; z0 += strip)
                 {
-                    float highest = float.NegativeInfinity, best = float.PositiveInfinity;
-                    for (int h = 0; h < MaxHits; h++)
+                    int rows = Mathf.Min(strip, depth - z0), firstCell = z0 * width, count = rows * width;
+                    for (int z = 0; z < rows; z++)
+                    for (int x = 0; x < width; x++)
+                        commands[z * width + x] = new RaycastCommand(
+                            new Vector3(ox + (x + 0.5f) * cell, top, oz + (z0 + z + 0.5f) * cell), Vector3.down, query, reach);
+                    RaycastCommand.ScheduleBatch(commands.GetSubArray(0, count), results.GetSubArray(0, count * MaxHits), 256, MaxHits).Complete();
+                    for (int i = firstCell; i < firstCell + count; i++)
                     {
-                        var hit = results[i * MaxHits + h];
-                        if (hit.collider == null) break;
-                        float y = hit.point.y;
-                        highest = Mathf.Max(highest, y);
-                        if (y >= best || hit.normal.y < minNormalY) continue;
-                        Vector3 p = hit.point;
-                        if (Physics.CheckCapsule(p + Vector3.up * capBottom, p + Vector3.up * capTop, r, ~0, QueryTriggerInteraction.Ignore))
-                            continue;
-                        if (InsideSolid(p, reach)) continue;
-                        best = y;
+                        float highest = float.NegativeInfinity, best = float.PositiveInfinity;
+                        for (int h = 0; h < MaxHits; h++)
+                        {
+                            var hit = results[(i - firstCell) * MaxHits + h];
+                            if (hit.collider == null) break;
+                            float y = hit.point.y;
+                            highest = Mathf.Max(highest, y);
+                            if (y >= best || hit.normal.y < minNormalY) continue;
+                            Vector3 p = hit.point;
+                            if (Physics.CheckCapsule(p + Vector3.up * capBottom, p + Vector3.up * capTop, r, ~0, QueryTriggerInteraction.Ignore))
+                                continue;
+                            if (InsideSolid(p, reach)) continue;
+                            best = y;
+                        }
+                        walkable[i] = !float.IsPositiveInfinity(best);
+                        heights[i] = walkable[i] ? best : float.IsNegativeInfinity(highest) ? bounds.min.y : highest;
                     }
-                    walkable[i] = !float.IsPositiveInfinity(best);
-                    heights[i] = walkable[i] ? best : float.IsNegativeInfinity(highest) ? bounds.min.y : highest;
                 }
             }
             finally

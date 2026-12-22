@@ -149,7 +149,8 @@ Shader "Roguelike/Toon"
             }
 
             // Cheap smooth value noise for the ground's colour variation.
-            float Hash(float2 p) { return frac(sin(dot(p, float2(127.1, 311.7))) * 43758.5453); }
+            // Wrapped, because sin() runs out of precision a kilometre from the origin and the noise turns into checkers.
+            float Hash(float2 p) { p -= 1024.0 * trunc(p / 1024.0); return frac(sin(dot(p, float2(127.1, 311.7))) * 43758.5453); }
             float ValueNoise(float2 p)
             {
                 float2 i = floor(p);
