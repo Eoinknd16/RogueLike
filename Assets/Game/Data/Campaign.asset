@@ -336,7 +336,7 @@ MonoBehaviour:
     gun: {fileID: 11400000, guid: 26ce960711f183743af1ca4bb0fa7a0b, type: 2}
     marker: Root Clinic
     offset: {x: -51.4, y: 0, z: -2}
-    hint: There's a Spore Thrower under a purple mushroom west of the Root Clinic.
+    hint: There's a Spore Thrower under a purple mushroom, just before you reach the Root Clinic.
   - id: bone_sniper
     displayName: Bone Sniper
     summary: 'One shot, a long way. Hold to draw a breath: your view narrows and you slow to a walk.
