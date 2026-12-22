@@ -35,10 +35,16 @@ namespace Roguelike
         [Tooltip("Maximum bullets in flight. Slots are preallocated.")]
         [Min(1)] public int bulletCapacity;
         public Color bulletColor;
+        [Tooltip("Draws a bullet as a streak this many seconds of its flight long. 0: a ball.")]
+        [Min(0)] public float bulletStreak;
         [Tooltip("Shaken this much by each shot, 0 to 1.")]
         [Range(0, 1)] public float shotShake;
         [Tooltip("This gun's own shot. Empty: the usual one.")]
         public SoundSet shotSound = new();
+
+        [Header("Breath (a sniper)")]
+        [Tooltip("Set: holding the trigger draws a breath, and the shot leaves on letting go.")]
+        public BreathConfig breath;
 
         [Header("Living feed (sprays instead of shooting)")]
         [Tooltip("Set: the trigger works this feed, and the shot settings below aren't used.")]

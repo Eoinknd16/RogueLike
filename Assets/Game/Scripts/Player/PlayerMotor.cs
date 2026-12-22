@@ -88,6 +88,8 @@ namespace Roguelike
         public float Stamina { get; private set; }
         public float Stamina01 => cfg.staminaMax > 0f ? Stamina / cfg.staminaMax : 1f;
         public bool UsesStamina => cfg.staminaMax > 0f;
+        /// <summary>Held to this share of walking speed, with no sprinting (steadying a gun). 1: free.</summary>
+        public float Pace { get; set; } = 1f;
         /// <summary>Sprinting this frame.</summary>
         public bool Sprinting { get; private set; }
         /// <summary>Ran out of stamina; sprint waits until it refills to the resume level.</summary>
@@ -117,7 +119,7 @@ namespace Roguelike
         void UpdateStamina(float dt, MotorInput input, bool grounded)
         {
             bool wantSprint = cfg.sprintSpeed > 0f && input.sprintHeld && input.wishDir.sqrMagnitude > 0.25f && State == MoveState.Run && !Exhausted;
-            Sprinting = wantSprint && (cfg.staminaMax <= 0f || Stamina > 0f);
+            Sprinting = wantSprint && Pace >= 1f && (cfg.staminaMax <= 0f || Stamina > 0f);
             if (cfg.staminaMax <= 0f) return;
             sinceSpent += dt;
             if (Sprinting && grounded) Spend(cfg.sprintDrain * dt);
@@ -300,7 +302,7 @@ namespace Roguelike
 
         void UpdateRun(float dt, Vector3 wishDir, bool grounded)
         {
-            float runSpeed = Sprinting ? cfg.sprintSpeed : cfg.moveSpeed;
+            float runSpeed = Sprinting ? cfg.sprintSpeed : cfg.moveSpeed * Pace;
             bool steering = wishDir.sqrMagnitude > 0.01f;
             float speed = Speed;
 

@@ -97,8 +97,9 @@ namespace Roguelike
             Sim.SporeFeed.Thrown += () => { if (GunInUse.shotShake > 0f) follow?.AddShake(GunInUse.shotShake); };
             Sim.SporeFeed.Sprayed += () => gun.Kick(GunInUse.spores != null ? GunInUse.spores.sprayKick : 0f);
             Sim.SporeFeed.Burst += OnCloud;
+            Sim.Gun.Fired += LeaveTrail;
             sporeRenderer = new SporeRenderer(Sim.SporeFeed, GroundUnder, mats);
-            Sim.Gun.Fired += () => { if (GunInUse.shotShake > 0f) follow?.AddShake(GunInUse.shotShake); };
+            Sim.Gun.Fired += () => { if (GunInUse.shotShake > 0f) follow?.AddShake(Sim.Gun.TimedShot ? GunInUse.breath.timedShake : GunInUse.shotShake); };
             gun.ApplyMutations(Mutations);  // Hides module meshes that aren't unlocked yet.
 
             tongueVisual = mats.Primitive(PrimitiveType.Cube, config.tongue.tongueColor, transform, "Tongue", keepCollider: false).transform;
@@ -244,13 +245,45 @@ namespace Roguelike
             }
         }
 
+        // A timed shot leaves a line of bone dust hanging where it went.
+        void LeaveTrail()
+        {
+            if (!Sim.Gun.TimedShot || GunInUse.breath is not { } b || b.trailEvery <= 0f) return;
+            Vector3 from = gun.MuzzlePosition, along = Sim.Gun.AimPoint - from;
+            if (along.sqrMagnitude < 0.01f) return;
+            along.Normalize();
+            float length = GunInUse.range;
+            if (Physics.Raycast(from, along, out var hit, length, ~0, QueryTriggerInteraction.Ignore) && !hit.collider.transform.IsChildOf(player.transform)) length = hit.distance;
+            int color = fxRenderer.ColorIndex(b.trailColor);
+            Fx.Spawn(from + along * 0.15f, 0.1f, b.trailSize.y * 3f, b.trailSeconds * 0.4f, color);
+            for (float d = b.trailEvery * 0.5f; d < length; d += b.trailEvery)
+                Fx.Spawn(from + along * d, b.trailSize.x, b.trailSize.y, b.trailSeconds, color);
+        }
+
+        float zoomLeft;
+
+        // A drawn breath narrows the view and slows the walk. The view stays a moment after the shot.
+        void Steady(float dt)
+        {
+            var b = GunInUse.breath;
+            bool drawing = b != null && Sim.Gun.Breath.Drawing;
+            zoomLeft = drawing ? b.zoomStays : b == null ? 0f : zoomLeft - dt;
+            player.Motor.Pace = drawing ? b.pace : 1f;
+            if (follow == null) return;
+            follow.ZoomTo = zoomLeft > 0f ? b.zoom : 1f;
+            if (b != null) follow.ZoomSharpness = b.zoomSharpness;
+        }
+
+        /// <summary>How far the view has narrowed for a steadied shot, 0 to 1.</summary>
+        public float Zoomed => follow != null && GunInUse.breath != null ? Mathf.InverseLerp(1f, GunInUse.breath.zoom, follow.Zoom) : 0f;
+
         void UseGun(GunConfig next)
         {
             if (next == null || next == GunInUse) return;
             GunInUse = next;
             Sim.Gun.Use(next);
             Sim.SporeFeed.LetGo();
-            fxRenderer.SetBulletColor(next.bulletColor, config.gun.bulletCapacity);
+            fxRenderer.SetBullets(next.bulletColor, next.bulletStreak, config.gun.bulletCapacity);
             sporeRenderer.Use(next.spores);
             gun.Use(next);
         }
@@ -544,7 +577,8 @@ namespace Roguelike
             Sim.Tick(dt, player.transform.position, gun.MuzzlePosition, isVisible, GunInput);
 
             gun.UpdateAim(dt);
-            gun.Pressure = Sim.SporeFeed.Pressure;
+            gun.Pressure = GunInUse.breath != null ? Sim.Gun.Breath.Air : Sim.SporeFeed.Pressure;
+            Steady(dt);
             // Pip's eyes go wilder as he gets hungrier (or, without hunger, as the gun grows).
             gun.Crazed = Sim.Hunger != null ? Sim.Hunger.Fraction : maxTotalLevels > 0 ? (float)Mutations.TotalLevels / maxTotalLevels : 0f;
             gun.SetTongue(Sim.Tongue.IsOut, Sim.Tongue.Tip, Sim.Tongue.Reaching >= 0);   // the gun's rig applies it in LateUpdate

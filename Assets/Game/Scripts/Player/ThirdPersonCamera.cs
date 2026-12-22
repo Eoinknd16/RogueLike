@@ -26,6 +26,12 @@ namespace Roguelike
         public string LastBlocker { get; private set; }
         readonly RaycastHit[] hits = new RaycastHit[16];
 
+        /// <summary>The view narrowed to this share of its width, and how quickly it gets there. 1: normal.</summary>
+        public float ZoomTo { get; set; } = 1f;
+        public float ZoomSharpness { get; set; } = 8f;
+        /// <summary>Where the zoom is now.</summary>
+        public float Zoom { get; private set; } = 1f;
+
         public float Yaw { get; private set; }
         public float Pitch { get; private set; }
 
@@ -54,6 +60,7 @@ namespace Roguelike
             Pitch = cfg.pitch;
             smoothedPivot = lastTargetPos = target.position;
             targetVelocity = Vector3.zero;
+            Zoom = ZoomTo = 1f;
             pulledIn = 1f;
             Physics.SyncTransforms();
             Apply(0f);
@@ -81,15 +88,17 @@ namespace Roguelike
             if (cfg.shoulderSwap && input.ShoulderSwapPressed) shoulderSide = -shoulderSide;
             shoulder = Mathf.MoveTowards(shoulder, shoulderSide, cfg.shoulderSwapSpeed * dt);
 
+            // Turning slows down with the view, so aiming feels the same.
+            Zoom = Mathf.Lerp(Zoom, ZoomTo, 1f - Mathf.Exp(-ZoomSharpness * dt));
             if (Cursor.lockState == CursorLockMode.Locked)
-                Yaw += input.LookMouse.x * cfg.mouseSensitivity * GameSettings.MouseSensitivity;
-            Yaw += input.LookStick.x * cfg.stickYawSpeed * GameSettings.StickSensitivity * dt;
+                Yaw += input.LookMouse.x * cfg.mouseSensitivity * GameSettings.MouseSensitivity * Zoom;
+            Yaw += input.LookStick.x * cfg.stickYawSpeed * GameSettings.StickSensitivity * dt * Zoom;
             Yaw = Mathf.Repeat(Yaw, 360f);
 
             float ySign = cfg.invertY != GameSettings.InvertY ? 1f : -1f;
             if (Cursor.lockState == CursorLockMode.Locked)
-                Pitch += input.LookMouse.y * cfg.mouseSensitivity * GameSettings.MouseSensitivity * ySign;
-            Pitch += input.LookStick.y * cfg.stickPitchSpeed * GameSettings.StickSensitivity * dt * ySign;
+                Pitch += input.LookMouse.y * cfg.mouseSensitivity * GameSettings.MouseSensitivity * ySign * Zoom;
+            Pitch += input.LookStick.y * cfg.stickPitchSpeed * GameSettings.StickSensitivity * dt * ySign * Zoom;
             Pitch = Mathf.Clamp(Pitch, Mathf.Min(cfg.minPitch, cfg.maxPitch), Mathf.Max(cfg.minPitch, cfg.maxPitch));
 
             float t = 1f - Mathf.Exp(-cfg.followSharpness * dt);
@@ -97,11 +106,12 @@ namespace Roguelike
             lastTargetPos = target.position;
             smoothedPivot = Vector3.Lerp(smoothedPivot, target.position, t);
             Apply(dt);
+            cam.fieldOfView = cfg.fieldOfView * Zoom;
 
             if (feel != null)
             {
                 fovExtra = Mathf.Lerp(fovExtra, 0f, 1f - Mathf.Exp(-feel.fovReturnSharpness * dt));
-                cam.fieldOfView = cfg.fieldOfView + fovExtra;
+                cam.fieldOfView += fovExtra;
 
                 if (shake > 0f)
                 {

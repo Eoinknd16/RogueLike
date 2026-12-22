@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Roguelike
 {
-    /// <summary>Gun bullets as flat arrays. Each bullet hits the first enemy it overlaps.</summary>
+    /// <summary>Gun bullets as flat arrays. Each bullet hits the first enemy it overlaps, unless it's made to go through them.</summary>
     public sealed class BulletSim
     {
         public readonly Vector3[] Position;
@@ -14,6 +14,10 @@ namespace Roguelike
         readonly bool[] secondary;
         readonly int[] bouncesLeft, lastHit;
         readonly float[] bounceRange, push;
+        readonly int[] pierceLeft;
+        readonly float[] pierceKeep;
+        readonly bool[] pastArmour;
+        readonly List<int>[] wentThrough;   // made when a slot first needs one
         readonly SlotPool pool;
         readonly float arenaHalf;
         readonly List<int> hits = new();
@@ -38,6 +42,10 @@ namespace Roguelike
             lastHit = new int[capacity];
             bounceRange = new float[capacity];
             push = new float[capacity];
+            pierceLeft = new int[capacity];
+            pierceKeep = new float[capacity];
+            pastArmour = new bool[capacity];
+            wentThrough = new List<int>[capacity];
             pool = new SlotPool(capacity);
             arenaHalf = arenaHalfExtent;
         }
@@ -50,7 +58,10 @@ namespace Roguelike
 
         /// <param name="isSecondary">Secondary bullets (spines) don't set off on-hit effects that make more bullets.</param>
         /// <param name="bounces">Ricochets: after a hit it flies on to the nearest other creature within <paramref name="bounceSearch"/> metres, this many times.</param>
-        public void Fire(Vector3 from, Vector3 velocity, float dmg, float radius, float lifetime, bool isSecondary = false, int bounces = 0, float bounceSearch = 0f, float push = 0f)
+        /// <param name="pierce">Goes through this many creatures before stopping in one, with <paramref name="pierceKeeps"/> of its damage left after each.</param>
+        /// <param name="pastArmour">Armour doesn't soften it.</param>
+        public void Fire(Vector3 from, Vector3 velocity, float dmg, float radius, float lifetime, bool isSecondary = false, int bounces = 0, float bounceSearch = 0f, float push = 0f,
+            int pierce = 0, float pierceKeeps = 1f, bool pastArmour = false)
         {
             int id = pool.Allocate();
             if (id < 0) return;
@@ -64,12 +75,20 @@ namespace Roguelike
             bounceRange[id] = bounceSearch;
             this.push[id] = push;
             lastHit[id] = -1;
+            pierceLeft[id] = pierce;
+            pierceKeep[id] = pierceKeeps;
+            this.pastArmour[id] = pastArmour;
+            if (pierce > 0) wentThrough[id] ??= new List<int>(8);
+            wentThrough[id]?.Clear();
         }
 
         public void Clear() => pool.Clear();
 
         /// <summary>The damage bullet <paramref name="id"/> will deal.</summary>
         public float DamageOf(int id) => damage[id];
+
+        // A fast bullet is moved in steps no longer than this, so it can't jump over a creature or a wall. Metres.
+        const float LongestStep = 0.75f;
 
         public void Tick(float dt, HordeSim horde)
         {
@@ -78,39 +97,54 @@ namespace Roguelike
             for (int k = pool.Count - 1; k >= 0; k--)
             {
                 int id = live[k];
-                Vector3 p = Position[id] + Velocity[id] * dt;
-                Position[id] = p;
                 life[id] -= dt;
+                int steps = Mathf.Max(1, Mathf.CeilToInt(Velocity[id].magnitude * dt / LongestStep));
+                bool flying = true;
+                for (int s = 0; s < steps && flying; s++) flying = Step(id, dt / steps, horde);
+                if (!flying || life[id] <= 0f) pool.Release(id);
+            }
+        }
 
-                bool solid = Ground != null ? Ground.Solid(p) : p.y < 0f;
-                if (solid) HitWall?.Invoke(Position[id] - Velocity[id] * dt);
-                if (life[id] <= 0f || solid || Mathf.Abs(p.x) > arenaHalf || Mathf.Abs(p.z) > arenaHalf)
-                {
-                    pool.Release(id);
-                    continue;
-                }
+        // Moves one bullet a little and hits what it touches. False when that's the end of it.
+        bool Step(int id, float dt, HordeSim horde)
+        {
+            Vector3 p = Position[id] + Velocity[id] * dt;
+            Position[id] = p;
+            bool solid = Ground != null ? Ground.Solid(p) : p.y < 0f;
+            if (solid) HitWall?.Invoke(p - Velocity[id] * dt);
+            if (solid || Mathf.Abs(p.x) > arenaHalf || Mathf.Abs(p.z) > arenaHalf) return false;
 
-                horde.QueryRadius(p, Radius[id], hits);
-                int target = -1;
-                foreach (int e in hits)
-                {
-                    if (e == lastHit[id] || horde.Flying[e] || horde.CharmLeft[e] > 0f || horde.Burrow[e] >= 0.5f) continue;   // flies over thrown creatures, allies and burrowers
-                    // Vertical check too, so bullets pass over enemies they're clearly above.
-                    float r = Radius[id] + horde.Radius(e);
-                    if ((horde.Center(e) - p).sqrMagnitude <= r * r)
-                    {
-                        target = e;
-                        break;
-                    }
-                }
-                if (target < 0) continue;
-
-                horde.Damage(target, damage[id], byPlayer: true);
+            while (Touching(id, p, horde) is var target && target >= 0)
+            {
+                horde.Damage(target, damage[id], byPlayer: true, pastArmour: pastArmour[id]);
                 Hit?.Invoke(p, target, secondary[id]);
                 if (push[id] > 0f && horde.IsAlive(target) && !horde.IsElder(target)) horde.Nudge(target, Velocity[id].normalized * push[id]);
-                if (bouncesLeft[id] > 0 && Ricochet(id, p, target, horde)) continue;
-                pool.Release(id);
+                if (pierceLeft[id] > 0)
+                {
+                    pierceLeft[id]--;
+                    damage[id] *= pierceKeep[id];
+                    wentThrough[id].Add(target);
+                    continue;
+                }
+                return bouncesLeft[id] > 0 && Ricochet(id, p, target, horde);
             }
+            return true;
+        }
+
+        // A creature this bullet is in and hasn't already been through, or -1.
+        int Touching(int id, Vector3 p, HordeSim horde)
+        {
+            horde.QueryRadius(p, Radius[id], hits);
+            var through = wentThrough[id];
+            foreach (int e in hits)
+            {
+                if (e == lastHit[id] || horde.Flying[e] || horde.CharmLeft[e] > 0f || horde.Burrow[e] >= 0.5f) continue;   // flies over thrown creatures, allies and burrowers
+                if (through != null && through.Contains(e)) continue;
+                // Vertical check too, so bullets pass over enemies they're clearly above.
+                float r = Radius[id] + horde.Radius(e);
+                if ((horde.Center(e) - p).sqrMagnitude <= r * r) return e;
+            }
+            return -1;
         }
 
         // Sends a bullet on from the creature it just hit to the nearest other one. False if there's none in range.

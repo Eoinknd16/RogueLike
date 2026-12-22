@@ -36,15 +36,20 @@ namespace Roguelike
         /// <summary>Half the width of the cone a shot would have now, degrees.</summary>
         public float Spread => Mathf.Lerp(cfg.spread, cfg.tightSpread, squeeze);
 
+        /// <summary>The breath being drawn, for a gun that needs one.</summary>
+        public BreathSim Breath { get; } = new();
+        /// <summary>The last shot was let go while the breath was held.</summary>
+        public bool TimedShot { get; private set; }
+
         /// <summary>Swaps the gun. Aim and fire upgrades carry over.</summary>
         public void Use(GunConfig config)
         {
             if (config == null || config == cfg) return;
             cfg = config;
             cooldown = squeeze = 0f;
+            Breath.Drop();
             squeezing = queued = false;
         }
-
 
         /// <summary>The gun picks its own target: the enemy nearest the player in range.</summary>
         public bool AutoAim { get; set; }
@@ -95,6 +100,7 @@ namespace Roguelike
             {
                 squeezing = queued = false;
                 squeeze = 0f;
+                Breath.Drop();
             }
             if (canFire)
             {
@@ -126,12 +132,20 @@ namespace Roguelike
             cooldown -= dt;
             bool held = canFire && input.trigger;
             bool pulled = held;
-            if (cfg.squeezeSeconds > 0f && !AutoAim)
+            if ((cfg.squeezeSeconds > 0f || cfg.breath != null) && !AutoAim)
             {
-                // Held: the cone closes. Let go: it fires. A tap while it's still recovering fires as soon as it can.
+                // Held: the cone closes, or a breath is drawn. Let go: it fires. A tap while it's still recovering fires as soon as it can.
                 bool letGo = squeezing && !held && canFire;
-                if (held && cooldown <= 0f) squeeze = Mathf.Min(1f, squeeze + dt / cfg.squeezeSeconds);
-                else if (!letGo && !queued) squeeze = 0f;
+                if (held && cooldown <= 0f)
+                {
+                    if (cfg.breath != null) Breath.Draw(cfg.breath, dt);
+                    else squeeze = Mathf.Min(1f, squeeze + dt / cfg.squeezeSeconds);
+                }
+                else if (!letGo && !queued)
+                {
+                    squeeze = 0f;
+                    Breath.Drop();
+                }
                 squeezing = held;
                 if (letGo) queued = true;
                 if (!canFire) queued = false;
@@ -146,11 +160,15 @@ namespace Roguelike
                 cooldown = cfg.fireInterval / Mathf.Max(0.1f, FireRateMultiplier);
                 Vector3 to = aimAt - muzzle;
                 Vector3 dir = to.sqrMagnitude > 1e-6f ? to.normalized : Vector3.forward;
+                var shot = cfg.breath != null && queued ? Breath.Release(cfg.breath) : new BreathSim.Shot { damage = 1f };
+                TimedShot = shot.timed;
+                if (shot.wobble > 0f) dir = Off(dir, (float)rng.NextDouble() * 360f, (float)rng.NextDouble() * shot.wobble);
                 float life = cfg.bulletLifetime * Mathf.Lerp(1f, cfg.squeezedReach, squeeze);
                 for (int i = 0; i < Mathf.Max(1, cfg.pellets); i++)
-                    bullets.Fire(muzzle, InCone(dir, i) * cfg.bulletSpeed, cfg.bulletDamage * DamageMultiplier, cfg.bulletRadius, life,
-                        isSecondary: i > 0, push: cfg.pelletPush);
+                    bullets.Fire(muzzle, InCone(dir, i) * cfg.bulletSpeed, cfg.bulletDamage * DamageMultiplier * shot.damage, cfg.bulletRadius, life,
+                        isSecondary: i > 0, push: cfg.pelletPush, pierce: shot.pierce, pierceKeeps: shot.keeps, pastArmour: shot.pastArmour);
                 squeeze = 0f;
+                Breath.Drop();
                 queued = false;
                 Fired?.Invoke();
             }
@@ -168,8 +186,14 @@ namespace Roguelike
             float around = 360f * (i - 1f) / Mathf.Max(1, cfg.pellets - 1) + ((float)rng.NextDouble() - 0.5f) * 40f;
             // Alternate rings, so the middle isn't empty.
             float off = spread * (i % 2 == 0 ? 0.55f : 1f) * (0.75f + 0.25f * (float)rng.NextDouble());
+            return Off(dir, around, off);
+        }
+
+        // A direction bent this many degrees away, on that side.
+        static Vector3 Off(Vector3 dir, float around, float degrees)
+        {
             Vector3 side = Vector3.Cross(dir, Mathf.Abs(dir.y) < 0.95f ? Vector3.up : Vector3.right).normalized;
-            return Quaternion.AngleAxis(around, dir) * Quaternion.AngleAxis(off, side) * dir;
+            return Quaternion.AngleAxis(around, dir) * Quaternion.AngleAxis(degrees, side) * dir;
         }
 
         // The enemy closest to the crosshair's line within AssistAngle and range, or -1.

@@ -26,9 +26,14 @@ namespace Roguelike
             bulletBatch = new InstancedBatch(MeshLibrary.Get(PrimitiveType.Sphere), mats.Get(bulletColor), bulletCapacity, castShadows: false);
         }
 
-        /// <summary>Changes the bullets' colour, for another gun.</summary>
-        public void SetBulletColor(Color color, int capacity) =>
+        /// <summary>Changes how bullets look, for another gun.</summary>
+        /// <param name="streakSeconds">Drawn as a streak this many seconds of flight long. 0: a ball.</param>
+        public void SetBullets(Color color, float streakSeconds, int capacity)
+        {
+            streak = streakSeconds;
             bulletBatch = new InstancedBatch(MeshLibrary.Get(PrimitiveType.Sphere), mats.Get(color), capacity, castShadows: false);
+        }
+        float streak;
 
         /// <summary>Returns the index to pass to FxSim.Spawn for this colour.</summary>
         public int ColorIndex(Color color)
@@ -49,7 +54,10 @@ namespace Roguelike
             {
                 int id = live[k];
                 float d = bullets.Radius[id] * 2f;
-                bulletBatch.Add(Matrix4x4.TRS(bullets.Position[id], Quaternion.identity, new Vector3(d, d, d)));
+                Vector3 v = bullets.Velocity[id];
+                float trail = v.magnitude * streak;
+                if (trail > d) bulletBatch.Add(Matrix4x4.TRS(bullets.Position[id] - v * (streak * 0.5f), Quaternion.LookRotation(v), new Vector3(d, d, trail)));
+                else bulletBatch.Add(Matrix4x4.TRS(bullets.Position[id], Quaternion.identity, new Vector3(d, d, d)));
             }
             bulletBatch.Draw();
 

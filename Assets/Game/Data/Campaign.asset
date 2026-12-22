@@ -337,6 +337,19 @@ MonoBehaviour:
     marker: Root Clinic
     offset: {x: -51.4, y: 0, z: -2}
     hint: There's a Spore Thrower under a purple mushroom west of the Root Clinic.
+  - id: bone_sniper
+    displayName: Bone Sniper
+    summary: 'One shot, a long way. Hold to draw a breath: your view narrows and you slow to a walk.
+
+
+      Let go in the moment Pip holds it, when the brackets shut, and the shot goes through everything in line, shells and all.
+
+
+      Too early is weak. Too late and he gasps.'
+    gun: {fileID: 11400000, guid: 6e281e5990cd0f2459a8676089e070c0, type: 2}
+    marker: The Wake
+    offset: {x: -51, y: 0, z: 50}
+    hint: There's a Bone Sniper inside the great ribcage, on the road from the Crown to The Wake.
   patternReach: 2.6
   patternShowScale: 1.7
   stability: 30
@@ -481,6 +494,11 @@ MonoBehaviour:
     family: {fileID: 11400000, guid: 274fba8355c61044f81e7430e7b75a5e, type: 2}
     position: {x: 590, y: 0, z: 343}
     radius: 8
+    residents: 6
+  - marker: 
+    family: {fileID: 11400000, guid: 4898d2663c1028b48b179905c67e53de, type: 2}
+    position: {x: -93, y: 0, z: -476}
+    radius: 9
     residents: 6
   passages:
   - marker: Way_0

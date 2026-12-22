@@ -520,6 +520,7 @@ namespace Roguelike
 
             float lengthTarget = tongueLevel > 0 ? cfg.lollStretch + cfg.lollStretchPerLevel * (tongueLevel - 1) : cfg.lollStretchLocked;
             lengthTarget *= 1f - cfg.fearTongueIn * Fear;
+            if (cfg.breath != null) lengthTarget *= 1f - Pressure;   // out of the way of the shot
             lollLength = Mathf.MoveTowards(lollLength, lengthTarget, cfg.lollRegrow * dt);
             // A slow ripple along it, so it never sits dead still.
             float roll = Mathf.Sin(lollTime * cfg.lollFloatRate * 1.9f * Mathf.PI * 2f) * cfg.lollFloat * 0.5f;
@@ -886,15 +887,17 @@ namespace Roguelike
             }
         }
 
-        /// <summary>How full a living feed's sac is, 0 to 1. It swells, and shivers when it's about to burst.</summary>
+        /// <summary>How full a living feed's sac is, or how deep the breath, 0 to 1. The gun swells with it, and shivers when it's full.</summary>
         public float Pressure { get; set; }
 
         void SwellSac()
         {
-            if (cfg.spores == null || bodyModel == null || string.IsNullOrEmpty(cfg.spores.sacBone)) return;
-            if (sac == null && (sac = FindChild(bodyModel.transform, cfg.spores.sacBone)) == null) return;
+            string bone = cfg.spores != null ? cfg.spores.sacBone : cfg.breath != null ? cfg.breath.swellBone : null;
+            if (bodyModel == null || string.IsNullOrEmpty(bone)) return;
+            if (sac == null && (sac = FindChild(bodyModel.transform, bone)) == null) return;
+            float swell = cfg.spores != null ? cfg.spores.swell : cfg.breath.swell;
             float shiver = Pressure >= 1f ? 0.05f * Mathf.Sin(Time.time * 45f) : 0f;
-            sac.localScale = boneRest.TryGetValue(sac, out var rest) ? rest.scale * (1f + cfg.spores.swell * Pressure + shiver) : sac.localScale;
+            sac.localScale = boneRest.TryGetValue(sac, out var rest) ? rest.scale * (1f + swell * Pressure + shiver) : sac.localScale;
         }
         Transform sac;
 

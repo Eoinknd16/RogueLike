@@ -56,7 +56,7 @@ Eoin's decisions on 2026-12-22:
   - **Pip is now `Guns/Living_Gun.fbx` in both modes.** Its parts are separate meshes named `Living_Gun__<Part>_Mesh`. `GunConfig` > *Module Prefix* finds them, *Base Modules* always show, and *Growth Modules* (hood, tail, flask) appear at 2, 4 and 6 total mutation levels.
   - **Built-in parts in use:** tongue, bomb sacs, venom glands, barbs (Puffer Spikes), crab legs, and the crab shell from level 2. Snail Shell, Stone Plates, Razor Wings, Sandworm Jaws and Cactus Thorns are still code-made placeholder shapes; Shock Tentacle and Spore Cap use the older mutation models.
   - **Grip:** it's part of the model, so Pip grows around the hand. Growth is gentler than before: 3% per level, up to 1.4x (was 6%, up to 1.7x).
-  - **Six guns still aren't in play** (Bone Sniper, Puffer Launcher, Mantis Carbine, Squid Cannon, Spore Thrower, Mouth Minigun). All were tried in the running game.
+  - **Four guns still aren't in play** (Puffer Launcher, Mantis Carbine, Squid Cannon, Mouth Minigun). All were tried in the running game.
   - **Left out:** the pack's own scripts (our gun code does the same job), and its older separate bases and chassis, because the new guns have both built in.
 - **The opening (Eoin's design, 2026-12-22):** the player starts with no gun. They find a chassis near camp, explore and find Pip, and join the two at a surgery table. After that, killing or eating creatures unlocks parts to fit at a table.
   - **Steps:** `OpeningStep` on the character record (Start, HasChassis, FoundPip, Joined), changed only by `CampaignSession.AdvanceOpening`, in order, saved each time. Characters from before this count as Joined.
@@ -91,6 +91,13 @@ Eoin's decisions on 2026-12-22:
   - **Parts change the feed:** Venom Sacs poison whatever stands in spores, Puffer Spikes burst out of a cloud as it opens, Bomb Sacs go off where it opens, and a Spore Cap gives it a chance to turn creatures.
   - **Look:** `SporeRenderer` and the `Roguelike/Puff` shader. The sac under the barrel swells with pressure. Sounds are existing clips at other pitches.
   - **Not balanced by a person yet.**
+- **The Bone Sniper is the third gun to find (2026-12-22).** The plan's line is "Time a breath for penetration. Walk slowly while charging."
+  - **Where:** on the road from the Crown to The Wake, at the top end of the giant ribcage, with a den of six Razorbirds. The plan says "Bonefields ridge"; The Wake is the plan's Bonefields hunt and the only part of that region on the map. The Wake's surgery table is about 65 m further on.
+  - **Firing** (`BreathSim`, `Data/Breath.asset`): **hold** to draw a breath (0.9 s). The view narrows and you walk at 40%, with no sprinting. It's held for 0.4 s: the brackets shut, turn gold and chirp. **Let go then** for a timed shot: 1.6 times the damage, through up to 6 creatures (85% left after each), ignoring armour. Let go early and it's weaker and wobbles by up to 3 degrees. Hold too long and the breath runs out over 0.7 s, then starts again. It never fires by itself.
+  - **Numbers:** 40 damage, 90 m reach, 160 m/s. A full breath plus recovery is about 1.6 s a shot, so it loses ground to swarms, as planned.
+  - **Parts:** every creature a timed shot goes through sets off Bomb Sacs, Venom and the like. The tongue pulls in while a breath is drawn.
+  - **Shared code this added:** bullets can go through creatures and ignore armour, and fast ones move in short steps so they can't jump over anything (`BulletSim`, both modes). `ThirdPersonCamera.ZoomTo`, `PlayerMotor.Pace` and *Bullet Streak* in `GunConfig` are there for later guns.
+  - **Not balanced by a person yet**, and the sounds are existing clips at other pitches.
 - **Creatures can walk in the vault rooms** (`roomMarkers` and `floorsUnderRoofs` on the campaign map). The full ground check takes the campaign map's load from about 3.3 s to 5.3 s in the editor. Survival's map doesn't use it.
 - **Not built:** levels 1-10, attributes, two more gun bases, the frames' special rules and looks. Still to come: district events, vault puzzles and rewards, the pump, bosses, Toad and the husk.
 - **The Canopy map is in (2026-12-22)** and replaces the Basin copy in `CampaignBasinMap.asset`. Files: `Art/Maps/Canopy/` (six FBXs, two textures) from `Canopy_Campaign_Unity.zip`. Survival keeps the Sunfall map.

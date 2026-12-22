@@ -156,6 +156,7 @@ namespace Roguelike
                 DrawCrosshair(w * 0.5f, ReferenceHeight * 0.5f, run.GunInput.aimEnemy >= 0);
                 DrawHitMarker(w * 0.5f, ReferenceHeight * 0.5f);
                 DrawPressure(w * 0.5f, ReferenceHeight * 0.5f);
+                DrawBreath(w * 0.5f, ReferenceHeight * 0.5f);
             }
 
             void Line(string text)
@@ -232,6 +233,56 @@ namespace Roguelike
             GUI.DrawTexture(new Rect(x - 3f, foot - tall * feed.cloudNeeds - 1f, wide + 6f, 2f), Texture2D.whiteTexture);
             GUI.color = old;
         }
+
+        // A breath being drawn: two brackets close in on the crosshair. Shut and gold is the moment to let go;
+        // then they shake back open.
+        void DrawBreath(float cx, float cy)
+        {
+            var cfg = run.GunInUse != null ? run.GunInUse.breath : null;
+            var breath = run.Sim.Gun.Breath;
+            if (cfg == null || !breath.Drawing) return;
+            bool slipping = breath.Slipping;
+            float gap = Mathf.Lerp(78f, 30f, breath.Air), tall = 44f, tick = 12f, thick = breath.Held ? 5f : 3f;
+            if (slipping) gap += Mathf.Sin(Time.time * 60f) * 2.5f;
+            var prev = GUI.color;
+            for (int pass = 0; pass < 2; pass++)
+            {
+                float o = pass == 0 ? 1.5f : 0f;
+                GUI.color = pass == 0 ? new Color(0f, 0f, 0f, 0.6f) : breath.Held ? cfg.heldColor : slipping ? new Color(1f, 0.45f, 0.35f) : new Color(1f, 1f, 1f, 0.45f + 0.5f * breath.Air);
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    float x = cx + side * gap - thick * 0.5f, in01 = side < 0 ? x : x + thick - tick;
+                    GUI.DrawTexture(new Rect(x - o, cy - tall * 0.5f - o, thick + o * 2f, tall + o * 2f), Texture2D.whiteTexture);
+                    GUI.DrawTexture(new Rect(in01 - o, cy - tall * 0.5f - o, tick + o * 2f, thick + o * 2f), Texture2D.whiteTexture);
+                    GUI.DrawTexture(new Rect(in01 - o, cy + tall * 0.5f - thick - o, tick + o * 2f, thick + o * 2f), Texture2D.whiteTexture);
+                }
+            }
+            GUI.color = prev;
+        }
+
+        // The edges of the view darken as it narrows. Drawn over the whole screen, in pixels.
+        void DrawVignette()
+        {
+            float k = run.Zoomed;
+            if (k <= 0.01f) return;
+            if (vignette == null)
+            {
+                const int n = 128;
+                vignette = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave };
+                for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float d = new Vector2((x + 0.5f) / n - 0.5f, (y + 0.5f) / n - 0.5f).magnitude * 2f;
+                    vignette.SetPixel(x, y, new Color(0.03f, 0.01f, 0.05f, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.55f, 1.25f, d))));
+                }
+                vignette.Apply();
+            }
+            var prev = GUI.color;
+            GUI.color = new Color(1f, 1f, 1f, k * run.GunInUse.breath.vignette);
+            GUI.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), vignette);
+            GUI.color = prev;
+        }
+        static Texture2D vignette;
 
         // A diagonal X around the crosshair when a shot lands; bigger, longer and red on a kill.
         void DrawHitMarker(float cx, float cy)
@@ -352,6 +403,7 @@ namespace Roguelike
 
         void DrawHurtFlash()
         {
+            DrawVignette();
             DrawSplashes();
             var feel = run.Config.feel;
             if (feel == null || Time.time >= hurtUntil) return;

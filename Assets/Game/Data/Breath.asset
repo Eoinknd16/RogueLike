@@ -1,0 +1,86 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2bc4a649310221e40aebe7b23232b38a, type: 3}
+  m_Name: Breath
+  m_EditorClassIdentifier: Roguelike.Game::Roguelike.BreathConfig
+  drawSeconds: 0.9
+  heldSeconds: 0.4
+  slipSeconds: 0.7
+  damage: {x: 0.35, y: 1}
+  wobble: 3
+  timedDamage: 1.6
+  timedPierce: 6
+  pierceKeeps: 0.85
+  timedPastArmour: 1
+  pace: 0.4
+  zoom: 0.45
+  zoomSharpness: 7
+  zoomStays: 0.45
+  vignette: 0.75
+  heldColor: {r: 1, g: 0.82, b: 0.25, a: 1}
+  swellBone: Carapace
+  swell: 0.35
+  timedShake: 0.6
+  trailEvery: 1
+  trailSize: {x: 0.06, y: 0.3}
+  trailSeconds: 0.5
+  trailColor: {r: 1, g: 0.94, b: 0.75, a: 1}
+  drawSound:
+    clips:
+    - {fileID: 8300000, guid: a3214979f95e2fd41b0555cf76c60eba, type: 3}
+    - {fileID: 8300000, guid: 202d8dbff5aa08d42810b53d2b41bbca, type: 3}
+    - {fileID: 8300000, guid: 575bedaa26d93bb4699bc3b8848377f0, type: 3}
+    - {fileID: 8300000, guid: 46c2392794a990e498982436eae7d37d, type: 3}
+    volume: 0.45
+    pitchJitter: 0.04
+    pitch: 0.85
+    spatial: 0
+    minGap: 0.1
+    maxVoices: 1
+  heldSound:
+    clips:
+    - {fileID: 8300000, guid: 6e9d9789d2d929347834af845d61a838, type: 3}
+    - {fileID: 8300000, guid: d5e934fe3d5f11946bc0f65840ef3464, type: 3}
+    - {fileID: 8300000, guid: 85d276d55baf4504191d0b55a2022cc7, type: 3}
+    - {fileID: 8300000, guid: a137e16ffa87fab4eb1825a0227bfa9a, type: 3}
+    - {fileID: 8300000, guid: bf87e2eb8c4f2c348b4ff9a72c498250, type: 3}
+    volume: 0.5
+    pitchJitter: 0.04
+    pitch: 1.5
+    spatial: 0
+    minGap: 0.1
+    maxVoices: 1
+  lostSound:
+    clips:
+    - {fileID: 8300000, guid: 0b7be64a24f9536489f4968ade26173d, type: 3}
+    - {fileID: 8300000, guid: d3f227e72d9dd0548af9395e3a553414, type: 3}
+    - {fileID: 8300000, guid: e746057d969ea7e448fb9b22a917fad4, type: 3}
+    - {fileID: 8300000, guid: 2e94cad1faaf6b34cb09657fe965fb0e, type: 3}
+    - {fileID: 8300000, guid: 5de0f3defbea81e458f297689aca7d16, type: 3}
+    volume: 0.6
+    pitchJitter: 0.04
+    pitch: 0.75
+    spatial: 0
+    minGap: 0.1
+    maxVoices: 1
+  timedSound:
+    clips:
+    - {fileID: 8300000, guid: 721a2790726f817498d9dee6b4cf2006, type: 3}
+    - {fileID: 8300000, guid: 62e20a31da5e77d48a6b241a28d30326, type: 3}
+    - {fileID: 8300000, guid: 714810e329ff40e45b38bcbd16e6cb1a, type: 3}
+    - {fileID: 8300000, guid: ca16519d0200ea348aec7b762f265314, type: 3}
+    volume: 1
+    pitchJitter: 0.04
+    pitch: 0.6
+    spatial: 0
+    minGap: 0.05
+    maxVoices: 2

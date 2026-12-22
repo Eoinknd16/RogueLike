@@ -317,12 +317,13 @@ namespace Roguelike
 
         /// <summary>Deals damage after the family's armour multiplier. Returns true if it killed.</summary>
         /// <param name="flash">False for damage over time, so the enemy doesn't pulse every frame.</param>
-        public bool Damage(int id, float amount, bool byPlayer, bool flash = true)
+        /// <param name="pastArmour">Armour doesn't soften it.</param>
+        public bool Damage(int id, float amount, bool byPlayer, bool flash = true, bool pastArmour = false)
         {
             if (!pool.IsLive(id) || amount <= 0f) return false;
             var fam = families[Family[id]];
             if (byPlayer && !Awake[id]) amount *= SurpriseMultiplier;
-            Health[id] -= amount * fam.damageTakenMultiplier;
+            Health[id] -= amount * (pastArmour ? Mathf.Max(1f, fam.damageTakenMultiplier) : fam.damageTakenMultiplier);
             if (flash) HitFlash[id] = 1f;
             Lurking[id] = false;
             if (byPlayer) WakeUp(id);
