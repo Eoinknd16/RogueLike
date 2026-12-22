@@ -95,6 +95,9 @@ namespace Roguelike
         }
 
         // Centre and half size of the model's main body mesh, in the gun's local space (before growth).
+        /// <summary>Middle of the gun's body, in the gun's own space.</summary>
+        public Vector3 BodyCenter => bodyCenter;
+        public Vector3 BodyExtents => bodyExtents;
         Vector3 bodyCenter, bodyExtents = new(0.2f, 0.2f, 0.25f);
         // The body mesh's surface in gun space, relative to bodyCenter, for planting spikes on it.
         Vector3[] bodyVerts;
@@ -146,7 +149,7 @@ namespace Roguelike
 
         // Cone spikes over an ellipsoid around the body, all in one mesh, relative to the body centre.
         // Directions come from a Fibonacci sphere, so they're spread evenly and look the same every run.
-        Mesh BuildSpikes(in SpikeDef def, int seed)
+        public Mesh BuildSpikes(in SpikeDef def, int seed)
         {
             const int sides = 5;
             var verts = new List<Vector3>();
@@ -473,6 +476,7 @@ namespace Roguelike
             lollYaw += lollYawVel * dt;
 
             float lengthTarget = tongueLevel > 0 ? cfg.lollStretch + cfg.lollStretchPerLevel * (tongueLevel - 1) : cfg.lollStretchLocked;
+            lengthTarget *= 1f - cfg.fearTongueIn * Fear;
             lollLength = Mathf.MoveTowards(lollLength, lengthTarget, cfg.lollRegrow * dt);
             // A slow ripple along it, so it never sits dead still.
             float roll = Mathf.Sin(lollTime * cfg.lollFloatRate * 1.9f * Mathf.PI * 2f) * cfg.lollFloat * 0.5f;
@@ -501,6 +505,9 @@ namespace Roguelike
             }
 
             float jawTarget = tongueReaching ? cfg.reachJaw : tongueOut ? cfg.pullJaw : ShowsWaitingTongue ? cfg.lollJaw : 0f;
+            pain = Mathf.MoveTowards(pain, 0f, dt / cfg.painSeconds);
+            if (Fear > 0f) jawTarget += cfg.fearChatter * Fear * (0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 38f));
+            jawTarget = Mathf.Max(jawTarget, pain * 1.3f);
             jawVel += ((jawTarget - jaw) * cfg.jawStiffness - jawVel * cfg.jawDamping) * dt;
             jaw += jawVel * dt;
             // The jaws bite shut and bounce, rather than passing through each other.
@@ -648,7 +655,7 @@ namespace Roguelike
             float jitL = (Mathf.PerlinNoise(t * 19f, 0.3f) - 0.5f) * 2f * cfg.crazedTwitch * tw;
             float jitR = (Mathf.PerlinNoise(t * 21f, 7.1f) - 0.5f) * 2f * cfg.crazedTwitch * tw;
             float angJ = cfg.crazedTwitchAngle * tw;
-            float size = eyeGrow * (1f + cfg.crazedWiden * c + cfg.startleWiden * startle);
+            float size = eyeGrow * (1f + cfg.crazedWiden * c + cfg.startleWiden * startle + cfg.fearWiden * Fear);
             float lid = swallowSquash * (1f - 0.95f * blink) * (1f - cfg.hurtSquint * hurt);
             // Startled eyes don't blink or squint.
             lid = Mathf.Lerp(lid, 1f, startle);
@@ -669,6 +676,9 @@ namespace Roguelike
                     dartR.y + (Mathf.PerlinNoise(t * 16f, 9f) - 0.5f) * angJ,
                     -dartR.x + (Mathf.PerlinNoise(t * 18f, 11f) - 0.5f) * angJ);
             }
+
+            WatchWith(eyeL);
+            WatchWith(eyeR);
 
             if (eyeRenderer != null)
             {
@@ -746,6 +756,7 @@ namespace Roguelike
             public Vector3[] restScale;
             public Quaternion[] restRot;
             public float size = 1f, pop = 1f, popVel, phase;
+            public GameObject shown;
             public PartMotion motion;
         }
         readonly List<LivePart> liveParts = new();
@@ -882,6 +893,7 @@ namespace Roguelike
                         if (module != null)
                         {
                             module.SetActive(true);
+                            live.shown = module;
                             AddBones(live, mp.bones);
                             liveParts.Add(live);
                             continue;
@@ -901,6 +913,7 @@ namespace Roguelike
                         spikeRenderer.sharedMaterial = materials.Get(mp.spikes.color);
                         spikeRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                         mutationParts.Add(spikeGo);
+                        live.shown = spikeGo;
                         live.targets = new[] { spikeGo.transform };
                         live.restScale = new[] { Vector3.one };
                         live.restRot = new[] { Quaternion.identity };
@@ -923,6 +936,7 @@ namespace Roguelike
                         go.transform.localScale = mp.part.scale;
                     }
                     mutationParts.Add(go);
+                    live.shown = go;
                     live.targets = new[] { go.transform };
                     live.restScale = new[] { go.transform.localScale };
                     live.restRot = new[] { go.transform.localRotation };
@@ -1026,9 +1040,62 @@ namespace Roguelike
             AnimateParts(animDt);
         }
 
+        // ---------- on the surgery table ----------
+
+        /// <summary>When set, the gun sits here instead of in the scavenger's hand.</summary>
+        public Transform PosedAt { get; set; }
+        /// <summary>Something has hold of a part: how far the whole gun is dragged, world space.</summary>
+        public Vector3 Tug { get; set; }
+        /// <summary>0 calm to 1 terrified: shakes, stares, chatters, pulls its tongue in.</summary>
+        public float Fear { get; set; }
+        /// <summary>What it can't stop looking at.</summary>
+        public Vector3? Watching { get; set; }
+        float pain;
+
+        /// <summary>It hurts, 0 to 1 and beyond: the jaw flies open, the head jerks, the eye screws shut.</summary>
+        public void Hurt(float amount)
+        {
+            if (cfg == null || amount <= 0f) return;
+            pain = Mathf.Min(1.5f, Mathf.Max(pain, amount));
+            jawVel += cfg.painJaw * amount * Mathf.Sqrt(cfg.jawStiffness);
+            tiltVel += (Random.value < 0.5f ? -1f : 1f) * cfg.painTilt * amount * Mathf.Sqrt(cfg.tiltStiffness);
+            hurtLeft = cfg.hurtTime;
+        }
+
+        /// <summary>Hides or shows everything a mutation put on the gun, e.g. while a copy of it is being pulled off.</summary>
+        public void ShowParts(int mutation, bool on)
+        {
+            foreach (var p in liveParts)
+                if (p.mutation == mutation && p.shown != null) p.shown.SetActive(on);
+        }
+
+        // Smooth shaking from noise, so it reads as trembling and not as static.
+        Vector3 Shake(float seed)
+        {
+            float t = Time.unscaledTime * cfg.fearShakeRate;
+            return new Vector3(Mathf.PerlinNoise(t, seed) - 0.5f, Mathf.PerlinNoise(t, seed + 7f) - 0.5f, Mathf.PerlinNoise(t, seed + 13f) - 0.5f) * 2f;
+        }
+
+        // The eye rolls to follow, as far as it can.
+        void WatchWith(Transform eye)
+        {
+            if (eye == null || Watching is not { } at) return;
+            Vector3 middle = growth != null ? growth.TransformPoint(bodyCenter) : transform.position;
+            Vector3 gaze = cfg.eyeSideways ? transform.right * Mathf.Sign(Vector3.Dot(eye.position - middle, transform.right)) : transform.forward;
+            Vector3 to = Vector3.RotateTowards(gaze, (at - eye.position).normalized, cfg.watchAngle * Mathf.Deg2Rad, 0f);
+            eye.rotation = Quaternion.FromToRotation(gaze, to) * eye.rotation;
+        }
+
         // Follows the player in LateUpdate, after movement, so it doesn't lag a frame behind.
         void UpdatePose(float dt)
         {
+            if (PosedAt != null)
+            {
+                float nerves = Fear + pain * 2.5f;
+                transform.SetPositionAndRotation(PosedAt.position + Tug + PosedAt.rotation * Shake(1f) * (cfg.fearShake * nerves),
+                    PosedAt.rotation * Quaternion.Euler(Shake(31f) * (cfg.fearShakeAngle * nerves)));
+                return;
+            }
             transform.position = holder.TransformPoint(cfg.holdOffset);
             Quaternion want = Quaternion.LookRotation(aimDirection, Vector3.up);
             transform.rotation = dt <= 0f ? want : Quaternion.RotateTowards(transform.rotation, want, cfg.aimTurnSpeed * dt);

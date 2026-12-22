@@ -128,6 +128,17 @@ namespace Roguelike
         public SoundSet needleVolley = new();
         public SoundSet groundSlam = new();
 
+        [Header("Surgery")]
+        public SoundSet surgeryPick = new();
+        public SoundSet surgerySlam = new();
+        public SoundSet surgeryStaple = new();
+        public SoundSet surgeryStretch = new();
+        public SoundSet surgeryRip = new();
+        [Tooltip("Pip (or the scavenger) screaming, and whimpering in between.")]
+        public SoundSet surgeryScream = new();
+        public SoundSet surgeryWhimper = new();
+        public SoundSet surgeryRefuse = new();
+
         [Header("Interface")]
         public SoundSet uiNavigate = new();
         public SoundSet uiConfirm = new();

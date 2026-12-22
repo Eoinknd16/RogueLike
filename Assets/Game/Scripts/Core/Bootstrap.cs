@@ -176,6 +176,9 @@ namespace Roguelike
             if (menu != null && config.menuStage != null)
                 stage = MenuStage.Build(config.menuStage, materials, world, playerGo.transform.position, playerGo.transform.eulerAngles.y);
 
+            if (menu != null)
+                menu.MakeSurgery = campaign && config.campaign.surgery != null
+                    ? () => SurgeryStage.Build(config.campaign, run, materials, hero, world) : null;
             if (menu != null) menu.Bind(run, playerHealth, follow, playerGo.transform, stage);
         }
 

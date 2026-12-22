@@ -151,10 +151,8 @@ namespace Roguelike
         public List<GunFrame> frames = new();
         [Tooltip("Room for grafts on the body.")]
         [Min(0)] public int stability = 30;
-        [Tooltip("Where the camera looks at Pip from, relative to the scavenger's facing, metres.")]
-        public Vector3 surgeryCamera = new(0.9f, 0.35f, 2f);
-        [Tooltip("Slides the camera sideways so Pip sits beside the text, metres.")]
-        public float surgeryCameraShift = 0.6f;
+        [Tooltip("The operating room: its set, light, camera and how rough the work is.")]
+        public SurgeryConfig surgery;
 
         [Header("Surgery table in the world")]
         [Tooltip("Region ID used in saved keys, e.g. basin. Never change it once saves exist.")]

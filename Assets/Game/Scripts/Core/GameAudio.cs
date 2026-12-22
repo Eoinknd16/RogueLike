@@ -72,9 +72,26 @@ namespace Roguelike
             }
             ApplyVolume();
             GameMenu.Cue += OnUiCue;
+            SurgeryStage.Sounded += OnSurgery;
         }
 
-        void OnDestroy() => GameMenu.Cue -= OnUiCue;
+        void OnDestroy()
+        {
+            GameMenu.Cue -= OnUiCue;
+            SurgeryStage.Sounded -= OnSurgery;
+        }
+
+        void OnSurgery(SurgeryCue cue) => Play(cue switch
+        {
+            SurgeryCue.Pick => cfg.surgeryPick,
+            SurgeryCue.Slam => cfg.surgerySlam,
+            SurgeryCue.Staple => cfg.surgeryStaple,
+            SurgeryCue.Stretch => cfg.surgeryStretch,
+            SurgeryCue.Rip => cfg.surgeryRip,
+            SurgeryCue.Scream => cfg.surgeryScream,
+            SurgeryCue.Whimper => cfg.surgeryWhimper,
+            _ => cfg.surgeryRefuse,
+        });
 
         /// <summary>Sets the master level from the settings. Call after changing them.</summary>
         public static void ApplyVolume() => AudioListener.volume = GameSettings.SoundVolume;

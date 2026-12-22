@@ -71,6 +71,15 @@ Eoin's decisions on 2026-12-22:
   - Each is a `GraftConfig` with one `BodyTrait`; the behaviour is in `BodyGraftSim`, and any mix works together.
   - **Changed from the plan:** Beetle Stomach was "filter venom", but nothing poisons the player yet. Razorbird Eyes was "track airborne prey"; it rewards *you* being airborne instead.
   - **Count:** 37,105 legal builds by which parts are fitted, before ranks. The numbers are first guesses and need a playtest.
+- **Tone (Eoin, 2026-12-22): it looks cute and cuddly, and it's actually brutally gory.** That contrast is the point. Keep creatures cute and what happens to them awful.
+- **Blood and gore (both modes):** `Data/Gore.asset` (`GoreConfig`). `GoreSim` is plain C# with fixed limits, `GoreRenderer` draws it, and `RunController.Gore.cs` decides what bleeds: hits along the shot, bursts with chunks, bone and pools on kills, splashes on nearby walls, Pip's mouth when he eats, and drops on the screen when you're hurt. Looks only; it never changes a fight. Settings has a *Blood and gore* switch.
+- **Surgery scene:** `SurgeryStage` builds an operating room 300 m under the map (`Data/Surgery.asset`: set, lamp, camera, timings, amounts of blood). `GameMenu.Surgery` holds the cards, input and rules.
+  - Drag a card onto the patient: it's drawn back, slammed in and stapled. Grab a fitted part and pull: it stretches on strands of flesh, then tears off. Let go early and it slaps back. Clicking a card, or A on a pad, does it for you. Drag empty space or use the right stick to turn the patient. Tab or LB swaps between Pip and yourself.
+  - **Every operation saves at the moment it lands.** There's no confirm step any more; Undo still puts back the last one. The best unlocked rank that fits is used. A part going onto a taken mount rips the old one out first.
+  - Pip's fear and pain (`GunController.Fear`, `Hurt`, `Watching`; numbers in `GunConfig`) make him shake, chatter his teeth, pull his tongue in and stare at your cursor or whatever you're holding.
+  - The first operation uses the same scene: drag Pip onto the empty chassis, then the cutscene plays.
+  - **Stand-ins:** body parts are held as lumps of flesh in the creature's colour. Screams, whimpers and wet sounds are existing clips at other pitches.
+- **Lamps now light the toon shader** (they did nothing before).
 - **Not built:** levels 1-10, attributes, gun bases, the frames' special rules and looks. Still to come: district events, vault puzzles and rewards, the pump, bosses, Toad and the husk.
 - **The Canopy map is in (2026-12-22)** and replaces the Basin copy in `CampaignBasinMap.asset`. Files: `Art/Maps/Canopy/` (six FBXs, two textures) from `Canopy_Campaign_Unity.zip`. Survival keeps the Sunfall map.
   - **Size:** 1,920 x 1,440 m. The original 800 x 640 m Basin is in the middle, with seven regions around it (Root Clinic, Shade Exchange, Bell Quay, Kiln Nine, The Wake, Lantern Hospice, Quiet Scar) and southern ruins.

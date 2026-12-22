@@ -85,6 +85,7 @@ namespace Roguelike
             public Func<string> value;
             public Action<int> cycle;
             public GraftMount mount;
+            public GraftConfig graft;
             public bool IsSlider => get != null && !toggle;
         }
 
@@ -112,6 +113,7 @@ namespace Roguelike
             follow = camera;
             player = playerTransform;
             stage = menuStage;
+            surgery = null;   // it went with the old world
             cam = camera != null ? camera.GetComponent<Camera>() : Camera.main;
             baseFov = cam != null ? cam.fieldOfView : 60f;
             orbitYaw = playerTransform != null ? playerTransform.eulerAngles.y + cfg.orbitStartAngle : 0f;
@@ -129,6 +131,7 @@ namespace Roguelike
         void Show(Screen s)
         {
             if (s != screen) shownFor = 0f;
+            if (screen == Screen.Surgery && s != Screen.Surgery) CloseSurgery();
             if (s == Screen.Paused && screen == Screen.Playing) Cue?.Invoke(GameAudio.UiCue.Pause);
             else if (s == Screen.Playing && OnMainMenu) Cue?.Invoke(GameAudio.UiCue.RunStart);
             else if (s == Screen.RunOver && screen != Screen.RunOver) Cue?.Invoke(GameAudio.UiCue.RunEnd);
@@ -308,9 +311,6 @@ namespace Roguelike
             {
                 int p = pendingPress;
                 pendingPress = -1;
-                bool backwards = pendingBack;
-                pendingBack = false;
-                if (backwards && p < items.Count && items[p].cycle != null) { items[p].cycle(-1); return; }
                 if (screen != Screen.Playing) { Press(p); return; }
             }
 
@@ -341,6 +341,7 @@ namespace Roguelike
                 if (screen == Screen.Campaign) { Cue?.Invoke(GameAudio.UiCue.Back); LeaveHeroes(); return; }
                 if (screen == Screen.Heroes) { Cue?.Invoke(GameAudio.UiCue.Back); LeaveHeroes(); return; }
             }
+            if (screen == Screen.Surgery) { UpdateSurgery(); return; }
             Navigate();
             if (screen == Screen.Heroes || screen == Screen.Campaign) PreviewSelectedHero();
             if (selected != cueSelected)
@@ -427,7 +428,7 @@ namespace Roguelike
 
         void LateUpdate()
         {
-            if (screen == Screen.Surgery) { PlaceSurgeryCamera(); return; }
+            if (screen == Screen.Surgery) { if (surgery != null && cam != null) surgery.Draw(cam); return; }
             if (!StageUp || cam == null || screen == Screen.Intro) return;
             if (stage != null) { stage.PlaceCamera(cam); return; }
 

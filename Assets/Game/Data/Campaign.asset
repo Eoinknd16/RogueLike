@@ -75,7 +75,7 @@ MonoBehaviour:
     chassisLift: 0.15
     chassisGlow: {r: 1, g: 0.75, b: 0.4, a: 1}
     chassisGlowRange: 5
-    chassisGlowIntensity: 3
+    chassisGlowIntensity: 1.2
     pipMarker: Way_1_Back
     pipOffset: {x: 3, y: 0, z: -4}
     reach: 2.5
@@ -304,8 +304,7 @@ MonoBehaviour:
     - internal
     unlockResearch: 120
   stability: 30
-  surgeryCamera: {x: 0.9, y: 0.35, z: 2}
-  surgeryCameraShift: 0.6
+  surgery: {fileID: 11400000, guid: 6748e4684404b55499228eb844154a82, type: 2}
   region: basin
   tableMarker: Surgery_Table
   tablePosition: {x: 16, y: 0, z: 159}
@@ -410,7 +409,7 @@ MonoBehaviour:
   lampOffset: {x: 0, y: 2.2, z: 0}
   lampColor: {r: 1, g: 0.75, b: 0.4, a: 1}
   lampRange: 7
-  lampIntensity: 3
+  lampIntensity: 1
   interactRange: 3
   tableMarkerRange: 300
   tableDangerRadius: 14

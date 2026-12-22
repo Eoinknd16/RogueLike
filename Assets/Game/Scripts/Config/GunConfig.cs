@@ -183,6 +183,23 @@ namespace Roguelike
         [Tooltip("Name of the eye material whose colour flushes (matched by prefix).")]
         public string eyeColorMaterial = "amber";
 
+        [Header("Fear and pain (on the surgery table)")]
+        [Tooltip("How far a terrified Pip shakes, metres and degrees, and how fast.")]
+        [Min(0)] public float fearShake = 0.006f;
+        [Min(0)] public float fearShakeAngle = 1.6f;
+        [Min(0)] public float fearShakeRate = 19f;
+        [Tooltip("Extra eye size at full fear, and how far the eye turns to watch what's coming, degrees.")]
+        [Min(0)] public float fearWiden = 0.3f;
+        [Min(0)] public float watchAngle = 26f;
+        [Tooltip("Teeth chattering (1 = fully open).")]
+        [Min(0)] public float fearChatter = 0.16f;
+        [Tooltip("Share of the hanging tongue that's pulled back in.")]
+        [Range(0, 1)] public float fearTongueIn = 0.45f;
+        [Tooltip("A jolt of pain: jaw flung open, head thrown about (degrees), and how long it lasts.")]
+        [Min(0)] public float painJaw = 1.5f;
+        [Min(0)] public float painTilt = 16f;
+        [Min(0.05f)] public float painSeconds = 1.1f;
+
         [Header("Growth")]
         [Tooltip("Extra gun scale per mutation level, summed over all mutations. 0.1 = 10% bigger per level.")]
         [Min(0)] public float growthPerLevel;
