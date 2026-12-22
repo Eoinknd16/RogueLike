@@ -29,6 +29,26 @@ namespace Roguelike
         [Tooltip("Look for ground under the roofs and arches of a single model, not just its top. Needed for rooms; slower to load.")]
         public bool floorsUnderRoofs;
 
+        /// <summary>Something wrong with the map's own model: a piece to take out, and what to put there instead.</summary>
+        [System.Serializable]
+        public struct Swap
+        {
+            [Tooltip("Any piece of the model wholly inside this box goes: its middle and size, metres.")]
+            public Vector3 at, size;
+            [Tooltip("Stands there instead, turned to this yaw. Empty: nothing.")]
+            public PrefabModel put;
+            public float yaw;
+        }
+        [Tooltip("Repairs to the map's models, made as it loads.")]
+        public List<Swap> swaps = new();
+
+        [Header("Water")]
+        [Tooltip("Materials (by the start of their name) that are the flat surface of water. Everyone wades in it, this deep, whatever the bottom does.")]
+        public List<string> waterMaterials = new();
+        [Min(0)] public float wadeDepth = 0.35f;
+        [Tooltip("Sheets smaller than this are basins and fountains, and stay as they are, square metres.")]
+        [Min(0)] public float smallestLake = 100f;
+
         [Header("Look")]
         [Tooltip("Optional. This map's own toon, sky and post-processing look, instead of GameConfig's.")]
         public VisualConfig look;

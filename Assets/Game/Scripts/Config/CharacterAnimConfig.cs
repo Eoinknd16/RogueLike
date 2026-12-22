@@ -67,6 +67,15 @@ namespace Roguelike
         public float slideLeadThigh = 75f;
         public float slideTuckThigh = 20f, slideTuckShin = 100f;
 
+        [Header("Feet on slopes and steps")]
+        [Tooltip("How much each foot stands on the ground under it. 0: both stay level with the body.")]
+        [Range(0, 1)] public float footPlant = 1f;
+        [Tooltip("Most a foot goes up or down for that, metres, and how quickly it gets there.")]
+        [Min(0)] public float footReach = 0.4f;
+        [Min(0)] public float footFollow = 16f;
+        [Tooltip("How far in front of the knee the middle of the boot is, metres.")]
+        public float soleAhead = 0.06f;
+
         [Header("Squash and stretch spring")]
         [Min(0)] public float springStiffness = 170f;
         [Min(0)] public float springDamping = 11f;

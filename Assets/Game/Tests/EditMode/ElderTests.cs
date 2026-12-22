@@ -81,6 +81,22 @@ namespace Roguelike.Tests
         }
 
         [Test]
+        public void OnlyABombElderSlamsWithFire()
+        {
+            var h = NewHorde();
+            bool? slam = null;
+            h.Exploded += (at, r) => slam = h.BlastIsSlam;
+            int elder = h.SpawnElder(0, 0, Vector3.zero);
+            var player = At(new Vector3(h.Radius(elder) + 3f, 0, 0));
+            h.WakeUp(elder);
+            for (int i = 0; i < 8; i++) h.Tick(0.1f, player);
+            Assert.AreEqual(true, slam, "A frog's slam is dust and stones.");
+            Assert.IsFalse(h.BlastIsSlam, "Only while it lands.");
+            h.Explode(Vector3.zero, 3f, 0f, 0f, false, player);
+            Assert.AreEqual(false, slam, "Any other blast is an explosion.");
+        }
+
+        [Test]
         public void KillingAnElderReportsWhichOne()
         {
             var h = NewHorde();

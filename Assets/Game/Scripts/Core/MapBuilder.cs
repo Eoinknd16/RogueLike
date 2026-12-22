@@ -62,14 +62,31 @@ namespace Roguelike
                         continue;
                     }
 
+                    CutOut(cfg.swaps, t, filter);
                     string name = t.name;
                     if (HasPrefix(name, cfg.colliderPrefixes))
                         t.gameObject.AddComponent<MeshCollider>().sharedMesh = filter.sharedMesh;
                     var renderer = t.GetComponent<MeshRenderer>();
                     if (renderer == null) continue;
                     if (HasPrefix(name, cfg.hiddenPrefixes)) { renderer.enabled = false; continue; }
+                    WadingFloor(cfg, t, filter.sharedMesh, renderer, map.Root.transform);
+                    var plain = renderer.sharedMaterials;
                     mats.Convert(t.gameObject, scenery: true, nearFade: HasPrefix(name, cfg.nearFadePrefixes));
+                    // Water shares a model with the reeds round it, but mustn't fade away with them when you stand in it.
+                    var toon = renderer.sharedMaterials;
+                    for (int i = 0; i < plain.Length; i++)
+                        if (plain[i] != null && HasPrefix(plain[i].name, cfg.waterMaterials)) toon[i] = mats.Water(plain[i]);
+                    renderer.sharedMaterials = toon;
                 }
+            }
+
+            foreach (var s in cfg.swaps)
+            {
+                if (!s.put.IsSet) continue;
+                var holder = new GameObject("Swap").transform;
+                holder.SetParent(map.Root.transform, false);
+                holder.SetPositionAndRotation(s.at, Quaternion.Euler(0f, s.yaw, 0f));
+                mats.Convert(s.put.Spawn(holder, s.put.prefab.name), scenery: true);
             }
 
             if (marker != null)
@@ -96,6 +113,93 @@ namespace Roguelike
             if (Physics.Raycast(map.Spawn + Vector3.up * 3f, Vector3.down, out var hit, 50f, ~0, QueryTriggerInteraction.Ignore))
                 map.Spawn = hit.point;
             return map;
+        }
+
+        // A floor a little under a lake's surface. The water is only a sheet, so without one you'd walk along the
+        // bottom, out of sight, with everything that hunts you.
+        static void WadingFloor(MapConfig cfg, Transform t, Mesh mesh, MeshRenderer renderer, Transform root)
+        {
+            if (cfg.waterMaterials.Count == 0 || !mesh.isReadable) return;
+            var materials = renderer.sharedMaterials;
+            Vector3[] verts = null;
+            for (int sub = 0; sub < Mathf.Min(materials.Length, mesh.subMeshCount); sub++)
+            {
+                if (materials[sub] == null || !HasPrefix(materials[sub].name, cfg.waterMaterials)) continue;
+                verts ??= System.Array.ConvertAll(mesh.vertices, t.TransformPoint);
+                var tris = mesh.GetTriangles(sub);
+                var points = new List<Vector3>();
+                float area = 0f;
+                for (int i = 0; i < tris.Length; i += 3)
+                {
+                    Vector3 a = verts[tris[i]], b = verts[tris[i + 1]], c = verts[tris[i + 2]], n = Vector3.Cross(b - a, c - a);
+                    if (n.y < 0.95f * n.magnitude) continue;   // a fall, or an edge
+                    area += n.magnitude * 0.5f;
+                    points.Add(a); points.Add(b); points.Add(c);
+                }
+                if (area < cfg.smallestLake) continue;
+                var order = new int[points.Count];
+                for (int i = 0; i < order.Length; i++) { order[i] = i; points[i] += Vector3.down * cfg.wadeDepth; }
+                var floor = new Mesh { name = "Wading Floor", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+                floor.SetVertices(points);
+                floor.SetTriangles(order, 0);
+                var go = new GameObject("Wading Floor") { isStatic = true };
+                go.transform.SetParent(root, false);
+                go.AddComponent<MeshCollider>().sharedMesh = floor;
+            }
+        }
+
+        // Takes the pieces out of a mesh that lie wholly inside a swap's box. A piece that carries on outside stays whole.
+        static void CutOut(List<MapConfig.Swap> swaps, Transform t, MeshFilter filter)
+        {
+            var mesh = filter.sharedMesh;
+            if (swaps.Count == 0 || !mesh.isReadable) return;
+            var world = GeometryUtility.CalculateBounds(new[] { mesh.bounds.min, mesh.bounds.max, new(mesh.bounds.min.x, mesh.bounds.max.y, mesh.bounds.min.z), new(mesh.bounds.max.x, mesh.bounds.min.y, mesh.bounds.max.z),
+                new(mesh.bounds.min.x, mesh.bounds.min.y, mesh.bounds.max.z), new(mesh.bounds.max.x, mesh.bounds.max.y, mesh.bounds.min.z), new(mesh.bounds.max.x, mesh.bounds.min.y, mesh.bounds.min.z), new(mesh.bounds.min.x, mesh.bounds.max.y, mesh.bounds.max.z) }, t.localToWorldMatrix);
+            Vector3[] verts = null;
+            Mesh cut = null;
+            foreach (var s in swaps)
+            {
+                var box = new Bounds(s.at, s.size);
+                if (!world.Intersects(box)) continue;
+                if (verts == null)
+                {
+                    verts = mesh.vertices;
+                    for (int i = 0; i < verts.Length; i++) verts[i] = t.TransformPoint(verts[i]);
+                    cut = UnityEngine.Object.Instantiate(mesh);
+                    cut.name = mesh.name;
+                }
+                (int, int, int) Key(int v) => (Mathf.RoundToInt(verts[v].x * 200f), Mathf.RoundToInt(verts[v].y * 200f), Mathf.RoundToInt(verts[v].z * 200f));
+                // Points shared with something that sticks out of the box hold on to their whole piece.
+                var held = new HashSet<(int, int, int)>();
+                var inside = new List<(int sub, int tri)>();
+                var subs = new int[cut.subMeshCount][];
+                for (int sub = 0; sub < subs.Length; sub++)
+                {
+                    var tris = subs[sub] = cut.GetTriangles(sub);
+                    for (int i = 0; i < tris.Length; i += 3)
+                    {
+                        bool a = box.Contains(verts[tris[i]]), b = box.Contains(verts[tris[i + 1]]), c = box.Contains(verts[tris[i + 2]]);
+                        if (a && b && c) inside.Add((sub, i));
+                        else for (int k = 0; k < 3; k++) if (k == 0 ? a : k == 1 ? b : c) held.Add(Key(tris[i + k]));
+                    }
+                }
+                for (bool changed = true; changed;)
+                {
+                    changed = false;
+                    for (int n = inside.Count - 1; n >= 0; n--)
+                    {
+                        var (sub, i) = inside[n];
+                        var tris = subs[sub];
+                        if (!held.Contains(Key(tris[i])) && !held.Contains(Key(tris[i + 1])) && !held.Contains(Key(tris[i + 2]))) continue;
+                        for (int k = 0; k < 3; k++) held.Add(Key(tris[i + k]));
+                        inside.RemoveAt(n);
+                        changed = true;
+                    }
+                }
+                foreach (var (sub, i) in inside) subs[sub][i + 1] = subs[sub][i + 2] = subs[sub][i];
+                for (int sub = 0; sub < subs.Length; sub++) cut.SetTriangles(subs[sub], sub, false);
+            }
+            if (cut != null) filter.sharedMesh = cut;
         }
 
         static List<Vector3> Rooms(MapInstance map)

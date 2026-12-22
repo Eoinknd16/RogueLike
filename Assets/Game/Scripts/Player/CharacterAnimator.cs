@@ -76,6 +76,9 @@ namespace Roguelike
             body = Find(cfg.body); head = Find(cfg.head); scarf = Find(cfg.scarf);
             thighL = Find(cfg.thighL); shinL = Find(cfg.shinL);
             thighR = Find(cfg.thighR); shinR = Find(cfg.shinR);
+            soleL = Sole(shinL); soleR = Sole(shinR);
+            if (thighL.Valid) hipAtL = thighL.t.localPosition;
+            if (thighR.Valid) hipAtR = thighR.t.localPosition;
             gripUpper = Find(cfg.gripUpperArm); gripFore = Find(cfg.gripForearm); gripHand = Find(cfg.gripHand);
             supUpper = Find(cfg.supportUpperArm); supFore = Find(cfg.supportForearm); supHand = Find(cfg.supportHand);
 
@@ -89,6 +92,48 @@ namespace Roguelike
             foreach (var a in model.GetComponentsInChildren<Animator>()) a.enabled = false;
             player.Motor.Jumped += () => squashVel += cfg.jumpStretch;
             lastPlanar = Vector3.zero;
+        }
+
+        // The boot is one piece with the shin, so this marks where it meets the ground, under the ankle.
+        Transform Sole(Bone shin)
+        {
+            if (!shin.Valid) return null;
+            var t = new GameObject("Sole").transform;
+            t.SetParent(shin.t, false);
+            Vector3 knee = shin.t.position;
+            t.position = new Vector3(knee.x, transform.position.y, knee.z) + transform.forward * cfg.soleAhead;
+            return t;
+        }
+        Transform soleL, soleR;
+        float footL, footR, hipDrop;
+
+        Vector3 hipAtL, hipAtR;
+
+        // On a slope or a step each foot stands on what's under it: the hips come down until the lower one
+        // reaches, and the other leg slides up under the coat. (Bending it would tip the boot, which has no ankle.)
+        // Off the ground, or sliding, they're left alone.
+        void PlantFeet(float dt)
+        {
+            if (soleL == null || soleR == null || !thighL.Valid || !thighR.Valid) return;
+            thighL.t.localPosition = hipAtL;
+            thighR.t.localPosition = hipAtR;
+            float w = cfg.footPlant * (1f - airBlend) * (1f - slideBlend) * (1f - dashBlend), follow = 1f - Mathf.Exp(-cfg.footFollow * dt);
+            footL = Mathf.Lerp(footL, Under(soleL.position) * w, follow);
+            footR = Mathf.Lerp(footR, Under(soleR.position) * w, follow);
+            hipDrop = Mathf.Min(0f, Mathf.Min(footL, footR));
+            if (Mathf.Abs(footL) < 0.01f && Mathf.Abs(footR) < 0.01f) { hipDrop = 0f; return; }
+            model.position += Vector3.up * hipDrop;
+            thighL.t.position += Vector3.up * (footL - hipDrop);
+            thighR.t.position += Vector3.up * (footR - hipDrop);
+        }
+
+        // How far the ground under a point is above (or below) the ground the body stands on.
+        float Under(Vector3 at)
+        {
+            float feet = transform.position.y;
+            at.y = feet + cfg.footReach + 0.35f;
+            if (!Physics.Raycast(at, Vector3.down, out var hit, cfg.footReach * 2f + 0.35f, ~0, QueryTriggerInteraction.Ignore) || hit.collider.transform.IsChildOf(transform)) return 0f;
+            return Mathf.Clamp(hit.point.y - feet, -cfg.footReach, cfg.footReach);
         }
 
         Bone Find(string boneName)
@@ -163,6 +208,7 @@ namespace Roguelike
 
             PoseModel(runWeight, step, speed);
             PoseLegs(runWeight);
+            PlantFeet(dt);
             PoseTorso(speed01, step, runWeight, dt);
             PoseScarf(speed, dt);
             PoseLoose(speed);
@@ -358,7 +404,7 @@ namespace Roguelike
             hold.x += Mathf.Max(0f, gun.localScale.x - 1f) * cfg.gunGrowthOut;   // a big gun sits further out, clear of the hood
             // Diving into a dodge, the gun goes with the shoulder.
             Vector3 pos = transform.position + Quaternion.Slerp(Quaternion.identity, leaning, dashBlend * cfg.gunDashFollow) * (torso * hold);
-            pos += Vector3.up * ((hop - cfg.slideDrop * slideBlend) * cfg.gunBobFollow);
+            pos += Vector3.up * ((hop - cfg.slideDrop * slideBlend) * cfg.gunBobFollow + hipDrop);
             pos += gunLag;
             gun.position = pos;
         }

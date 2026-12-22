@@ -23,6 +23,7 @@ namespace Roguelike.EditorTools
             Cut("Razor_Wing", "Razorbird", "Wing_L", Quaternion.identity, new Vector3(0.24f, 1.14f, -0.04f));
             Cut("Stone_Plate", "Stone_Mimic", "Forearm_L", Quaternion.Euler(0f, 90f, 0f), null, new Vector3(0.38f, 0.85f, 1f));
             Cut("Stone_Slab", "Stone_Mimic", "UpperArm_L", Quaternion.identity, null, new Vector3(0.85f, 0.32f, 1f));
+            Save("Banner", Banner(), Mat("Armoured_Snail", "coralDark"), Mat("Razorbird", "amber"), Mat("Razorbird", "leatherDark"));
             AssetDatabase.SaveAssets();
         }
 
@@ -155,6 +156,66 @@ namespace Roguelike.EditorTools
             }
             shape.Tube(rings, i => i < 2 ? 1 : i % 5 == 0 ? 2 : 0);
             shape.Cone(0, new Vector3(0.16f, 0f, 0f), new Vector3(0.33f, 0f, 0f), 0.085f, sides);   // no hole through the middle
+            return shape.Build();
+        }
+
+        // A cloth banner two metres wide and four tall round its middle, facing +Z: swallow-tailed, trimmed in gold,
+        // with the eye from the title on it, on a pole held off the wall behind by two arms.
+        static Mesh Banner()
+        {
+            const int cloth = 0, gold = 1, wood = 2, down = 18;
+            const float top = 1.86f, half = 0.92f;
+            var shape = new Shape(3);
+            float Hang(float x, float y) => 0.09f * Mathf.Sin(y * 2.3f + x * 1.4f) * Mathf.Clamp01((top - y) / 1.2f) + 0.04f * Mathf.Sin(x * 5f) * Mathf.Clamp01((top - y) / 3f);
+            float Foot(float x) => -1.95f + 0.55f * (1f - Mathf.Abs(x) / half);
+            Vector3 On(float x, float down01, float off) { float y = Mathf.Lerp(top, Foot(x), down01); return new Vector3(x, y, Hang(x, y) + off); }
+            float[] xs = { -half, -half + 0.09f, -0.6f, -0.3f, 0f, 0.3f, 0.6f, half - 0.09f, half };
+            for (int i = 0; i < down; i++)
+                for (int c = 0; c + 1 < xs.Length; c++)
+                {
+                    float a = i / (float)down, b = (i + 1f) / down;
+                    int m = c == 0 || c == xs.Length - 2 || i == down - 1 ? gold : cloth;
+                    shape.Quad(m, On(xs[c + 1], a, 0.012f), On(xs[c], a, 0.012f), On(xs[c], b, 0.012f), On(xs[c + 1], b, 0.012f));
+                    shape.Quad(m, On(xs[c], a, -0.012f), On(xs[c + 1], a, -0.012f), On(xs[c + 1], b, -0.012f), On(xs[c], b, -0.012f));
+                }
+
+            // The eye: an almond ring, the iris in it, and rays over the top.
+            Vector3 Flat(float x, float y) => new(x, y + 0.35f, Hang(x, y + 0.35f) + 0.03f);
+            void Patch(Vector2 a, Vector2 b, Vector2 c, Vector2 d) => shape.Quad(gold, Flat(a.x, a.y), Flat(b.x, b.y), Flat(c.x, c.y), Flat(d.x, d.y));
+            const int around = 28;
+            Vector2 Almond(float t, float size) { float a = t * Mathf.PI * 2f, x = Mathf.Cos(a); return new Vector2(x * 0.56f * size, Mathf.Sign(Mathf.Sin(a)) * 0.27f * size * (1f - x * x) * 1.05f); }
+            for (int i = 0; i < around; i++)
+            {
+                float a = i / (float)around, b = (i + 1f) / around;
+                Patch(Almond(a, 1f), Almond(b, 1f), Almond(b, 0.8f), Almond(a, 0.8f));
+                Vector2 Ring(float t, float r) => new(Mathf.Cos(t * Mathf.PI * 2f) * r, Mathf.Sin(t * Mathf.PI * 2f) * r);
+                Patch(Ring(a, 0.17f), Ring(b, 0.17f), Ring(b, 0.075f), Ring(a, 0.075f));
+            }
+            for (int i = -2; i <= 2; i++)
+            {
+                float a = i * 24f * Mathf.Deg2Rad, far = i % 2 == 0 ? 0.74f : 0.62f;
+                Vector2 dir = new(Mathf.Sin(a), Mathf.Cos(a)), side = new(dir.y, -dir.x);
+                Patch(dir * 0.38f - side * 0.035f, dir * 0.38f + side * 0.035f, dir * far + side * 0.01f, dir * far - side * 0.01f);
+            }
+
+            void Rod(int m, Vector3 from, Vector3 to, float radius)
+            {
+                Vector3 n = (to - from).normalized, u = Vector3.Cross(n, Mathf.Abs(n.y) < 0.9f ? Vector3.up : Vector3.right).normalized, v = Vector3.Cross(n, u);
+                var rings = new List<Vector3[]>();
+                foreach (var at in new[] { from, to })
+                {
+                    var ring = new Vector3[7];
+                    for (int s = 0; s < 7; s++) { float a = s * Mathf.PI * 2f / 7f; ring[s] = at + (u * Mathf.Cos(a) + v * Mathf.Sin(a)) * radius; }
+                    rings.Add(ring);
+                }
+                shape.Tube(rings, _ => m);
+            }
+            Rod(wood, new Vector3(-1.12f, top + 0.03f, 0f), new Vector3(1.12f, top + 0.03f, 0f), 0.06f);
+            foreach (float x in new[] { -1f, 1f })
+            {
+                Rod(gold, new Vector3(x * 1.1f, top + 0.03f, 0f), new Vector3(x * 1.24f, top + 0.03f, 0f), 0.09f);
+                Rod(wood, new Vector3(x * 0.55f, top + 0.05f, 0f), new Vector3(x * 0.55f, top + 0.05f, -1f), 0.045f);
+            }
             return shape.Build();
         }
 

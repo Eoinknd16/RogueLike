@@ -49,7 +49,7 @@ namespace Roguelike
         readonly Dictionary<Color, Material> transparentCache = new();
         readonly Dictionary<Color, Material> puffCache = new(), glowCache = new();
         readonly Dictionary<(Color, float, float), Material> shinyCache = new();
-        readonly Dictionary<Material, Material> toonCache = new();
+        readonly Dictionary<Material, Material> toonCache = new(), waterCache = new();
         readonly Dictionary<Material, Material> sceneryCache = new();
         readonly Dictionary<Material, Material> solidSceneryCache = new();
         readonly List<Material> extra = new();
@@ -223,6 +223,18 @@ namespace Roguelike
             mat.SetFloat(RimStrengthId, look.sceneryRimStrength);
             extra.Add(mat);
             return mat;
+        }
+
+        /// <summary>The surface of water: clean like a plant, but it stays put when the camera is close.</summary>
+        public Material Water(Material source)
+        {
+            var clean = Convert(source, scenery: true);
+            if (clean == source || !clean.HasProperty(NearFadeId)) return clean;
+            if (waterCache.TryGetValue(source, out var mat)) return mat;
+            mat = new Material(clean) { name = source.name + " (Water)" };
+            mat.SetFloat(NearFadeId, 0f);
+            extra.Add(mat);
+            return waterCache[source] = mat;
         }
 
         /// <summary>The gradient sky material, or null without a sky shader. Made once and reused across restarts.</summary>

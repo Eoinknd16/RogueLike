@@ -29,6 +29,93 @@ MonoBehaviour:
   - Wilds_
   spawnMarker: Trailhead
   faceMarker: Sun Gate
+  roomMarkers: []
+  floorsUnderRoofs: 0
+  swaps:
+  - at: {x: -58.775482, y: 6.13399, z: -203.14217}
+    size: {x: 0.4086328, y: 4.059999, z: 2.0630822}
+    put:
+      prefab: {fileID: 7872754869304092349, guid: 9fcb3f2a164f45f4ea4a5d50d8e2d358, type: 3}
+      scale: 1
+      offset: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: 0, z: 0}
+      mirror: 0
+    yaw: 86.93985
+  - at: {x: -15.270323, y: 6.133997, z: -141.01036}
+    size: {x: 2.0227418, y: 4.06, z: 0.73581177}
+    put:
+      prefab: {fileID: 7872754869304092349, guid: 9fcb3f2a164f45f4ea4a5d50d8e2d358, type: 3}
+      scale: 1
+      offset: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: 0, z: 0}
+      mirror: 0
+    yaw: 165.48674
+  - at: {x: -48.32997, y: 6.1339946, z: -164.15897}
+    size: {x: 1.3155999, y: 4.059999, z: 1.7625756}
+    put:
+      prefab: {fileID: 7872754869304092349, guid: 9fcb3f2a164f45f4ea4a5d50d8e2d358, type: 3}
+      scale: 1
+      offset: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: 0, z: 0}
+      mirror: 0
+    yaw: 126.560265
+  - at: {x: 56.989624, y: 6.1339884, z: -213.2703}
+    size: {x: 0.7343164, y: 4.06, z: 2.0212579}
+    put:
+      prefab: {fileID: 7872754869304092349, guid: 9fcb3f2a164f45f4ea4a5d50d8e2d358, type: 3}
+      scale: 1
+      offset: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: 0, z: 0}
+      mirror: 0
+    yaw: -76.892
+  - at: {x: 53.47216, y: 6.133993, z: -173.06552}
+    size: {x: 1.0405755, y: 4.06, z: 1.9209008}
+    put:
+      prefab: {fileID: 7872754869304092349, guid: 9fcb3f2a164f45f4ea4a5d50d8e2d358, type: 3}
+      scale: 1
+      offset: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: 0, z: 0}
+      mirror: 0
+    yaw: -116.73487
+  - at: {x: 24.934475, y: 6.1339965, z: -144.52783}
+    size: {x: 1.9237485, y: 4.059999, z: 1.0434594}
+    put:
+      prefab: {fileID: 7872754869304092349, guid: 9fcb3f2a164f45f4ea4a5d50d8e2d358, type: 3}
+      scale: 1
+      offset: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: 0, z: 0}
+      mirror: 0
+    yaw: -155.79631
+  - at: {x: 33.84101, y: 6.1339846, z: -246.32996}
+    size: {x: 1.7637506, y: 4.06, z: 1.3168359}
+    put:
+      prefab: {fileID: 7872754869304092349, guid: 9fcb3f2a164f45f4ea4a5d50d8e2d358, type: 3}
+      scale: 1
+      offset: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: 0, z: 0}
+      mirror: 0
+    yaw: -36.14569
+  - at: {x: -41.7193, y: 6.1339855, z: -239.71927}
+    size: {x: 1.5726686, y: 4.06, z: 1.5726953}
+    put:
+      prefab: {fileID: 7872754869304092349, guid: 9fcb3f2a164f45f4ea4a5d50d8e2d358, type: 3}
+      scale: 1
+      offset: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: 0, z: 0}
+      mirror: 0
+    yaw: 46.406834
+  - at: {x: -5.142189, y: 6.133983, z: -256.77545}
+    size: {x: 2.0625672, y: 4.059999, z: 0.40814453}
+    put:
+      prefab: {fileID: 7872754869304092349, guid: 9fcb3f2a164f45f4ea4a5d50d8e2d358, type: 3}
+      scale: 1
+      offset: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: 0, z: 0}
+      mirror: 0
+    yaw: 5.1751957
+  waterMaterials: []
+  wadeDepth: 0.35
+  smallestLake: 100
   look: {fileID: 11400000, guid: 10bfde156e457524591fbd5328e92217, type: 2}
   cellSize: 1.5
   maxSlope: 45
