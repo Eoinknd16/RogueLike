@@ -35,6 +35,23 @@ namespace Roguelike
         [Tooltip("Maximum bullets in flight. Slots are preallocated.")]
         [Min(1)] public int bulletCapacity;
         public Color bulletColor;
+        [Tooltip("Shaken this much by each shot, 0 to 1.")]
+        [Range(0, 1)] public float shotShake;
+        [Tooltip("This gun's own shot. Empty: the usual one.")]
+        public SoundSet shotSound = new();
+
+        [Header("Spread (a shotgun)")]
+        [Tooltip("Pellets in each shot. Only the first sets off things like Bomb Sacs.")]
+        [Min(1)] public int pellets = 1;
+        [Tooltip("Half the width of the cone, degrees: straight away, and when fully squeezed.")]
+        [Range(0, 60)] public float spread;
+        [Range(0, 60)] public float tightSpread;
+        [Tooltip("Hold the trigger this long to squeeze the cone tight; it fires on letting go. 0: fires while held.")]
+        [Min(0)] public float squeezeSeconds;
+        [Tooltip("How many times further a fully squeezed shot carries.")]
+        [Min(1)] public float squeezedReach = 1f;
+        [Tooltip("Each pellet shoves what it hits this far, metres.")]
+        [Min(0)] public float pelletPush;
 
         [Header("Holding")]
         [Tooltip("Where the right hand holds the gun, relative to the player's feet, in the player's local space. Keep it within arm's reach (about 0.43 m from the shoulder) or the hand comes off the handle.")]

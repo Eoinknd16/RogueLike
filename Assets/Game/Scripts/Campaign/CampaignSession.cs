@@ -182,6 +182,25 @@ namespace Roguelike.Campaign
             return true;
         }
 
+        /// <summary>Found a gun: it's this character's for good. False if they had it already, or it couldn't be saved.</summary>
+        public bool UnlockPattern(string id)
+        {
+            string key = Surgery.PatternKey(id);
+            if (string.IsNullOrEmpty(id) || Character.unlocks.Contains(key)) return false;
+            Character.unlocks.Add(key);
+            try
+            {
+                store.Save(Character);
+                return true;
+            }
+            catch (Exception e) when (e is System.IO.IOException || e is UnauthorizedAccessException)
+            {
+                UnityEngine.Debug.LogError("The gun wasn't saved, so it's still where it was: " + e.Message);
+                Character.unlocks.Remove(key);
+                return false;
+            }
+        }
+
         /// <summary>Changes a world object's state, keyed "region/object".</summary>
         public void SetFlag(string region, string objectId, int state) => World.Set(WorldKey.Of(region, objectId), state);
         public int GetFlag(string region, string objectId, int fallback = 0) => World.Get(WorldKey.Of(region, objectId), fallback);

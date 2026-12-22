@@ -303,6 +303,28 @@ MonoBehaviour:
     - belly
     - internal
     unlockResearch: 120
+  patterns:
+  - id: living_gun
+    displayName: Living Gun
+    summary: 'Pip''s first body. Steady shots that carry a long way: hold the trigger and he keeps spitting.'
+    gun: {fileID: 11400000, guid: 131b384cb7424845b0dfe45dc50a776a, type: 2}
+    marker: 
+    offset: {x: 0, y: 0, z: 0}
+    hint: 
+  - id: crab_shotgun
+    displayName: Crab Shotgun
+    summary: 'Nine teeth at once. Tap for a wide blast that shoves everything back.
+
+
+      Hold to squeeze the cone tight, then let go: it carries nearly twice as far.
+
+
+      Useless at a distance.'
+    gun: {fileID: 11400000, guid: 25f83740147ab3044a546495eb290cbe, type: 2}
+    marker: Reward_2
+    offset: {x: 0, y: -1, z: 2.7}
+    hint: There's a Crab Shotgun somewhere in the Dry Lock.
+  patternReach: 2.6
   stability: 30
   surgery: {fileID: 11400000, guid: 6748e4684404b55499228eb844154a82, type: 2}
   region: basin
@@ -435,6 +457,11 @@ MonoBehaviour:
     family: {fileID: 11400000, guid: 7b22e9036df54ac59eef30c44a8f646a, type: 2}
     position: {x: 24, y: 0, z: 133}
     radius: 6
+    residents: 5
+  - marker: Reward_2
+    family: {fileID: 11400000, guid: 3218f2b6f563421c89ec87a90b2e69aa, type: 2}
+    position: {x: 0, y: 0, z: 0}
+    radius: 8
     residents: 5
   passages:
   - marker: Way_0

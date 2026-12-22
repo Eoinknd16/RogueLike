@@ -36,6 +36,17 @@ MonoBehaviour:
   - Trace_
   spawnMarker: Trailhead
   faceMarker: Sun Gate
+  roomMarkers:
+  - Way_0_In
+  - Way_1_In
+  - Way_2_In
+  - Way_3_In
+  - Way_4_In
+  - Way_5_In
+  - Way_6_In
+  - Way_7_In
+  - Way_8_In
+  floorsUnderRoofs: 1
   look: {fileID: 11400000, guid: 10bfde156e457524591fbd5328e92217, type: 2}
   cellSize: 1.5
   maxSlope: 45

@@ -22,10 +22,29 @@ namespace Roguelike
     /// </summary>
     public sealed class GunSim
     {
-        readonly GunConfig cfg;
+        GunConfig cfg;
         readonly HordeSim horde;
         readonly BulletSim bullets;
         float cooldown;
+        readonly System.Random rng = new(77);   // its own, so a run's random numbers don't change with the gun
+        float squeeze;       // 0 to 1
+        bool squeezing, queued;
+
+        public GunConfig Config => cfg;
+        /// <summary>How far a held shot has been squeezed, 0 to 1.</summary>
+        public float Squeeze01 => squeeze;
+        /// <summary>Half the width of the cone a shot would have now, degrees.</summary>
+        public float Spread => Mathf.Lerp(cfg.spread, cfg.tightSpread, squeeze);
+
+        /// <summary>Swaps the gun. Aim and fire upgrades carry over.</summary>
+        public void Use(GunConfig config)
+        {
+            if (config == null || config == cfg) return;
+            cfg = config;
+            cooldown = squeeze = 0f;
+            squeezing = queued = false;
+        }
+
 
         /// <summary>The gun picks its own target: the enemy nearest the player in range.</summary>
         public bool AutoAim { get; set; }
@@ -71,10 +90,16 @@ namespace Roguelike
         {
             Target = -1;
             PipActing = false;
+            // Frozen behind a menu: the finger is off the trigger, but that isn't letting go of a shot.
+            if (dt <= 0f)
+            {
+                squeezing = queued = false;
+                squeeze = 0f;
+            }
             if (canFire)
             {
                 if (AutoAim) Target = horde.FindNearest(holderPosition, cfg.range);
-                else if (input.trigger)
+                else if (input.trigger || squeezing || queued)
                 {
                     if (HijackRadius > 0f)
                     {
@@ -97,21 +122,53 @@ namespace Roguelike
             else { hasAim = input.trigger || input.aimEnemy >= 0; aimAt = input.aimPoint; }
             AimPoint = aimAt;
 
-            bool wantFire = canFire && (input.trigger || PipActing || (AutoFire && (Target >= 0 || input.aimEnemy >= 0)));
-
             cooldown -= dt;
+            bool held = canFire && input.trigger;
+            bool pulled = held;
+            if (cfg.squeezeSeconds > 0f && !AutoAim)
+            {
+                // Held: the cone closes. Let go: it fires. A tap while it's still recovering fires as soon as it can.
+                bool letGo = squeezing && !held && canFire;
+                if (held && cooldown <= 0f) squeeze = Mathf.Min(1f, squeeze + dt / cfg.squeezeSeconds);
+                else if (!letGo && !queued) squeeze = 0f;
+                squeezing = held;
+                if (letGo) queued = true;
+                if (!canFire) queued = false;
+                pulled = queued;
+                hasAim |= queued;
+            }
+
+            bool wantFire = canFire && (pulled || PipActing || (AutoFire && (Target >= 0 || input.aimEnemy >= 0)));
+
             if (wantFire && hasAim && cooldown <= 0f)
             {
                 cooldown = cfg.fireInterval / Mathf.Max(0.1f, FireRateMultiplier);
                 Vector3 to = aimAt - muzzle;
                 Vector3 dir = to.sqrMagnitude > 1e-6f ? to.normalized : Vector3.forward;
-                bullets.Fire(muzzle, dir * cfg.bulletSpeed, cfg.bulletDamage * DamageMultiplier, cfg.bulletRadius, cfg.bulletLifetime);
+                float life = cfg.bulletLifetime * Mathf.Lerp(1f, cfg.squeezedReach, squeeze);
+                for (int i = 0; i < Mathf.Max(1, cfg.pellets); i++)
+                    bullets.Fire(muzzle, InCone(dir, i) * cfg.bulletSpeed, cfg.bulletDamage * DamageMultiplier, cfg.bulletRadius, life,
+                        isSecondary: i > 0, push: cfg.pelletPush);
+                squeeze = 0f;
+                queued = false;
                 Fired?.Invoke();
             }
             else if (cooldown < 0f)
             {
                 cooldown = 0f;
             }
+        }
+
+        // The first pellet goes straight; the rest share the cone out evenly, each a little off its place.
+        Vector3 InCone(Vector3 dir, int i)
+        {
+            float spread = Spread;
+            if (i == 0 || spread <= 0f) return dir;
+            float around = 360f * (i - 1f) / Mathf.Max(1, cfg.pellets - 1) + ((float)rng.NextDouble() - 0.5f) * 40f;
+            // Alternate rings, so the middle isn't empty.
+            float off = spread * (i % 2 == 0 ? 0.55f : 1f) * (0.75f + 0.25f * (float)rng.NextDouble());
+            Vector3 side = Vector3.Cross(dir, Mathf.Abs(dir.y) < 0.95f ? Vector3.up : Vector3.right).normalized;
+            return Quaternion.AngleAxis(around, dir) * Quaternion.AngleAxis(off, side) * dir;
         }
 
         // The enemy closest to the crosshair's line within AssistAngle and range, or -1.

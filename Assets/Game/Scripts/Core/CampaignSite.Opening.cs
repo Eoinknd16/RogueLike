@@ -79,13 +79,7 @@ namespace Roguelike
             var root = new GameObject("Gun Chassis").transform;
             root.SetParent(transform, false);
             root.SetPositionAndRotation(chassisAt + Vector3.up * o.chassisLift, Quaternion.Euler(o.chassisRotation));
-            var model = gun.model.Spawn(root, "Model");
-            if (model != null)
-            {
-                mats.Convert(model);
-                foreach (var r in model.GetComponentsInChildren<Renderer>(true))
-                    r.gameObject.SetActive(!r.name.StartsWith(gun.modulePrefix) || gun.chassisModules.Contains(r.name.Substring(gun.modulePrefix.Length)));
-            }
+            EmptyChassis(gun, root);
             if (o.chassisGlowRange > 0f)
             {
                 var glow = new GameObject("Glow").AddComponent<Light>();

@@ -83,6 +83,8 @@ namespace Roguelike.Campaign
     {
         /// <summary>The gun frame's ID. Empty means the starting frame.</summary>
         public string frame = "";
+        /// <summary>Which gun Pip is in (a GunPattern ID). Empty means the one he started in.</summary>
+        public string pattern = "";
         public List<FittedGraft> fitted = new();
 
         public FittedGraft Get(string mount)
@@ -100,14 +102,14 @@ namespace Roguelike.Campaign
 
         public BuildRecord Clone()
         {
-            var copy = new BuildRecord { frame = frame };
+            var copy = new BuildRecord { frame = frame, pattern = pattern };
             foreach (var f in fitted) copy.fitted.Add(new FittedGraft { mount = f.mount, graftId = f.graftId, rank = f.rank });
             return copy;
         }
 
         public bool SameAs(BuildRecord other)
         {
-            if (other == null || (other.frame ?? "") != (frame ?? "") || other.fitted.Count != fitted.Count) return false;
+            if (other == null || (other.frame ?? "") != (frame ?? "") || (other.pattern ?? "") != (pattern ?? "") || other.fitted.Count != fitted.Count) return false;
             foreach (var f in fitted)
             {
                 var o = other.Get(f.mount);

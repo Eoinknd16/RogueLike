@@ -52,6 +52,8 @@ namespace Roguelike
         float operationT;
         int staplesIn;
         float joinedIn = -1f;
+        // Moving house: Pip has been torn out of one gun and is about to go into the next.
+        float rehouseIn = -1f;
 
         // Coming off.
         GraftConfig pulled;
@@ -78,7 +80,7 @@ namespace Roguelike
         public Patient Mode { get; private set; }
         public bool Shown => gameObject.activeSelf;
         /// <summary>Mid-operation: nothing else can start.</summary>
-        public bool Busy => incoming != null || stapling != null || autoPull >= 0f || next != null || joinedIn > 0f;
+        public bool Busy => incoming != null || stapling != null || autoPull >= 0f || next != null || joinedIn > 0f || rehouseIn > 0f;
         /// <summary>Something is in the player's hand, or being pulled by it.</summary>
         public bool Holding => held != null || pulled != null;
         public GraftConfig Held => held?.graft;
@@ -120,11 +122,11 @@ namespace Roguelike
             gunRoot.localScale = Vector3.one * cfg.gunScale;
             pip = new GameObject("Patient").AddComponent<GunController>();
             pip.transform.SetParent(gunRoot, false);
-            pip.Init(run.Config.gun, run.Horde, run.Sim.Gun, turntable, mats);
+            pip.Init(run.GunInUse, run.Horde, run.Sim.Gun, turntable, mats);
             // It turns about the middle of the body, not the grip.
-            var seat = new GameObject("Seat").transform;
+            seat = new GameObject("Seat").transform;
             seat.SetParent(turntable, false);
-            seat.localPosition = -pip.BodyCenter * cfg.gunScale;
+            Seat();
             pip.PosedAt = seat;
 
             hero = new GameObject("Scavenger").transform;
@@ -142,6 +144,16 @@ namespace Roguelike
             animator.applyRootMotion = false;
             animator.updateMode = AnimatorUpdateMode.UnscaledTime;
             animator.enabled = true;
+        }
+
+        Transform seat;
+        void Seat() => seat.localPosition = -pip.BodyCenter * cfg.gunScale;
+
+        // The gun on the bench follows the one in the build.
+        void MatchGun()
+        {
+            pip.Use(run.GunInUse);
+            Seat();
         }
 
         Transform Lamp(string lampName, Vector3 at, Color color, float intensity, bool shadows)
@@ -180,7 +192,7 @@ namespace Roguelike
             Mode = Patient.Gun;
             yaw = tip = shake = heroPain = 0f;
             whimperIn = 1.5f;
-            joinedIn = nextIn = autoPull = -1f;
+            joinedIn = nextIn = autoPull = rehouseIn = -1f;
             gore?.Clear();
 
             oldMode = RenderSettings.ambientMode;
@@ -193,6 +205,7 @@ namespace Roguelike
             foreach (var l in FindObjectsByType<Light>(FindObjectsInactive.Exclude))
                 if (l.type == LightType.Directional && l.enabled) { sun = l; l.enabled = false; break; }
 
+            MatchGun();
             pip.SetAssembly(join ? GunController.Assembly.Chassis : GunController.Assembly.Complete);
             pip.ApplyMutations(run.Mutations, settled: true);
             MarkFitted();
@@ -247,6 +260,7 @@ namespace Roguelike
         /// <summary>Shows whatever the build is now, e.g. after an undo or a new frame.</summary>
         public void Refresh()
         {
+            MatchGun();
             pip.ApplyMutations(run.Mutations);
             MarkFitted();
         }
@@ -399,6 +413,37 @@ namespace Roguelike
             Sounded?.Invoke(bloody ? SurgeryCue.Scream : SurgeryCue.Whimper);
         }
 
+        /// <summary>
+        /// Puts Pip in another gun: he's torn out of this one, the empty chassis is swapped, and he's forced
+        /// into it.
+        /// </summary>
+        /// <param name="swap">Changes the build, once he's out.</param>
+        public void Rehouse(System.Action swap)
+        {
+            if (Busy || Holding || joining) return;
+            yaw = tip = 0f;
+            Vector3 at = Middle, side = CameraSide(at);
+            gore?.Burst(at, 1.2f, cfg.ripDrops / 2, cfg.ripChunks, 3.8f, 0f);
+            gore?.Spray(at, side + Vector3.up * 0.6f, cfg.ripDrops, 4f, 0.45f);
+            shake = cfg.shakeRip;
+            Ache(1.5f);
+            Sounded?.Invoke(SurgeryCue.Rip);
+            Sounded?.Invoke(SurgeryCue.Scream);
+            foreach (var w in wounds) if (w.at != null) Destroy(w.at.gameObject);
+            wounds.Clear();
+            ClearMarks();
+
+            swap();
+            pip.SetAssembly(GunController.Assembly.Chassis);
+            MatchGun();
+            pip.ApplyMutations(run.Mutations, settled: true);
+            loosePip = MakePip();
+            loosePip.root.position = at + side * 0.55f + new Vector3(-0.5f, 0.35f, 0f);
+            // He comes out wet.
+            for (int i = 0; i < 5; i++) Flesh(loosePip.root, Random.onUnitSphere * 0.26f, Vector3.one * Random.Range(0.08f, 0.17f), i % 2 == 0 ? Blood : Meat);
+            rehouseIn = 0.9f;
+        }
+
         // ---------- putting one on ----------
 
         void Begin(Loose part)
@@ -439,11 +484,12 @@ namespace Roguelike
             Sounded?.Invoke(SurgeryCue.Scream);
             if (graft == null)
             {
-                joining = false;
                 pip.SetAssembly(GunController.Assembly.Complete);
                 pip.ApplyMutations(run.Mutations, settled: true);
                 pip.Hurt(1.4f);
-                joinedIn = 1.4f;
+                if (joining) joinedIn = 1.4f;
+                else MarkFitted();   // the old parts come across with him
+                joining = false;
                 return;
             }
             Fit?.Invoke(graft);
@@ -675,6 +721,18 @@ namespace Roguelike
                 if (held.graft == null) held.root.position += Random.insideUnitSphere * 0.004f;   // he's shaking
                 else held.root.Rotate(0f, 40f * dt, 0f, Space.World);
                 Bleed(held, dt, 0.16f);
+            }
+            if (loosePip != null && rehouseIn > 0f)
+            {
+                loosePip.root.position += Random.insideUnitSphere * 0.006f;
+                if (Random.value < 14f * dt) gore?.Spray(loosePip.root.position, Vector3.down, 2, 0.5f, 0.5f);
+                if ((rehouseIn -= dt) <= 0f)
+                {
+                    rehouseIn = -1f;
+                    var part = loosePip;
+                    loosePip = null;
+                    Begin(part);
+                }
             }
             if (loosePip != null)
             {

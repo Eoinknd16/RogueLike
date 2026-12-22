@@ -30,6 +30,22 @@ namespace Roguelike
         [Min(0)] public int unlockResearch;
     }
 
+    /// <summary>A gun Pip can be put in: how it looks and fires, and where it's found.</summary>
+    [Serializable]
+    public class GunPattern
+    {
+        [Tooltip("Stable save ID. Never change it once saves exist.")]
+        public string id;
+        public string displayName;
+        [TextArea] public string summary;
+        public GunConfig gun;
+        [Tooltip("Empty in the map it lies at. Empty: it isn't found anywhere (the first gun is always owned).")]
+        public string marker;
+        public Vector3 offset;
+        [Tooltip("Shown at the table while it's still out there.")]
+        public string hint;
+    }
+
     /// <summary>A den that's always in the same place, so a new player can find a species.</summary>
     [Serializable]
     public struct StarterDen
@@ -149,6 +165,11 @@ namespace Roguelike
         public List<GraftConfig> grafts = new();
         [Tooltip("Gun frames. The first is the starting one and is always owned.")]
         public List<GunFrame> frames = new();
+        [Tooltip("Guns Pip can be put in. The first is the one he starts in.")]
+        public List<GunPattern> patterns = new();
+        [Min(0)] public float patternReach = 2.6f;
+        [Tooltip("How big a gun looks where it lies, against its size in the hand.")]
+        [Min(0.1f)] public float patternShowScale = 1.7f;
         [Tooltip("Room for grafts on the body.")]
         [Min(0)] public int stability = 30;
         [Tooltip("The operating room: its set, light, camera and how rough the work is.")]
@@ -234,6 +255,14 @@ namespace Roguelike
         {
             if (string.IsNullOrEmpty(id)) return frames.Count > 0 ? frames[0] : null;
             foreach (var f in frames) if (f.id == id) return f;
+            return null;
+        }
+
+        /// <summary>A build's gun; an empty ID is the first one. Null if it isn't known.</summary>
+        public GunPattern Pattern(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return patterns.Count > 0 ? patterns[0] : null;
+            foreach (var p in patterns) if (p.id == id) return p;
             return null;
         }
 

@@ -1,0 +1,195 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3ab366a7941c3134bb3242e43ba1bb86, type: 3}
+  m_Name: GunCrabShotgun
+  m_EditorClassIdentifier: 
+  startAutoAim: 0
+  startAutoFire: 0
+  range: 20
+  aimFaceHold: 0.6
+  fireInterval: 0.8
+  bulletSpeed: 42
+  bulletDamage: 5
+  bulletRadius: 0.1
+  bulletLifetime: 0.26
+  bulletCapacity: 512
+  bulletColor: {r: 1, g: 0.75, b: 0.25, a: 1}
+  shotShake: 0.42
+  shotSound:
+    clips:
+    - {fileID: 8300000, guid: 21289d0681238914eac897cafc5adf17, type: 3}
+    - {fileID: 8300000, guid: 763793dcf09f43044a92fae7cce17b72, type: 3}
+    - {fileID: 8300000, guid: 4520da82a594dcd4da9964697ed8f12c, type: 3}
+    - {fileID: 8300000, guid: d02994141d32c254e91518562fd35f71, type: 3}
+    - {fileID: 8300000, guid: dfbc798ec8bccde4b8d239f673fa4278, type: 3}
+    volume: 1
+    pitchJitter: 0.05
+    pitch: 0.55
+    spatial: 0
+    minGap: 0.05
+    maxVoices: 3
+  pellets: 9
+  spread: 13
+  tightSpread: 3.5
+  squeezeSeconds: 0.55
+  squeezedReach: 1.9
+  pelletPush: 0.14
+  holdOffset: {x: 0.42, y: 0.85, z: 0.3}
+  aimTurnSpeed: 900
+  parts:
+  - name: Barrel
+    shape: 3
+    offset: {x: 0, y: 0, z: 0.1}
+    scale: {x: 0.28, y: 0.28, z: 0.85}
+    color: {r: 0.45, g: 0.28, b: 0.18, a: 1}
+    rotation: {x: 0, y: 0, z: 0}
+  - name: Mouth
+    shape: 3
+    offset: {x: 0, y: 0, z: 0.55}
+    scale: {x: 0.34, y: 0.34, z: 0.1}
+    color: {r: 0.3, g: 0.18, b: 0.12, a: 1}
+    rotation: {x: 0, y: 0, z: 0}
+  - name: AmmoWindow
+    shape: 3
+    offset: {x: 0.145, y: 0, z: 0.05}
+    scale: {x: 0.02, y: 0.14, z: 0.45}
+    color: {r: 1, g: 0.6, b: 0.15, a: 1}
+    rotation: {x: 0, y: 0, z: 0}
+  - name: Eye
+    shape: 0
+    offset: {x: 0, y: 0.2, z: 0.3}
+    scale: {x: 0.16, y: 0.16, z: 0.16}
+    color: {r: 1, g: 0.85, b: 0.2, a: 1}
+    rotation: {x: 0, y: 0, z: 0}
+  - name: Grip
+    shape: 3
+    offset: {x: 0, y: -0.2, z: -0.1}
+    scale: {x: 0.12, y: 0.25, z: 0.14}
+    color: {r: 0.8, g: 0.7, b: 0.5, a: 1}
+    rotation: {x: 0, y: 0, z: 0}
+  model:
+    prefab: {fileID: 919132149155446097, guid: 78b3d8bdbf75bad4688a68b2532075a8, type: 3}
+    scale: 0.75
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  bodyOffsetFromHand: {x: 0, y: 0, z: 0}
+  grip: []
+  bodyMesh: Crab_Shotgun__Chassis
+  modulePrefix: Crab_Shotgun__
+  baseModules:
+  - Chassis_Mesh
+  - Eye_Mesh
+  - Jaw_Mesh
+  - Shell_Mesh
+  chassisModules:
+  - Chassis_Mesh
+  - Shell_Mesh
+  growthModules: []
+  gripInModel: 1
+  sockets:
+  - name: Muzzle
+    localPosition: {x: 0, y: 0, z: 0.62}
+  - name: Top
+    localPosition: {x: 0, y: 0.2, z: 0.05}
+  - name: Underside
+    localPosition: {x: 0, y: -0.18, z: 0.2}
+  - name: Stock
+    localPosition: {x: 0, y: 0, z: -0.35}
+  - name: Left
+    localPosition: {x: -0.17, y: 0, z: 0.1}
+  - name: Right
+    localPosition: {x: 0.17, y: 0, z: 0.1}
+  - name: Belly
+    localPosition: {x: 0, y: -0.1, z: 0}
+  - name: Tail
+    localPosition: {x: 0, y: 0, z: -0.3}
+  muzzleSocket: Muzzle
+  idleClip: {fileID: -3100369314251171874, guid: 78b3d8bdbf75bad4688a68b2532075a8, type: 3}
+  tongueBone: Tongue
+  tongueThickness: 4
+  jawUpperBone: JawUpper
+  jawLowerBone: JawLower
+  jawOpenDegrees: 16
+  eyeSideways: 1
+  eyeBoneL: Eye
+  eyeBoneR: 
+  jawStiffness: 400
+  jawDamping: 18
+  maxJaw: 1.6
+  spitJaw: 1.6
+  spitRecoil: 0.2
+  spitSquash: 0.24
+  recoilStiffness: 300
+  recoilDamping: 15
+  reachJaw: 1.3
+  pullJaw: 0.8
+  stickLurch: 0.1
+  swallowChomps: 3
+  chompInterval: 0.11
+  chompJaw: 0.55
+  swallowTilt: 20
+  tiltStiffness: 110
+  tiltDamping: 9
+  eyeWide: 1.3
+  eyeSquint: 0.35
+  tongueModule: Tongue_Mesh
+  tongueAlwaysOut: 1
+  lollStretchLocked: 5
+  lollStretch: 7.5
+  lollStretchPerLevel: 1
+  lollThickness: 4.5
+  lollDroop: 2
+  lollJaw: 0.6
+  lollFloat: 12
+  lollFloatRate: 1.1
+  lollDrag: 5
+  lollMaxDrag: 55
+  lollStiffness: 40
+  lollDamping: 5
+  lollRegrow: 12
+  blinkEvery: {x: 2.5, y: 6}
+  blinkTime: 0.14
+  dartAngle: 10
+  dartEvery: {x: 0.7, y: 2.4}
+  dartSpeed: 28
+  hurtSquint: 0.55
+  hurtTime: 0.35
+  startleWiden: 0.45
+  startleTime: 0.7
+  crazedWiden: 0.3
+  crazedMismatch: 0.22
+  crazedTwitch: 0.07
+  crazedTwitchAngle: 7
+  crazedDartAngle: 28
+  crazedDartEvery: 0.22
+  crazedFlutter: 0.6
+  crazedTint: {r: 1, g: 0.22, b: 0.12, a: 1}
+  crazedTintAmount: 0.75
+  crazedGlow: 0.6
+  eyeColorMaterial: amber
+  fearShake: 0.006
+  fearShakeAngle: 1.6
+  fearShakeRate: 19
+  fearWiden: 0.3
+  watchAngle: 26
+  fearChatter: 0.16
+  fearTongueIn: 0.45
+  painJaw: 1.5
+  painTilt: 16
+  painSeconds: 1.1
+  growthPerLevel: 0.03
+  maxScale: 1.4
+  growthAnchor: {x: -1.8, y: -1, z: -1.3}
+  partStiffness: 170
+  partDamping: 9
+  partLevelUpDip: 0.55

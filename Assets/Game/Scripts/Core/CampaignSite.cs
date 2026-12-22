@@ -119,6 +119,7 @@ namespace Roguelike
             FindDoors();
             safeSpot = run.Player.transform.position;
             safeYaw = run.Player.transform.eulerAngles.y;
+            LayOutGuns();
             InitOpening();
             run.Horde.Exploded += OnExploded;
             run.Bullets.HitWall += OnBulletWall;
@@ -305,7 +306,7 @@ namespace Roguelike
                 s.visual.gameObject.SetActive(false);
             }
 
-            if (KeepOnMap(feet) || UpdateOpening(feet) || UseDoors(feet)) return;
+            if (KeepOnMap(feet) || UpdateOpening(feet) || TakeGun(feet) || UseDoors(feet)) return;
 
             Vector3 tableAt = TablePosition;
             Vector3 to = tableAt - feet;

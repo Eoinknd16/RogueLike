@@ -79,6 +79,7 @@ namespace Roguelike
             bool body = surgery != null && surgery.Mode == SurgeryStage.Patient.Body;
             Button(body ? "Operate on Pip" : "Operate on yourself", SwitchPatient);
             if (!body) items.Add(new Item { label = "Frame", value = FrameName, press = () => CycleFrame(1), cycle = CycleFrame });
+            if (!body && campaignCfg.patterns.Count > 1) items.Add(new Item { label = "Gun", value = PatternName, press = () => CyclePattern(1), cycle = CyclePattern });
             foreach (var mount in campaignCfg.mounts)
             {
                 if (mount.body != body || !campaignCfg.HasMount(NowFitted.frame, mount)) continue;
@@ -207,6 +208,29 @@ namespace Roguelike
             if (locked != null) Note($"{locked.displayName} unlocks at {locked.unlockResearch} research over all species. You have {Session.Character.TotalResearch}.", true);
         }
 
+        void CyclePattern(int sign)
+        {
+            if (surgery.Busy || surgery.Holding) return;
+            surgeryNote = null;
+            var all = campaignCfg.patterns;
+            int at = Mathf.Max(0, all.IndexOf(campaignCfg.Pattern(NowFitted.pattern)));
+            for (int i = 1; i < all.Count; i++)
+            {
+                var p = all[((at + sign * i) % all.Count + all.Count) % all.Count];
+                if (!Testing && !Surgery.PatternOwned(Session.Character, p, campaignCfg))
+                {
+                    if (string.IsNullOrEmpty(surgeryNote)) Note(p.hint, true);
+                    continue;
+                }
+                var next = NowFitted.Clone();
+                next.pattern = p.id;
+                surgery.Rehouse(() => Commit(next));
+                return;
+            }
+        }
+
+        string PatternName() => campaignCfg.Pattern(NowFitted.pattern)?.displayName ?? "Unknown gun (kept safe)";
+
         string FrameName()
         {
             var f = campaignCfg.Frame(NowFitted.frame);
@@ -291,6 +315,7 @@ namespace Roguelike
             SurgeryResult.OverStability => $"Too much for your body: {Surgery.Load(draft, campaignCfg, true)} of {campaignCfg.stability} stability. Rip something out first.",
             SurgeryResult.UnknownGraft => "One of these parts isn't in this version of the game.",
             SurgeryResult.FrameLocked => "That frame isn't unlocked yet.",
+            SurgeryResult.PatternLocked => "You haven't found that gun yet.",
             SurgeryResult.WrongMount => "A part doesn't fit its mount.",
             SurgeryResult.SaveFailed => "The save couldn't be written, so nothing was changed.",
             _ => "",
@@ -440,7 +465,8 @@ namespace Roguelike
                     x += CardWide + CardGap;
                 }
                 else if (i >= items.Count - tail) itemRects.Add(new Rect(ListLeft, buttonsY - (items.Count - i) * 44f, 420f, 40f));
-                else { itemRects.Add(new Rect(ListLeft, y, 420f, 40f)); y += 48f; }
+                else if (it.cycle != null && i > 0 && items[i - 1].cycle != null) itemRects.Add(new Rect(ListLeft + 410f, y - 48f, 420f, 40f));   // the gun, beside the frame
+                else { itemRects.Add(new Rect(ListLeft, y, it.cycle != null ? 392f : 420f, 40f)); y += 48f; }
             }
         }
 
@@ -503,6 +529,7 @@ namespace Roguelike
             if (!surgery.Holding && !surgery.Busy && !Joining && selected >= 0 && selected < items.Count)
             {
                 if (items[selected].graft != null) DrawGraftDetails(items[selected].graft, w - DetailsWide - 50f, 60f, appear);
+                else if (items[selected].label == "Gun") DrawPatternDetails(w - DetailsWide - 50f, 60f, appear);
                 else if (items[selected].cycle != null) DrawFrameDetails(w - DetailsWide - 50f, 60f, appear);
             }
 
@@ -562,6 +589,18 @@ namespace Roguelike
             string text = $"{f.summary}\n\nCarries {f.biomass} biomass.";
             float tall = noteStyle.CalcHeight(new GUIContent(text), DetailsWide);
             y = DetailsPanel(x, y, tall + 100f, f.displayName, appear);
+            Plain(new Rect(x, y, DetailsWide, tall), text, noteStyle, WithAlpha(cfg.text, appear));
+        }
+
+        void DrawPatternDetails(float x, float y, float appear)
+        {
+            var p = campaignCfg.Pattern(NowFitted.pattern);
+            if (p == null) return;
+            string text = p.summary;
+            foreach (var other in campaignCfg.patterns)
+                if (other != p) text += Surgery.PatternOwned(Session.Character, other, campaignCfg) ? $"\n\nYou also have the {other.displayName}." : $"\n\n{other.hint}";
+            float tall = noteStyle.CalcHeight(new GUIContent(text), DetailsWide);
+            y = DetailsPanel(x, y, tall + 100f, p.displayName, appear);
             Plain(new Rect(x, y, DetailsWide, tall), text, noteStyle, WithAlpha(cfg.text, appear));
         }
 

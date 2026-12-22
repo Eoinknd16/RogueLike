@@ -33,8 +33,9 @@ namespace Roguelike
         /// <param name="heights">Ground height per cell, row by row along X (index = z * width + x).</param>
         /// <param name="walkable">Cells with walkable ground and room to stand. Copied, then trimmed to what connects to <paramref name="seed"/>.</param>
         /// <param name="seed">A point on the ground the walkable area must connect to, e.g. the player's start.</param>
+        /// <param name="alsoFrom">Places cut off from there that should be walkable too, like rooms behind doors.</param>
         public GroundMap(float originX, float originZ, float cellSize, int width, int depth,
-                         float[] heights, bool[] walkable, float maxStep, Vector3 seed)
+                         float[] heights, bool[] walkable, float maxStep, Vector3 seed, IReadOnlyList<Vector3> alsoFrom = null)
         {
             if (heights.Length != width * depth || walkable.Length != width * depth)
                 throw new ArgumentException("Heights and walkable must have width * depth entries.");
@@ -43,7 +44,7 @@ namespace Roguelike
             invCell = 1f / cellSize;
             this.heights = heights;
             this.walkable = (bool[])walkable.Clone();
-            KeepConnected(seed);
+            KeepConnected(seed, alsoFrom);
         }
 
         /// <summary>True if cell (cx, cz) exists and enemies can stand in it.</summary>
@@ -204,21 +205,27 @@ namespace Roguelike
         }
 
         // Flood fill from the seed over steppable neighbours; everything it doesn't reach is unwalkable.
-        void KeepConnected(Vector3 seed)
+        void KeepConnected(Vector3 seed, IReadOnlyList<Vector3> alsoFrom)
         {
             var reached = new bool[walkable.Length];
             var queue = new Queue<int>();
-            int sx = Mathf.Clamp(CellX(seed.x), 0, Width - 1), sz = Mathf.Clamp(CellZ(seed.z), 0, Depth - 1);
-            int start = -1;
-            // The seed itself may sit on a prop; start from the nearest walkable cell.
-            for (int r = 0; r <= 8 && start < 0; r++)
-            for (int dz = -r; dz <= r && start < 0; dz++)
-            for (int dx = -r; dx <= r && start < 0; dx++)
+            StartFrom(seed);
+            if (alsoFrom != null) foreach (var s in alsoFrom) StartFrom(s);
+
+            void StartFrom(Vector3 from)
             {
-                int x = sx + dx, z = sz + dz;
-                if (Inside(x, z) && walkable[z * Width + x]) start = z * Width + x;
+                int sx = Mathf.Clamp(CellX(from.x), 0, Width - 1), sz = Mathf.Clamp(CellZ(from.z), 0, Depth - 1);
+                int start = -1;
+                // It may sit on a prop; start from the nearest walkable cell.
+                for (int r = 0; r <= 8 && start < 0; r++)
+                for (int dz = -r; dz <= r && start < 0; dz++)
+                for (int dx = -r; dx <= r && start < 0; dx++)
+                {
+                    int x = sx + dx, z = sz + dz;
+                    if (Inside(x, z) && walkable[z * Width + x]) start = z * Width + x;
+                }
+                if (start >= 0 && !reached[start]) { reached[start] = true; queue.Enqueue(start); }
             }
-            if (start >= 0) { reached[start] = true; queue.Enqueue(start); }
 
             while (queue.Count > 0)
             {

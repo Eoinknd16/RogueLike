@@ -90,8 +90,10 @@ namespace Roguelike
             var gunGo = new GameObject("Gun");
             gunGo.transform.SetParent(transform, false);
             gun = gunGo.AddComponent<GunController>();
+            GunInUse = config.gun;
             gun.Init(config.gun, Horde, Sim.Gun, player.transform, mats);
             Sim.Gun.Fired += gun.OnFired;
+            Sim.Gun.Fired += () => { if (GunInUse.shotShake > 0f) follow?.AddShake(GunInUse.shotShake); };
             gun.ApplyMutations(Mutations);  // Hides module meshes that aren't unlocked yet.
 
             tongueVisual = mats.Primitive(PrimitiveType.Cube, config.tongue.tongueColor, transform, "Tongue", keepCollider: false).transform;
@@ -219,6 +221,17 @@ namespace Roguelike
             };
         }
 
+        /// <summary>The gun Pip is in.</summary>
+        public GunConfig GunInUse { get; private set; }
+
+        void UseGun(GunConfig next)
+        {
+            if (next == null || next == GunInUse) return;
+            GunInUse = next;
+            Sim.Gun.Use(next);
+            gun.Use(next);
+        }
+
         /// <summary>False until there's a living gun to fire (the campaign's opening).</summary>
         public bool Armed { get; private set; } = true;
 
@@ -240,6 +253,7 @@ namespace Roguelike
             Quiet = true;
             try
             {
+                UseGun(campaign.Pattern(build.pattern)?.gun ?? config.gun);
                 foreach (var id in Campaign.Surgery.Apply(build, Sim, campaign))
                     Debug.LogWarning($"The save has a graft this version doesn't know: {id}. It's kept in the save but not fitted.");
                 ApplyWings();
@@ -453,7 +467,7 @@ namespace Roguelike
             Vector3 chest = player.transform.position + Vector3.up * (config.player.capsuleHeight * 0.6f);
             // Start level with the player, so nothing between the camera and the player is aimed at.
             float start = Mathf.Max(0f, Vector3.Dot(chest - ray.origin, ray.direction));
-            float end = start + config.gun.range;
+            float end = start + GunInUse.range;
             float dist = end;
             int n = Physics.RaycastNonAlloc(ray.origin + ray.direction * start, ray.direction, aimHits, end - start, ~0, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < n; i++)
@@ -492,7 +506,7 @@ namespace Roguelike
             float dt = Time.deltaTime;
 
             GunInput = BuildGunInput();
-            aimFaceLeft = GunInput.trigger ? config.gun.aimFaceHold : Mathf.Max(0f, aimFaceLeft - dt);
+            aimFaceLeft = GunInput.trigger ? GunInUse.aimFaceHold : Mathf.Max(0f, aimFaceLeft - dt);
             bool aiming = aimFaceLeft > 0f && !Sim.Health.IsDead;
             player.FaceAim = aiming;
             gun.AimAtCrosshair = aiming;

@@ -88,7 +88,7 @@ namespace Roguelike
                 line($"<color=#{ColorUtility.ToHtmlStringRGB(f.uiColor)}>{f.displayName}</color>  {have}{next}   {(rank > 0 ? $"rank {rank}" : "no rank yet")}");
             }
             var build = GameSession.InPractice ? GameSession.Practice.draft : session.Character.build;
-            if (campaign.Frame(build.frame) is { } frame) line($"<b>{frame.displayName}</b>");
+            if (campaign.Frame(build.frame) is { } frame) line($"<b>{(campaign.Pattern(build.pattern) is { } pattern ? pattern.displayName + ", " : "")}{frame.displayName}</b>");
             foreach (var m in campaign.mounts)
             {
                 var fitted = build.Get(m.id);

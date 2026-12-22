@@ -24,6 +24,10 @@ namespace Roguelike
         public string spawnMarker = "Trailhead";
         [Tooltip("Optional marker the player starts facing. Empty keeps the spawn marker's own facing.")]
         public string faceMarker = "Sun Gate";
+        [Tooltip("Empties inside rooms that aren't joined to the rest of the map, so creatures can walk there too.")]
+        public List<string> roomMarkers = new();
+        [Tooltip("Look for ground under the roofs and arches of a single model, not just its top. Needed for rooms; slower to load.")]
+        public bool floorsUnderRoofs;
 
         [Header("Look")]
         [Tooltip("Optional. This map's own toon, sky and post-processing look, instead of GameConfig's.")]

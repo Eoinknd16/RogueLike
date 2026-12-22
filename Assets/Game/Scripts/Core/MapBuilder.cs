@@ -89,13 +89,21 @@ namespace Roguelike
 
             clock.Restart();
             Physics.SyncTransforms();
-            map.Ground = SampleGround(cfg, map.Root, map.Spawn, out map.Bottom);
+            map.Ground = SampleGround(cfg, map.Root, map.Spawn, Rooms(map), out map.Bottom);
             map.GroundSeconds = (float)clock.Elapsed.TotalSeconds;
 
             // Stand the player on the ground under the marker, not floating at the marker's height.
             if (Physics.Raycast(map.Spawn + Vector3.up * 3f, Vector3.down, out var hit, 50f, ~0, QueryTriggerInteraction.Ignore))
                 map.Spawn = hit.point;
             return map;
+        }
+
+        static List<Vector3> Rooms(MapInstance map)
+        {
+            var found = new List<Vector3>();
+            foreach (var name in map.Config.roomMarkers)
+                if (map.TryMarker(name, out var at)) found.Add(at);
+            return found;
         }
 
         static bool HasPrefix(string name, List<string> prefixes)
@@ -109,7 +117,7 @@ namespace Roguelike
         /// Casts a ray down through every grid cell and keeps the lowest surface that is flat enough
         /// and has room to stand, so ground under arches and bridges counts and the tops of props don't.
         /// </summary>
-        static GroundMap SampleGround(MapConfig cfg, GameObject root, Vector3 seed, out float bottom)
+        static GroundMap SampleGround(MapConfig cfg, GameObject root, Vector3 seed, List<Vector3> rooms, out float bottom)
         {
             var bounds = new Bounds();
             bool first = true;
@@ -129,7 +137,7 @@ namespace Roguelike
             float reach = top - bounds.min.y + 2f;
 
             // In strips of rows, so a map a couple of kilometres across doesn't need gigabytes for its hits.
-            const int MaxHits = 6;
+            int MaxHits = cfg.floorsUnderRoofs ? 16 : 6;
             const int SampleBatch = 65536;   // rays per strip; memory only, not tuning
             int strip = Mathf.Min(depth, Mathf.Max(1, SampleBatch / width));
             var commands = new NativeArray<RaycastCommand>(width * strip, Allocator.TempJob);
@@ -140,7 +148,8 @@ namespace Roguelike
             Physics.queriesHitBackfaces = true;   // for InsideSolid
             try
             {
-                var query = new QueryParameters(~0, false, QueryTriggerInteraction.Ignore, false);
+                // Every face or one per collider: a room can be a single model, with its floor under its own arches.
+                var query = new QueryParameters(~0, cfg.floorsUnderRoofs, QueryTriggerInteraction.Ignore, false);
                 float minNormalY = Mathf.Cos(cfg.maxSlope * Mathf.Deg2Rad);
                 float r = cfg.clearanceRadius;
                 // Lift the capsule just enough that it clears the ground itself on the steepest allowed slope.
@@ -183,7 +192,7 @@ namespace Roguelike
                 results.Dispose();
             }
 
-            return new GroundMap(ox, oz, cell, width, depth, heights, walkable, cfg.maxStep, seed);
+            return new GroundMap(ox, oz, cell, width, depth, heights, walkable, cfg.maxStep, seed, rooms);
         }
 
         /// <summary>

@@ -13,7 +13,7 @@ namespace Roguelike
         readonly float[] life;
         readonly bool[] secondary;
         readonly int[] bouncesLeft, lastHit;
-        readonly float[] bounceRange;
+        readonly float[] bounceRange, push;
         readonly SlotPool pool;
         readonly float arenaHalf;
         readonly List<int> hits = new();
@@ -37,6 +37,7 @@ namespace Roguelike
             bouncesLeft = new int[capacity];
             lastHit = new int[capacity];
             bounceRange = new float[capacity];
+            push = new float[capacity];
             pool = new SlotPool(capacity);
             arenaHalf = arenaHalfExtent;
         }
@@ -49,7 +50,7 @@ namespace Roguelike
 
         /// <param name="isSecondary">Secondary bullets (spines) don't set off on-hit effects that make more bullets.</param>
         /// <param name="bounces">Ricochets: after a hit it flies on to the nearest other creature within <paramref name="bounceSearch"/> metres, this many times.</param>
-        public void Fire(Vector3 from, Vector3 velocity, float dmg, float radius, float lifetime, bool isSecondary = false, int bounces = 0, float bounceSearch = 0f)
+        public void Fire(Vector3 from, Vector3 velocity, float dmg, float radius, float lifetime, bool isSecondary = false, int bounces = 0, float bounceSearch = 0f, float push = 0f)
         {
             int id = pool.Allocate();
             if (id < 0) return;
@@ -61,6 +62,7 @@ namespace Roguelike
             secondary[id] = isSecondary;
             bouncesLeft[id] = bounces;
             bounceRange[id] = bounceSearch;
+            this.push[id] = push;
             lastHit[id] = -1;
         }
 
@@ -105,6 +107,7 @@ namespace Roguelike
 
                 horde.Damage(target, damage[id], byPlayer: true);
                 Hit?.Invoke(p, target, secondary[id]);
+                if (push[id] > 0f && horde.IsAlive(target) && !horde.IsElder(target)) horde.Nudge(target, Velocity[id].normalized * push[id]);
                 if (bouncesLeft[id] > 0 && Ricochet(id, p, target, horde)) continue;
                 pool.Release(id);
             }

@@ -101,7 +101,7 @@ namespace Roguelike
         // Everything a mutation shows on the gun at this rank, laid out as it sits there.
         void BuildPieces(MutationConfig mutation, int rank, Transform parent)
         {
-            var gun = run.Config.gun;
+            var gun = run.GunInUse;
             var modules = new HashSet<string>();
             for (int i = 0; i < mutation.parts.Count; i++)
             {

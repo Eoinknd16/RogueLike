@@ -33,6 +33,44 @@ namespace Roguelike
             holder = player;
             materials = mats;
 
+            Assemble();
+            aimDirection = holder.forward;
+            UpdatePose(0f);
+        }
+
+        /// <summary>Puts Pip in a different gun. Call ApplyMutations afterwards to put his parts back on.</summary>
+        public void Use(GunConfig config)
+        {
+            if (config == null || config == cfg) return;
+            Dismantle();
+            cfg = config;
+            Assemble();
+        }
+
+        void Dismantle()
+        {
+            if (idleGraph.IsValid()) idleGraph.Destroy();
+            growth.gameObject.SetActive(false);
+            Destroy(growth.gameObject);   // the body, the sockets and every part on them
+            foreach (var g in gripParts) Destroy(g);
+            foreach (var m in spikeMeshes.Values) Destroy(m);
+            gripParts.Clear(); spikeMeshes.Clear(); sockets.Clear(); modules.Clear(); optionalModules.Clear();
+            liveParts.Clear(); mutationParts.Clear(); boneRest.Clear();
+            shownLevels = null;
+            tongue = jawUpper = jawLower = tonguePivot = eyeL = eyeR = null;
+            tongueRestLength = 0f;
+            tongueOut = false;
+            eyeRenderer = null;
+            bodyVerts = null;
+            bodyTris = null;
+            jaw = jawVel = punch = punchVel = tilt = tiltVel = 0f;
+        }
+
+        readonly List<GameObject> gripParts = new();
+
+        void Assemble()
+        {
+            var mats = materials;
             // Everything but the grip hangs off this node, which shifts as the gun grows so the body
             // grows away from the player (see SetScale). The grip stays in the hand.
             growth = new GameObject("Growth").transform;
@@ -88,10 +126,9 @@ namespace Roguelike
                 t.localPosition = part.offset;
                 t.localRotation = Quaternion.Euler(part.rotation);
                 t.localScale = part.scale;
+                gripParts.Add(t.gameObject);
             }
-
-            aimDirection = holder.forward;
-            UpdatePose(0f);
+            growth.gameObject.SetActive(assembly != Assembly.None);
         }
 
         // Centre and half size of the model's main body mesh, in the gun's local space (before growth).
@@ -865,7 +902,7 @@ namespace Roguelike
             tongueLevel = 0;
             for (int m = 0; m < mutations.Count; m++)
             {
-                int level = mutations.Level(m);
+                int level = assembly == Assembly.Complete ? mutations.Level(m) : 0;   // an empty chassis has nothing growing on it
                 int before = first ? level : shownLevels[m];
                 shownLevels[m] = level;
                 bool grew = level > before;

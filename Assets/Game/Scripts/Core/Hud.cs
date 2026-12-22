@@ -245,10 +245,15 @@ namespace Roguelike
 
         // Placeholder crosshair: four ticks around a dot, dark-outlined so it reads on sand and sky.
         // Turns red with the ticks pulled in while an enemy is under it.
-        static void DrawCrosshair(float cx, float cy, bool onEnemy)
+        void DrawCrosshair(float cx, float cy, bool onEnemy)
         {
             var prev = GUI.color;
             float gap = onEnemy ? 5f : 8f, len = 9f, thick = 3f;
+            // A shotgun's ticks sit on the edge of its cone and close in as it's squeezed.
+            float spread = run.Sim.Gun.Spread;
+            if (spread > 0f && Camera.main is { } cam)
+                gap = Mathf.Max(gap, Mathf.Tan(spread * Mathf.Deg2Rad) / Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad) * Screen.height * 0.5f);
+            if (spread > 0f) len = 16f;
             for (int pass = 0; pass < 2; pass++)
             {
                 float o = pass == 0 ? 1.5f : 0f;   // outline pass is a little bigger

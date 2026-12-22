@@ -20,12 +20,20 @@ namespace Roguelike.Campaign
         SaveFailed,
         /// <summary>The frame isn't owned yet, or this version doesn't know it.</summary>
         FrameLocked,
+        /// <summary>The gun hasn't been found yet, or this version doesn't know it.</summary>
+        PatternLocked,
     }
 
     /// <summary>The rules of the surgery table, as plain functions over the records and the catalogue.</summary>
     public static class Surgery
     {
         public static bool FrameOwned(CharacterRecord c, GunFrame f) => f != null && c.TotalResearch >= f.unlockResearch;
+
+        /// <summary>The first gun is always owned; the others are found.</summary>
+        public static bool PatternOwned(CharacterRecord c, GunPattern p, CampaignConfig cfg) =>
+            p != null && (cfg.patterns.Count > 0 && cfg.patterns[0] == p || c.unlocks.Contains(PatternKey(p.id)));
+
+        public static string PatternKey(string id) => "pattern/" + id;
 
         /// <summary>The highest rank this much research has unlocked.</summary>
         public static int RankFor(int research, int[] thresholds)
@@ -67,6 +75,7 @@ namespace Roguelike.Campaign
             var frame = cfg.Frame(build.frame);
             // Whatever is already fitted may stay, even if the rules moved on.
             if ((build.frame ?? "") != (c.build.frame ?? "") && !FrameOwned(c, frame)) return SurgeryResult.FrameLocked;
+            if ((build.pattern ?? "") != (c.build.pattern ?? "") && !PatternOwned(c, cfg.Pattern(build.pattern), cfg)) return SurgeryResult.PatternLocked;
             foreach (var f in build.fitted)
             {
                 problem = f.mount;

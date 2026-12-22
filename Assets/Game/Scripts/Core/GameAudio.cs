@@ -126,7 +126,7 @@ namespace Roguelike
             chatterIn = Random.Range(cfg.chatterInterval.x, cfg.chatterInterval.y);
 
             // Pip.
-            sim.Gun.Fired += () => Play(cfg.shot);
+            sim.Gun.Fired += () => Play(run.GunInUse != null && !run.GunInUse.shotSound.IsEmpty ? run.GunInUse.shotSound : cfg.shot);
             sim.Eating.Eaten += (family, count) => Play(cfg.swallow);
             if (sim.Hunger != null) sim.Hunger.StageChanged += stage => Play(stage >= cfg.angryFromStage ? cfg.angry : cfg.hungry);
             run.Mutations.LevelChanged += (m, level) => { if (level > 0) Play(cfg.mutationGain); };

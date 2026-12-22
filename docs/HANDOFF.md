@@ -56,7 +56,7 @@ Eoin's decisions on 2026-12-22:
   - **Pip is now `Guns/Living_Gun.fbx` in both modes.** Its parts are separate meshes named `Living_Gun__<Part>_Mesh`. `GunConfig` > *Module Prefix* finds them, *Base Modules* always show, and *Growth Modules* (hood, tail, flask) appear at 2, 4 and 6 total mutation levels.
   - **Built-in parts in use:** tongue, bomb sacs, venom glands, barbs (Puffer Spikes), crab legs, and the crab shell from level 2. Snail Shell, Stone Plates, Razor Wings, Sandworm Jaws and Cactus Thorns are still code-made placeholder shapes; Shock Tentacle and Spore Cap use the older mutation models.
   - **Grip:** it's part of the model, so Pip grows around the hand. Growth is gentler than before: 3% per level, up to 1.4x (was 6%, up to 1.7x).
-  - **The other seven guns** aren't in play yet. All were tried in the running game; a gun needs only its model, idle clip, prefix, body mesh and base modules set. The plan has them found in the world.
+  - **Six guns still aren't in play** (Bone Sniper, Puffer Launcher, Mantis Carbine, Squid Cannon, Spore Thrower, Mouth Minigun). All were tried in the running game.
   - **Left out:** the pack's own scripts (our gun code does the same job), and its older separate bases and chassis, because the new guns have both built in.
 - **The opening (Eoin's design, 2026-12-22):** the player starts with no gun. They find a chassis near camp, explore and find Pip, and join the two at a surgery table. After that, killing or eating creatures unlocks parts to fit at a table.
   - **Steps:** `OpeningStep` on the character record (Start, HasChassis, FoundPip, Joined), changed only by `CampaignSession.AdvanceOpening`, in order, saved each time. Characters from before this count as Joined.
@@ -80,7 +80,13 @@ Eoin's decisions on 2026-12-22:
   - The first operation uses the same scene: drag Pip onto the empty chassis, then the cutscene plays.
   - **Stand-ins:** body parts are held as lumps of flesh in the creature's colour. Screams, whimpers and wet sounds are existing clips at other pitches.
 - **Lamps now light the toon shader** (they did nothing before).
-- **Not built:** levels 1-10, attributes, gun bases, the frames' special rules and looks. Still to come: district events, vault puzzles and rewards, the pump, bosses, Toad and the husk.
+- **Guns to find (the plan's firing patterns): the Crab Shotgun is the first (2026-12-22).** `Campaign.asset` > Patterns. Each has its own `GunConfig` (model, parts, firing), a map marker where it lies, and a stable ID saved in the build (`pattern`) and in the character's `unlocks`.
+  - **Where:** the Dry Lock vault (`Reward_2`), guarded by a den of five crabs. The plan's bomb-and-cradle puzzle for that room isn't built.
+  - **Firing** (`GunSim`, *Spread* in `GunConfig`): 9 pellets of 5 damage. Tap and it fires a 13 degree cone on letting go. Hold for 0.55 s and it squeezes to 3.5 degrees and carries 1.9 times as far. The crosshair shows the cone. Only the first pellet sets off Bomb Sacs and the like, and pellets shove what they hit.
+  - **At the table:** the *Gun* row. Pip is torn out of one gun and forced into the other, and his parts come across. Any gun works with any frame.
+  - **Adding the next gun:** copy a `GunConfig`, set its model, idle clip, prefix, body mesh and base/chassis modules, then add a pattern with a marker.
+- **Creatures can walk in the vault rooms** (`roomMarkers` and `floorsUnderRoofs` on the campaign map). The full ground check takes the campaign map's load from about 3.3 s to 5.3 s in the editor. Survival's map doesn't use it.
+- **Not built:** levels 1-10, attributes, two more gun bases, the frames' special rules and looks. Still to come: district events, vault puzzles and rewards, the pump, bosses, Toad and the husk.
 - **The Canopy map is in (2026-12-22)** and replaces the Basin copy in `CampaignBasinMap.asset`. Files: `Art/Maps/Canopy/` (six FBXs, two textures) from `Canopy_Campaign_Unity.zip`. Survival keeps the Sunfall map.
   - **Size:** 1,920 x 1,440 m. The original 800 x 640 m Basin is in the middle, with seven regions around it (Root Clinic, Shade Exchange, Bell Quay, Kiln Nine, The Wake, Lantern Hospice, Quiet Scar) and southern ruins.
   - **Importing:** the pack's scripts and shaders were left out, because our loader does the same job. Two importer settings matter if the files are replaced: *sRGB Material Color* off (this export stores linear colours, so they come in far too dark otherwise) and *pre-bake triangle collision* on (keeps launch fast). Overwrite the FBXs and keep the `.meta` files.
