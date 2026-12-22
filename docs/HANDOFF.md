@@ -179,6 +179,12 @@ This is the hook. Every system serves it.
   - **Shock Tentacle:** L2 stuns enemies the chain hits; L3 adds a lightning storm that strikes enemies around the player.
   - **Spore Cap:** L3 clouds can charm enemies. Charmed enemies fight for the player for a while, then burst.
   - **Venom Sacs:** L2 poisoned kills leave acid puddles; L3 puddles spread poison to enemies nearby.
+- **Intro cutscene and main menu** (Eoin's mockup, 2026-12-22):
+  - **Intro:** Eoin's `Pip_Splice.mp4` (43 s, 1080p) lives in `Art/Video/` and plays full screen on every launch (`MenuConfig` > Intro). The first press shows "Press again to skip"; a second press within `skipWindow` skips it, so a stray key doesn't. The menu then fades in from black. **Watch intro** on the main menu replays it. `Core/IntroVideo.cs` plays it into a render texture on its own clock, since the run is frozen under the menu.
+  - **Menu panel:** a dark purple panel on the right with a curved gold edge and diamond, an eye-and-sun badge, "LIVING" over "ARSENAL", centred buttons with a gold banner on the selected one, and key hints. The art is drawn in code from `MenuConfig` > Main menu panel colours. Fonts are Anton (title) and Poppins SemiBold (text), both OFL, in `Art/Fonts/` with their licences. Pause, settings and run-over keep the old left-aligned layout in the new fonts.
+  - **Menu scene:** `MenuStageConfig` (`Data/MenuStage.asset`) builds a scene at the player's spawn from the Living Arsenal environment pack: a path of ruined tiles to a stone gate, an aqueduct of arches on the left, agave, cacti and rocks, and a frog, crab, mushroom, bomb and puffer playing their idle clips and watching. The camera holds an over-the-shoulder shot with a slow drift. Every position, scale and camera value is in the asset. `Core/MenuStage.cs` hides it as a run starts.
+  - The scavenger and Pip keep animating on real time while a menu freezes the run (`CharacterAnimator`, `GunController`).
+  - The mockup's **Bestiary** button is left out until there's a bestiary to show.
 - **Pip's eye has moods** (GunConfig > Eye moods and Crazed eyes):
   - Blinks, and quick glances about.
   - Winces when the scavenger is hit (`GunController.Flinch`). Pops wide on a level-up (`Startle`).

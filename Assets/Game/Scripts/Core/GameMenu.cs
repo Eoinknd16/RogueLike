@@ -1,20 +1,21 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace Roguelike
 {
     /// <summary>
-    /// Main menu, pause menu, settings and run-over screen, drawn with IMGUI like the HUD.
+    /// Intro cutscene, main menu, pause menu, settings and run-over screen, drawn with IMGUI like the HUD.
     /// Works with mouse, keyboard and gamepad: up/down picks a row, left/right moves a slider,
     /// submit presses, back (or Esc / Start) leaves. Lives on the Bootstrap object, so it outlives
-    /// the world it sits over. Replaced by real UI in a later stage.
+    /// the world it sits over.
     /// </summary>
     public class GameMenu : MonoBehaviour
     {
-        public enum Screen { Main, Playing, Paused, Settings, RunOver }
+        public enum Screen { Intro, Main, Playing, Paused, Settings, RunOver }
 
-        /// <summary>True while a menu freezes the run (main menu, pause, settings over either).</summary>
+        /// <summary>True while a menu freezes the run (intro, main menu, pause, settings over either).</summary>
         public static bool Frozen { get; private set; }
         /// <summary>True while any menu is up, so the HUD stays out of its way.</summary>
         public static bool HideHud { get; private set; }
@@ -29,6 +30,9 @@ namespace Roguelike
         ThirdPersonCamera follow;
         Transform player;
         Camera cam;
+        MenuStage stage;
+        IntroVideo intro;
+        float baseFov;
 
         Screen screen = Screen.Main;
         Screen settingsReturn;
@@ -49,6 +53,12 @@ namespace Roguelike
         Vector2 lastMouse;
         int pendingPress = -1;   // a click, run in Update rather than mid-draw, since it can rebuild the world
         bool draggingSlider;
+
+        // Look: fade from black after the intro, slide-in on appearing, the selected row's slide.
+        float fadeLeft;
+        float shownFor;
+        float skipPromptLeft;
+        readonly List<float> slide = new();
 
         GUIStyle titleStyle, subStyle, itemStyle, smallStyle, statStyle;
         Texture2D white;
@@ -73,16 +83,23 @@ namespace Roguelike
             input = gameInput;
             restart = restartWorld;
             white = Texture2D.whiteTexture;
+            if (cfg.introVideo != null)
+            {
+                intro = IntroVideo.Create(transform);
+                screen = Screen.Intro;
+            }
         }
 
         /// <summary>Points the menu at a freshly built world. Called after every build or restart.</summary>
-        public void Bind(RunController runController, PlayerHealth playerHealth, ThirdPersonCamera camera, Transform playerTransform)
+        public void Bind(RunController runController, PlayerHealth playerHealth, ThirdPersonCamera camera, Transform playerTransform, MenuStage menuStage)
         {
             run = runController;
             health = playerHealth;
             follow = camera;
             player = playerTransform;
+            stage = menuStage;
             cam = camera != null ? camera.GetComponent<Camera>() : Camera.main;
+            baseFov = cam != null ? cam.fieldOfView : 60f;
             orbitYaw = playerTransform != null ? playerTransform.eulerAngles.y + cfg.orbitStartAngle : 0f;
             deadFor = 0f;
             Show(screen == Screen.Playing ? Screen.Playing : screen);
@@ -90,22 +107,48 @@ namespace Roguelike
 
         public void ShowMainMenu() => Show(Screen.Main);
 
+        bool OnMainMenu => screen == Screen.Main || (screen == Screen.Settings && settingsReturn == Screen.Main);
+        bool StageUp => screen == Screen.Intro || OnMainMenu;
+
         void Show(Screen s)
         {
+            if (s != screen) shownFor = 0f;
             screen = s;
             selected = 0;
             pendingPress = -1;
             draggingSlider = false;
             bool menuUp = s != Screen.Playing;
-            bool frozen = s == Screen.Main || s == Screen.Paused || (s == Screen.Settings && settingsReturn != Screen.RunOver);
+            bool frozen = s == Screen.Intro || s == Screen.Main || s == Screen.Paused || (s == Screen.Settings && settingsReturn != Screen.RunOver);
             Frozen = frozen;
             HideHud = menuUp;
             Time.timeScale = frozen ? 0f : 1f;
-            if (follow != null) follow.enabled = !(s == Screen.Main || (s == Screen.Settings && settingsReturn == Screen.Main));
+            if (follow != null) follow.enabled = !StageUp;
+
+            if (stage != null)
+            {
+                stage.Show(StageUp, player);
+                if (!StageUp && cam != null) cam.fieldOfView = baseFov;
+            }
+            // The world isn't seen behind the cutscene, so don't draw it.
+            if (cam != null) cam.enabled = s != Screen.Intro;
+            if (s == Screen.Intro)
+            {
+                skipPromptLeft = 0f;
+                if (intro == null || cfg.introVideo == null) { Show(Screen.Main); return; }
+                if (!intro.Playing) intro.Play(cfg.introVideo, IntroDone);
+            }
+
             if (menuUp) input.Blocked = true;
             else unblockFrame = Time.frameCount + 1;   // the press that closed the menu mustn't also jump or fire
             SetCursor(!menuUp);
+            if (s == Screen.Intro) Cursor.visible = false;
             BuildItems();
+        }
+
+        void IntroDone()
+        {
+            fadeLeft = cfg.fadeIn;
+            Show(Screen.Main);
         }
 
         static void SetCursor(bool captured)
@@ -120,9 +163,10 @@ namespace Roguelike
             switch (screen)
             {
                 case Screen.Main:
-                    Button("Play", () => Show(Screen.Playing));
+                    Button("New Run", () => Show(Screen.Playing));
                     Button("Settings", () => OpenSettings(Screen.Main));
-                    Button("Quit", Quit);
+                    if (intro != null && !string.IsNullOrEmpty(cfg.watchIntroLabel)) Button(cfg.watchIntroLabel, () => Show(Screen.Intro));
+                    Button("Quit Game", Quit);
                     break;
                 case Screen.Paused:
                     Button("Resume", () => Show(Screen.Playing));
@@ -144,6 +188,8 @@ namespace Roguelike
                     Button("Back", () => Show(settingsReturn));
                     break;
             }
+            slide.Clear();
+            for (int i = 0; i < items.Count; i++) slide.Add(0f);
         }
 
         void Button(string label, Action press) => items.Add(new Item { label = label, press = press });
@@ -172,6 +218,22 @@ namespace Roguelike
         void Update()
         {
             if (input == null) return;
+            float dt = Time.unscaledDeltaTime;
+            shownFor += dt;
+            fadeLeft = Mathf.Max(0f, fadeLeft - dt);
+
+            if (screen == Screen.Intro)
+            {
+                // First press shows the prompt, a second press soon after skips. Stops an accidental skip.
+                skipPromptLeft = Mathf.Max(0f, skipPromptLeft - dt);
+                if (AnyPressed())
+                {
+                    if (skipPromptLeft > 0f) intro.Skip();
+                    else skipPromptLeft = cfg.skipWindow;
+                }
+                return;
+            }
+
             if (unblockFrame >= 0 && Time.frameCount >= unblockFrame && screen == Screen.Playing)
             {
                 input.Blocked = false;
@@ -209,6 +271,19 @@ namespace Roguelike
                 if (screen == Screen.Settings) { Show(settingsReturn); return; }
             }
             Navigate();
+
+            for (int i = 0; i < slide.Count; i++)
+                slide[i] = Mathf.MoveTowards(slide[i], i == selected ? 1f : 0f, cfg.selectSpeed * dt);
+        }
+
+        static bool AnyPressed()
+        {
+            if (Keyboard.current != null && Keyboard.current.anyKey.wasPressedThisFrame) return true;
+            var m = Mouse.current;
+            if (m != null && (m.leftButton.wasPressedThisFrame || m.rightButton.wasPressedThisFrame)) return true;
+            var g = Gamepad.current;
+            return g != null && (g.buttonSouth.wasPressedThisFrame || g.buttonEast.wasPressedThisFrame || g.buttonNorth.wasPressedThisFrame
+                                 || g.buttonWest.wasPressedThisFrame || g.startButton.wasPressedThisFrame || g.selectButton.wasPressedThisFrame);
         }
 
         void EnterRunOver()
@@ -272,9 +347,11 @@ namespace Roguelike
 
         void LateUpdate()
         {
-            // The main menu's camera slowly circles the scavenger standing on the map.
-            bool orbit = screen == Screen.Main || (screen == Screen.Settings && settingsReturn == Screen.Main);
-            if (!orbit || cam == null || player == null) return;
+            if (!StageUp || cam == null || screen == Screen.Intro) return;
+            if (stage != null) { stage.PlaceCamera(cam); return; }
+
+            // No stage: the camera slowly circles the scavenger standing on the map.
+            if (player == null) return;
             orbitYaw += cfg.orbitSpeed * Time.unscaledDeltaTime;
             var rot = Quaternion.Euler(0f, orbitYaw, 0f);
             Vector3 pos = player.position + rot * new Vector3(0f, cfg.orbitHeight, -cfg.orbitRadius);
@@ -292,95 +369,434 @@ namespace Roguelike
             float w = UnityEngine.Screen.width / s;
             MakeStyles();
 
-            if (screen == Screen.Main || (screen == Screen.Settings && settingsReturn == Screen.Main))
+            if (screen == Screen.Intro)
             {
-                // A shaded panel on the left that fades out to the right.
-                float panel = w * 0.36f, fade = w * 0.14f;
-                Fill(new Rect(0, 0, panel, ReferenceHeight), cfg.mainMenuShade);
-                var old = GUI.color;
-                GUI.color = cfg.mainMenuShade;
-                GUI.DrawTexture(new Rect(panel, 0, fade, ReferenceHeight), FadeTexture());
-                GUI.color = old;
+                var frame = intro != null ? intro.Frame : null;
+                if (frame != null && intro.Started)
+                    GUI.DrawTexture(new Rect(0, 0, w, ReferenceHeight), frame, ScaleMode.ScaleToFit, false);
+                if (skipPromptLeft > 0f && intro != null && intro.Started)
+                {
+                    var c = cfg.text;
+                    c.a = Mathf.Clamp01(skipPromptLeft / 0.4f);
+                    var style = new GUIStyle(smallStyle) { alignment = TextAnchor.LowerRight };
+                    Shadowed(new Rect(w - 760, ReferenceHeight - 90, 700, 50), cfg.skipPrompt, style, c);
+                }
+                return;
             }
-            else
-                Fill(new Rect(0, 0, w, ReferenceHeight), cfg.backdrop);
+
+            // How far the screen has come in: drives the title and buttons sliding in.
+            float appear = Ease(Mathf.Clamp01(shownFor / cfg.appearTime));
+
+            if (screen == Screen.Main)
+            {
+                DrawMainPanel(w, appear);
+                DrawFade(w);
+                return;
+            }
+            Fill(new Rect(0, 0, w, ReferenceHeight), cfg.backdrop);
 
             float x = Mathf.Max(80f, w * 0.07f);
             float y = ReferenceHeight * 0.2f;
+            float slideIn = (1f - appear) * -60f;
             switch (screen)
             {
-                case Screen.Main:
-                    GUI.Label(new Rect(x, y, w, 140), Colour(cfg.title, cfg.accent), titleStyle);
-                    GUI.Label(new Rect(x + 6, y + 128, w, 40), Colour(cfg.subtitle, cfg.dimText), subStyle);
-                    y += 230;
-                    break;
                 case Screen.Paused:
-                    GUI.Label(new Rect(x, y, w, 140), Colour("Paused", cfg.accent), titleStyle);
-                    y += 180;
+                    Title(new Rect(x, y, w, 160), "Paused", cfg.accent, 1f);
+                    y += 190;
                     break;
                 case Screen.Settings:
-                    GUI.Label(new Rect(x, y, w, 140), Colour("Settings", cfg.accent), titleStyle);
-                    y += 180;
+                    Title(new Rect(x, y, w, 160), "Settings", cfg.accent, 1f);
+                    y += 190;
                     break;
                 case Screen.RunOver:
                     y = DrawRunOver(x, y, w);
                     break;
             }
 
-            DrawItems(x, y, w);
+            DrawItems(x, y, appear);
 
             string version = $"v{Application.version}";
-            GUI.Label(new Rect(x, ReferenceHeight - 60, 600, 36), Colour(version, cfg.dimText), smallStyle);
+            Shadowed(new Rect(x, ReferenceHeight - 64, 600, 40), version, smallStyle, cfg.dimText);
             string hint = screen == Screen.Settings ? "Left / right to change.   Back: Esc / B" : "Select: Enter / A";
-            GUI.Label(new Rect(w - 760, ReferenceHeight - 60, 700, 36), Colour(hint, cfg.dimText), new GUIStyle(smallStyle) { alignment = TextAnchor.UpperRight });
+            Shadowed(new Rect(w - 760, ReferenceHeight - 64, 700, 40), hint, new GUIStyle(smallStyle) { alignment = TextAnchor.UpperRight }, cfg.dimText);
+            DrawFade(w);
+        }
+
+        void DrawFade(float w)
+        {
+            if (fadeLeft > 0f && cfg.fadeIn > 0f)
+                Fill(new Rect(0, 0, w, ReferenceHeight), new Color(0f, 0f, 0f, Ease(fadeLeft / cfg.fadeIn)));
+        }
+
+        // ---------- main menu panel ----------
+
+        Texture2D panelTex, bannerTex, badgeTex, diamondTex;
+        GUIStyle kickerStyle, panelTitleStyle, panelItemStyle, keyStyle;
+
+        /// <summary>The main menu: a curved panel on the right with the logo, centred buttons and key hints.</summary>
+        void DrawMainPanel(float w, float appear)
+        {
+            MakePanelArt();
+            float pw = w * cfg.panelWidth;
+            float x0 = w - pw * appear;
+            var old = GUI.color;
+            GUI.color = new Color(1f, 1f, 1f, appear);
+            GUI.DrawTexture(new Rect(x0, 0, pw, ReferenceHeight), panelTex);
+
+            // The diamond sits on the edge where it bows out furthest.
+            float dw = 34f, dh = 56f;
+            GUI.DrawTexture(new Rect(x0 - dw * 0.5f + 3f, ReferenceHeight * 0.5f - dh * 0.5f, dw, dh), diamondTex);
+
+            float cx = x0 + pw * (0.5f + cfg.panelCurve * 0.5f);
+            float y = ReferenceHeight * 0.14f;
+            float bob = Mathf.Sin(Time.unscaledTime * cfg.titleBobSpeed * Mathf.PI * 2f) * cfg.titleBob;
+
+            float bw = cfg.badgeWidth, bh = bw * badgeTex.height / badgeTex.width;
+            GUI.DrawTexture(new Rect(cx - bw * 0.5f, y + bob, bw, bh), badgeTex);
+            y += bh + 12f;
+
+            // "— L I V I N G —"
+            string kicker = string.Join(" ", cfg.titleKicker.ToCharArray());
+            var kSize = kickerStyle.CalcSize(new GUIContent(kicker));
+            Plain(new Rect(cx - kSize.x * 0.5f, y + bob, kSize.x, kSize.y), kicker, kickerStyle, WithAlpha(cfg.gold, appear));
+            float lineY = y + bob + kSize.y * 0.5f;
+            Fill(new Rect(cx - kSize.x * 0.5f - 70f, lineY, 56f, 2f), WithAlpha(cfg.gold, 0.8f * appear));
+            Fill(new Rect(cx + kSize.x * 0.5f + 14f, lineY, 56f, 2f), WithAlpha(cfg.gold, 0.8f * appear));
+            y += kSize.y - 14f;
+
+            var tSize = panelTitleStyle.CalcSize(new GUIContent(cfg.title));
+            var tRect = new Rect(cx - tSize.x * 0.5f, y + bob, tSize.x, tSize.y);
+            Plain(new Rect(tRect.x + 4f, tRect.y + 6f, tRect.width, tRect.height), cfg.title, panelTitleStyle, WithAlpha(new Color(0.05f, 0.02f, 0.05f), 0.55f * appear));
+            Plain(tRect, cfg.title, panelTitleStyle, WithAlpha(cfg.cream, appear));
+            y += tSize.y + 40f;
+
+            // Buttons, centred; the selected one sits on a gold banner.
+            var e = Event.current;
+            Vector2 mouse = e.mousePosition;
+            bool mouseMoved = (mouse - lastMouse).sqrMagnitude > 0.5f;
+            lastMouse = mouse;
+            for (int i = 0; i < items.Count; i++)
+            {
+                float rowIn = Ease(Mathf.Clamp01(appear * 1.6f - i * 0.15f));
+                float sl = i < slide.Count ? slide[i] : (i == selected ? 1f : 0f);
+                var row = new Rect(cx - cfg.bannerSize.x * 0.5f, y + i * cfg.panelRowHeight + (1f - rowIn) * 30f, cfg.bannerSize.x, cfg.bannerSize.y);
+                bool over = row.Contains(mouse);
+                if (over && mouseMoved && e.type == EventType.Repaint) selected = i;
+
+                if (sl > 0f)
+                {
+                    // The banner grows out from the middle as a row is selected.
+                    float bwNow = Mathf.Lerp(cfg.bannerSize.x * 0.6f, cfg.bannerSize.x, sl);
+                    GUI.color = new Color(1f, 1f, 1f, sl * rowIn);
+                    GUI.DrawTexture(new Rect(cx - bwNow * 0.5f, row.y, bwNow, row.height), bannerTex);
+                }
+                var c = Color.Lerp(cfg.cream, new Color(0.18f, 0.09f, 0.12f), sl);
+                Plain(row, items[i].label, panelItemStyle, WithAlpha(c, rowIn));
+
+                if (e.type == EventType.MouseDown && e.button == 0 && over)
+                {
+                    selected = i;
+                    pendingPress = i;
+                    e.Use();
+                }
+            }
+            GUI.color = old;
+
+            // Key hints along the bottom of the panel.
+            float hy = ReferenceHeight - 64f;
+            float hx = cx - 150f;
+            hx = KeyHint(hx, hy, "\u2191", appear);
+            hx = KeyHint(hx - 6f, hy, "\u2193", appear);
+            hx = HintText(hx + 4f, hy, "Navigate", appear);
+            hx = KeyHint(hx + 26f, hy, "Enter", appear);
+            HintText(hx + 4f, hy, "Select", appear);
+            Plain(new Rect(x0 + pw - 130f, 18f, 110f, 30f), $"v{Application.version}", new GUIStyle(keyStyle) { alignment = TextAnchor.UpperRight }, WithAlpha(cfg.dimText, 0.7f * appear));
+        }
+
+        float KeyHint(float x, float y, string key, float alpha)
+        {
+            // No font here has arrow glyphs, so the arrow keys get a drawn triangle.
+            bool arrow = key == "\u2191" || key == "\u2193";
+            var size = arrow ? Vector2.zero : keyStyle.CalcSize(new GUIContent(key));
+            float bw = Mathf.Max(26f, size.x + 14f);
+            var box = new Rect(x, y, bw, 26f);
+            var line = WithAlpha(cfg.cream, 0.55f * alpha);
+            Fill(new Rect(box.x, box.y, box.width, 1.5f), line);
+            Fill(new Rect(box.x, box.yMax - 1.5f, box.width, 1.5f), line);
+            Fill(new Rect(box.x, box.y, 1.5f, box.height), line);
+            Fill(new Rect(box.xMax - 1.5f, box.y, 1.5f, box.height), line);
+            if (arrow)
+            {
+                var oldC = GUI.color;
+                GUI.color = WithAlpha(cfg.cream, 0.9f * alpha);
+                var tri = new Rect(box.center.x - 6f, box.center.y - 5f, 12f, 10f);
+                // The texture points up; flipping its v coordinates points it down.
+                GUI.DrawTextureWithTexCoords(tri, TriangleTexture(), key == "\u2191" ? new Rect(0, 0, 1, 1) : new Rect(0, 1, 1, -1));
+                GUI.color = oldC;
+            }
+            else
+                Plain(box, key, keyStyle, WithAlpha(cfg.cream, 0.9f * alpha));
+            return box.xMax + 8f;
+        }
+
+        float HintText(float x, float y, string text, float alpha)
+        {
+            var st = new GUIStyle(keyStyle) { alignment = TextAnchor.MiddleLeft };
+            var size = st.CalcSize(new GUIContent(text));
+            Plain(new Rect(x, y, size.x + 4f, 26f), text, st, WithAlpha(cfg.cream, 0.75f * alpha));
+            return x + size.x + 4f;
+        }
+
+        static Color WithAlpha(Color c, float a) { c.a *= a; return c; }
+
+        Texture2D triTex;
+
+        // A white triangle pointing up, tinted when drawn.
+        Texture2D TriangleTexture()
+        {
+            if (triTex != null) return triTex;
+            const int n = 32;
+            triTex = NewTex(n, n);
+            for (int j = 0; j < n; j++)
+            for (int i = 0; i < n; i++)
+            {
+                float half = (n - 1 - j) * 0.5f;   // wide at the bottom row, a point at the top
+                float a = Smooth(-0.8f, 0.8f, half - Mathf.Abs(i - (n - 1) * 0.5f));
+                triTex.SetPixel(i, j, new Color(1f, 1f, 1f, a));
+            }
+            triTex.Apply();
+            return triTex;
+        }
+
+        static float Smooth(float edge0, float edge1, float x) { float t = Mathf.Clamp01((x - edge0) / (edge1 - edge0)); return t * t * (3f - 2f * t); }
+
+        static Texture2D NewTex(int w, int h) =>
+            new(w, h, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+
+        // The panel art is drawn into textures once, from the config's colours.
+        void MakePanelArt()
+        {
+            if (panelTex != null) return;
+            kickerStyle = new GUIStyle(GUI.skin.label) { fontSize = cfg.kickerSize, font = cfg.titleFont, alignment = TextAnchor.UpperCenter };
+            panelTitleStyle = new GUIStyle(GUI.skin.label) { fontSize = cfg.panelTitleSize, font = cfg.titleFont, alignment = TextAnchor.UpperCenter };
+            panelItemStyle = new GUIStyle(GUI.skin.label) { fontSize = cfg.panelItemSize, font = cfg.bodyFont, alignment = TextAnchor.MiddleCenter };
+            keyStyle = new GUIStyle(GUI.skin.label) { fontSize = 17, font = cfg.bodyFont, alignment = TextAnchor.MiddleCenter };
+
+            // Panel: a vertical gradient whose left edge bows out at the middle, trimmed with a gold line
+            // and a thinner one just inside it.
+            const int pw = 512, ph = 1024;
+            panelTex = NewTex(pw, ph);
+            var px = new Color[pw * ph];
+            float curve = cfg.panelCurve * pw;
+            for (int j = 0; j < ph; j++)
+            {
+                float v = j / (ph - 1f);
+                float d = 2f * v - 1f;
+                float edge = 4f + curve * d * d;   // x of the edge on this row
+                var fill = Color.Lerp(cfg.panelBottom, cfg.panelTop, v);
+                for (int i = 0; i < pw; i++)
+                {
+                    float x = i - edge;
+                    float inside = Smooth(-0.8f, 0.8f, x);
+                    var c = fill;
+                    c.a *= inside;
+                    float trim = 1f - Smooth(2.5f, 4f, Mathf.Abs(x - 2.5f));
+                    float inner = 1f - Smooth(0.6f, 1.6f, Mathf.Abs(x - 16f));
+                    c = Color.Lerp(c, cfg.gold, trim);
+                    c = Color.Lerp(c, WithAlpha(cfg.gold, 0.45f), inner * 0.6f);
+                    if (trim > 0f) c.a = Mathf.Max(c.a, trim);
+                    px[j * pw + i] = c;
+                }
+            }
+            panelTex.SetPixels(px);
+            panelTex.Apply();
+
+            // Banner: gold with pointed ends, a darker rim and a small dark diamond near each end.
+            const int bw = 512, bh = 80;
+            bannerTex = NewTex(bw, bh);
+            px = new Color[bw * bh];
+            float point = bh * 0.5f;
+            for (int j = 0; j < bh; j++)
+            {
+                float dv = Mathf.Abs(j - (bh - 1) * 0.5f);
+                float half = bw * 0.5f - dv;   // 45-degree points
+                for (int i = 0; i < bw; i++)
+                {
+                    float dx = Mathf.Abs(i - (bw - 1) * 0.5f);
+                    float dist = half - dx;   // distance in from the pointed edge
+                    float topDist = bh * 0.5f - dv;
+                    float a = Smooth(-0.8f, 0.8f, Mathf.Min(dist, topDist));
+                    var c = Color.Lerp(cfg.goldDark, cfg.gold, Mathf.Lerp(0.55f, 1f, j / (bh - 1f)));
+                    float rim = 1f - Smooth(3f, 5f, Mathf.Min(dist, topDist));
+                    c = Color.Lerp(c, cfg.goldDark, rim * 0.8f);
+                    float ddx = Mathf.Abs(dx - (bw * 0.5f - point - 26f));
+                    float dia = 1f - Smooth(8f, 9.5f, ddx + dv);
+                    c = Color.Lerp(c, cfg.goldDark, dia);
+                    c.a = a;
+                    px[j * bw + i] = c;
+                }
+            }
+            bannerTex.SetPixels(px);
+            bannerTex.Apply();
+
+            // Eye badge: an almond outline, a round iris with a dark pupil, and sun rays fanned over the top.
+            const int ew = 256, eh = 176;
+            badgeTex = NewTex(ew, eh);
+            px = new Color[ew * eh];
+            Vector2 centre = new(ew * 0.5f, 62f);
+            const float ea = 86f, eb = 36f;
+            float r = (ea * ea + eb * eb) / (2f * eb), off = r - eb;
+            for (int j = 0; j < eh; j++)
+            for (int i = 0; i < ew; i++)
+            {
+                var p = new Vector2(i, j);
+                // Almond = the overlap of two circles; signed distance is the larger of the two.
+                float d1 = (p - (centre + Vector2.up * off)).magnitude - r;
+                float d2 = (p - (centre - Vector2.up * off)).magnitude - r;
+                float almond = Mathf.Max(d1, d2);
+                float ring = 1f - Smooth(4f, 5.5f, Mathf.Abs(almond + 5f));
+                float rc = (p - centre).magnitude;
+                float iris = 1f - Smooth(25f, 26.5f, rc);
+                float pupil = 1f - Smooth(11f, 12.5f, new Vector2((p.x - centre.x) * 1.6f, p.y - centre.y).magnitude);
+                // Rays: wedges on angles spread over the top, between two radii.
+                float ang = Mathf.Atan2(p.y - centre.y, p.x - centre.x) * Mathf.Rad2Deg;   // up is +90
+                float ray = 0f;
+                if (ang > 15f && ang < 165f)
+                {
+                    float step = 25f;
+                    float k = Mathf.Abs(Mathf.Repeat(ang - 90f + step * 0.5f, step) - step * 0.5f);   // degrees from the nearest ray
+                    float len = Mathf.Abs(Mathf.Repeat((ang - 90f) / step + 0.5f, 2f) - 1f) < 0.5f ? 1f : 0.7f;
+                    float r0 = 62f, r1 = 62f + 46f * len;
+                    float width = Mathf.Lerp(6f, 1f, Mathf.Clamp01((rc - r0) / (r1 - r0)));
+                    float across = Mathf.Sin(k * Mathf.Deg2Rad) * rc;
+                    ray = (1f - Smooth(width - 1f, width + 0.5f, across)) * Smooth(r0 - 1f, r0 + 1f, rc) * (1f - Smooth(r1 - 1f, r1 + 1f, rc));
+                }
+                float gold = Mathf.Max(ring, Mathf.Max(iris * (1f - pupil), ray));
+                var c = cfg.gold;
+                c.a = Mathf.Max(gold, pupil * iris);
+                if (pupil * iris > gold) c = new Color(0.16f, 0.08f, 0.12f, pupil * iris);
+                px[j * ew + i] = c;
+            }
+            badgeTex.SetPixels(px);
+            badgeTex.Apply();
+
+            // Diamond: gold outline, dark middle, small gold centre.
+            const int dw = 64, dh = 104;
+            diamondTex = NewTex(dw, dh);
+            px = new Color[dw * dh];
+            for (int j = 0; j < dh; j++)
+            for (int i = 0; i < dw; i++)
+            {
+                float m = Mathf.Abs(i - (dw - 1) * 0.5f) / (dw * 0.5f) + Mathf.Abs(j - (dh - 1) * 0.5f) / (dh * 0.5f);
+                float outer = 1f - Smooth(0.94f, 0.98f, m);
+                float inner = 1f - Smooth(0.78f, 0.82f, m);
+                float core = 1f - Smooth(0.36f, 0.40f, m);
+                var c = Color.Lerp(cfg.gold, cfg.panelBottom, inner);
+                c = Color.Lerp(c, cfg.gold, core);
+                c.a = outer;
+                px[j * dw + i] = c;
+            }
+            diamondTex.SetPixels(px);
+            diamondTex.Apply();
+        }
+
+        static float Ease(float t) => 1f - (1f - t) * (1f - t) * (1f - t);
+
+        // Big text with a thick outline and a drop shadow.
+        void Title(Rect r, string text, Color colour, float alpha)
+        {
+            var style = titleStyle;
+            var shadow = cfg.titleShadow;
+            shadow.a *= alpha;
+            Plain(new Rect(r.x + cfg.titleShadowOffset.x, r.y + cfg.titleShadowOffset.y, r.width, r.height), text, style, shadow);
+            var outline = cfg.titleOutline;
+            outline.a *= alpha;
+            float o = cfg.titleOutlineWidth;
+            const int steps = 12;
+            for (int i = 0; i < steps; i++)
+            {
+                float a = i * Mathf.PI * 2f / steps;
+                Plain(new Rect(r.x + Mathf.Cos(a) * o, r.y + Mathf.Sin(a) * o, r.width, r.height), text, style, outline);
+            }
+            colour.a *= alpha;
+            Plain(r, text, style, colour);
+        }
+
+        // Text with a small dark shadow, for reading over the scene.
+        void Shadowed(Rect r, string text, GUIStyle style, Color colour)
+        {
+            var shadow = cfg.titleShadow;
+            shadow.a *= colour.a;
+            Plain(new Rect(r.x + 2, r.y + 3, r.width, r.height), text, style, shadow);
+            Plain(r, text, style, colour);
+        }
+
+        static void Plain(Rect r, string text, GUIStyle style, Color colour)
+        {
+            var old = GUI.color;
+            GUI.color = Color.white;
+            style.normal.textColor = colour;
+            GUI.Label(r, text, style);
+            GUI.color = old;
         }
 
         float DrawRunOver(float x, float y, float w)
         {
-            GUI.Label(new Rect(x, y - 40, w, 140), Colour("You died", cfg.accent), titleStyle);
-            y += 110;
+            Title(new Rect(x, y - 40, w, 160), "You died", cfg.accent, 1f);
+            y += 120;
             string best = newBest ? Colour("  New best!", cfg.accent) : Colour($"  Best {Clock(GameSettings.BestTime)}", cfg.dimText);
-            GUI.Label(new Rect(x + 4, y, w, 48), Colour($"Survived {Clock(runTime)}", cfg.text) + best, statStyle);
+            Plain(new Rect(x + 4, y, w, 48), Colour($"Survived {Clock(runTime)}", cfg.text) + best, statStyle, cfg.text);
             y += 56;
-            GUI.Label(new Rect(x + 4, y, w, 40), Colour($"{kills} killed     {eaten} eaten     {elders} elder{(elders == 1 ? "" : "s")} slain", cfg.dimText), subStyle);
+            Plain(new Rect(x + 4, y, w, 40), $"{kills} killed     {eaten} eaten     {elders} elder{(elders == 1 ? "" : "s")} slain", subStyle, cfg.dimText);
             y += 44;
             string grown = mutationLines.Count == 0 ? "The gun grew nothing." : "The gun grew: " + string.Join(", ", mutationLines);
-            GUI.Label(new Rect(x + 4, y, w - x - 40, 40), Colour(grown, cfg.dimText), subStyle);
+            Plain(new Rect(x + 4, y, w - x - 40, 40), grown, subStyle, cfg.dimText);
             return y + 80;
         }
 
-        void DrawItems(float x, float y, float w)
+        void DrawItems(float x, float y, float appear)
         {
             var e = Event.current;
             Vector2 mouse = e.mousePosition;
             bool mouseMoved = (mouse - lastMouse).sqrMagnitude > 0.5f;
             lastMouse = mouse;
-            float rowW = 760f;
+            float rowW = 860f;
 
             for (int i = 0; i < items.Count; i++)
             {
                 var it = items[i];
-                var row = new Rect(x - 20, y + i * cfg.rowHeight, rowW, cfg.rowHeight - 6);
+                // Rows slide in one after another as the screen appears.
+                float rowIn = Ease(Mathf.Clamp01(appear * 1.6f - i * 0.15f));
+                var row = new Rect(x - 20 - (1f - rowIn) * 80f, y + i * cfg.rowHeight, rowW, cfg.rowHeight - 6);
                 bool over = row.Contains(mouse);
                 if (over && mouseMoved && e.type == EventType.Repaint) selected = i;
                 bool sel = i == selected;
+                float sl = i < slide.Count ? slide[i] : (sel ? 1f : 0f);
 
-                if (sel) Fill(row, new Color(cfg.accent.r, cfg.accent.g, cfg.accent.b, 0.22f));
-                if (sel) Fill(new Rect(row.x, row.y, 6, row.height), cfg.accent);
-                GUI.Label(new Rect(row.x + 28, row.y + 6, 420, row.height), Colour(it.label, sel ? cfg.text : cfg.dimText), itemStyle);
+                if (sl > 0f)
+                {
+                    var old = GUI.color;
+                    GUI.color = new Color(cfg.accent.r, cfg.accent.g, cfg.accent.b, 0.4f * sl * rowIn);
+                    GUI.DrawTexture(row, FadeTexture(false));
+                    GUI.color = old;
+                    Fill(new Rect(row.x, row.y, 6, row.height), new Color(cfg.accent.r, cfg.accent.g, cfg.accent.b, sl * rowIn));
+                }
+                var labelColour = Color.Lerp(cfg.dimText, cfg.text, sl);
+                labelColour.a = rowIn;
+                Shadowed(new Rect(row.x + 28 + sl * cfg.selectSlide, row.y + 4, 480, row.height), it.label, itemStyle, labelColour);
 
-                Rect bar = new(row.x + 440, row.y + row.height * 0.5f - 7, 220, 14);
+                Rect bar = new(row.x + 520, row.y + row.height * 0.5f - 7, 220, 14);
                 if (it.toggle)
                 {
                     bool on = it.get() > 0.5f;
-                    GUI.Label(new Rect(row.x + 440, row.y + 6, 300, row.height), Colour(on ? "On" : "Off", on ? cfg.accent : cfg.dimText), itemStyle);
+                    Shadowed(new Rect(row.x + 520, row.y + 4, 300, row.height), on ? "On" : "Off", itemStyle, on ? cfg.accent : cfg.dimText);
                 }
                 else if (it.IsSlider)
                 {
                     float t = Mathf.InverseLerp(it.min, it.max, it.get());
                     Fill(bar, new Color(1f, 1f, 1f, 0.15f));
                     Fill(new Rect(bar.x, bar.y, bar.width * t, bar.height), sel ? cfg.accent : cfg.dimText);
-                    GUI.Label(new Rect(bar.xMax + 16, row.y + 6, 120, row.height), Colour($"{it.get():0.00}x", cfg.dimText), itemStyle);
+                    Shadowed(new Rect(bar.xMax + 16, row.y + 4, 120, row.height), $"{it.get():0.00}x", itemStyle, cfg.dimText);
                 }
 
                 if (e.type == EventType.MouseDown && e.button == 0 && over)
@@ -415,32 +831,42 @@ namespace Roguelike
             GUI.color = old;
         }
 
-        Texture2D fadeTex;
+        Texture2D fadeH, fadeV;
 
-        // White fading from opaque to clear, left to right, tinted when drawn.
-        Texture2D FadeTexture()
+        // White fading smoothly to clear, tinted when drawn. Horizontal: opaque on the left.
+        // Vertical: opaque at the bottom.
+        Texture2D FadeTexture(bool vertical)
         {
-            if (fadeTex != null) return fadeTex;
-            const int width = 64;
-            fadeTex = new Texture2D(width, 1, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
-            for (int i = 0; i < width; i++) fadeTex.SetPixel(i, 0, new Color(1f, 1f, 1f, 1f - i / (width - 1f)));
-            fadeTex.Apply();
-            return fadeTex;
+            ref Texture2D tex = ref vertical ? ref fadeV : ref fadeH;
+            if (tex != null) return tex;
+            const int n = 128;
+            tex = new Texture2D(vertical ? 1 : n, vertical ? n : 1, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (n - 1f);
+                float a = 1f - t * t * (3f - 2f * t);
+                // Texture rows count up from the bottom, so row 0 is the opaque bottom edge.
+                if (vertical) tex.SetPixel(0, i, new Color(1f, 1f, 1f, a));
+                else tex.SetPixel(i, 0, new Color(1f, 1f, 1f, a));
+            }
+            tex.Apply();
+            return tex;
         }
 
         void MakeStyles()
         {
             if (titleStyle != null) return;
-            titleStyle = new GUIStyle(GUI.skin.label) { fontSize = cfg.titleSize, fontStyle = FontStyle.Bold, richText = true };
-            subStyle = new GUIStyle(GUI.skin.label) { fontSize = cfg.smallSize + 4, richText = true, wordWrap = true };
-            itemStyle = new GUIStyle(GUI.skin.label) { fontSize = cfg.itemSize, richText = true };
-            smallStyle = new GUIStyle(GUI.skin.label) { fontSize = cfg.smallSize, richText = true };
-            statStyle = new GUIStyle(GUI.skin.label) { fontSize = cfg.itemSize + 4, fontStyle = FontStyle.Bold, richText = true };
+            titleStyle = new GUIStyle(GUI.skin.label) { fontSize = cfg.titleSize, font = cfg.titleFont, fontStyle = cfg.titleFont != null ? FontStyle.Normal : FontStyle.Bold };
+            subStyle = new GUIStyle(GUI.skin.label) { fontSize = cfg.smallSize + 4, richText = true, wordWrap = true, font = cfg.bodyFont };
+            itemStyle = new GUIStyle(GUI.skin.label) { fontSize = cfg.itemSize, richText = true, font = cfg.bodyFont };
+            smallStyle = new GUIStyle(GUI.skin.label) { fontSize = cfg.smallSize, richText = true, font = cfg.bodyFont };
+            statStyle = new GUIStyle(GUI.skin.label) { fontSize = cfg.itemSize + 4, richText = true, font = cfg.bodyFont, fontStyle = cfg.bodyFont != null ? FontStyle.Normal : FontStyle.Bold };
         }
 
         void OnDestroy()
         {
-            if (fadeTex != null) Destroy(fadeTex);
+            foreach (var t in new[] { fadeH, fadeV, panelTex, bannerTex, badgeTex, diamondTex, triTex })
+                if (t != null) Destroy(t);
             Frozen = false;
             HideHud = false;
             Time.timeScale = 1f;

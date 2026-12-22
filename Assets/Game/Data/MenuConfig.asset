@@ -12,13 +12,45 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7b27f77741840f245a8bc5beb28436bb, type: 3}
   m_Name: MenuConfig
   m_EditorClassIdentifier: Roguelike.Game::Roguelike.MenuConfig
-  title: RogueLike
+  title: ARSENAL
   subtitle: Feed the gun.
+  introVideo: {fileID: 32900000, guid: 048ee279b6db70547a42ef77e0aeedb4, type: 3}
+  skipPrompt: Press again to skip
+  skipWindow: 2.5
+  fadeIn: 1.4
+  watchIntroLabel: Watch intro
+  titleFont: {fileID: 12800000, guid: 7fe60fc10329351428c1a850b6434b12, type: 3}
+  bodyFont: {fileID: 12800000, guid: 24bd825b3512e2246a8d2b4ab0b3498d, type: 3}
+  titleOutline: {r: 0.22, g: 0.08, b: 0.05, a: 1}
+  titleOutlineWidth: 5
+  titleShadow: {r: 0.08, g: 0.03, b: 0.02, a: 0.6}
+  titleShadowOffset: {x: 6, y: 9}
+  titleBob: 6
+  titleBobSpeed: 0.25
+  appearTime: 0.8
+  titleKicker: LIVING
+  panelWidth: 0.34
+  panelCurve: 0.1
+  panelTop: {r: 0.22, g: 0.13, b: 0.24, a: 0.97}
+  panelBottom: {r: 0.12, g: 0.07, b: 0.14, a: 0.98}
+  gold: {r: 0.97, g: 0.74, b: 0.33, a: 1}
+  goldDark: {r: 0.62, g: 0.37, b: 0.14, a: 1}
+  cream: {r: 0.99, g: 0.94, b: 0.85, a: 1}
+  panelTitleSize: 132
+  kickerSize: 30
+  panelItemSize: 30
+  bannerSize: {x: 330, y: 54}
+  panelRowHeight: 58
+  badgeWidth: 120
   accent: {r: 0.91, g: 0.53, b: 0.23, a: 1}
   text: {r: 0.96, g: 0.93, b: 0.88, a: 1}
   dimText: {r: 0.75, g: 0.7, b: 0.64, a: 1}
   backdrop: {r: 0.08, g: 0.04, b: 0.03, a: 0.72}
   mainMenuShade: {r: 0.08, g: 0.04, b: 0.03, a: 0.55}
+  mainMenuShadeWidth: 0.6
+  bottomShadeHeight: 260
+  selectSlide: 22
+  selectSpeed: 10
   titleSize: 110
   itemSize: 40
   smallSize: 26

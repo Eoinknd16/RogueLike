@@ -27,6 +27,8 @@ namespace Roguelike
         public BotConfig bot;
         [Tooltip("Optional. Main menu, pause menu, settings and run-over screen. Empty = straight into the run, R restarts.")]
         public MenuConfig menu;
+        [Tooltip("Optional. The scene behind the main menu. Empty: the camera circles the player instead.")]
+        public MenuStageConfig menuStage;
         [Tooltip("Every enemy family in the game. Order sets the HUD order.")]
         public List<EnemyFamilyConfig> families = new();
 

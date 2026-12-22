@@ -956,10 +956,12 @@ namespace Roguelike
                 gunVel = Vector3.Lerp(gunVel, v, 1f - Mathf.Exp(-20f * Time.deltaTime));
                 lastGunPos = p; hasLastGunPos = true;
             }
-            UpdatePose(Time.deltaTime);
+            // Behind a menu the run is frozen, but Pip still blinks and looks about.
+            float animDt = GameMenu.Frozen ? Time.unscaledDeltaTime : Time.deltaTime;
+            UpdatePose(animDt);
             ResetParts();   // before the idle clip, so bones it doesn't key don't stack up
-            AnimateRig(Time.deltaTime);
-            AnimateParts(Time.deltaTime);
+            AnimateRig(animDt);
+            AnimateParts(animDt);
         }
 
         // Follows the player in LateUpdate, after movement, so it doesn't lag a frame behind.

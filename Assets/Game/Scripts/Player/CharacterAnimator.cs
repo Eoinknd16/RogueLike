@@ -92,7 +92,8 @@ namespace Roguelike
         void LateUpdate()
         {
             if (cfg == null || player.Motor == null) return;
-            float dt = Mathf.Max(Time.deltaTime, 1e-5f);
+            // A menu freezes the run, but the scavenger keeps breathing and looking about behind it.
+            float dt = Mathf.Max(GameMenu.Frozen ? Time.unscaledDeltaTime : Time.deltaTime, 1e-5f);
             time += dt;
             var motor = player.Motor;
 

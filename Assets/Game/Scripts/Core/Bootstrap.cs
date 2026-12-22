@@ -130,7 +130,11 @@ namespace Roguelike
             debug.transform.SetParent(world, false);
             debug.Init(input, run);
 
-            if (menu != null) menu.Bind(run, playerHealth, follow, playerGo.transform);
+            MenuStage stage = null;
+            if (menu != null && config.menuStage != null)
+                stage = MenuStage.Build(config.menuStage, materials, world, playerGo.transform.position, playerGo.transform.eulerAngles.y);
+
+            if (menu != null) menu.Bind(run, playerHealth, follow, playerGo.transform, stage);
         }
 
         void Restart()

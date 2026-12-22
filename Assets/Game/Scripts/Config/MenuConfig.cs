@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Video;
 
 namespace Roguelike
 {
@@ -10,6 +11,54 @@ namespace Roguelike
         public string title = "RogueLike";
         public string subtitle = "Feed the gun.";
 
+        [Header("Intro")]
+        [Tooltip("Cutscene played full screen when the game launches. Empty: straight to the menu.")]
+        public VideoClip introVideo;
+        [Tooltip("Shown after the first press during the intro. A second press within Skip Window skips it.")]
+        public string skipPrompt = "Press again to skip";
+        [Min(0)] public float skipWindow = 2.5f;
+        [Tooltip("Real seconds the main menu takes to fade in from black after the intro.")]
+        [Min(0)] public float fadeIn = 1.4f;
+        [Tooltip("Main menu button that replays the intro. Empty: no button.")]
+        public string watchIntroLabel = "Watch intro";
+
+        [Header("Fonts")]
+        [Tooltip("Empty: Unity's default font.")]
+        public Font titleFont;
+        public Font bodyFont;
+
+        [Header("Title look")]
+        public Color titleOutline = new(0.22f, 0.08f, 0.05f, 1f);
+        [Min(0)] public float titleOutlineWidth = 5f;
+        public Color titleShadow = new(0.08f, 0.03f, 0.02f, 0.6f);
+        public Vector2 titleShadowOffset = new(6f, 9f);
+        [Tooltip("Gentle float of the title, in pixels at 1080p, and cycles per second.")]
+        [Min(0)] public float titleBob = 6f;
+        [Min(0)] public float titleBobSpeed = 0.25f;
+        [Tooltip("Real seconds the title and buttons take to slide in when the main menu appears.")]
+        [Min(0.01f)] public float appearTime = 0.8f;
+
+        [Header("Main menu panel")]
+        [Tooltip("Small spaced word above the title.")]
+        public string titleKicker = "LIVING";
+        [Tooltip("Share of the screen width the right-hand panel covers.")]
+        [Range(0.2f, 0.6f)] public float panelWidth = 0.34f;
+        [Tooltip("How far the panel's left edge bows out at the middle, as a share of its width.")]
+        [Range(0f, 0.4f)] public float panelCurve = 0.1f;
+        public Color panelTop = new(0.22f, 0.13f, 0.24f, 0.97f);
+        public Color panelBottom = new(0.12f, 0.07f, 0.14f, 0.98f);
+        public Color gold = new(0.97f, 0.74f, 0.33f);
+        public Color goldDark = new(0.62f, 0.37f, 0.14f);
+        public Color cream = new(0.99f, 0.94f, 0.85f);
+        [Min(8)] public int panelTitleSize = 132;
+        [Min(8)] public int kickerSize = 30;
+        [Min(8)] public int panelItemSize = 30;
+        [Tooltip("The selected button's banner, at 1080p.")]
+        public Vector2 bannerSize = new(330f, 54f);
+        [Min(10)] public float panelRowHeight = 58f;
+        [Tooltip("Width of the eye badge over the title, at 1080p.")]
+        [Min(10)] public float badgeWidth = 120f;
+
         [Header("Look")]
         public Color accent = new(0.91f, 0.53f, 0.23f);
         public Color text = new(0.96f, 0.93f, 0.88f);
@@ -18,13 +67,20 @@ namespace Roguelike
         public Color backdrop = new(0.08f, 0.04f, 0.03f, 0.72f);
         [Tooltip("Darkens the left side of the main menu so the title reads over the map.")]
         public Color mainMenuShade = new(0.08f, 0.04f, 0.03f, 0.55f);
+        [Tooltip("Share of the screen width the main menu's left shade covers before it fades out.")]
+        [Range(0.1f, 1f)] public float mainMenuShadeWidth = 0.6f;
+        [Tooltip("Height of the dark fade along the bottom of the main menu, at 1080p.")]
+        [Min(0)] public float bottomShadeHeight = 260f;
+        [Tooltip("How far the selected row's label slides right, at 1080p.")]
+        [Min(0)] public float selectSlide = 22f;
+        [Min(0.1f)] public float selectSpeed = 10f;
         [Min(8)] public int titleSize = 110;
         [Min(8)] public int itemSize = 40;
         [Min(8)] public int smallSize = 26;
         [Tooltip("Height of one menu row, at 1080p.")]
         [Min(10)] public float rowHeight = 62f;
 
-        [Header("Main menu camera")]
+        [Header("Main menu camera (used only without a menu stage)")]
         [Tooltip("The camera circles the player while the main menu is up. Degrees per second.")]
         public float orbitSpeed = 6f;
         [Tooltip("Where the circle starts, degrees from straight behind the player. 180 = in front of them.")]

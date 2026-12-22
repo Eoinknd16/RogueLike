@@ -25,6 +25,7 @@ MonoBehaviour:
   map: {fileID: 11400000, guid: 2e809b64e66e5ed4a8953df19c1ed166, type: 2}
   bot: {fileID: 11400000, guid: 251bba9d5de8bf544bfcd32c49914652, type: 2}
   menu: {fileID: 11400000, guid: 221ddda010d0a5545934858e5114d8ab, type: 2}
+  menuStage: {fileID: 11400000, guid: c451b63c86593c14f9592bd3164e6439, type: 2}
   families:
   - {fileID: 11400000, guid: 3691ef4e252046f78bf3abfe9befc632, type: 2}
   - {fileID: 11400000, guid: 7b22e9036df54ac59eef30c44a8f646a, type: 2}
