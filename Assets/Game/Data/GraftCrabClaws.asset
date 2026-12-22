@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Crab Claws
   summary: Shell plates soak up damage and the claws snap at anything that gets close.
   species: {fileID: 11400000, guid: 3218f2b6f563421c89ec87a90b2e69aa, type: 2}
-  mount: flank
+  mount: shell
   cost: 100000001000000012000000i
   rankText:
   - 20% less damage taken, claws snap.

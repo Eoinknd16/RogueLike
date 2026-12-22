@@ -36,6 +36,16 @@ namespace Roguelike.Campaign
             return 0;
         }
 
+        public int TotalResearch
+        {
+            get
+            {
+                int total = 0;
+                foreach (var r in research) total += r.points;
+                return total;
+            }
+        }
+
         public void AddResearch(string speciesId, int points)
         {
             if (string.IsNullOrEmpty(speciesId) || points == 0) return;
@@ -58,6 +68,8 @@ namespace Roguelike.Campaign
     [Serializable]
     public class BuildRecord
     {
+        /// <summary>The gun frame's ID. Empty means the starting frame.</summary>
+        public string frame = "";
         public List<FittedGraft> fitted = new();
 
         public FittedGraft Get(string mount)
@@ -75,14 +87,14 @@ namespace Roguelike.Campaign
 
         public BuildRecord Clone()
         {
-            var copy = new BuildRecord();
+            var copy = new BuildRecord { frame = frame };
             foreach (var f in fitted) copy.fitted.Add(new FittedGraft { mount = f.mount, graftId = f.graftId, rank = f.rank });
             return copy;
         }
 
         public bool SameAs(BuildRecord other)
         {
-            if (other == null || other.fitted.Count != fitted.Count) return false;
+            if (other == null || (other.frame ?? "") != (frame ?? "") || other.fitted.Count != fitted.Count) return false;
             foreach (var f in fitted)
             {
                 var o = other.Get(f.mount);

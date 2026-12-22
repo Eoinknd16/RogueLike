@@ -15,10 +15,27 @@ namespace Roguelike
         public bool body;
     }
 
+    /// <summary>A gun frame: which mounts Pip has and how much he can carry.</summary>
+    [Serializable]
+    public class GunFrame
+    {
+        [Tooltip("Stable save ID, e.g. scrapframe. Never change it once saves exist.")]
+        public string id;
+        public string displayName;
+        [TextArea] public string summary;
+        [Min(0)] public int biomass;
+        [Tooltip("Mount ids this frame has. Body mounts are always there.")]
+        public List<string> mounts = new();
+        [Tooltip("Total research over every species that unlocks it. A stand-in until frames are found in the world.")]
+        [Min(0)] public int unlockResearch;
+    }
+
     /// <summary>A den that's always in the same place, so a new player can find a species.</summary>
     [Serializable]
     public struct StarterDen
     {
+        [Tooltip("Empty in the map that places it. Falls back to Position when the map has none.")]
+        public string marker;
         public EnemyFamilyConfig family;
         public Vector3 position;
         [Min(1)] public float radius;
@@ -65,8 +82,9 @@ namespace Roguelike
         [Header("Surgery")]
         public List<GraftMount> mounts = new();
         public List<GraftConfig> grafts = new();
-        [Tooltip("Room for grafts on Pip and on the body.")]
-        [Min(0)] public int biomass = 40;
+        [Tooltip("Gun frames. The first is the starting one and is always owned.")]
+        public List<GunFrame> frames = new();
+        [Tooltip("Room for grafts on the body.")]
         [Min(0)] public int stability = 30;
         [Tooltip("Where the camera looks at Pip from, relative to the scavenger's facing, metres.")]
         public Vector3 surgeryCamera = new(0.9f, 0.35f, 2f);
@@ -76,6 +94,8 @@ namespace Roguelike
         [Header("Surgery table in the world")]
         [Tooltip("Region ID used in saved keys, e.g. basin. Never change it once saves exist.")]
         public string region = "basin";
+        [Tooltip("Every empty in the map whose name starts with this gets a table, facing the way the empty does.")]
+        public string tableMarker = "Surgery_Table";
         [Tooltip("The height comes from the ground.")]
         public Vector3 tablePosition;
         public float tableYaw;
@@ -96,6 +116,8 @@ namespace Roguelike
         [Header("Specimen vault")]
         [Tooltip("Saved with the vault's state and its specimens. Never change it once saves exist.")]
         public string vaultId = "specimen_vault";
+        [Tooltip("Empty in the map that places the vault. Falls back to Vault Position.")]
+        public string vaultMarker = "Specimen_Vault";
         public Vector3 vaultPosition;
         [Tooltip("Inside width, metres. 0: no vault.")]
         [Min(0)] public float vaultSize;
@@ -122,6 +144,18 @@ namespace Roguelike
             foreach (var g in grafts) if (g != null && g.id == id) return g;
             return null;
         }
+
+        /// <summary>A build's frame; an empty ID is the starting frame. Null if it isn't known.</summary>
+        public GunFrame Frame(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return frames.Count > 0 ? frames[0] : null;
+            foreach (var f in frames) if (f.id == id) return f;
+            return null;
+        }
+
+        /// <summary>True when the mount is on the body or on this build's frame.</summary>
+        public bool HasMount(string frameId, GraftMount mount) =>
+            mount != null && (mount.body || (Frame(frameId)?.mounts.Contains(mount.id) ?? false));
 
         public GraftMount Mount(string id)
         {

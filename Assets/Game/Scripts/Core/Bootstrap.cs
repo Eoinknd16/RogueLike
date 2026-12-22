@@ -158,7 +158,7 @@ namespace Roguelike
                 // The range pays nothing: no research, no loot.
                 if (!practice) GameSession.Campaign.Bind(run.Sim, config.families);
                 run.Sim.UseCampaignRules(config.campaign.survivalHunger);
-                CampaignSite.PrepareTerritory(config.campaign, run.Sim);
+                CampaignSite.PrepareTerritory(config.campaign, run.Sim, here);
                 run.ApplyBuild(practice ? GameSession.Practice.draft : GameSession.Campaign.Character.build, config.campaign);
                 site = new GameObject("Campaign Site").AddComponent<CampaignSite>();
                 site.transform.SetParent(world, false);

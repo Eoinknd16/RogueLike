@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e86733718e8b0d544bd02f96dd9cbfe3, type: 3}
+  m_Name: GraftVenomSacs
+  m_EditorClassIdentifier: Roguelike.Game::Roguelike.GraftConfig
+  id: venom_sacs
+  displayName: Venom Sacs
+  summary: Shots poison whatever they hit.
+  species: {fileID: 11400000, guid: 57f7a6d1d0aa21041afe194ec3f57f9e, type: 2}
+  mount: gland
+  cost: 0c0000000c0000000e000000i
+  rankText:
+  - Poison for 3 seconds.
+  - Stronger, and leaves acid puddles.
+  - The poison spreads through a crowd.
+  mutation: {fileID: 11400000, guid: 7727afde3df61e54cb06dbfdba8267d5, type: 2}
+  trait: 0
+  airJumps: 
+  airJumpHeight: []
+  stompRadius: []
+  stompStun: 1.2
+  stompMinFall: 11
+  braceReduction: []
+  braceCooldown: []
+  braceFirmRank: 3
+  mineDamage: []
+  mineRadius: []
+  mineCount: 
+  mineArmTime: 0.4
+  mineTrigger: 1.6
+  mineLife: 12
+  mineColor: {r: 1, g: 0.55, b: 0.15, a: 1}

@@ -31,25 +31,56 @@ namespace Roguelike
         Action openCrackedGround;
         Bounds crackedBounds;
         int crackColor;
-        Vector3 tableAt;
+        List<(Vector3 at, float yaw)> tables = new();
+        Vector3 vaultAt;
         float respawnIn;
 
         public bool InRange { get; private set; }
         /// <summary>What pressing interact would do now, or why it can't. Null: nothing near.</summary>
         public string Prompt { get; private set; }
         public bool PromptBlocked { get; private set; }
-        public Vector3 TablePosition => tableAt;
+        /// <summary>The table nearest the player.</summary>
+        public Vector3 TablePosition
+        {
+            get
+            {
+                Vector3 feet = run.Player.transform.position, best = feet;
+                float bestSq = float.MaxValue;
+                foreach (var (at, _) in tables)
+                    if ((at - feet).sqrMagnitude < bestSq) { bestSq = (at - feet).sqrMagnitude; best = at; }
+                return best;
+            }
+        }
         /// <summary>True while the cracked wall still stands.</summary>
         public bool VaultClosed => cracked != null;
 
         /// <summary>Before the run's first tick: the starter dens, and no random den on the shelter or vault.</summary>
-        public static void PrepareTerritory(CampaignConfig cfg, RunSim sim)
+        public static void PrepareTerritory(CampaignConfig cfg, RunSim sim, MapInstance map)
         {
             if (sim.Territory == null) return;
-            sim.Territory.KeepClear.Add((cfg.tablePosition, cfg.tableClearRadius));
-            sim.Territory.KeepClear.Add((cfg.vaultPosition, cfg.vaultSize + 4f));
-            foreach (var den in cfg.starterDens) sim.Territory.FixedDens.Add(den);
+            foreach (var (at, _) in Tables(cfg, map)) sim.Territory.KeepClear.Add((at, cfg.tableClearRadius));
+            sim.Territory.KeepClear.Add((Vault(cfg, map), cfg.vaultSize + 4f));
+            foreach (var den in cfg.starterDens)
+            {
+                var placed = den;
+                if (map != null && map.TryMarker(den.marker, out Vector3 at)) placed.position = at;
+                sim.Territory.FixedDens.Add(placed);
+            }
         }
+
+        // The map's own table markers, or the config's position on a map with none.
+        static List<(Vector3 at, float yaw)> Tables(CampaignConfig cfg, MapInstance map)
+        {
+            var found = new List<(Vector3, float)>();
+            if (map != null && !string.IsNullOrEmpty(cfg.tableMarker))
+                foreach (var m in map.Markers)
+                    if (m.name.StartsWith(cfg.tableMarker, StringComparison.Ordinal)) found.Add((m.position, m.yaw));
+            if (found.Count == 0) found.Add((cfg.tablePosition, cfg.tableYaw));
+            return found;
+        }
+
+        static Vector3 Vault(CampaignConfig cfg, MapInstance map) =>
+            map != null && map.TryMarker(cfg.vaultMarker, out Vector3 at) ? at : cfg.vaultPosition;
 
         public void Init(CampaignConfig config, RunController runController, GameInput gameInput, CampaignSession campaign,
             MaterialFactory materials, Action openTableScreen, bool practice)
@@ -70,7 +101,8 @@ namespace Roguelike
                 return;
             }
             ground = run.Map?.Ground;
-            BuildTable();
+            foreach (var (at, yaw) in Tables(cfg, run.Map)) BuildTable(OnGround(at), yaw);
+            vaultAt = Vault(cfg, run.Map);
             BuildVault();
             run.Horde.Exploded += OnExploded;
             run.Bullets.HitWall += OnBulletWall;
@@ -100,12 +132,12 @@ namespace Roguelike
             return go;
         }
 
-        void BuildTable()
+        void BuildTable(Vector3 tableAt, float yaw)
         {
-            tableAt = OnGround(cfg.tablePosition);
+            tables.Add((tableAt, yaw));
             var root = new GameObject("Surgery Table").transform;
             root.SetParent(transform, false);
-            root.SetPositionAndRotation(tableAt, Quaternion.Euler(0f, cfg.tableYaw, 0f));
+            root.SetPositionAndRotation(tableAt, Quaternion.Euler(0f, yaw, 0f));
             foreach (var part in cfg.tableParts) Spawn(part, root);
             if (cfg.lampRange > 0f)
             {
@@ -136,7 +168,7 @@ namespace Roguelike
             if (cfg.vaultSize <= 0f) return;
             var root = new GameObject("Specimen Vault").transform;
             root.SetParent(transform, false);
-            Vector3 c = OnGround(cfg.vaultPosition);
+            Vector3 c = OnGround(vaultAt);
             float half = cfg.vaultSize * 0.5f, low = c.y, high = c.y;
             // Judge the height from outside: the wall must beat a single jump from the highest side.
             for (int i = 0; i < 16; i++)
@@ -257,6 +289,7 @@ namespace Roguelike
                 s.visual.gameObject.SetActive(false);
             }
 
+            Vector3 tableAt = TablePosition;
             Vector3 to = tableAt - feet;
             if (new Vector2(to.x, to.z).magnitude > cfg.interactRange || Mathf.Abs(to.y) > 3f) return;
             if (run.Horde.FindNearest(tableAt, cfg.tableDangerRadius, awakeOnly: true) >= 0)

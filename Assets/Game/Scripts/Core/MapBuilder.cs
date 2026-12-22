@@ -15,6 +15,15 @@ namespace Roguelike
         /// <summary>The face marker (what the spawn looks toward), if the map has one.</summary>
         public Vector3 Face;
         public bool HasFace;
+        /// <summary>Every empty in the map's models, for placing things: name, position and yaw.</summary>
+        public readonly List<(string name, Vector3 position, float yaw)> Markers = new();
+        public bool TryMarker(string markerName, out Vector3 position)
+        {
+            position = default;
+            if (string.IsNullOrEmpty(markerName)) return false;
+            foreach (var m in Markers) if (m.name == markerName) { position = m.position; return true; }
+            return false;
+        }
         public GroundMap Ground;
         /// <summary>Seconds spent building, split into spawning and ground sampling, for the debug overlay and tuning.</summary>
         public float SpawnSeconds, GroundSeconds;
@@ -45,7 +54,11 @@ namespace Roguelike
                     if (marker == null && t.name == cfg.spawnMarker) marker = t;
                     if (face == null && !string.IsNullOrEmpty(cfg.faceMarker) && t.name == cfg.faceMarker) face = t;
                     var filter = t.GetComponent<MeshFilter>();
-                    if (filter == null || filter.sharedMesh == null) continue;
+                    if (filter == null || filter.sharedMesh == null)
+                    {
+                        map.Markers.Add((t.name, t.position, t.eulerAngles.y));
+                        continue;
+                    }
 
                     string name = t.name;
                     if (HasPrefix(name, cfg.colliderPrefixes))

@@ -46,6 +46,16 @@ Eoin's decisions on 2026-12-22:
 - **Hunger:** survival's hunger is off here (`survivalHunger`), because the plan says Pip never spoils aiming.
 - **Simplified from the plan:** no tissue or material costs, no rank III branches, no presets, no load handling bands, and one body slot.
 
+**Milestone 3, Complete Basin: started with the parts that don't need the map (2026-12-22).** Eoin is waiting on new assets and a much larger campaign map, so nothing new is tied to positions in the current Basin copy.
+
+- **Frames:** Scrapframe (40 biomass: mouth, gland, flank, inside), Scout (55: mouth, gland, flank, tail) and Ironjaw (72: mouth, gland, shell, belly, inside). The frame is part of the build. Changing it takes off parts it has no mount for, and they go back on if you change back before confirming.
+- **Stand-in unlocks:** Scout at 60 total research, Ironjaw at 120 (`unlockResearch`). The plan has them found in the world; replace this when the map is in.
+- **Weapon parts for all 12 Basin species.** They reuse the survival mutations, with the plan's biomass costs where the part matches. Crab Claws moved to the shell mount, as planned, so they need the Ironjaw. Razor Wings sit on the flank (16), because the plan's eye trait is a different power.
+- **Body parts:** still only frog, crab and bomb. The other nine need new behaviour.
+- **Map markers:** empties in the map model place things. `Surgery_Table*` (any number), `Specimen_Vault`, `Den_frog`, `Den_crab`, `Den_bomb`, plus `Trailhead` and `Sun Gate`. Without them the positions in `Campaign.asset` are used.
+- **Not built:** levels 1-10, attributes, the other nine body parts, gun bases, the frames' special rules and looks. Waiting for the map: districts, vaults, pump, bosses, Toad and husk.
+- **When the new map arrives:** check ground sampling time, den counts (they're set for the current size) and run the route laps.
+
 
 
 ## 1. Project facts

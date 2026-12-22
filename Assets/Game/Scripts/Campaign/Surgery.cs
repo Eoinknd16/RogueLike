@@ -18,11 +18,15 @@ namespace Roguelike.Campaign
         OverStability,
         /// <summary>The save could not be written, so the change was rolled back.</summary>
         SaveFailed,
+        /// <summary>The frame isn't owned yet, or this version doesn't know it.</summary>
+        FrameLocked,
     }
 
     /// <summary>The rules of the surgery table, as plain functions over the records and the catalogue.</summary>
     public static class Surgery
     {
+        public static bool FrameOwned(CharacterRecord c, GunFrame f) => f != null && c.TotalResearch >= f.unlockResearch;
+
         /// <summary>The highest rank this much research has unlocked.</summary>
         public static int RankFor(int research, int[] thresholds)
         {
@@ -60,6 +64,9 @@ namespace Roguelike.Campaign
         public static SurgeryResult Validate(CharacterRecord c, BuildRecord build, CampaignConfig cfg, out string problem)
         {
             problem = null;
+            var frame = cfg.Frame(build.frame);
+            // Whatever is already fitted may stay, even if the rules moved on.
+            if ((build.frame ?? "") != (c.build.frame ?? "") && !FrameOwned(c, frame)) return SurgeryResult.FrameLocked;
             foreach (var f in build.fitted)
             {
                 problem = f.mount;
@@ -68,11 +75,11 @@ namespace Roguelike.Campaign
                 var fitted = c.build.Get(f.mount);
                 if (graft == null && fitted != null && fitted.graftId == f.graftId && fitted.rank == f.rank) continue;
                 if (graft == null || f.rank < 1 || f.rank > graft.MaxRank) return SurgeryResult.UnknownGraft;
-                if (cfg.Mount(f.mount) == null || graft.mount != f.mount) return SurgeryResult.WrongMount;
+                if (!cfg.HasMount(build.frame, cfg.Mount(f.mount)) || graft.mount != f.mount) return SurgeryResult.WrongMount;
                 if (f.rank > OwnedRank(c, graft, cfg)) return SurgeryResult.NeedsResearch;
             }
             problem = null;
-            if (Load(build, cfg, body: false) > cfg.biomass) return SurgeryResult.OverBiomass;
+            if (Load(build, cfg, body: false) > (frame?.biomass ?? 0)) return SurgeryResult.OverBiomass;
             if (Load(build, cfg, body: true) > cfg.stability) return SurgeryResult.OverStability;
             return SurgeryResult.Ok;
         }

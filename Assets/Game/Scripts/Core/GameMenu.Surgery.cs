@@ -29,14 +29,17 @@ namespace Roguelike
             draft = (practice != null ? practice.draft : Session.Character.build).Clone();
             draftRevision = practice != null ? practice.revision : Session.Character.buildRevision;
             surgeryNote = null;
+            shelf.Clear();
             Show(Screen.Surgery);
             Preview();
         }
 
         void BuildSurgeryItems()
         {
+            items.Add(new Item { label = "Frame", value = FrameName, press = () => CycleFrame(1), cycle = CycleFrame });
             foreach (var mount in campaignCfg.mounts)
             {
+                if (!campaignCfg.HasMount(draft.frame, mount)) continue;
                 var m = mount;
                 items.Add(new Item { label = m.displayName, value = () => FittedName(m), press = () => CycleMount(m, 1), cycle = sign => CycleMount(m, sign), mount = m });
             }
@@ -44,7 +47,7 @@ namespace Roguelike
             {
                 Button("Confirm surgery", ConfirmSurgery);
                 Button("Try it in the range", EnterRange);
-                Button("Remove everything", () => { draft.fitted.Clear(); Changed(); });
+                Button("Remove every part", () => { draft.fitted.Clear(); shelf.Clear(); Changed(); });
                 if (Session.Character.hasPreviousBuild) Button("Undo the last surgery", UndoSurgery);
                 Button("Leave without changes", CancelSurgery);
             }
@@ -55,6 +58,39 @@ namespace Roguelike
                 Button("Leave without changes", () => LeaveRange());
             }
         }
+
+        // Parts that came off because the draft's frame has no mount for them. They go back on with the frame.
+        readonly List<FittedGraft> shelf = new();
+
+        void CycleFrame(int sign)
+        {
+            int at = campaignCfg.frames.IndexOf(campaignCfg.Frame(draft.frame));
+            draft.frame = campaignCfg.frames[(Mathf.Max(0, at) + sign + campaignCfg.frames.Count) % campaignCfg.frames.Count].id;
+            foreach (var f in draft.fitted.ToArray())
+                if (campaignCfg.Mount(f.mount) is { } mount && !campaignCfg.HasMount(draft.frame, mount))
+                {
+                    shelf.Add(f);
+                    draft.fitted.Remove(f);
+                }
+            foreach (var f in shelf.ToArray())
+                if (campaignCfg.HasMount(draft.frame, campaignCfg.Mount(f.mount)) && draft.Get(f.mount) == null)
+                {
+                    shelf.Remove(f);
+                    draft.fitted.Add(f);
+                }
+            Changed();
+            int row = selected;
+            BuildItems();   // the mounts on offer changed
+            selected = row;
+        }
+
+        string FrameName()
+        {
+            var f = campaignCfg.Frame(draft.frame);
+            return f != null ? $"{f.displayName}  ({f.biomass} biomass)" : "Unknown frame (kept safe)";
+        }
+
+        int FrameRoom => campaignCfg.Frame(draft.frame)?.biomass ?? 0;
 
         // Every choice for a mount, in order: empty, then each graft at each rank. Locked ranks are
         // included, so they can be previewed and tried before they're earned.
@@ -107,7 +143,11 @@ namespace Roguelike
             if (result != SurgeryResult.Ok) { Note(Explain(result), true); return; }
             draft = Session.Character.build.Clone();
             draftRevision = Session.Character.buildRevision;
+            shelf.Clear();
             Preview();
+            int row = selected;
+            BuildItems();   // the old build may have been on another frame
+            selected = Mathf.Min(row, items.Count - 1);
             Note("Put back the way it was before.", false);
         }
 
@@ -155,13 +195,21 @@ namespace Roguelike
             SurgeryResult.NoChange => "That's what is already fitted.",
             SurgeryResult.Stale => "The fitted build changed since you started. Leave and open the table again.",
             SurgeryResult.NeedsResearch => "Not enough research yet. " + FirstResearchGap(),
-            SurgeryResult.OverBiomass => $"Too much for Pip to carry: {Surgery.Load(draft, campaignCfg, false)} of {campaignCfg.biomass} biomass.",
+            SurgeryResult.OverBiomass => $"Too much for Pip to carry: {Surgery.Load(draft, campaignCfg, false)} of {FrameRoom} biomass.",
             SurgeryResult.OverStability => $"Too much for your body: {Surgery.Load(draft, campaignCfg, true)} of {campaignCfg.stability} stability.",
             SurgeryResult.UnknownGraft => "One of these parts isn't in this version of the game. Swap it or leave it as it was.",
+            SurgeryResult.FrameLocked => FrameGap(),
             SurgeryResult.WrongMount => "A part doesn't fit its mount.",
             SurgeryResult.SaveFailed => "The save couldn't be written, so nothing was changed.",
             _ => "",
         };
+
+        string FrameGap()
+        {
+            var f = campaignCfg.Frame(draft.frame);
+            return f == null ? "This frame isn't in this version of the game."
+                : $"{f.displayName} unlocks at {f.unlockResearch} research over all species. You have {Session.Character.TotalResearch}.";
+        }
 
         string FirstResearchGap()
         {
@@ -187,7 +235,7 @@ namespace Roguelike
 
         void DrawSurgery(float w, float appear)
         {
-            rowStyle ??= new GUIStyle(itemStyle) { fontSize = cfg.itemSize - 6, wordWrap = false };
+            rowStyle ??= new GUIStyle(itemStyle) { fontSize = cfg.itemSize - 8, wordWrap = false };
             lineStyle ??= new GUIStyle(smallStyle) { wordWrap = false };
             noteStyle ??= new GUIStyle(smallStyle) { wordWrap = true };
             var old = GUI.color;
@@ -202,15 +250,15 @@ namespace Roguelike
             Shadowed(new Rect(x, y, 900, 40), range ? "Nothing here is saved until you confirm." : "Fitting and removing parts is free. Nothing changes until you confirm.", lineStyle, WithAlpha(cfg.dimText, appear));
             y += 44f;
             int bio = Surgery.Load(draft, campaignCfg, false), stab = Surgery.Load(draft, campaignCfg, true);
-            Shadowed(new Rect(x, y, 900, 40), $"Pip's biomass {bio} / {campaignCfg.biomass}      Body stability {stab} / {campaignCfg.stability}", lineStyle,
-                WithAlpha(bio > campaignCfg.biomass || stab > campaignCfg.stability ? BadColour : cfg.text, appear));
+            Shadowed(new Rect(x, y, 900, 40), $"Pip's biomass {bio} / {FrameRoom}      Body stability {stab} / {campaignCfg.stability}", lineStyle,
+                WithAlpha(bio > FrameRoom || stab > campaignCfg.stability ? BadColour : cfg.text, appear));
             y += 56f;
 
             var e = Event.current;
             Vector2 mouse = e.mousePosition;
             bool mouseMoved = (mouse - lastMouse).sqrMagnitude > 0.5f;
             if (e.type == EventType.Repaint) lastMouse = mouse;
-            const float rowH = 48f, rowW = 780f;
+            const float rowH = 42f, rowW = 780f;
             for (int i = 0; i < items.Count; i++)
             {
                 var it = items[i];
@@ -219,15 +267,15 @@ namespace Roguelike
                 if (over && mouseMoved && e.type == EventType.Repaint) selected = i;
                 bool sel = i == selected;
                 if (sel) Fill(row, new Color(cfg.accent.r, cfg.accent.g, cfg.accent.b, 0.28f * appear));
-                Shadowed(new Rect(x, y + 4f, 740f, rowH), it.label, rowStyle, WithAlpha(sel ? cfg.text : cfg.dimText, appear));
-                if (it.mount != null)
+                Shadowed(new Rect(x, y, 740f, rowH + 12f), it.label, rowStyle, WithAlpha(sel ? cfg.text : cfg.dimText, appear));
+                if (it.cycle != null)
                 {
-                    var f = draft.Get(it.mount.id);
+                    var f = it.mount != null ? draft.Get(it.mount.id) : null;
                     var g = f != null ? campaignCfg.Graft(f.graftId) : null;
-                    bool locked = g != null && Surgery.ResearchNeeded(Session.Character, g, f.rank, campaignCfg) > 0;
-                    Shadowed(new Rect(x + 250f, y + 4f, 30f, rowH), "<", rowStyle, WithAlpha(sel ? cfg.accent : cfg.dimText, appear));
-                    Shadowed(new Rect(x + 284f, y + 4f, 440f, rowH), it.value() + (locked ? "  (locked)" : ""), rowStyle, WithAlpha(locked ? BadColour : cfg.text, appear));
-                    Shadowed(new Rect(x + 730f, y + 4f, 30f, rowH), ">", rowStyle, WithAlpha(sel ? cfg.accent : cfg.dimText, appear));
+                    bool locked = it.mount == null ? !Surgery.FrameOwned(Session.Character, campaignCfg.Frame(draft.frame)) : g != null && Surgery.ResearchNeeded(Session.Character, g, f.rank, campaignCfg) > 0;
+                    Shadowed(new Rect(x + 250f, y, 30f, rowH + 12f), "<", rowStyle, WithAlpha(sel ? cfg.accent : cfg.dimText, appear));
+                    Shadowed(new Rect(x + 284f, y, 440f, rowH + 12f), it.value() + (locked ? "  (locked)" : ""), rowStyle, WithAlpha(locked ? BadColour : cfg.text, appear));
+                    Shadowed(new Rect(x + 730f, y, 30f, rowH + 12f), ">", rowStyle, WithAlpha(sel ? cfg.accent : cfg.dimText, appear));
                 }
                 if (e.type == EventType.MouseDown && e.button == 0 && over)
                 {
@@ -237,7 +285,7 @@ namespace Roguelike
                     e.Use();
                 }
                 y += rowH;
-                if (it.mount != null && i + 1 < items.Count && items[i + 1].mount == null) y += 14f;
+                if (it.cycle != null && i + 1 < items.Count && items[i + 1].cycle == null) y += 14f;
             }
 
             y += 14f;
@@ -248,6 +296,7 @@ namespace Roguelike
                 y += noteH + 14f;
             }
             if (selected >= 0 && selected < items.Count && items[selected].mount != null) DrawGraftDetails(items[selected].mount, x, y, appear);
+            else if (selected == 0) DrawFrameDetails(x, y, appear);
 
             string hint = "Left / right: change part     Enter / A: select     Esc / B: leave";
             Shadowed(new Rect(x, ReferenceHeight - 56f, 900, 40), hint, lineStyle, WithAlpha(cfg.dimText, appear));
@@ -255,6 +304,19 @@ namespace Roguelike
 
         GUIStyle rowStyle, lineStyle, noteStyle;
         static readonly Color BadColour = new(1f, 0.5f, 0.42f);
+
+        void DrawFrameDetails(float x, float y, float appear)
+        {
+            var f = campaignCfg.Frame(draft.frame);
+            if (f == null) return;
+            string text = f.summary + (Surgery.FrameOwned(Session.Character, f) ? "" : "\n" + FrameGap() + " You can try it in the range now.");
+            if (shelf.Count > 0)
+            {
+                text += "\nNo mount here for: ";
+                for (int i = 0; i < shelf.Count; i++) text += (i > 0 ? ", " : "") + (campaignCfg.Graft(shelf[i].graftId)?.displayName ?? "unknown part");
+            }
+            Plain(new Rect(x, y, 780f, noteStyle.CalcHeight(new GUIContent(text), 780f)), text, noteStyle, WithAlpha(cfg.text, appear));
+        }
 
         // What the shown part does at every rank, what it costs and how to earn it.
         void DrawGraftDetails(GraftMount mount, float x, float y, float appear)

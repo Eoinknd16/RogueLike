@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e86733718e8b0d544bd02f96dd9cbfe3, type: 3}
+  m_Name: GraftSandwormJaws
+  m_EditorClassIdentifier: Roguelike.Game::Roguelike.GraftConfig
+  id: sandworm_jaws
+  displayName: Sandworm Jaws
+  summary: Pip bites weak creatures whole and pulls food in from further away.
+  species: {fileID: 11400000, guid: ed26d8b79d4ee8d43a8a8277ee95347b, type: 2}
+  mount: belly
+  cost: 140000001400000016000000i
+  rankText:
+  - Swallows creatures below 25% health.
+  - Below 35%, three at a time.
+  - Below 45%, and a vacuum drags them in.
+  mutation: {fileID: 11400000, guid: b45c035eb97a07040b41dff33d150fe5, type: 2}
+  trait: 0
+  airJumps: 
+  airJumpHeight: []
+  stompRadius: []
+  stompStun: 1.2
+  stompMinFall: 11
+  braceReduction: []
+  braceCooldown: []
+  braceFirmRank: 3
+  mineDamage: []
+  mineRadius: []
+  mineCount: 
+  mineArmTime: 0.4
+  mineTrigger: 1.6
+  mineLife: 12
+  mineColor: {r: 1, g: 0.55, b: 0.15, a: 1}

@@ -14,8 +14,9 @@ namespace Roguelike
         readonly List<EnemyFamilyConfig> researched = new();
         GUIStyle promptStyle, markerStyle;
 
-        // The species list, the two headings and one line per mount.
-        int CampaignLines => researched.Count + campaign.mounts.Count + 1 + (site.InRange ? 1 : 0);
+        // The species hunted last, at most this many, so twelve species don't fill the screen.
+        const int ShownSpecies = 5;
+        int CampaignLines => Mathf.Max(1, Mathf.Min(ShownSpecies, researched.Count)) + session.Character.build.fitted.Count + (site.InRange ? 6 : 2);
 
         void InitCampaign(CampaignSite campaignSite, CampaignConfig config)
         {
@@ -24,7 +25,7 @@ namespace Roguelike
             campaign = config;
             session = GameSession.Campaign;
             foreach (var g in campaign.grafts)
-                if (g != null && g.species != null && !researched.Contains(g.species)) researched.Add(g.species);
+                if (g != null && g.species != null && !researched.Contains(g.species) && session.Character.Research(CampaignSession.SpeciesOf(g.species)) > 0) researched.Add(g.species);
             session.ResearchGained += OnResearch;
             if (site.InRange) ShowBanner("Practice range", "Nothing here counts. Press E (Y) to finish.");
         }
@@ -45,6 +46,13 @@ namespace Roguelike
         // A rank just unlocked: say what it's for and where to use it.
         void OnResearch(string species, int points)
         {
+            foreach (var g in campaign.grafts)
+                if (g != null && CampaignSession.SpeciesOf(g.species) == species)
+                {
+                    researched.Remove(g.species);
+                    researched.Insert(0, g.species);
+                    break;
+                }
             int now = session.Character.Research(species);
             int rank = Surgery.RankFor(now, campaign.researchForRank);
             if (rank <= Surgery.RankFor(now - points, campaign.researchForRank)) return;
@@ -62,21 +70,25 @@ namespace Roguelike
         {
             if (site.InRange) line("<color=#ffd84a>Practice range: nothing counts</color>");
             line("<b>Research</b>");
-            foreach (var f in researched)
+            if (researched.Count == 0) line("Hunt and eat something");
+            for (int i = 0; i < Mathf.Min(ShownSpecies, researched.Count); i++)
             {
+                var f = researched[i];
                 int have = session.Character.Research(CampaignSession.SpeciesOf(f));
                 int rank = Surgery.RankFor(have, campaign.researchForRank);
                 string next = rank < campaign.researchForRank.Length ? $" / {campaign.researchForRank[rank]}" : "";
                 line($"<color=#{ColorUtility.ToHtmlStringRGB(f.uiColor)}>{f.displayName}</color>  {have}{next}   {(rank > 0 ? $"rank {rank}" : "no rank yet")}");
             }
             var build = GameSession.InPractice ? GameSession.Practice.draft : session.Character.build;
+            if (campaign.Frame(build.frame) is { } frame) line($"<b>{frame.displayName}</b>");
             foreach (var m in campaign.mounts)
             {
                 var fitted = build.Get(m.id);
+                if (fitted == null) continue;
                 var g = fitted != null ? campaign.Graft(fitted.graftId) : null;
                 string wait = g != null && g.trait == BodyTrait.Brace && run.Sim.Body != null
                     ? run.Sim.Body.BraceWait01 > 0f ? "  recovering" : "  ready" : "";
-                line($"{m.displayName}:  {(fitted == null ? "<color=#ffffff80>empty</color>" : g == null ? "unknown part" : $"{g.displayName} {fitted.rank}")}{wait}");
+                line($"{m.displayName}:  {(g == null ? "unknown part" : $"{g.displayName} {fitted.rank}")}{wait}");
             }
         }
 

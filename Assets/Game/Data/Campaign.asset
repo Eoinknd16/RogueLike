@@ -25,10 +25,25 @@ MonoBehaviour:
   researchForRank: 0a0000001e0000004b000000i
   mounts:
   - id: mouth
-    displayName: 'Pip: mouth'
+    displayName: Mouth
+    body: 0
+  - id: gland
+    displayName: Gland
     body: 0
   - id: flank
-    displayName: 'Pip: flank'
+    displayName: Flank
+    body: 0
+  - id: shell
+    displayName: Shell
+    body: 0
+  - id: belly
+    displayName: Belly
+    body: 0
+  - id: tail
+    displayName: Tail
+    body: 0
+  - id: internal
+    displayName: Inside
     body: 0
   - id: body
     displayName: Your body
@@ -40,11 +55,52 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 832a6eb4c9132d34c8389fd0077e1e1c, type: 2}
   - {fileID: 11400000, guid: 80a796810e414d04bbb0a44222055252, type: 2}
   - {fileID: 11400000, guid: 5dac5b5eba58ecf47846b41fd125a2bc, type: 2}
-  biomass: 40
+  - {fileID: 11400000, guid: c3e5707ed2e454a40b41e0d232c84980, type: 2}
+  - {fileID: 11400000, guid: a3cf6d41e6a406a4e8390a7276ac08f9, type: 2}
+  - {fileID: 11400000, guid: 6847145178bd6434bb8f806e45c28f5e, type: 2}
+  - {fileID: 11400000, guid: a0055f28963398f4c9f4cbee91b64138, type: 2}
+  - {fileID: 11400000, guid: 4222222284ee4434eb00b18a8705855c, type: 2}
+  - {fileID: 11400000, guid: 628975adffc71704eb6ff2fada40651b, type: 2}
+  - {fileID: 11400000, guid: a96d8388ad4f323408c3ce83bc65666f, type: 2}
+  - {fileID: 11400000, guid: 94bfffe6ff1ab9941af559672ace2ad8, type: 2}
+  - {fileID: 11400000, guid: ef56dbfab83c4dd4482c5566910fc0d8, type: 2}
+  frames:
+  - id: scrapframe
+    displayName: Scrapframe
+    summary: Pip's first frame. Light, and room for a bit of everything.
+    biomass: 40
+    mounts:
+    - mouth
+    - gland
+    - flank
+    - internal
+    unlockResearch: 0
+  - id: scout
+    displayName: Scout
+    summary: A long frame with a tail mount. More room, nothing inside.
+    biomass: 55
+    mounts:
+    - mouth
+    - gland
+    - flank
+    - tail
+    unlockResearch: 60
+  - id: ironjaw
+    displayName: Ironjaw
+    summary: Heavy plate. The only one that takes a shell and a belly, but it gives up the flank.
+    biomass: 72
+    mounts:
+    - mouth
+    - gland
+    - shell
+    - belly
+    - internal
+    unlockResearch: 120
   stability: 30
   surgeryCamera: {x: 0.9, y: 0.35, z: 2}
   surgeryCameraShift: 0.6
   region: basin
+  tableMarker: Surgery_Table
   tablePosition: {x: 16, y: 0, z: 159}
   tableYaw: -90
   tableParts:
@@ -152,19 +208,23 @@ MonoBehaviour:
   tableDangerRadius: 14
   tableClearRadius: 20
   starterDens:
-  - family: {fileID: 11400000, guid: 3691ef4e252046f78bf3abfe9befc632, type: 2}
+  - marker: Den_frog
+    family: {fileID: 11400000, guid: 3691ef4e252046f78bf3abfe9befc632, type: 2}
     position: {x: 18, y: 0, z: 191}
     radius: 7
     residents: 6
-  - family: {fileID: 11400000, guid: 3218f2b6f563421c89ec87a90b2e69aa, type: 2}
+  - marker: Den_crab
+    family: {fileID: 11400000, guid: 3218f2b6f563421c89ec87a90b2e69aa, type: 2}
     position: {x: -8, y: 0, z: 183}
     radius: 6
     residents: 5
-  - family: {fileID: 11400000, guid: 7b22e9036df54ac59eef30c44a8f646a, type: 2}
+  - marker: Den_bomb
+    family: {fileID: 11400000, guid: 7b22e9036df54ac59eef30c44a8f646a, type: 2}
     position: {x: 24, y: 0, z: 133}
     radius: 6
     residents: 5
   vaultId: specimen_vault
+  vaultMarker: Specimen_Vault
   vaultPosition: {x: 21, y: 0, z: 147.5}
   vaultSize: 5
   vaultWallHeight: 2.3

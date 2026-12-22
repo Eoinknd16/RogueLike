@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e86733718e8b0d544bd02f96dd9cbfe3, type: 3}
+  m_Name: GraftCactusThorns
+  m_EditorClassIdentifier: Roguelike.Game::Roguelike.GraftConfig
+  id: cactus_thorns
+  displayName: Cactus Thorns
+  summary: Shots split into needles when they land.
+  species: {fileID: 11400000, guid: b4e9616082b70ba4c8be9c2a0d7fcc07, type: 2}
+  mount: tail
+  cost: 09000000090000000b000000i
+  rankText:
+  - 3 needles from every hit.
+  - 4 needles that bounce once.
+  - 5 needles, 2 bounces, and a volley every 6th shot.
+  mutation: {fileID: 11400000, guid: 61c8e76ccf659e34bbc3e08dd0dec470, type: 2}
+  trait: 0
+  airJumps: 
+  airJumpHeight: []
+  stompRadius: []
+  stompStun: 1.2
+  stompMinFall: 11
+  braceReduction: []
+  braceCooldown: []
+  braceFirmRank: 3
+  mineDamage: []
+  mineRadius: []
+  mineCount: 
+  mineArmTime: 0.4
+  mineTrigger: 1.6
+  mineLife: 12
+  mineColor: {r: 1, g: 0.55, b: 0.15, a: 1}

@@ -44,7 +44,10 @@ namespace Roguelike.Tests
             root = Path.Combine(Path.GetTempPath(), "roguelike_surgery_tests_" + System.Guid.NewGuid().ToString("N"));
             cfg = Make<CampaignConfig>();
             cfg.researchForRank = new[] { 10, 30, 75 };
-            cfg.biomass = 30; cfg.stability = 12;
+            cfg.stability = 12;
+            cfg.frames.Add(new GunFrame { id = "scrap", displayName = "Scrap", biomass = 30, mounts = { "mouth", "flank" } });
+            cfg.frames.Add(new GunFrame { id = "scout", displayName = "Scout", biomass = 50, mounts = { "mouth", "tail" }, unlockResearch = 40 });
+            cfg.mounts.Add(new GraftMount { id = "tail", displayName = "Tail" });
             cfg.mounts.Add(new GraftMount { id = "mouth", displayName = "Mouth" });
             cfg.mounts.Add(new GraftMount { id = "flank", displayName = "Flank" });
             cfg.mounts.Add(new GraftMount { id = "body", displayName = "Body", body = true });
@@ -101,6 +104,26 @@ namespace Roguelike.Tests
             Assert.AreEqual(SurgeryResult.Ok, s.CommitBuild(Build(("mouth", "frog_tongue", 1), ("flank", "crab_claws", 1)), 0));
             Assert.AreEqual(SurgeryResult.Stale, s.CommitBuild(new BuildRecord(), 0));
             Assert.AreEqual(SurgeryResult.NoChange, s.CommitBuild(s.Character.build.Clone(), 1));
+        }
+
+        [Test]
+        public void Frame_NeedsUnlockingAndDecidesTheMountsAndRoom()
+        {
+            var s = Open();
+            s.Character.AddResearch("frog", 10);
+            s.Character.AddResearch("crab", 20);
+            var scout = Build(("mouth", "frog_tongue", 1));
+            scout.frame = "scout";
+            Assert.AreEqual(SurgeryResult.FrameLocked, s.CommitBuild(scout, 0));
+            s.Character.AddResearch("crab", 10);
+            Assert.AreEqual(SurgeryResult.Ok, s.CommitBuild(scout, 0));
+            Assert.AreEqual("scout", Open().Character.build.frame);
+
+            var noFlank = scout.Clone();
+            noFlank.Set("flank", "crab_claws", 1);
+            Assert.AreEqual(SurgeryResult.WrongMount, s.CommitBuild(noFlank, 1));
+            Assert.AreEqual(SurgeryResult.Ok, s.UndoBuild());
+            Assert.AreEqual("", s.Character.build.frame, "Undo brings the old frame back too.");
         }
 
         [Test]
