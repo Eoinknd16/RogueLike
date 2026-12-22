@@ -121,6 +121,8 @@ namespace Roguelike
         [Header("Rig (optional, for an animated model)")]
         [Tooltip("Looping clip from the gun model played while nothing else is happening.")]
         public AnimationClip idleClip;
+        [Tooltip("How his flesh moves: breathing, parts on springs and the tongue. The same for every gun.")]
+        public PipBodyConfig pipBody;
         [Tooltip("Bone that the tongue mesh is weighted to. Its local Y axis runs along the tongue.")]
         public string tongueBone;
         [Tooltip("How thick the tongue gets while it's out, as a multiple of its rest thickness.")]
@@ -170,28 +172,8 @@ namespace Roguelike
         public string tongueModule = "Tongue_Mesh";
         [Tooltip("The tongue is part of the creature: it always hangs out of the mouth, even before the Tongue mutation. The mutation makes it lash out and grab, and grows it.")]
         public bool tongueAlwaysOut = true;
-        [Tooltip("Length of the hanging tongue before the Tongue mutation, as a multiple of its rest length. It grows to Loll Stretch on unlock.")]
-        [Min(0.1f)] public float lollStretchLocked = 5f;
-        [Tooltip("Length of the hanging tongue as a multiple of its rest length, plus extra per tongue level above 1.")]
-        [Min(0.1f)] public float lollStretch = 7.5f;
-        [Min(0)] public float lollStretchPerLevel = 1f;
-        [Tooltip("Thickness of the hanging tongue, as a multiple of its rest thickness.")]
-        [Min(0.1f)] public float lollThickness = 4.5f;
-        [Tooltip("How far it droops below straight out of the mouth, degrees.")]
-        public float lollDroop = 2f;
         [Tooltip("Jaw opening while the tongue hangs out (1 = fully open).")]
         [Min(0)] public float lollJaw = 0.6f;
-        [Tooltip("Slow floaty drift: how far it wanders, degrees, and how fast.")]
-        [Min(0)] public float lollFloat = 12f;
-        [Min(0)] public float lollFloatRate = 1.1f;
-        [Tooltip("How far it trails behind movement, degrees per metre per second of gun velocity, up to a limit.")]
-        [Min(0)] public float lollDrag = 5f;
-        [Min(0)] public float lollMaxDrag = 55f;
-        [Tooltip("Spring the hanging tongue swings on. Low stiffness and damping make it floaty.")]
-        [Min(0)] public float lollStiffness = 40f;
-        [Min(0)] public float lollDamping = 5f;
-        [Tooltip("How fast it grows back out to full length after a strike, lengths per second.")]
-        [Min(0.1f)] public float lollRegrow = 12f;
 
         [Header("Eye moods")]
         [Tooltip("Seconds between blinks (random in this range).")]

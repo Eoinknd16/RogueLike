@@ -49,13 +49,11 @@ MonoBehaviour:
     bones: []
     growthPerLevel: 0.2
     motion:
-      pulse: 0
-      pulseRate: 0
-      sway: 7
-      swayRate: 1.4
-      swayAxis: {x: 0, y: 0, z: 1}
-      fireKick: 0.05
-      actionKick: 0.6
+      loose: 0.5
+      beat: 0
+      beatRate: 0
+      fireKick: 0.12
+      actionKick: 0.35
   - level: 1
     lastLevel: 0
     bodyModule: 
@@ -89,13 +87,11 @@ MonoBehaviour:
     bones: []
     growthPerLevel: 0.2
     motion:
-      pulse: 0
-      pulseRate: 0
-      sway: 7
-      swayRate: 1.4
-      swayAxis: {x: 0, y: 0, z: 1}
-      fireKick: 0.05
-      actionKick: 0.6
+      loose: 0.5
+      beat: 0
+      beatRate: 0
+      fireKick: 0.12
+      actionKick: 0.35
   airJumps:
   - 1
   - 1

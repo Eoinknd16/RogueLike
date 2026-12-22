@@ -15,10 +15,15 @@ MonoBehaviour:
   distance: 4.3
   pivotHeight: 1.7
   pitch: 12
-  minPitch: -5
-  maxPitch: 50
+  minPitch: -65
+  maxPitch: 70
+  lookUpDistance: 2.4
+  lookUpShoulder: 0.95
+  lookUpRise: 0.25
   invertY: 0
   shoulderOffset: 0.8
+  shoulderSwap: 0
+  shoulderSwapSpeed: 6
   groundClearance: 0.4
   fieldOfView: 60
   mouseSensitivity: 0.12
@@ -28,3 +33,8 @@ MonoBehaviour:
   collisionRadius: 0.3
   collisionReturnSharpness: 5
   collisionMinDistance: 0.6
+  collisionLookahead: 0
+  collisionPullSharpness: 12
+  collisionPredict: 0
+  collisionBlockedSpeed: 0
+  nearClip: 0

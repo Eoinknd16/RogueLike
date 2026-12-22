@@ -107,7 +107,7 @@ namespace Roguelike
                      : campaign ? config.campaign.Hero(GameSession.Campaign.Character.heroId) : null;
             bodyConfig = pc;
             var bodyModel = SpawnBody(hero, playerGo.transform, out var bodyAnimator);
-            var worn = campaign ? WornParts.On(bodyModel, ModelOf(hero), materials, config.gore) : null;
+            var worn = campaign ? WornParts.On(bodyModel, ModelOf(hero), materials, config.gore, config.gun.pipBody) : null;
             if (bodyModel == null)
             {
                 var body = materials.Primitive(PrimitiveType.Capsule, pc.color, playerGo.transform, "Body", keepCollider: false).transform;

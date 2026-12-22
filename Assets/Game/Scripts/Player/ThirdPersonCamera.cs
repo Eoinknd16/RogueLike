@@ -209,10 +209,14 @@ namespace Roguelike
         void Apply(float dt)
         {
             Quaternion rot = Quaternion.Euler(Pitch, Yaw, 0f);
-            Vector3 pivot = smoothedPivot + Vector3.up * cfg.pivotHeight + Quaternion.Euler(0f, Yaw, 0f) * Vector3.right * (cfg.shoulderOffset * shoulder);
-            Vector3 pos = pivot - rot * Vector3.forward * cfg.distance;
-            // Looking up from low down would put the camera under the sand.
-            pos.y = Mathf.Max(pos.y, smoothedPivot.y + cfg.groundClearance);
+            // Looking up, it comes in close over the shoulder, so the player isn't standing in the way.
+            float up = Pitch < 0f && cfg.minPitch < 0f ? Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(Pitch / cfg.minPitch * 1.4f)) : 0f;
+            float side = Mathf.Lerp(cfg.shoulderOffset, cfg.lookUpShoulder, up), back = Mathf.Lerp(cfg.distance, cfg.lookUpDistance, up);
+            Vector3 pivot = smoothedPivot + Vector3.up * (cfg.pivotHeight + cfg.lookUpRise * up) + Quaternion.Euler(0f, Yaw, 0f) * Vector3.right * (side * shoulder);
+            Vector3 pos = pivot - rot * Vector3.forward * back;
+            // It never goes under the sand: it slides up its own line of sight instead, so what you aim at stays put.
+            float floor = smoothedPivot.y + cfg.groundClearance;
+            if (pos.y < floor && pivot.y > floor) pos = Vector3.Lerp(pivot, pos, (pivot.y - floor) / (pivot.y - pos.y));
             pos = KeepClear(pos, dt);
             transform.SetPositionAndRotation(pos, rot);
         }

@@ -130,6 +130,7 @@ MonoBehaviour:
     localPosition: {x: 0, y: -0.04, z: -0.27}
   muzzleSocket: Muzzle
   idleClip: {fileID: -3100369314251171874, guid: 0ebfbf7fd16efa04faef120e56d0e225, type: 3}
+  pipBody: {fileID: 11400000, guid: bff85e8a2ffbc4749bc4cd234e2dd394, type: 2}
   tongueBone: Tongue
   tongueThickness: 4
   jawUpperBone: JawUpper
@@ -159,19 +160,7 @@ MonoBehaviour:
   eyeSquint: 0.35
   tongueModule: Tongue_Mesh
   tongueAlwaysOut: 1
-  lollStretchLocked: 5
-  lollStretch: 7.5
-  lollStretchPerLevel: 1
-  lollThickness: 4.5
-  lollDroop: 2
   lollJaw: 0.6
-  lollFloat: 12
-  lollFloatRate: 1.1
-  lollDrag: 5
-  lollMaxDrag: 55
-  lollStiffness: 40
-  lollDamping: 5
-  lollRegrow: 12
   blinkEvery: {x: 2.5, y: 6}
   blinkTime: 0.14
   dartAngle: 10
@@ -192,7 +181,7 @@ MonoBehaviour:
   crazedTintAmount: 0.75
   crazedGlow: 0.6
   eyeColorMaterial: amber
-  fearShake: 0.006
+  fearShake: 0.0045
   fearShakeAngle: 1.6
   fearShakeRate: 19
   fearWiden: 0.3

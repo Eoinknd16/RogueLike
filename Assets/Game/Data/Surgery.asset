@@ -517,7 +517,8 @@ MonoBehaviour:
   turnPerPixel: 0.35
   maxTip: 35
   turnPerSecond: 150
-  idleFear: 0.45
+  turnToSite: 420
+  idleFear: 0.12
   cameraAt: {x: -0.26, y: 1.5, z: -2.25}
   cameraLook: {x: -0.26, y: 1.2, z: 0}
   fieldOfView: 40

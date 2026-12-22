@@ -33,6 +33,9 @@ MonoBehaviour:
       offset: {x: 0, y: 0, z: 0}
       rotation: {x: 0, y: 0, z: 0}
       mirror: 0
+    settle: {x: 0, y: 0, z: 0}
+    feet: {x: 0, y: 0}
+    hug: 0
     spikes:
       count: 0
       length: 0
@@ -50,13 +53,11 @@ MonoBehaviour:
     - CrabUpper_R1
     growthPerLevel: 0.15
     motion:
-      pulse: 0
-      pulseRate: 0
-      sway: 7
-      swayRate: 2.3
-      swayAxis: {x: 0, y: 0, z: 1}
-      fireKick: 0
-      actionKick: 0.4
+      loose: 0.35
+      beat: 0
+      beatRate: 0
+      fireKick: 0.12
+      actionKick: 0.35
   - level: 2
     lastLevel: 0
     bodyModule: Shell_Mesh
@@ -74,6 +75,9 @@ MonoBehaviour:
       offset: {x: 0, y: 0, z: 0}
       rotation: {x: 0, y: 0, z: 0}
       mirror: 0
+    settle: {x: 0, y: 0, z: 0}
+    feet: {x: 0, y: 0}
+    hug: 0
     spikes:
       count: 0
       length: 0
@@ -88,13 +92,11 @@ MonoBehaviour:
     - Shell
     growthPerLevel: 0.15
     motion:
-      pulse: 0
-      pulseRate: 0
-      sway: 7
-      swayRate: 2.3
-      swayAxis: {x: 0, y: 0, z: 1}
+      loose: 0.06
+      beat: 0
+      beatRate: 0
       fireKick: 0
-      actionKick: 0.4
+      actionKick: 0.35
   damageReduction:
   - 0.2
   - 0.35

@@ -39,11 +39,9 @@ MonoBehaviour:
     raw: 0.2
     growthPerRank: 0.08
     motion:
-      pulse: 0
-      pulseRate: 0
-      sway: 0
-      swayRate: 0
-      swayAxis: {x: 0, y: 0, z: 0}
+      loose: 0.15
+      beat: 0
+      beatRate: 0
       fireKick: 0
       actionKick: 0
   - model:
@@ -60,11 +58,9 @@ MonoBehaviour:
     raw: 0
     growthPerRank: 0.08
     motion:
-      pulse: 0
-      pulseRate: 0
-      sway: 0
-      swayRate: 0
-      swayAxis: {x: 0, y: 0, z: 0}
+      loose: 0.2
+      beat: 0
+      beatRate: 0
       fireKick: 0
       actionKick: 0
   - model:
@@ -81,11 +77,9 @@ MonoBehaviour:
     raw: 0
     growthPerRank: 0.08
     motion:
-      pulse: 0
-      pulseRate: 0
-      sway: 0
-      swayRate: 0
-      swayAxis: {x: 0, y: 0, z: 0}
+      loose: 0.25
+      beat: 0
+      beatRate: 0
       fireKick: 0
       actionKick: 0
   - model:
@@ -102,11 +96,9 @@ MonoBehaviour:
     raw: 0.15
     growthPerRank: 0.08
     motion:
-      pulse: 0
-      pulseRate: 0
-      sway: 0
-      swayRate: 0
-      swayAxis: {x: 0, y: 0, z: 0}
+      loose: 0.3
+      beat: 0
+      beatRate: 0
       fireKick: 0
       actionKick: 0
   graftColor: {r: 0.85, g: 0.65, b: 0.4, a: 1}

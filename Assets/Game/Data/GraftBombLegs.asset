@@ -39,11 +39,9 @@ MonoBehaviour:
     raw: 0.2
     growthPerRank: 0.08
     motion:
-      pulse: 0.03
-      pulseRate: 1.3
-      sway: 0
-      swayRate: 0
-      swayAxis: {x: 0, y: 0, z: 0}
+      loose: 0.6
+      beat: 0
+      beatRate: 0
       fireKick: 0
       actionKick: 0
   graftColor: {r: 1, g: 0.55, b: 0.15, a: 1}

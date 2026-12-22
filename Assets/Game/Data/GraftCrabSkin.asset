@@ -39,11 +39,9 @@ MonoBehaviour:
     raw: 0.22
     growthPerRank: 0.08
     motion:
-      pulse: 0
-      pulseRate: 0
-      sway: 0
-      swayRate: 0
-      swayAxis: {x: 0, y: 0, z: 0}
+      loose: 0.1
+      beat: 0
+      beatRate: 0
       fireKick: 0
       actionKick: 0.5
   - model:
@@ -60,11 +58,9 @@ MonoBehaviour:
     raw: 0
     growthPerRank: 0.08
     motion:
-      pulse: 0
-      pulseRate: 0
-      sway: 0
-      swayRate: 0
-      swayAxis: {x: 0, y: 0, z: 0}
+      loose: 0
+      beat: 0
+      beatRate: 0
       fireKick: 0
       actionKick: 0.5
   graftColor: {r: 1, g: 0.55, b: 0.15, a: 1}

@@ -16,6 +16,8 @@ namespace Roguelike
             public Vector3 scale;
             public Quaternion turn;
             public PartMotion motion;
+            public Vector3 rest, way;   // on its bone: where it sits, and the way it stands out
+            public Jiggle jiggle;
             public float phase, pop = 1f, popVel;
         }
 
@@ -26,11 +28,12 @@ namespace Roguelike
         MaterialFactory mats;
         Color meat, metal;
         bool stapled;
+        PipBodyConfig flesh;
 
         /// <param name="model">The hero model in the world.</param>
         /// <param name="source">What it was made from, for the fitting.</param>
         /// <param name="staples">False where something else puts the staples in (the table).</param>
-        public static WornParts On(GameObject model, in PrefabModel source, MaterialFactory materials, GoreConfig gore, bool staples = true)
+        public static WornParts On(GameObject model, in PrefabModel source, MaterialFactory materials, GoreConfig gore, PipBodyConfig body, bool staples = true)
         {
             if (model == null || !source.IsSet) return null;
             var worn = model.AddComponent<WornParts>();
@@ -38,6 +41,7 @@ namespace Roguelike
             worn.mats = materials;
             worn.meat = gore != null ? gore.meat : new Color(0.75f, 0.16f, 0.2f);
             worn.metal = new Color(0.7f, 0.72f, 0.78f);
+            worn.flesh = body;
             worn.stapled = staples;
             foreach (var t in model.GetComponentsInChildren<Transform>(true)) worn.bones.TryAdd(t.name, t);
             return worn;
@@ -81,7 +85,8 @@ namespace Roguelike
                 var holder = Hang(graft, bone, at.at, at.turn, at.scale * grown);
                 var plain = new PrefabModel { prefab = p.model.prefab, scale = 1f };
                 mats.Convert(plain.Spawn(holder, p.model.prefab.name));
-                pieces.Add(new Piece { graft = graft, t = holder, scale = holder.localScale, turn = holder.localRotation, motion = p.motion, phase = pieces.Count * 0.37f });
+                pieces.Add(new Piece { graft = graft, t = holder, scale = holder.localScale, turn = holder.localRotation, motion = p.motion,
+                    rest = holder.localPosition, way = p.press.sqrMagnitude > 0f ? at.rimTurn * Vector3.up : at.rimTurn * Vector3.down });
                 any = true;
                 if (p.raw <= 0f) continue;
                 var rim = Hang(graft, bone, at.rimAt, at.rimTurn, at.rimScale * grown).gameObject;
@@ -148,14 +153,18 @@ namespace Roguelike
             {
                 if (p.t == null) continue;
                 p.phase += dt;
+                var bone = p.t.parent;
                 p.popVel += ((1f - p.pop) * 220f - p.popVel * 14f) * dt;
                 p.pop += p.popVel * dt;
                 var m = p.motion;
-                float beat = p.phase * m.pulseRate;
-                // Two quick beats and a rest, like a heart; slow ones just breathe.
-                float swell = m.pulse <= 0f ? 0f : m.pulseRate >= 1f ? Mathf.Max(0f, Mathf.Sin(beat * Mathf.PI * 2f)) + 0.6f * Mathf.Max(0f, Mathf.Sin((beat - 0.22f) * Mathf.PI * 2f)) : Mathf.Sin(beat * Mathf.PI * 2f);
-                p.t.localScale = p.scale * Mathf.Max(0.05f, p.pop * (1f + m.pulse * swell));
-                if (m.sway > 0f) p.t.localRotation = p.turn * Quaternion.AngleAxis(m.sway * Mathf.Sin(p.phase * m.swayRate * Mathf.PI * 2f), m.swayAxis.sqrMagnitude > 0f ? m.swayAxis.normalized : Vector3.forward);
+                float beat = p.phase * m.beatRate;
+                // Two quick beats and a rest.
+                float swell = m.beat <= 0f ? 0f : Mathf.Max(0f, Mathf.Sin(beat * Mathf.PI * 2f)) + 0.6f * Mathf.Max(0f, Mathf.Sin((beat - 0.22f) * Mathf.PI * 2f));
+                p.t.localScale = p.scale * Mathf.Max(0.05f, p.pop * (1f + m.beat * swell));
+                p.t.SetLocalPositionAndRotation(p.rest, p.turn);
+                if (m.loose <= 0f) continue;
+                // It hinges where it's sewn on, and hangs from there as the hero moves.
+                p.t.rotation = p.jiggle.Swing(p.t.position, bone.TransformDirection(p.way).normalized, m.loose, 1f, flesh, dt) * p.t.rotation;
             }
         }
 

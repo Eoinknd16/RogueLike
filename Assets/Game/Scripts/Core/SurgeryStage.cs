@@ -133,6 +133,7 @@ namespace Roguelike
             seat.SetParent(turntable, false);
             Seat();
             pip.PosedAt = seat;
+            pip.TongueFloor = transform.position.y + cfg.benchTop;
 
             hero = new GameObject("Scavenger").transform;
             hero.SetParent(transform, false);
@@ -142,7 +143,7 @@ namespace Roguelike
             var model = heroModel.Spawn(hero, "Hero Model");
             mats.Convert(model);
             if (model == null) return;
-            worn = WornParts.On(model, heroModel, mats, run.Config.gore, staples: false);
+            worn = WornParts.On(model, heroModel, mats, run.Config.gore, run.Config.gun.pipBody, staples: false);
             foreach (var t in model.GetComponentsInChildren<Transform>(true)) heroBones.TryAdd(t.name, t);
             if (pc.animatorController == null) return;
             var animator = model.GetComponentInChildren<Animator>();

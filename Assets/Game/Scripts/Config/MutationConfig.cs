@@ -38,18 +38,18 @@ namespace Roguelike
         public PartMotion motion;
     }
 
-    /// <summary>Procedural life on a mutation part: breathing, swaying and flinching when it acts.</summary>
+    /// <summary>
+    /// How something attached moves. Mostly it doesn't, by itself: it hangs on what carries it, and swings when that does.
+    /// </summary>
     [Serializable]
     public struct PartMotion
     {
-        [Tooltip("Breathing: share of its size it swells by, and breaths per second.")]
-        [Min(0)] public float pulse;
-        [Min(0)] public float pulseRate;
-        [Tooltip("Sway: degrees it rocks either way about Sway Axis (its own local axis), and swings per second.")]
-        [Min(0)] public float sway;
-        [Min(0)] public float swayRate;
-        public Vector3 swayAxis;
-        [Tooltip("How hard it bristles on each shot, as a share of its size. Springs back on the gun's part spring.")]
+        [Tooltip("How loosely it hangs: 0 is bolted on (stone, shell), 0.5 a full sac, 1 a tentacle.")]
+        [Range(0, 1)] public float loose;
+        [Tooltip("Only for a heart: share of its size it beats by, and beats per second. Everything else shares one breath.")]
+        [Min(0)] public float beat;
+        [Min(0)] public float beatRate;
+        [Tooltip("How hard a shot throws it back.")]
         [Min(0)] public float fireKick;
         [Tooltip("How hard it flinches when its mutation acts (a claw snap, a bolt, a spore drop).")]
         [Min(0)] public float actionKick;

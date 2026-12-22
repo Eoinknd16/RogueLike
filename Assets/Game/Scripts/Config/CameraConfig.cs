@@ -10,10 +10,14 @@ namespace Roguelike
         [Tooltip("Height of the look pivot above the player's feet, metres.")]
         public float pivotHeight;
         [Tooltip("Starting downward tilt in degrees. Higher looks more top-down.")]
-        [Range(-30, 89)] public float pitch;
+        [Range(-85, 89)] public float pitch;
         [Tooltip("Mouse Y and the right stick tilt the camera between these, degrees.")]
-        [Range(-30, 89)] public float minPitch = -5f;
-        [Range(-30, 89)] public float maxPitch = 45f;
+        [Range(-85, 89)] public float minPitch = -65f;
+        [Range(-85, 89)] public float maxPitch = 70f;
+        [Tooltip("Looking right up, the camera comes this close, this far to the side and this much higher, metres, to see past the player.")]
+        [Min(0.3f)] public float lookUpDistance = 2.4f;
+        public float lookUpShoulder = 0.95f;
+        public float lookUpRise = 0.25f;
         public bool invertY;
         [Tooltip("Sideways offset of the look pivot, metres. Positive puts the player left of centre, over-the-shoulder style.")]
         public float shoulderOffset;

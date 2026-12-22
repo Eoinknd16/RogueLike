@@ -15,8 +15,11 @@ MonoBehaviour:
   distance: 4.3
   pivotHeight: 1.7
   pitch: 12
-  minPitch: -5
-  maxPitch: 50
+  minPitch: -65
+  maxPitch: 70
+  lookUpDistance: 2.4
+  lookUpShoulder: 0.95
+  lookUpRise: 0.25
   invertY: 0
   shoulderOffset: 0.8
   shoulderSwap: 1

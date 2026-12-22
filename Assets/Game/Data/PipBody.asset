@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: de4806f9f8b896d4e9c18cf2c152f873, type: 3}
+  m_Name: PipBody
+  m_EditorClassIdentifier: Roguelike.Game::Roguelike.PipBodyConfig
+  breath: 0.012
+  breathsPerSecond: 0.3
+  partStiffness: 230
+  partDamping: 11
+  partWeight: 5
+  partArm: 0.14
+  partMost: 38
+  shotThrow: 5
+  tongueLength: 0.58
+  tonguePerRank: 0.09
+  tongueWidth: 0.085
+  tongueShine: 0.55
+  tongueWeight: 11
+  tongueDrag: 1.5
+  tongueStiffness: 0.07
+  tongueReel: 9
+  flapSpeed: {x: 5, y: 12}
+  flapRate: 11
+  flapStrength: 130
+  gagEvery: {x: 6, y: 14}
+  gagOdds: {x: 0.5, y: 0.3, z: 0.2}
+  raspberrySeconds: 0.7
+  lickSeconds: 1.1
+  slurpSeconds: 0.55

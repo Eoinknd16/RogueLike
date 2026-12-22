@@ -23,6 +23,7 @@ MonoBehaviour:
   bulletLifetime: 0.26
   bulletCapacity: 512
   bulletColor: {r: 1, g: 0.75, b: 0.25, a: 1}
+  bulletStreak: 0
   shotShake: 0.42
   shotSound:
     clips:
@@ -37,6 +38,12 @@ MonoBehaviour:
     spatial: 0
     minGap: 0.05
     maxVoices: 3
+  breath: {fileID: 0}
+  burst: {fileID: 0}
+  spin: {fileID: 0}
+  payload: {fileID: 0}
+  jet: {fileID: 0}
+  spores: {fileID: 0}
   pellets: 9
   spread: 13
   tightSpread: 3.5
@@ -86,6 +93,8 @@ MonoBehaviour:
   grip: []
   bodyMesh: Crab_Shotgun__Chassis
   modulePrefix: Crab_Shotgun__
+  spareModel: {fileID: 0}
+  sparePrefix: 
   baseModules:
   - Chassis_Mesh
   - Eye_Mesh
@@ -113,8 +122,10 @@ MonoBehaviour:
     localPosition: {x: 0, y: -0.1, z: 0}
   - name: Tail
     localPosition: {x: 0, y: 0, z: -0.3}
+  socketShifts: []
   muzzleSocket: Muzzle
   idleClip: {fileID: -3100369314251171874, guid: 78b3d8bdbf75bad4688a68b2532075a8, type: 3}
+  pipBody: {fileID: 11400000, guid: bff85e8a2ffbc4749bc4cd234e2dd394, type: 2}
   tongueBone: Tongue
   tongueThickness: 4
   jawUpperBone: JawUpper
@@ -144,19 +155,7 @@ MonoBehaviour:
   eyeSquint: 0.35
   tongueModule: Tongue_Mesh
   tongueAlwaysOut: 1
-  lollStretchLocked: 5
-  lollStretch: 7.5
-  lollStretchPerLevel: 1
-  lollThickness: 4.5
-  lollDroop: 2
   lollJaw: 0.6
-  lollFloat: 12
-  lollFloatRate: 1.1
-  lollDrag: 5
-  lollMaxDrag: 55
-  lollStiffness: 40
-  lollDamping: 5
-  lollRegrow: 12
   blinkEvery: {x: 2.5, y: 6}
   blinkTime: 0.14
   dartAngle: 10
@@ -177,7 +176,7 @@ MonoBehaviour:
   crazedTintAmount: 0.75
   crazedGlow: 0.6
   eyeColorMaterial: amber
-  fearShake: 0.006
+  fearShake: 0.0045
   fearShakeAngle: 1.6
   fearShakeRate: 19
   fearWiden: 0.3
