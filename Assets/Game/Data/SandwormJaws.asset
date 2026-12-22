@@ -23,8 +23,8 @@ MonoBehaviour:
     part:
       name: Muzzle
       shape: 2
-      offset: {x: 0, y: 0, z: 0.01}
-      scale: {x: 0.24, y: 0.03, z: 0.24}
+      offset: {x: 0, y: 0, z: -0.2}
+      scale: {x: 0.19, y: 0.03, z: 0.19}
       color: {r: 0.95, g: 0.88, b: 0.74, a: 1}
       rotation: {x: 90, y: 0, z: 0}
     model:
@@ -60,8 +60,8 @@ MonoBehaviour:
     part:
       name: Muzzle
       shape: 2
-      offset: {x: 0, y: 0, z: 0.02}
-      scale: {x: 0.17, y: 0.032, z: 0.17}
+      offset: {x: 0, y: 0, z: -0.19}
+      scale: {x: 0.13, y: 0.03, z: 0.13}
       color: {r: 0.4, g: 0.14, b: 0.14, a: 1}
       rotation: {x: 90, y: 0, z: 0}
     model:

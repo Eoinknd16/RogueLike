@@ -57,38 +57,27 @@ MonoBehaviour:
     color: {r: 0.8, g: 0.7, b: 0.5, a: 1}
     rotation: {x: 0, y: 0, z: 0}
   model:
-    prefab: {fileID: 919132149155446097, guid: 932e6c5a1f2f55a4e95c400c290c590e, type: 3}
-    scale: 0.24
-    offset: {x: 0, y: 0.15, z: 0.03}
+    prefab: {fileID: 919132149155446097, guid: 2279500414392ab4f9e0c5a3a5a5c7b4, type: 3}
+    scale: 0.75
+    offset: {x: 0, y: 0, z: 0}
     rotation: {x: 0, y: 0, z: 0}
     mirror: 0
-  bodyOffsetFromHand: {x: 0, y: 0.115, z: 0}
-  grip:
-  - name: Grip
-    shape: 1
-    offset: {x: 0, y: 0.04829629, z: 0.0129409535}
-    scale: {x: 0.07, y: 0.1, z: 0.07}
-    color: {r: 0.3, g: 0.19, b: 0.12, a: 1}
-    rotation: {x: 15, y: 0, z: 0}
-  - name: Grip Wrap 1
-    shape: 2
-    offset: {x: 0, y: 0.07244444, z: 0.019411432}
-    scale: {x: 0.072, y: 0.011, z: 0.072}
-    color: {r: 0.78, g: 0.62, b: 0.42, a: 1}
-    rotation: {x: 15, y: 0, z: 0}
-  - name: Grip Wrap 2
-    shape: 2
-    offset: {x: 0, y: 0.033807404, z: 0.009058667}
-    scale: {x: 0.072, y: 0.011, z: 0.072}
-    color: {r: 0.78, g: 0.62, b: 0.42, a: 1}
-    rotation: {x: 15, y: 0, z: 0}
-  - name: Grip Wrap 3
-    shape: 2
-    offset: {x: 0, y: -0.004829629, z: -0.0012940953}
-    scale: {x: 0.072, y: 0.011, z: 0.072}
-    color: {r: 0.78, g: 0.62, b: 0.42, a: 1}
-    rotation: {x: 15, y: 0, z: 0}
-  bodyMesh: Chassis
+  bodyOffsetFromHand: {x: 0, y: 0, z: 0}
+  grip: []
+  bodyMesh: Living_Gun__Chassis
+  modulePrefix: Living_Gun__
+  baseModules:
+  - Chassis_Mesh
+  - Eye_Mesh
+  - Jaw_Mesh
+  growthModules:
+  - module: Hood_Mesh
+    totalLevels: 2
+  - module: Tail_Mesh
+    totalLevels: 4
+  - module: Flask_Mesh
+    totalLevels: 6
+  gripInModel: 1
   sockets:
   - name: Muzzle
     localPosition: {x: 0, y: 0, z: 0.62}
@@ -102,15 +91,20 @@ MonoBehaviour:
     localPosition: {x: -0.17, y: 0, z: 0.1}
   - name: Right
     localPosition: {x: 0.17, y: 0, z: 0.1}
+  - name: Belly
+    localPosition: {x: 0, y: -0.1, z: 0}
+  - name: Tail
+    localPosition: {x: 0, y: 0, z: -0.3}
   muzzleSocket: Muzzle
-  idleClip: {fileID: -3100369314251171874, guid: 932e6c5a1f2f55a4e95c400c290c590e, type: 3}
+  idleClip: {fileID: -3100369314251171874, guid: 2279500414392ab4f9e0c5a3a5a5c7b4, type: 3}
   tongueBone: Tongue
   tongueThickness: 4
   jawUpperBone: JawUpper
   jawLowerBone: JawLower
-  jawOpenDegrees: 32
-  eyeBoneL: Eye_L
-  eyeBoneR: Eye_R
+  jawOpenDegrees: 16
+  eyeSideways: 1
+  eyeBoneL: Eye
+  eyeBoneR: 
   jawStiffness: 400
   jawDamping: 18
   maxJaw: 1.6
@@ -145,8 +139,28 @@ MonoBehaviour:
   lollStiffness: 40
   lollDamping: 5
   lollRegrow: 12
-  growthPerLevel: 0.06
-  maxScale: 1.7
+  blinkEvery: {x: 2.5, y: 6}
+  blinkTime: 0.14
+  dartAngle: 10
+  dartEvery: {x: 0.7, y: 2.4}
+  dartSpeed: 28
+  hurtSquint: 0.55
+  hurtTime: 0.35
+  startleWiden: 0.45
+  startleTime: 0.7
+  crazedWiden: 0.3
+  crazedMismatch: 0.22
+  crazedTwitch: 0.07
+  crazedTwitchAngle: 7
+  crazedDartAngle: 28
+  crazedDartEvery: 0.22
+  crazedFlutter: 0.6
+  crazedTint: {r: 1, g: 0.22, b: 0.12, a: 1}
+  crazedTintAmount: 0.75
+  crazedGlow: 0.6
+  eyeColorMaterial: amber
+  growthPerLevel: 0.03
+  maxScale: 1.4
   growthAnchor: {x: -1.8, y: -1, z: -1.3}
   partStiffness: 170
   partDamping: 9

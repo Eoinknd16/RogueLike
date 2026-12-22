@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEngine;
 
 namespace Roguelike.Tests
@@ -549,6 +550,30 @@ namespace Roguelike.Tests
             Assert.AreEqual(2, hits.Count);
             CollectionAssert.Contains(hits, (id, false));
             CollectionAssert.Contains(hits, (id, true));
+        }
+
+        [Test]
+        public void EveryBuiltInPartAMutationNamesIsInTheGunModel()
+        {
+            var config = AssetDatabase.LoadAssetAtPath<GameConfig>("Assets/Game/Data/GameConfig.asset");
+            if (config == null) Assert.Ignore("Needs Assets/Game/Data/GameConfig.asset.");
+            var gun = config.gun;
+            var names = new System.Collections.Generic.HashSet<string>();
+            foreach (var t in gun.model.prefab.GetComponentsInChildren<Transform>(true)) names.Add(t.name);
+            void Has(string part, string who) => Assert.IsTrue(names.Contains(gun.modulePrefix + part) || names.Contains(part), $"{who}: the gun model has no '{part}'.");
+
+            foreach (var part in gun.baseModules) Has(part, "Base");
+            foreach (var part in gun.growthModules) Has(part.module, "Growth");
+            foreach (var guid in AssetDatabase.FindAssets("t:MutationConfig", new[] { "Assets/Game/Data" }))
+            {
+                var mutation = AssetDatabase.LoadAssetAtPath<MutationConfig>(AssetDatabase.GUIDToAssetPath(guid));
+                foreach (var part in mutation.parts)
+                {
+                    if (string.IsNullOrEmpty(part.bodyModule)) continue;
+                    Has(part.bodyModule, mutation.displayName);
+                    foreach (var bone in part.bones) Has(bone, mutation.displayName);
+                }
+            }
         }
     }
 }

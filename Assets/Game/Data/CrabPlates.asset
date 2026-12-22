@@ -57,6 +57,44 @@ MonoBehaviour:
       swayAxis: {x: 0, y: 0, z: 1}
       fireKick: 0
       actionKick: 0.4
+  - level: 2
+    lastLevel: 0
+    bodyModule: Shell_Mesh
+    socket: Top
+    part:
+      name: ShellPlate
+      shape: 3
+      offset: {x: 0, y: 0.04, z: -0.05}
+      scale: {x: 0.38, y: 0.08, z: 0.55}
+      color: {r: 0.5, g: 0.26, b: 0.52, a: 1}
+      rotation: {x: 0, y: 0, z: 0}
+    model:
+      prefab: {fileID: 0}
+      scale: 0
+      offset: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: 0, z: 0}
+      mirror: 0
+    spikes:
+      count: 0
+      length: 0
+      radius: 0
+      color: {r: 0, g: 0, b: 0, a: 0}
+      shell: 0
+      maxForward: 0
+      minUp: 0
+      lengthJitter: 0
+      sink: 0
+    bones:
+    - Shell
+    growthPerLevel: 0.15
+    motion:
+      pulse: 0
+      pulseRate: 0
+      sway: 7
+      swayRate: 2.3
+      swayAxis: {x: 0, y: 0, z: 1}
+      fireKick: 0
+      actionKick: 0.4
   damageReduction:
   - 0.2
   - 0.35

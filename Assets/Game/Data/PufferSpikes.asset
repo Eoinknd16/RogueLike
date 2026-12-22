@@ -18,7 +18,7 @@ MonoBehaviour:
   parts:
   - level: 1
     lastLevel: 0
-    bodyModule: 
+    bodyModule: Barbs_Mesh
     socket: 
     part:
       name: Puffer Spikes
@@ -34,16 +34,17 @@ MonoBehaviour:
       rotation: {x: 0, y: 0, z: 0}
       mirror: 0
     spikes:
-      count: 26
-      length: 0.09
-      radius: 0.018
-      color: {r: 0.98, g: 0.72, b: 0.36, a: 1}
-      shell: 0.95
-      maxForward: 0.7
-      minUp: -0.3
-      lengthJitter: 0.3
-      sink: 0.2
-    bones: []
+      count: 0
+      length: 0
+      radius: 0
+      color: {r: 0, g: 0, b: 0, a: 0}
+      shell: 0
+      maxForward: 0
+      minUp: 0
+      lengthJitter: 0
+      sink: 0
+    bones:
+    - Barbs
     growthPerLevel: 0.2
     motion:
       pulse: 0.04

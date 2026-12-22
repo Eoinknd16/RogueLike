@@ -50,6 +50,7 @@ namespace Roguelike
                 // so a body that sits clear of the player grows outwards, never into them.
                 model.transform.localPosition += cfg.bodyOffsetFromHand;
                 MeasureBody(model.transform);
+                FindOptionalModules(model.transform);
             }
             else
             {
@@ -107,7 +108,7 @@ namespace Roguelike
         void SetScale(float s)
         {
             transform.localScale = Vector3.one * s;
-            if (growth == null) return;
+            if (growth == null || cfg.gripInModel) return;
             Vector3 anchor = bodyCenter + Vector3.Scale(bodyExtents, cfg.growthAnchor);
             growth.localPosition = anchor * (1f / Mathf.Max(0.01f, s) - 1f);
         }
@@ -343,8 +344,8 @@ namespace Roguelike
             if (jawLower != null) jawLowerRestRot = jawLower.localRotation;
             eyeL = string.IsNullOrEmpty(cfg.eyeBoneL) ? null : FindChild(root, cfg.eyeBoneL);
             eyeR = string.IsNullOrEmpty(cfg.eyeBoneR) ? null : FindChild(root, cfg.eyeBoneR);
-            if (eyeL != null) { eyeLRest = eyeL.localScale; eyeLRestRot = eyeL.localRotation; }
-            if (eyeR != null) { eyeRRest = eyeR.localScale; eyeRRestRot = eyeR.localRotation; }
+            if (eyeL != null) { eyeLRest = eyeL.localScale; eyeLRestRot = eyeL.localRotation; eyeLAxes = new EyeAxes(eyeL, transform, cfg.eyeSideways); }
+            if (eyeR != null) { eyeRRest = eyeR.localScale; eyeRRestRot = eyeR.localRotation; eyeRAxes = new EyeAxes(eyeR, transform, cfg.eyeSideways); }
             FindEyeColor(root);
             modelRestPos = root.localPosition;
             modelRestRot = root.localRotation;
@@ -533,6 +534,31 @@ namespace Roguelike
         }
 
         // ---- Eye moods ----
+        // Which of an eye bone's own axes point up and across: rigs differ, and the eyelid must close downwards.
+        struct EyeAxes
+        {
+            Vector3 up, across;
+
+            public EyeAxes(Transform eye, Transform gun, bool sideways)
+            {
+                up = Nearest(eye.InverseTransformDirection(gun.up));
+                across = Nearest(eye.InverseTransformDirection(sideways ? gun.forward : gun.right));
+            }
+
+            static Vector3 Nearest(Vector3 v)
+            {
+                Vector3 a = new(Mathf.Abs(v.x), Mathf.Abs(v.y), Mathf.Abs(v.z));
+                if (a.x >= a.y && a.x >= a.z) return Vector3.right * Mathf.Sign(v.x);
+                return a.y >= a.z ? Vector3.up * Mathf.Sign(v.y) : Vector3.forward * Mathf.Sign(v.z);
+            }
+
+            public Vector3 Lid(float size, float lid) => new(
+                up.x != 0f ? size * lid : size, up.y != 0f ? size * lid : size, up.z != 0f ? size * lid : size);
+
+            public Quaternion Glance(float pitch, float yaw) => Quaternion.AngleAxis(yaw, up) * Quaternion.AngleAxis(pitch, across);
+        }
+        EyeAxes eyeLAxes, eyeRAxes;
+
         /// <summary>0 calm to 1 crazed. Set every frame from Pip's hunger.</summary>
         public float Crazed { get; set; }
         Quaternion eyeLRestRot = Quaternion.identity, eyeRRestRot = Quaternion.identity;
@@ -630,18 +656,18 @@ namespace Roguelike
             if (eyeL != null)
             {
                 float s = size * (1f + cfg.crazedMismatch * c + jitL);
-                eyeL.localScale = Vector3.Scale(eyeLRest, new Vector3(s, s * lid, s));
-                eyeL.localRotation = eyeLRestRot * Quaternion.Euler(
+                eyeL.localScale = Vector3.Scale(eyeLRest, eyeLAxes.Lid(s, lid));
+                eyeL.localRotation = eyeLRestRot * eyeLAxes.Glance(
                     dartL.y + (Mathf.PerlinNoise(t * 17f, 2f) - 0.5f) * angJ,
-                    dartL.x + (Mathf.PerlinNoise(t * 15f, 4f) - 0.5f) * angJ, 0f);
+                    dartL.x + (Mathf.PerlinNoise(t * 15f, 4f) - 0.5f) * angJ);
             }
             if (eyeR != null)
             {
                 float s = size * (1f - cfg.crazedMismatch * 0.6f * c + jitR);
-                eyeR.localScale = Vector3.Scale(eyeRRest, new Vector3(s, s * lid, s));
-                eyeR.localRotation = eyeRRestRot * Quaternion.Euler(
+                eyeR.localScale = Vector3.Scale(eyeRRest, eyeRAxes.Lid(s, lid));
+                eyeR.localRotation = eyeRRestRot * eyeRAxes.Glance(
                     dartR.y + (Mathf.PerlinNoise(t * 16f, 9f) - 0.5f) * angJ,
-                    -dartR.x + (Mathf.PerlinNoise(t * 18f, 11f) - 0.5f) * angJ, 0f);
+                    -dartR.x + (Mathf.PerlinNoise(t * 18f, 11f) - 0.5f) * angJ);
             }
 
             if (eyeRenderer != null)
@@ -654,12 +680,24 @@ namespace Roguelike
             }
         }
 
+        readonly List<GameObject> optionalModules = new();
+
+        // Built-in parts nobody asked for yet, so they start hidden.
+        void FindOptionalModules(Transform root)
+        {
+            if (string.IsNullOrEmpty(cfg.modulePrefix)) return;
+            foreach (var r in root.GetComponentsInChildren<Renderer>(true))
+                if (r.name.StartsWith(cfg.modulePrefix) && !cfg.baseModules.Contains(r.name.Substring(cfg.modulePrefix.Length)))
+                    optionalModules.Add(r.gameObject);
+        }
+
         GameObject FindModule(string moduleName)
         {
             if (bodyModel == null || string.IsNullOrEmpty(moduleName)) return null;
             if (!modules.TryGetValue(moduleName, out var go))
             {
-                go = FindChild(bodyModel.transform, moduleName)?.gameObject;
+                go = (string.IsNullOrEmpty(cfg.modulePrefix) ? null : FindChild(bodyModel.transform, cfg.modulePrefix + moduleName)?.gameObject)
+                     ?? FindChild(bodyModel.transform, moduleName)?.gameObject;
                 modules[moduleName] = go;  // Caches misses too.
             }
             return go;
@@ -790,6 +828,11 @@ namespace Roguelike
             for (int m = 0; m < mutations.Count; m++)
                 foreach (var mp in mutations.Config(m).parts)
                     if (FindModule(mp.bodyModule) is { } hidden) hidden.SetActive(false);
+            foreach (var part in optionalModules) part.SetActive(false);
+            int total = 0;
+            for (int m = 0; m < mutations.Count; m++) total += mutations.Level(m);
+            foreach (var g in cfg.growthModules)
+                if (total >= g.totalLevels && FindModule(g.module) is { } grown) grown.SetActive(true);
             // The tongue belongs to the creature, so it stays even while its mutation is locked.
             if (cfg.tongueAlwaysOut && FindModule(cfg.tongueModule) is { } ownTongue) ownTongue.SetActive(true);
 

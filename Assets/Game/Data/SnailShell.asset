@@ -19,7 +19,7 @@ MonoBehaviour:
   - level: 1
     lastLevel: 0
     bodyModule: 
-    socket: Stock
+    socket: Tail
     part:
       name: Stock
       shape: 0
@@ -56,7 +56,7 @@ MonoBehaviour:
   - level: 1
     lastLevel: 0
     bodyModule: 
-    socket: Stock
+    socket: Tail
     part:
       name: Stock
       shape: 0
@@ -93,7 +93,7 @@ MonoBehaviour:
   - level: 1
     lastLevel: 0
     bodyModule: 
-    socket: Stock
+    socket: Tail
     part:
       name: Stock
       shape: 0

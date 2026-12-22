@@ -19,7 +19,7 @@ MonoBehaviour:
   - level: 1
     lastLevel: 0
     bodyModule: 
-    socket: Underside
+    socket: Belly
     part:
       name: Mutation_Shock_Tentacle
       shape: 0

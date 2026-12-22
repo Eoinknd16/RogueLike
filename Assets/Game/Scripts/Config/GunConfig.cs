@@ -3,6 +3,14 @@ using UnityEngine;
 
 namespace Roguelike
 {
+    /// <summary>A part of the gun model that appears once all mutation levels together reach a total.</summary>
+    [System.Serializable]
+    public struct GrowthModule
+    {
+        public string module;
+        [Min(0)] public int totalLevels;
+    }
+
     /// <summary>The base gun. Mutations add to this later; they never replace it.</summary>
     [CreateAssetMenu(menuName = "Roguelike/Gun Config", fileName = "GunConfig")]
     public class GunConfig : ScriptableObject
@@ -46,6 +54,17 @@ namespace Roguelike
         public List<PartDef> grip = new();
         [Tooltip("Name prefix of the model mesh that is the gun's main body. Sockets without a Socket_ marker in the model are placed relative to its centre, and procedural spikes cover it.")]
         public string bodyMesh = "Chassis";
+        [Header("Parts built into the model")]
+        [Tooltip("Text in front of every part name in the model, e.g. Living_Gun__ for Living_Gun__BombSacs_Mesh. Mutations use the short name. " +
+                 "With a prefix set, every built-in part stays hidden until something turns it on.")]
+        public string modulePrefix = "";
+        [Tooltip("Parts that always show, by short name.")]
+        public List<string> baseModules = new();
+        [Tooltip("Parts that only change the look, shown as Pip's mutation levels add up.")]
+        public List<GrowthModule> growthModules = new();
+        [Tooltip("The grip is part of the model, so Pip grows around the hand instead of sliding away from it.")]
+        public bool gripInModel;
+
         [Tooltip("Named attachment points. Mutation parts snap onto these. With a model, positions are from the centre of its body mesh (see Body Mesh); a Socket_<name> marker in the model overrides them.")]
         public List<SocketDef> sockets = new();
         [Tooltip("Name of the socket bullets fire from.")]
@@ -63,6 +82,8 @@ namespace Roguelike
         public string jawLowerBone;
         [Tooltip("How far each jaw swings at 'fully open', degrees. Springs can overshoot it.")]
         public float jawOpenDegrees;
+        [Tooltip("The eye looks out to the side instead of ahead, so glances up and down turn the other way.")]
+        public bool eyeSideways;
         public string eyeBoneL = "Eye_L", eyeBoneR = "Eye_R";
 
         [Header("Mouth animation")]
