@@ -36,9 +36,26 @@ namespace Roguelike
         public Color fillColor = new(0.35f, 0.5f, 0.9f);
         [Min(0)] public float fillIntensity = 1.4f;
 
+        [Serializable]
+        public struct DriedStain
+        {
+            public Vector3 at;
+            [Tooltip("The way it faces: up on a floor, towards the room on a wall.")]
+            public Vector3 facing;
+            public Vector2 size;
+            public float turn;
+            public Color color;
+        }
+        [Tooltip("Old blood, drawn with the same ragged shapes as the fresh kind.")]
+        public List<DriedStain> driedStains = new();
+        [Tooltip("The two pieces of the room that hold the gun up, by name. They move to touch its underside.")]
+        public string clampPost = "Clamp Post", clampArm = "Clamp Arm";
+
         [Header("Pip on the bench")]
         public Vector3 gunAt = new(0f, 1.2f, 0f);
         [Min(0.1f)] public float gunScale = 1.5f;
+        [Tooltip("A gun longer than this on the bench is shown smaller, metres.")]
+        [Min(0.1f)] public float longestGun = 1.4f;
         [Tooltip("Turned by dragging: degrees per pixel, and how far it tips up and down.")]
         public float turnPerPixel = 0.35f;
         public float maxTip = 35f;
@@ -77,6 +94,9 @@ namespace Roguelike
         [Min(0)] public int slamDrops = 60;
         [Min(0)] public int slamChunks = 3;
         [Min(0)] public int stapleDrops = 12;
+        [Tooltip("How long one is, metres, and how close a part must be to the gun to be stapled to it.")]
+        [Min(0.005f)] public float stapleSize = 0.055f;
+        [Min(0.001f)] public float seamWithin = 0.03f;
         public Color stapleColor = new(0.7f, 0.72f, 0.78f);
 
         [Header("Ripping one off")]

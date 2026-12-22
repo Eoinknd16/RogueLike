@@ -91,6 +91,7 @@ namespace Roguelike
                 // so a body that sits clear of the player grows outwards, never into them.
                 model.transform.localPosition += cfg.bodyOffsetFromHand;
                 MeasureBody(model.transform);
+                MeasureSkin(model.transform);
                 FindOptionalModules(model.transform);
             }
             else
@@ -185,6 +186,174 @@ namespace Roguelike
                 return;
             }
             Debug.LogWarning($"Gun model has no mesh named '{cfg.bodyMesh}*'. Sockets are placed from the hand.");
+        }
+
+        // The surface of every part that always shows, in gun space, for resting things on.
+        Vector3[] skinVerts = System.Array.Empty<Vector3>();
+        int[] skinTris = System.Array.Empty<int>();
+
+        void MeasureSkin(Transform model)
+        {
+            var verts = new List<Vector3>();
+            var tris = new List<int>();
+            foreach (var r in model.GetComponentsInChildren<Renderer>(true))
+            {
+                bool body = !string.IsNullOrEmpty(cfg.bodyMesh) && r.name.StartsWith(cfg.bodyMesh);
+                if (!body && !(ShortName(cfg, r.name) is { } part && cfg.baseModules.Contains(part))) continue;
+                Mesh mesh = r is SkinnedMeshRenderer s ? s.sharedMesh : r.GetComponent<MeshFilter>()?.sharedMesh;
+                if (mesh == null || !mesh.isReadable) continue;
+                int first = verts.Count;
+                foreach (var v in mesh.vertices) verts.Add(transform.InverseTransformPoint(r.transform.TransformPoint(v)));
+                foreach (int t in mesh.triangles) tris.Add(first + t);
+            }
+            skinVerts = verts.ToArray();
+            skinTris = tris.ToArray();
+        }
+
+        /// <summary>How far from a point (in gun space) to the gun's surface that way, or infinity.</summary>
+        public float Reach(Vector3 from, Vector3 direction)
+        {
+            float best = float.PositiveInfinity;
+            for (int i = 0; i + 2 < skinTris.Length; i += 3)
+            {
+                Vector3 a = skinVerts[skinTris[i]], e1 = skinVerts[skinTris[i + 1]] - a, e2 = skinVerts[skinTris[i + 2]] - a;
+                Vector3 h = Vector3.Cross(direction, e2);
+                float det = Vector3.Dot(e1, h);
+                if (Mathf.Abs(det) < 1e-9f) continue;
+                Vector3 s = from - a;
+                float u = Vector3.Dot(s, h) / det;
+                if (u < 0f || u > 1f) continue;
+                Vector3 q = Vector3.Cross(s, e1);
+                float v = Vector3.Dot(direction, q) / det;
+                if (v < 0f || u + v > 1f) continue;
+                float t = Vector3.Dot(e2, q) / det;
+                if (t > 0f && t < best) best = t;
+            }
+            return best;
+        }
+
+        /// <summary>A place where a part meets the gun, in gun space: on the skin, the way the skin faces, and towards the part.</summary>
+        public struct Seam { public Vector3 at, normal, across; }
+
+        /// <summary>
+        /// Places round the edge of where a mutation's parts meet the gun, well apart. Empty for something that
+        /// only touches it out of sight (a tongue, deep in the mouth) or grows straight out of the skin (spines).
+        /// </summary>
+        /// <param name="within">Only where the two are this close, metres.</param>
+        public List<Seam> Seams(int mutation, int most, float within)
+        {
+            var seams = new List<Seam>();
+            var part = new List<Vector3>();
+            foreach (var p in liveParts) if (p.mutation == mutation && p.shown != null) AtRest(p, part);
+            int count = skinTris.Length / 3;
+            if (part.Count == 0 || count == 0) return seams;
+
+            // A ball round each triangle, to pass over the far ones quickly.
+            var middle = new Vector3[count];
+            var radius = new float[count];
+            for (int t = 0; t < count; t++)
+            {
+                Vector3 a = skinVerts[skinTris[t * 3]], b = skinVerts[skinTris[t * 3 + 1]], c = skinVerts[skinTris[t * 3 + 2]];
+                middle[t] = (a + b + c) / 3f;
+                radius[t] = Mathf.Sqrt(Mathf.Max((a - middle[t]).sqrMagnitude, Mathf.Max((b - middle[t]).sqrMagnitude, (c - middle[t]).sqrMagnitude)));
+            }
+            var near = new List<Seam>();
+            int step = Mathf.Max(1, part.Count / 260);
+            for (int i = 0; i < part.Count; i += step)
+            {
+                float best = within;
+                var seam = default(Seam);
+                for (int t = 0; t < count; t++)
+                {
+                    float reach = best + radius[t];
+                    if ((middle[t] - part[i]).sqrMagnitude > reach * reach) continue;
+                    Vector3 a = skinVerts[skinTris[t * 3]], b = skinVerts[skinTris[t * 3 + 1]], c = skinVerts[skinTris[t * 3 + 2]];
+                    Vector3 on = ClosestOnTriangle(part[i], a, b, c);
+                    float d = Vector3.Distance(on, part[i]);
+                    if (d >= best) continue;
+                    best = d;
+                    seam = new Seam { at = on, normal = Vector3.Cross(b - a, c - a).normalized, across = part[i] - on };
+                }
+                // Facing out of the gun, not into its mouth.
+                Vector3 outward = seam.at - bodyCenter;
+                outward.z = 0f;
+                if (best < within && Vector3.Dot(seam.normal, outward) > 0f) near.Add(seam);
+            }
+            if (near.Count == 0) return seams;
+
+            // The furthest out first, then each as far as possible from those already picked: that's the rim.
+            Vector3 centre = Vector3.zero;
+            foreach (var s in near) centre += s.at / near.Count;
+            while (seams.Count < most)
+            {
+                int pick = -1;
+                float furthest = 0.03f;
+                for (int i = 0; i < near.Count; i++)
+                {
+                    float gap = seams.Count == 0 ? 0.031f + Vector3.Distance(near[i].at, centre) : float.PositiveInfinity;
+                    foreach (var s in seams) gap = Mathf.Min(gap, Vector3.Distance(near[i].at, s.at));
+                    if (gap > furthest) { furthest = gap; pick = i; }
+                }
+                if (pick < 0) break;
+                var seam = near[pick];
+                Vector3 towards = Vector3.ProjectOnPlane(centre - seam.at, seam.normal);
+                seam.across = towards.sqrMagnitude > 1e-6f ? towards.normalized : Vector3.ProjectOnPlane(Vector3.forward, seam.normal).normalized;
+                seams.Add(seam);
+            }
+            return seams;
+        }
+
+        // A part's points in gun space, at its full size and not mid-wobble. Spines have no seam, so they add none.
+        void AtRest(LivePart p, List<Vector3> into)
+        {
+            if (p.spines) return;
+            bool own = p.targets.Length == 1 && p.targets[0] == p.shown.transform;
+            var t = p.shown.transform;
+            (Vector3 scale, Quaternion rot) now = (t.localScale, t.localRotation);
+            if (own) { t.localScale = p.restScale[0] * p.size; t.localRotation = p.restRot[0]; }
+            foreach (var r in p.shown.GetComponentsInChildren<Renderer>(true))
+            {
+                Mesh mesh = r is SkinnedMeshRenderer s ? s.sharedMesh : r.GetComponent<MeshFilter>()?.sharedMesh;
+                if (mesh == null || !mesh.isReadable) continue;
+                foreach (var v in mesh.vertices) into.Add(transform.InverseTransformPoint(r.transform.TransformPoint(v)));
+            }
+            if (own) { t.localScale = now.scale; t.localRotation = now.rot; }
+        }
+
+        static Vector3 ClosestOnTriangle(Vector3 p, Vector3 a, Vector3 b, Vector3 c)
+        {
+            Vector3 ab = b - a, ac = c - a, ap = p - a;
+            float d1 = Vector3.Dot(ab, ap), d2 = Vector3.Dot(ac, ap);
+            if (d1 <= 0f && d2 <= 0f) return a;
+            Vector3 bp = p - b;
+            float d3 = Vector3.Dot(ab, bp), d4 = Vector3.Dot(ac, bp);
+            if (d3 >= 0f && d4 <= d3) return b;
+            float vc = d1 * d4 - d3 * d2;
+            if (vc <= 0f && d1 >= 0f && d3 <= 0f) return a + ab * (d1 / (d1 - d3));
+            Vector3 cp = p - c;
+            float d5 = Vector3.Dot(ab, cp), d6 = Vector3.Dot(ac, cp);
+            if (d6 >= 0f && d5 <= d6) return c;
+            float vb = d5 * d2 - d1 * d6;
+            if (vb <= 0f && d2 >= 0f && d6 <= 0f) return a + ac * (d2 / (d2 - d6));
+            float va = d3 * d6 - d5 * d4;
+            if (va <= 0f && d4 - d3 >= 0f && d5 - d6 >= 0f) return b + (c - b) * ((d4 - d3) / (d4 - d3 + d5 - d6));
+            float sum = va + vb + vc;
+            return sum > 1e-12f ? a + ab * (vb / sum) + ac * (vc / sum) : a;
+        }
+
+        /// <summary>How far a socket part moves from its socket to rest on this gun.</summary>
+        public Vector3 Settle(in MutationPart part)
+        {
+            float most = part.settle.magnitude;
+            var socket = GetSocket(part.socket);
+            if (most < 1e-4f || socket == null || skinTris.Length == 0) return Vector3.zero;
+            const float back = 0.25f;   // starts outside the gun, for a socket that's already inside it
+            Vector3 way = part.settle / most, start = socket.localPosition - way * back;
+            float nearest = float.PositiveInfinity;
+            for (int x = -1; x <= 1; x += 2)
+                for (int z = -1; z <= 1; z++)
+                    nearest = Mathf.Min(nearest, Reach(start + new Vector3(x * part.feet.x * 0.5f, 0f, z * part.feet.y * 0.5f), way));
+            return float.IsInfinity(nearest) ? Vector3.zero : way * Mathf.Min(nearest - back, most);
         }
 
         // Cone spikes over an ellipsoid around the body, all in one mesh, relative to the body centre.
@@ -839,6 +1008,7 @@ namespace Roguelike
             public Quaternion[] restRot;
             public float size = 1f, pop = 1f, popVel, phase;
             public GameObject shown;
+            public bool spines;
             public PartMotion motion;
         }
         readonly List<LivePart> liveParts = new();
@@ -1010,6 +1180,7 @@ namespace Roguelike
                         spikeRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                         mutationParts.Add(spikeGo);
                         live.shown = spikeGo;
+                        live.spines = true;
                         live.targets = new[] { spikeGo.transform };
                         live.restScale = new[] { Vector3.one };
                         live.restRot = new[] { Quaternion.identity };
@@ -1031,6 +1202,7 @@ namespace Roguelike
                         go.transform.localRotation = Quaternion.Euler(mp.part.rotation);
                         go.transform.localScale = mp.part.scale;
                     }
+                    go.transform.localPosition += Settle(mp);
                     mutationParts.Add(go);
                     live.shown = go;
                     live.targets = new[] { go.transform };

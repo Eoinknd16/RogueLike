@@ -332,30 +332,6 @@ MonoBehaviour:
     scale: {x: 0.045, y: 0.4, z: 0.03}
     color: {r: 0.3, g: 0.29, b: 0.34, a: 1}
     rotation: {x: 0, y: 0, z: -8}
-  - name: Old Stain
-    shape: 0
-    offset: {x: 0.35, y: 1.15, z: 2.1}
-    scale: {x: 0.9, y: 0.6, z: 0.02}
-    color: {r: 0.36, g: 0.03, b: 0.06, a: 1}
-    rotation: {x: 0, y: 0, z: 0}
-  - name: Old Stain
-    shape: 0
-    offset: {x: -1.2, y: 1.7, z: 2.1}
-    scale: {x: 0.35, y: 0.5, z: 0.02}
-    color: {r: 0.36, g: 0.03, b: 0.06, a: 1}
-    rotation: {x: 0, y: 0, z: 0}
-  - name: Old Stain
-    shape: 0
-    offset: {x: -0.9, y: 0, z: -0.9}
-    scale: {x: 0.9, y: 0.012, z: 0.6}
-    color: {r: 0.36, g: 0.03, b: 0.06, a: 1}
-    rotation: {x: 0, y: 0, z: 0}
-  - name: Old Stain
-    shape: 0
-    offset: {x: 0.9, y: 0, z: -1.1}
-    scale: {x: 0.5, y: 0.012, z: 0.7}
-    color: {r: 0.36, g: 0.03, b: 0.06, a: 1}
-    rotation: {x: 0, y: 0, z: 0}
   - name: Bench
     shape: 3
     offset: {x: 0, y: 0.79, z: 0}
@@ -373,18 +349,6 @@ MonoBehaviour:
     offset: {x: 0, y: 0.68, z: -0.6}
     scale: {x: 1.9, y: 0.34, z: 0.02}
     color: {r: 0.8, g: 0.72, b: 0.6, a: 1}
-    rotation: {x: 0, y: 0, z: 0}
-  - name: Sheet Stain
-    shape: 0
-    offset: {x: 0.12, y: 0.862, z: -0.1}
-    scale: {x: 0.75, y: 0.006, z: 0.5}
-    color: {r: 0.36, g: 0.03, b: 0.06, a: 1}
-    rotation: {x: 0, y: 0, z: 0}
-  - name: Drop Stain
-    shape: 0
-    offset: {x: 0.2, y: 0.7, z: -0.612}
-    scale: {x: 0.3, y: 0.3, z: 0.01}
-    color: {r: 0.36, g: 0.03, b: 0.06, a: 1}
     rotation: {x: 0, y: 0, z: 0}
   - name: Leg
     shape: 3
@@ -412,19 +376,19 @@ MonoBehaviour:
     rotation: {x: 0, y: 0, z: 0}
   - name: Clamp Base
     shape: 2
-    offset: {x: 0, y: 0.88, z: 0.12}
+    offset: {x: 0, y: 0.88, z: 0.1}
     scale: {x: 0.34, y: 0.025, z: 0.34}
     color: {r: 0.3, g: 0.29, b: 0.34, a: 1}
     rotation: {x: 0, y: 0, z: 0}
   - name: Clamp Post
     shape: 2
-    offset: {x: 0, y: 1, z: 0.2}
+    offset: {x: 0, y: 1, z: 0.1}
     scale: {x: 0.06, y: 0.16, z: 0.06}
     color: {r: 0.3, g: 0.29, b: 0.34, a: 1}
     rotation: {x: 0, y: 0, z: 0}
   - name: Clamp Arm
     shape: 3
-    offset: {x: 0, y: 1.13, z: 0.2}
+    offset: {x: 0, y: 1.13, z: 0.1}
     scale: {x: 0.36, y: 0.045, z: 0.05}
     color: {r: 0.3, g: 0.29, b: 0.34, a: 1}
     rotation: {x: 0, y: 0, z: 0}
@@ -442,31 +406,31 @@ MonoBehaviour:
     rotation: {x: 0, y: 0, z: 0}
   - name: Tray
     shape: 3
-    offset: {x: 0.85, y: 0.875, z: -0.2}
+    offset: {x: 0.85, y: 0.891, z: -0.2}
     scale: {x: 0.5, y: 0.02, z: 0.34}
     color: {r: 0.66, g: 0.68, b: 0.74, a: 1}
     rotation: {x: 0, y: 0, z: 0}
   - name: Scalpel
     shape: 3
-    offset: {x: 0.75, y: 0.892, z: -0.2}
+    offset: {x: 0.75, y: 0.908, z: -0.2}
     scale: {x: 0.02, y: 0.012, z: 0.22}
     color: {r: 0.66, g: 0.68, b: 0.74, a: 1}
     rotation: {x: 0, y: 12, z: 0}
   - name: Scalpel Grip
     shape: 3
-    offset: {x: 0.77, y: 0.893, z: -0.29}
+    offset: {x: 0.77, y: 0.909, z: -0.29}
     scale: {x: 0.025, y: 0.016, z: 0.1}
     color: {r: 0.4, g: 0.24, b: 0.16, a: 1}
     rotation: {x: 0, y: 12, z: 0}
   - name: Bone Saw
     shape: 3
-    offset: {x: 0.92, y: 0.892, z: -0.2}
+    offset: {x: 0.92, y: 0.908, z: -0.2}
     scale: {x: 0.07, y: 0.012, z: 0.24}
     color: {r: 0.66, g: 0.68, b: 0.74, a: 1}
     rotation: {x: 0, y: -10, z: 0}
   - name: Needle
     shape: 3
-    offset: {x: 1.02, y: 0.892, z: -0.16}
+    offset: {x: 1.02, y: 0.908, z: -0.16}
     scale: {x: 0.012, y: 0.01, z: 0.2}
     color: {r: 0.8, g: 0.55, b: 0.25, a: 1}
     rotation: {x: 0, y: 25, z: 0}
@@ -504,14 +468,58 @@ MonoBehaviour:
   fillAt: {x: -2, y: 1.6, z: -1.8}
   fillColor: {r: 0.35, g: 0.5, b: 0.9, a: 1}
   fillIntensity: 1.8
+  driedStains:
+  - at: {x: 0.12, y: 0.864, z: -0.08}
+    facing: {x: 0, y: 1, z: 0}
+    size: {x: 0.9, y: 0.7}
+    turn: 20
+    color: {r: 0.36, g: 0.03, b: 0.06, a: 1}
+  - at: {x: -0.55, y: 0.8635, z: 0.2}
+    facing: {x: 0, y: 1, z: 0}
+    size: {x: 0.32, y: 0.32}
+    turn: 70
+    color: {r: 0.36, g: 0.03, b: 0.06, a: 1}
+  - at: {x: 0.24, y: 0.7, z: -0.6125}
+    facing: {x: 0, y: 0, z: -1}
+    size: {x: 0.3, y: 0.3}
+    turn: 15
+    color: {r: 0.36, g: 0.03, b: 0.06, a: 1}
+  - at: {x: -0.42, y: 0.72, z: -0.6125}
+    facing: {x: 0, y: 0, z: -1}
+    size: {x: 0.16, y: 0.2}
+    turn: 140
+    color: {r: 0.36, g: 0.03, b: 0.06, a: 1}
+  - at: {x: 0.35, y: 1.2, z: 2.095}
+    facing: {x: 0, y: 0, z: -1}
+    size: {x: 0.9, y: 0.75}
+    turn: 40
+    color: {r: 0.24, g: 0.03, b: 0.05, a: 1}
+  - at: {x: -1.25, y: 1.75, z: 2.095}
+    facing: {x: 0, y: 0, z: -1}
+    size: {x: 0.5, y: 0.6}
+    turn: 200
+    color: {r: 0.24, g: 0.03, b: 0.05, a: 1}
+  - at: {x: -0.9, y: 0.004, z: -0.9}
+    facing: {x: 0, y: 1, z: 0}
+    size: {x: 1.2, y: 1}
+    turn: 30
+    color: {r: 0.24, g: 0.03, b: 0.05, a: 1}
+  - at: {x: 0.95, y: 0.004, z: -1.15}
+    facing: {x: 0, y: 1, z: 0}
+    size: {x: 0.8, y: 1}
+    turn: 110
+    color: {r: 0.24, g: 0.03, b: 0.05, a: 1}
+  clampPost: Clamp Post
+  clampArm: Clamp Arm
   gunAt: {x: 0, y: 1.2, z: 0}
   gunScale: 1.5
+  longestGun: 1.4
   turnPerPixel: 0.35
   maxTip: 35
   turnPerSecond: 150
   idleFear: 0.45
-  cameraAt: {x: -0.13, y: 1.5, z: -2.25}
-  cameraLook: {x: -0.13, y: 1.2, z: 0}
+  cameraAt: {x: -0.26, y: 1.5, z: -2.25}
+  cameraLook: {x: -0.26, y: 1.2, z: 0}
   fieldOfView: 40
   heroAt: {x: 0, y: 0, z: -1.25}
   heroYaw: 170
@@ -521,7 +529,7 @@ MonoBehaviour:
   bodySites:
   - mount: legs
     bone: Thigh_L
-    offset: {x: 0.02, y: -0.16, z: 0.12}
+    offset: {x: 0, y: -0.3, z: 0.11}
   - mount: skin
     bone: Body
     offset: {x: -0.12, y: 0.28, z: 0.27}
@@ -535,7 +543,7 @@ MonoBehaviour:
     bone: Head
     offset: {x: 0.12, y: 0.36, z: 0.27}
   benchTop: 0.86
-  benchHalf: {x: 1.3, y: 0.55}
+  benchHalf: {x: 1.3, y: 0.57}
   dropReach: 0.75
   windUp: 0.55
   slam: 0.07
@@ -545,6 +553,8 @@ MonoBehaviour:
   slamDrops: 60
   slamChunks: 3
   stapleDrops: 12
+  stapleSize: 0.055
+  seamWithin: 0.03
   stapleColor: {r: 0.7, g: 0.72, b: 0.78, a: 1}
   ripDistance: 0.62
   stretch: 0.6

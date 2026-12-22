@@ -21,7 +21,7 @@ namespace Roguelike
             if (meatMesh == null) meatMesh = BuildLump();
             drops = new InstancedBatch(MeshLibrary.Get(PrimitiveType.Sphere), Wet(mats, cfg.blood, cfg.shine), cfg.maxDrops, castShadows: false);
             meat = new InstancedBatch(meatMesh, Wet(mats, cfg.meat, cfg.shine), cfg.maxChunks);
-            bone = new InstancedBatch(MeshLibrary.Get(PrimitiveType.Capsule), mats.Get(cfg.bone), cfg.maxChunks);
+            bone = new InstancedBatch(BoneShape, mats.Get(cfg.bone), cfg.maxChunks);
             stains = new InstancedBatch[GoreSim.Shapes];
             for (int i = 0; i < stains.Length; i++)
                 stains[i] = new InstancedBatch(Stain(i), Wet(mats, i % 2 == 0 ? cfg.blood : cfg.darkBlood, cfg.shine), cfg.maxStains, castShadows: false);
@@ -43,6 +43,12 @@ namespace Roguelike
             return stainMeshes[i % GoreSim.Shapes];
         }
         public static Mesh Lump => meatMesh != null ? meatMesh : meatMesh = BuildLump();
+        /// <summary>A bone two metres long, along Y, with a knuckle at each end.</summary>
+        public static Mesh BoneShape => boneMesh != null ? boneMesh : boneMesh = BuildBone();
+        static Mesh boneMesh;
+        /// <summary>A staple one metre long, along Z, driven down -Y: a bar and two legs.</summary>
+        public static Mesh StapleShape => stapleMesh != null ? stapleMesh : stapleMesh = BuildStaple();
+        static Mesh stapleMesh;
 
         public void Render()
         {
@@ -116,6 +122,55 @@ namespace Roguelike
                 meshes[m].RecalculateBounds();
             }
             return meshes;
+        }
+
+        static Mesh BuildStaple()
+        {
+            const float thick = 0.13f;
+            var cube = MeshLibrary.Get(PrimitiveType.Cube);
+            CombineInstance Box(Vector3 at, Vector3 size) => new() { mesh = cube, transform = Matrix4x4.TRS(at, Quaternion.identity, size) };
+            var mesh = new Mesh { name = "Staple" };
+            mesh.CombineMeshes(new[]
+            {
+                Box(new Vector3(0f, 0.12f, 0f), new Vector3(thick, thick, 1f)),
+                Box(new Vector3(0f, -0.02f, 0.5f - thick * 0.5f), new Vector3(thick, 0.3f, thick)),
+                Box(new Vector3(0f, -0.02f, thick * 0.5f - 0.5f), new Vector3(thick, 0.3f, thick)),
+            });
+            return mesh;
+        }
+
+        static Mesh BuildBone()
+        {
+            var verts = new List<Vector3>();
+            var tris = new List<int>();
+            // A tube of rings from one height and radius to the next, closed at both ends.
+            void Tube(Vector3 at, int sides, params Vector2[] rings)
+            {
+                int first = verts.Count;
+                foreach (var ring in rings)
+                    for (int s = 0; s < sides; s++)
+                    {
+                        float a = s * Mathf.PI * 2f / sides;
+                        verts.Add(at + new Vector3(Mathf.Cos(a) * ring.y, ring.x, Mathf.Sin(a) * ring.y));
+                    }
+                for (int r = 0; r + 1 < rings.Length; r++)
+                    for (int s = 0; s < sides; s++)
+                    {
+                        int a = first + r * sides + s, b = first + r * sides + (s + 1) % sides;
+                        tris.Add(a); tris.Add(a + sides); tris.Add(b);
+                        tris.Add(b); tris.Add(a + sides); tris.Add(b + sides);
+                    }
+            }
+            Tube(Vector3.zero, 7, new Vector2(-0.8f, 0.3f), new Vector2(-0.35f, 0.2f), new Vector2(0.35f, 0.2f), new Vector2(0.8f, 0.3f));
+            for (int end = -1; end <= 1; end += 2)
+                for (int side = -1; side <= 1; side += 2)
+                    Tube(new Vector3(side * 0.24f, end * 0.72f, 0f), 7, new Vector2(-0.28f, 0.02f), new Vector2(-0.18f, 0.24f), new Vector2(0f, 0.32f), new Vector2(0.18f, 0.24f), new Vector2(0.28f, 0.02f));
+            var mesh = new Mesh { name = "Bone" };
+            mesh.SetVertices(verts);
+            mesh.SetTriangles(tris, 0);
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            return mesh;
         }
 
         // A knobbly ball, about one metre across.

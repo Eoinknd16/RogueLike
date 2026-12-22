@@ -53,6 +53,29 @@ namespace Roguelike
             return go.transform;
         }
 
+        Transform BoneStick(Transform parent)
+        {
+            var go = new GameObject("Bone");
+            go.transform.SetParent(parent, false);
+            go.AddComponent<MeshFilter>().sharedMesh = GoreRenderer.BoneShape;
+            go.AddComponent<MeshRenderer>().sharedMaterial = mats.Get(Bone);
+            return go.transform;
+        }
+
+        // Dried blood that was here before: ragged, on the sheet, the wall and the floor.
+        void Dried(SurgeryConfig.DriedStain stain, int i)
+        {
+            var go = new GameObject("Dried Stain");
+            go.transform.SetParent(transform, false);
+            go.transform.localPosition = stain.at;
+            go.transform.localRotation = Quaternion.FromToRotation(Vector3.up, stain.facing.sqrMagnitude > 0f ? stain.facing : Vector3.up) * Quaternion.Euler(0f, stain.turn, 0f);
+            go.transform.localScale = new Vector3(stain.size.x, 1f, stain.size.y);
+            go.AddComponent<MeshFilter>().sharedMesh = GoreRenderer.Stain(i);
+            var r = go.AddComponent<MeshRenderer>();
+            r.sharedMaterial = mats.Get(stain.color);
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
+
         // ---------- making a part ----------
 
         // A copy of a part to hold: the pieces it would put on the gun, or a lump of the creature for a body
@@ -70,7 +93,7 @@ namespace Roguelike
                 Color skin = SkinOf(graft);
                 Flesh(pieces, Vector3.zero, new Vector3(0.2f, 0.15f, 0.17f), Color.Lerp(skin, Meat, 0.2f));
                 Flesh(pieces, new Vector3(0.07f, 0.04f, -0.03f), Vector3.one * 0.12f, Color.Lerp(skin, Meat, 0.6f));
-                var stick = mats.Primitive(PrimitiveType.Capsule, Bone, pieces, "Bone", keepCollider: false).transform;
+                var stick = BoneStick(pieces);
                 stick.localPosition = new Vector3(-0.11f, 0.02f, 0f);
                 stick.localRotation = Quaternion.Euler(0f, 0f, 70f);
                 stick.localScale = new Vector3(0.035f, 0.07f, 0.035f);
@@ -83,13 +106,13 @@ namespace Roguelike
                 pieces.localPosition -= box.center - root.position;
                 float widest = Mathf.Max(box.size.x, box.size.y, box.size.z);
                 // Small things are held bigger, so they can be seen and grabbed.
-                loose.size = (weapon ? cfg.gunScale : 1f) * Mathf.Max(1f, 0.2f / Mathf.Max(0.01f, widest));
+                loose.size = (weapon ? GunScale : 1f) * Mathf.Max(1f, 0.2f / Mathf.Max(0.01f, widest));
                 if (weapon)
                 {
                     Vector3 cut = Vector3.down * (box.extents.y * 0.75f);
                     float wide = Mathf.Clamp(widest * 0.4f, 0.04f, 0.12f);
                     Flesh(root, cut, Vector3.one * wide, Meat);
-                    var nub = mats.Primitive(PrimitiveType.Capsule, Bone, root, "Bone", keepCollider: false).transform;
+                    var nub = BoneStick(root);
                     nub.localPosition = cut + Vector3.down * (wide * 0.35f);
                     nub.localScale = new Vector3(wide * 0.25f, wide * 0.3f, wide * 0.25f);
                 }
@@ -121,7 +144,7 @@ namespace Roguelike
                 var socket = pip.GetSocket(p.socket);
                 var at = new GameObject("Socket").transform;
                 at.SetParent(parent, false);
-                if (socket != null) at.localPosition = socket.localPosition;
+                if (socket != null) at.localPosition = socket.localPosition + pip.Settle(p);
                 var piece = p.model.Spawn(at, p.part.name);
                 if (piece != null) mats.Convert(piece);
                 else Shape(p.part, at);
@@ -240,7 +263,26 @@ namespace Roguelike
         }
 
         // How far out from a part's middle its near surface is.
-        float SurfaceDepth(GraftConfig graft) => IsWeapon(graft) ? pip.BodyExtents.x * cfg.gunScale * 1.2f : 0.06f;
+        float SurfaceDepth(GraftConfig graft) => IsWeapon(graft) ? pip.BodyExtents.x * GunScale * 1.2f : 0.06f;
+
+        // The gun's skin, looked for from the camera's side: at the point itself, then ever nearer the middle of
+        // the body, so something stuck out in front (a tongue) is still fastened to the gun and not the air.
+        bool OnSkin(Vector3 at, Vector3 off, out Vector3 point)
+        {
+            var gun = pip.transform;
+            Vector3 body = gun.TransformPoint(pip.BodyCenter);
+            for (float k = 0f; k < 0.95f; k += 0.15f)
+            {
+                Vector3 around = Vector3.Lerp(at, body, k), side = CameraSide(around);
+                Vector3 from = around + off + side;
+                float d = pip.Reach(gun.InverseTransformPoint(from), gun.InverseTransformDirection(-side)) * gun.lossyScale.x;
+                if (float.IsInfinity(d)) continue;
+                point = from - side * d;
+                return true;
+            }
+            point = at;
+            return false;
+        }
 
         // ---------- marks that stay ----------
 
@@ -257,7 +299,7 @@ namespace Roguelike
             {
                 Vector3 at = SitePoint(graft, Vector3.zero);
                 if (!IsWeapon(graft)) Patch(graft, at);
-                for (int i = 0; i < cfg.staples; i++) Staple(graft, at, i);
+                StapleAll(graft);
             }
         }
 
@@ -283,22 +325,63 @@ namespace Roguelike
             Mark(graft, patch);
         }
 
-        void Staple(GraftConfig graft, Vector3 at, int i)
+        readonly Dictionary<string, List<GunController.Seam>> seams = new();
+
+        // Where a part on the gun can be stapled. Worked out once for each gun, part and rank.
+        List<GunController.Seam> SeamsOf(GraftConfig graft)
         {
-            bool gun = IsWeapon(graft);
-            float reach = gun ? 0.06f * cfg.gunScale : 0.085f, a = (i + 0.5f) * Mathf.PI * 2f / Mathf.Max(1, cfg.staples) + 0.4f;
-            Quaternion facing = Quaternion.LookRotation(CameraSide(at));
-            var staple = mats.Primitive(PrimitiveType.Cube, cfg.stapleColor, transform, "Staple", keepCollider: false).transform;
-            staple.position = at + facing * new Vector3(Mathf.Cos(a) * reach, Mathf.Sin(a) * reach, SurfaceDepth(graft));
-            staple.rotation = facing * Quaternion.Euler(0f, 0f, a * Mathf.Rad2Deg);
-            staple.localScale = new Vector3(0.055f, 0.013f, 0.02f);
-            Mark(graft, staple);
+            int m = MutationIndex(graft);
+            string key = run.GunInUse.name + "/" + graft.id + "/" + run.Mutations.Level(m);
+            if (!seams.TryGetValue(key, out var found)) seams[key] = found = pip.Seams(m, cfg.staples, cfg.seamWithin);
+            return found;
+        }
+
+        int StaplesFor(GraftConfig graft) => IsWeapon(graft) ? SeamsOf(graft).Count : cfg.staples;
+
+        void StapleAll(GraftConfig graft)
+        {
+            for (int i = 0; i < StaplesFor(graft); i++) Staple(graft, i);
+        }
+
+        // One staple, and where it is. On the gun it bites across the edge of the part; on the body it goes
+        // round the lump that was sewn on.
+        Vector3 Staple(GraftConfig graft, int i)
+        {
+            Vector3 at, normal, across;
+            if (IsWeapon(graft))
+            {
+                var seam = SeamsOf(graft)[i];
+                var gun = pip.transform;
+                at = gun.TransformPoint(seam.at);
+                normal = gun.TransformDirection(seam.normal);
+                across = gun.TransformDirection(seam.across);
+            }
+            else
+            {
+                Vector3 middle = SitePoint(graft, Vector3.zero);
+                float a = (i + 0.5f) * Mathf.PI * 2f / Mathf.Max(1, cfg.staples) + 0.4f;
+                var facing = Quaternion.LookRotation(CameraSide(middle));
+                across = facing * new Vector3(-Mathf.Cos(a), -Mathf.Sin(a), 0f);
+                normal = facing * Vector3.forward;
+                at = middle - across * 0.085f + normal * 0.045f;
+            }
+            var staple = new GameObject("Staple");
+            staple.transform.SetParent(transform, false);
+            staple.transform.SetPositionAndRotation(at, Quaternion.LookRotation(across, normal));
+            staple.transform.localScale = Vector3.one * cfg.stapleSize;
+            staple.AddComponent<MeshFilter>().sharedMesh = GoreRenderer.StapleShape;
+            staple.AddComponent<MeshRenderer>().sharedMaterial = mats.Get(cfg.stapleColor);
+            var bruise = Flesh(staple.transform, Vector3.zero, new Vector3(0.9f, 0.16f, 1.25f), Meat);
+            bruise.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            Mark(graft, staple.transform);
+            return at;
         }
 
         void Wound(GraftConfig graft, Vector3 at)
         {
-            float wide = IsWeapon(graft) ? 0.1f * cfg.gunScale : 0.13f;
-            var hole = Flesh(transform, transform.InverseTransformPoint(at + CameraSide(at) * (SurfaceDepth(graft) * 0.8f)), Vector3.one * wide, Meat);
+            float wide = IsWeapon(graft) ? 0.1f * GunScale : 0.13f;
+            Vector3 where = IsWeapon(graft) && OnSkin(at, Vector3.zero, out var skin) ? skin : at + CameraSide(at) * (SurfaceDepth(graft) * 0.8f);
+            var hole = Flesh(transform, transform.InverseTransformPoint(where), Vector3.one * wide, Meat);
             Flesh(hole, hole.InverseTransformDirection(CameraSide(at)) * 0.3f, Vector3.one * 0.6f, Blood);
             hole.SetParent(Anchor(graft), true);
             wounds.Add((hole, graft.mount, cfg.woundDrips, 0f));

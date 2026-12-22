@@ -21,6 +21,10 @@ namespace Roguelike
         public PartDef part;
         [Tooltip("Optional real model, placed relative to the socket. Replaces the placeholder shape.")]
         public PrefabModel model;
+        [Tooltip("Slides this way (in the gun's space, no further than this) until it rests on the gun, for a part that would hang in the air on some of them. 0: stays at its socket.")]
+        public Vector3 settle;
+        [Tooltip("How far apart the part's feet are, across and along the gun, metres. The gun is felt for under each.")]
+        public Vector2 feet;
         [Tooltip("Spikes bristling out of the gun body, made in code. When Count is above 0 they replace the shape and model, and the socket is ignored.")]
         public SpikeDef spikes;
         [Tooltip("Bones in the gun model that carry this part (e.g. BombSacs). Built-in module meshes are skinned, " +

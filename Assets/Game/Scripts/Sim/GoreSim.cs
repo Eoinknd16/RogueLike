@@ -38,6 +38,8 @@ namespace Roguelike
         }
 
         public GoreConfig Config => cfg;
+        /// <summary>How far a stain can spread from a point before it would hang off something. Null: anywhere.</summary>
+        public System.Func<Vector3, float> StainRoom { get; set; }
         float Next() => (float)rng.NextDouble();
         float Between(Vector2 range) => Mathf.Lerp(range.x, range.y, Next());
 
@@ -85,7 +87,8 @@ namespace Roguelike
 
         public void AddStain(Vector3 at, Vector3 normal, float width)
         {
-            if (Stains.Length == 0 || width <= 0f) return;
+            if (StainRoom != null) width = Mathf.Min(width, StainRoom(at) * 2f);
+            if (Stains.Length == 0 || width <= 0.005f) return;
             // Each sits a hair above the last, so overlapping ones don't flicker.
             float lift = 0.012f + 0.0004f * (nextStain % 40);
             Stains[nextStain] = new Stain { at = at + normal * lift, normal = normal, width = width, turn = Next() * 360f, shape = rng.Next(Shapes), live = true };

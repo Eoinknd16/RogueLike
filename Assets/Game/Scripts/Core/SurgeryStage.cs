@@ -103,13 +103,19 @@ namespace Roguelike
 
         void Furnish(HeroDef heroDef)
         {
-            foreach (var part in cfg.room) Shape(part, transform);
+            foreach (var part in cfg.room)
+            {
+                var go = Shape(part, transform);
+                if (part.name == cfg.clampPost) clampPost = go.transform;
+                if (part.name == cfg.clampArm) clampArm = go.transform;
+            }
+            for (int i = 0; i < cfg.driedStains.Count; i++) Dried(cfg.driedStains[i], i);
             lamp = Lamp("Lamp", cfg.lampAt, cfg.lampColor, cfg.lampIntensity, true);
             Lamp("Fill", cfg.fillAt, cfg.fillColor, cfg.fillIntensity, false);
 
             if (run.Config.gore != null)
             {
-                gore = new GoreSim(run.Config.gore, Surface);
+                gore = new GoreSim(run.Config.gore, Surface) { StainRoom = StainRoom };
                 goreRenderer = new GoreRenderer(gore, mats);
             }
 
@@ -119,7 +125,6 @@ namespace Roguelike
             turntable.localPosition = cfg.gunAt;
             gunRoot = new GameObject("Gun Scale").transform;
             gunRoot.SetParent(transform, false);
-            gunRoot.localScale = Vector3.one * cfg.gunScale;
             pip = new GameObject("Patient").AddComponent<GunController>();
             pip.transform.SetParent(gunRoot, false);
             pip.Init(run.GunInUse, run.Horde, run.Sim.Gun, turntable, mats);
@@ -147,7 +152,26 @@ namespace Roguelike
         }
 
         Transform seat;
-        void Seat() => seat.localPosition = -pip.BodyCenter * cfg.gunScale;
+        Transform clampPost, clampArm;
+        /// <summary>How much bigger than life the gun is. A long one is held back so it fits the bench.</summary>
+        float GunScale { get; set; } = 1f;
+
+        void Seat()
+        {
+            float length = pip.BodyExtents.z * 2f;
+            GunScale = length > 0.01f ? Mathf.Min(cfg.gunScale, cfg.longestGun / length) : cfg.gunScale;
+            gunRoot.localScale = Vector3.one * GunScale;
+            seat.localPosition = -pip.BodyCenter * GunScale;
+            // The clamp comes up to meet whatever is on it.
+            if (clampPost == null || clampArm == null) return;
+            float under = pip.Reach(new Vector3(pip.BodyCenter.x, pip.BodyCenter.y - 1f, pip.BodyCenter.z), Vector3.up) - 1f;
+            if (float.IsInfinity(under)) under = -pip.BodyExtents.y;
+            float top = cfg.gunAt.y + under * GunScale, half = clampArm.localScale.y * 0.5f;
+            clampArm.localPosition = new Vector3(clampArm.localPosition.x, top - half, clampArm.localPosition.z);
+            float tall = Mathf.Max(0.02f, top - half - cfg.benchTop);
+            clampPost.localPosition = new Vector3(clampPost.localPosition.x, cfg.benchTop + tall * 0.5f, clampPost.localPosition.z);
+            clampPost.localScale = new Vector3(clampPost.localScale.x, tall * 0.5f, clampPost.localScale.z);
+        }
 
         // The gun on the bench follows the one in the build.
         void MatchGun()
@@ -170,6 +194,13 @@ namespace Roguelike
             light.range = cfg.lampRange;
             light.shadows = shadows ? LightShadows.Soft : LightShadows.None;
             return light.transform;
+        }
+
+        // How far blood can spread from here before it would hang over the edge of the bench.
+        float StainRoom(Vector3 at)
+        {
+            Vector3 local = at - transform.position;
+            return local.y < cfg.benchTop - 0.15f ? float.PositiveInfinity : Mathf.Min(cfg.benchHalf.x - Mathf.Abs(local.x), cfg.benchHalf.y - Mathf.Abs(local.z));
         }
 
         // The bench, or the floor beside it.
@@ -302,7 +333,7 @@ namespace Roguelike
             {
                 if (IsWeapon(graft) != (Mode == Patient.Gun)) continue;
                 Vector3 at = SitePoint(graft, Vector3.zero);
-                if (!Near(cam, at, screen, IsWeapon(graft) ? 0.12f * cfg.gunScale : 0.17f)) continue;
+                if (!Near(cam, at, screen, IsWeapon(graft) ? 0.12f * GunScale : 0.17f)) continue;
                 float d = ((Vector2)cam.WorldToScreenPoint(at) - screen).sqrMagnitude;
                 if (d < bestDistance) { bestDistance = d; best = graft; }
             }
@@ -507,15 +538,14 @@ namespace Roguelike
             if (stapling == null) return;
             operationT += dt;
             if (operationT < cfg.stapleGap * (staplesIn == 0 ? 2.2f : 1f)) return;
-            if (staplesIn >= cfg.staples)
+            if (staplesIn >= StaplesFor(stapling))
             {
                 stapling = null;
                 Sounded?.Invoke(SurgeryCue.Whimper);
                 return;
             }
             operationT = 0f;
-            Vector3 at = SitePoint(stapling, Vector3.zero), side = CameraSide(at);
-            Staple(stapling, at, staplesIn++);
+            Vector3 at = Staple(stapling, staplesIn++), side = CameraSide(at);
             gore?.Spray(at + side * 0.1f, side + Vector3.up * 0.4f, cfg.stapleDrops, 2.2f, 0.5f);
             shake = Mathf.Max(shake, cfg.shakeStaple);
             Ache(0.55f);
@@ -580,7 +610,7 @@ namespace Roguelike
             if (m >= 0) pip.ShowParts(m, true);
             Vector3 at = SitePoint(graft, Vector3.zero);
             if (!IsWeapon(graft)) Patch(graft, at);
-            for (int i = 0; i < cfg.staples; i++) Staple(graft, at, i);
+            StapleAll(graft);
             Ache(0.3f + strain * 0.4f);
             gore?.Spray(at, CameraSide(at), Mathf.RoundToInt(20 * strain), 2.5f, 0.6f);
             if (strain > 0.2f) Sounded?.Invoke(SurgeryCue.Slam);

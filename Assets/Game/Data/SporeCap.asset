@@ -33,6 +33,8 @@ MonoBehaviour:
       offset: {x: 0, y: 0, z: 0}
       rotation: {x: 0, y: 0, z: 0}
       mirror: 0
+    settle: {x: 0, y: -0.25, z: 0}
+    feet: {x: 0.08, y: 0.2}
     spikes:
       count: 0
       length: 0

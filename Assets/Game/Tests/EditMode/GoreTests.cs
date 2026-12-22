@@ -47,6 +47,18 @@ namespace Roguelike.Tests
         }
 
         [Test]
+        public void StainsNeverHangOverAnEdge()
+        {
+            // A bench a metre across: nothing may reach past half a metre from its middle.
+            var g = new GoreSim(cfg, Flat) { StainRoom = at => 0.5f - Mathf.Max(Mathf.Abs(at.x), Mathf.Abs(at.z)) };
+            g.AddStain(Vector3.zero, Vector3.up, 3f);
+            g.AddStain(new Vector3(0.4f, 0f, 0f), Vector3.up, 1f);
+            g.AddStain(new Vector3(0.7f, 0f, 0f), Vector3.up, 1f);
+            Assert.AreEqual(2, Stains(g), "None at all past the edge.");
+            foreach (var s in g.Stains) if (s.live) Assert.LessOrEqual(Mathf.Abs(s.at.x) + s.width * 0.5f, 0.5001f);
+        }
+
+        [Test]
         public void ABloodbathStaysWithinItsLimits()
         {
             cfg.maxDrops = 100; cfg.maxStains = 30; cfg.maxChunks = 10;
