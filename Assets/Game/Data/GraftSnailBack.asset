@@ -24,6 +24,28 @@ MonoBehaviour:
   - Four fifths is stopped, you aren't shoved, and what bit you is stunned.
   mutation: {fileID: 0}
   trait: 12
+  worn:
+  - model:
+      prefab: {fileID: 6259903861442726566, guid: 182837ef2cb691946b6959b34606b25b, type: 3}
+      scale: 0.66
+      offset: {x: 0, y: 0, z: 0.03}
+      rotation: {x: 0, y: 90, z: 0}
+      mirror: 0
+    bone: Body
+    both: 0
+    from: {x: 0, y: 0.24, z: -0.1}
+    press: {x: 0, y: 0, z: 0.6}
+    follow: 0
+    raw: 0.36
+    growthPerRank: 0.08
+    motion:
+      pulse: 0
+      pulseRate: 0
+      sway: 0
+      swayRate: 0
+      swayAxis: {x: 0, y: 0, z: 0}
+      fireKick: 0
+      actionKick: 0.4
   graftColor: {r: 0.75, g: 0.6, b: 0.9, a: 1}
   airJumps: 
   airJumpHeight: []
@@ -39,6 +61,7 @@ MonoBehaviour:
   mineArmTime: 0.4
   mineTrigger: 1.6
   mineLife: 12
+  mineSkin: {r: 0.24, g: 0.2, b: 0.3, a: 1}
   quillDamage: []
   quillRadius: []
   quillCooldown: []

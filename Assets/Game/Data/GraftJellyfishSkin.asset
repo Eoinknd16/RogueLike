@@ -24,6 +24,91 @@ MonoBehaviour:
   - It also hurts them.
   mutation: {fileID: 0}
   trait: 10
+  worn:
+  - model:
+      prefab: {fileID: 708466198653865861, guid: a1826563533b2694f8c4b1bb836a7d14, type: 3}
+      scale: 0.4
+      offset: {x: -0.03, y: 0.07, z: 0}
+      rotation: {x: 0, y: 0, z: -14}
+      mirror: 0
+    bone: Body
+    both: 1
+    from: {x: 0.27, y: 0.33, z: -0.01}
+    press: {x: -0.3, y: -0.07, z: 0}
+    follow: 0
+    raw: 0.2
+    growthPerRank: 0.08
+    motion:
+      pulse: 0.05
+      pulseRate: 0.5
+      sway: 0
+      swayRate: 0
+      swayAxis: {x: 0, y: 0, z: 0}
+      fireKick: 0
+      actionKick: 0
+  - model:
+      prefab: {fileID: 199316072371148956, guid: 85e503d04957d7842877a2d9bc815cc0, type: 3}
+      scale: 0.42
+      offset: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: 20, z: 0}
+      mirror: 0
+    bone: Body
+    both: 1
+    from: {x: 0.34, y: 0.36, z: -0.1}
+    press: {x: 0, y: 0, z: 0}
+    follow: 0
+    raw: 0
+    growthPerRank: 0.08
+    motion:
+      pulse: 0
+      pulseRate: 0
+      sway: 9
+      swayRate: 0.45
+      swayAxis: {x: 1, y: 0, z: 0}
+      fireKick: 0
+      actionKick: 0
+  - model:
+      prefab: {fileID: 199316072371148956, guid: 85e503d04957d7842877a2d9bc815cc0, type: 3}
+      scale: 0.36
+      offset: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: 100, z: 0}
+      mirror: 0
+    bone: Body
+    both: 1
+    from: {x: 0.27, y: 0.36, z: -0.17}
+    press: {x: 0, y: 0, z: 0}
+    follow: 0
+    raw: 0
+    growthPerRank: 0.08
+    motion:
+      pulse: 0
+      pulseRate: 0
+      sway: 11
+      swayRate: 0.38
+      swayAxis: {x: 1, y: 0, z: 0}
+      fireKick: 0
+      actionKick: 0
+  - model:
+      prefab: {fileID: 199316072371148956, guid: 85e503d04957d7842877a2d9bc815cc0, type: 3}
+      scale: 0.34
+      offset: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: -70, z: 0}
+      mirror: 0
+    bone: Body
+    both: 1
+    from: {x: 0.36, y: 0.36, z: 0.05}
+    press: {x: 0, y: 0, z: 0}
+    follow: 0
+    raw: 0
+    growthPerRank: 0.08
+    motion:
+      pulse: 0
+      pulseRate: 0
+      sway: 8
+      swayRate: 0.52
+      swayAxis: {x: 1, y: 0, z: 0}
+      fireKick: 0
+      actionKick: 0
   graftColor: {r: 0.5, g: 0.8, b: 1, a: 1}
   airJumps: 
   airJumpHeight: []
@@ -39,6 +124,7 @@ MonoBehaviour:
   mineArmTime: 0.4
   mineTrigger: 1.6
   mineLife: 12
+  mineSkin: {r: 0.24, g: 0.2, b: 0.3, a: 1}
   quillDamage: []
   quillRadius: []
   quillCooldown: []

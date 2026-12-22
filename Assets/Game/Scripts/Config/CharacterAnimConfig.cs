@@ -68,6 +68,9 @@ namespace Roguelike
         public float slideTuckThigh = 20f, slideTuckShin = 100f;
 
         [Header("Feet on slopes and steps")]
+        public string footL = "Foot_L", footR = "Foot_R";
+        [Tooltip("Most a boot tilts to lie along the ground, degrees.")]
+        [Range(0, 60)] public float footTilt = 35f;
         [Tooltip("How much each foot stands on the ground under it. 0: both stay level with the body.")]
         [Range(0, 1)] public float footPlant = 1f;
         [Tooltip("Most a foot goes up or down for that, metres, and how quickly it gets there.")]

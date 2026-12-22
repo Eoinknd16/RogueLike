@@ -61,6 +61,8 @@ namespace Roguelike
         public float maxTip = 35f;
         [Tooltip("Turned with a stick, degrees a second.")]
         public float turnPerSecond = 150f;
+        [Tooltip("How fast the patient turns to bring a part on their back round to you, degrees a second.")]
+        [Min(1)] public float turnToSite = 420f;
         [Tooltip("Fear while nothing is happening. It's 1 while a part is held or pulled.")]
         [Range(0, 1)] public float idleFear = 0.45f;
 

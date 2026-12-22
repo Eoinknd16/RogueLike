@@ -24,6 +24,49 @@ MonoBehaviour:
   - A hard landing staggers everything around you.
   mutation: {fileID: 0}
   trait: 1
+  worn:
+  - model:
+      prefab: {fileID: 7696360765027503613, guid: 896963d2b289a8a4db33da583ad291a0, type: 3}
+      scale: 0.3
+      offset: {x: 0.03, y: 0, z: 0}
+      rotation: {x: 0, y: 0, z: 0}
+      mirror: 0
+    bone: Shin_L
+    both: 1
+    from: {x: 0, y: 0.03, z: 0}
+    press: {x: -0.35, y: 0, z: 0}
+    follow: 0.3
+    raw: 0.24
+    growthPerRank: 0.08
+    motion:
+      pulse: 0
+      pulseRate: 0
+      sway: 0
+      swayRate: 0
+      swayAxis: {x: 0, y: 0, z: 0}
+      fireKick: 0
+      actionKick: 0
+  - model:
+      prefab: {fileID: 8097167764867172441, guid: 06f1a9e0f49771743b297d68a81c1e52, type: 3}
+      scale: 0.36
+      offset: {x: 0, y: 0.02, z: 0}
+      rotation: {x: 0, y: 8, z: 0}
+      mirror: 0
+    bone: Foot_L
+    both: 1
+    from: {x: 0.01, y: -0.1, z: 0.11}
+    press: {x: 0, y: -0.12, z: 0}
+    follow: 0
+    raw: 0
+    growthPerRank: 0.08
+    motion:
+      pulse: 0
+      pulseRate: 0
+      sway: 0
+      swayRate: 0
+      swayAxis: {x: 0, y: 0, z: 0}
+      fireKick: 0
+      actionKick: 0
   graftColor: {r: 1, g: 0.55, b: 0.15, a: 1}
   airJumps: 010000000100000001000000i
   airJumpHeight:
@@ -45,6 +88,7 @@ MonoBehaviour:
   mineArmTime: 0.4
   mineTrigger: 1.6
   mineLife: 12
+  mineSkin: {r: 0.24, g: 0.2, b: 0.3, a: 1}
   quillDamage: []
   quillRadius: []
   quillCooldown: []

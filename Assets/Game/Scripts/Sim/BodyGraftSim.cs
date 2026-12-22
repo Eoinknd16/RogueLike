@@ -57,6 +57,8 @@ namespace Roguelike
         }
 
         public bool Has(BodyTrait trait) => fitted.ContainsKey(trait);
+        /// <summary>Everything sewn on, and its rank.</summary>
+        public IEnumerable<(GraftConfig graft, int rank)> All => fitted.Values;
         public GraftConfig Graft(BodyTrait trait) => fitted.TryGetValue(trait, out var f) ? f.graft : null;
         public int Rank(BodyTrait trait) => fitted.TryGetValue(trait, out var f) ? f.rank : 0;
         float Value(BodyTrait trait, float[] perRank) => MutationConfig.PerLevel(perRank, Rank(trait));

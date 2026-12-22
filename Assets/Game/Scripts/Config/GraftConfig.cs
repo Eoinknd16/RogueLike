@@ -1,9 +1,31 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Serialization;
 
 namespace Roguelike
 {
+    /// <summary>One piece of a creature sewn onto the hero. Directions are the hero's own: +X their right, +Z ahead.</summary>
+    [Serializable]
+    public struct WornPiece
+    {
+        [Tooltip("The model and its size and turn, in metres and the hero's own directions. Its offset moves it once it's resting on them.")]
+        public PrefabModel model;
+        [Tooltip("The bone it rides on. The heroes share names: Body, Head, UpperArm_L, Thigh_L, Shin_L, Foot_L.")]
+        public string bone;
+        [Tooltip("One on the other side too, mirrored.")]
+        public bool both;
+        [Tooltip("Where from the bone it's aimed, and the way it's pressed until it touches the body, starting that far out. Zero: it stays there.")]
+        public Vector3 from, press;
+        [Tooltip("How much it tilts to lie along the surface it lands on.")]
+        [Range(0, 1)] public float follow;
+        [Tooltip("Width of the raw, stapled edge it's set in, metres. 0: none.")]
+        [Min(0)] public float raw;
+        [Tooltip("How much bigger each rank above the first makes it.")]
+        [Min(0)] public float growthPerRank;
+        public PartMotion motion;
+    }
+
     /// <summary>What a body graft does. The numbers live on the graft's asset.</summary>
     public enum BodyTrait
     {
@@ -61,6 +83,8 @@ namespace Roguelike
 
         [Header("Body graft")]
         public BodyTrait trait;
+        [Tooltip("What it looks like on the hero.")]
+        public List<WornPiece> worn = new();
         [Tooltip("Colour of its effects.")]
         [FormerlySerializedAs("mineColor")] public Color graftColor = new(1f, 0.55f, 0.15f);
 

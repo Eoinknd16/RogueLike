@@ -76,6 +76,7 @@ namespace Roguelike
             body = Find(cfg.body); head = Find(cfg.head); scarf = Find(cfg.scarf);
             thighL = Find(cfg.thighL); shinL = Find(cfg.shinL);
             thighR = Find(cfg.thighR); shinR = Find(cfg.shinR);
+            footBoneL = Find(cfg.footL); footBoneR = Find(cfg.footR);
             soleL = Sole(shinL); soleR = Sole(shinR);
             if (thighL.Valid) hipAtL = thighL.t.localPosition;
             if (thighR.Valid) hipAtR = thighR.t.localPosition;
@@ -94,7 +95,7 @@ namespace Roguelike
             lastPlanar = Vector3.zero;
         }
 
-        // The boot is one piece with the shin, so this marks where it meets the ground, under the ankle.
+        // Marks where a boot meets the ground, under the ankle.
         Transform Sole(Bone shin)
         {
             if (!shin.Valid) return null;
@@ -105,12 +106,14 @@ namespace Roguelike
             return t;
         }
         Transform soleL, soleR;
+        Bone footBoneL, footBoneR;
+        Vector3 groundL = Vector3.up, groundR = Vector3.up;
         float footL, footR, hipDrop;
 
         Vector3 hipAtL, hipAtR;
 
         // On a slope or a step each foot stands on what's under it: the hips come down until the lower one
-        // reaches, and the other leg slides up under the coat. (Bending it would tip the boot, which has no ankle.)
+        // reaches, and the other leg slides up under the coat, which on legs this short looks better than a bent knee.
         // Off the ground, or sliding, they're left alone.
         void PlantFeet(float dt)
         {
@@ -118,8 +121,12 @@ namespace Roguelike
             thighL.t.localPosition = hipAtL;
             thighR.t.localPosition = hipAtR;
             float w = cfg.footPlant * (1f - airBlend) * (1f - slideBlend) * (1f - dashBlend), follow = 1f - Mathf.Exp(-cfg.footFollow * dt);
-            footL = Mathf.Lerp(footL, Under(soleL.position) * w, follow);
-            footR = Mathf.Lerp(footR, Under(soleR.position) * w, follow);
+            footL = Mathf.Lerp(footL, Under(soleL.position, out var underL) * w, follow);
+            footR = Mathf.Lerp(footR, Under(soleR.position, out var underR) * w, follow);
+            groundL = Vector3.Slerp(groundL, Vector3.Slerp(Vector3.up, underL, w), follow);
+            groundR = Vector3.Slerp(groundR, Vector3.Slerp(Vector3.up, underR, w), follow);
+            Tread(footBoneL, groundL);
+            Tread(footBoneR, groundR);
             hipDrop = Mathf.Min(0f, Mathf.Min(footL, footR));
             if (Mathf.Abs(footL) < 0.01f && Mathf.Abs(footR) < 0.01f) { hipDrop = 0f; return; }
             model.position += Vector3.up * hipDrop;
@@ -127,12 +134,23 @@ namespace Roguelike
             thighR.t.position += Vector3.up * (footR - hipDrop);
         }
 
-        // How far the ground under a point is above (or below) the ground the body stands on.
-        float Under(Vector3 at)
+        // Tilts a boot to lie along the ground.
+        void Tread(Bone foot, Vector3 ground)
         {
+            if (!foot.Valid) return;
+            foot.t.localRotation = foot.rest;
+            var tilt = Quaternion.RotateTowards(Quaternion.identity, Quaternion.FromToRotation(Vector3.up, ground), cfg.footTilt);
+            foot.t.rotation = tilt * foot.t.rotation;
+        }
+
+        // How far the ground under a point is above (or below) the ground the body stands on.
+        float Under(Vector3 at, out Vector3 normal)
+        {
+            normal = Vector3.up;
             float feet = transform.position.y;
             at.y = feet + cfg.footReach + 0.35f;
             if (!Physics.Raycast(at, Vector3.down, out var hit, cfg.footReach * 2f + 0.35f, ~0, QueryTriggerInteraction.Ignore) || hit.collider.transform.IsChildOf(transform)) return 0f;
+            normal = hit.normal;
             return Mathf.Clamp(hit.point.y - feet, -cfg.footReach, cfg.footReach);
         }
 

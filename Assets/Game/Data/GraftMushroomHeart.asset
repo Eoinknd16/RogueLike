@@ -24,6 +24,28 @@ MonoBehaviour:
   - It starts after 4 seconds and heals all the way.
   mutation: {fileID: 0}
   trait: 6
+  worn:
+  - model:
+      prefab: {fileID: 7535691885098653312, guid: e1364cfbd1b69bd4fbe8d39395df1b64, type: 3}
+      scale: 0.32
+      offset: {x: 0, y: 0, z: 0.03}
+      rotation: {x: 0, y: 0, z: 0}
+      mirror: 0
+    bone: Body
+    both: 0
+    from: {x: -0.09, y: 0.27, z: 0}
+    press: {x: 0, y: 0, z: -0.5}
+    follow: 0.2
+    raw: 0.2
+    growthPerRank: 0.08
+    motion:
+      pulse: 0.08
+      pulseRate: 1.15
+      sway: 0
+      swayRate: 0
+      swayAxis: {x: 0, y: 0, z: 0}
+      fireKick: 0
+      actionKick: 0
   graftColor: {r: 0.45, g: 0.85, b: 0.75, a: 1}
   airJumps: 
   airJumpHeight: []
@@ -39,6 +61,7 @@ MonoBehaviour:
   mineArmTime: 0.4
   mineTrigger: 1.6
   mineLife: 12
+  mineSkin: {r: 0.24, g: 0.2, b: 0.3, a: 1}
   quillDamage: []
   quillRadius: []
   quillCooldown: []

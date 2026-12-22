@@ -24,6 +24,70 @@ MonoBehaviour:
   - Springing off also throws spines at everything close.
   mutation: {fileID: 0}
   trait: 7
+  worn:
+  - model:
+      prefab: {fileID: 9047684476265818937, guid: adc795ca74284e34fb725e70c9c2d7f5, type: 3}
+      scale: 0.22
+      offset: {x: 0, y: 0, z: 0.03}
+      rotation: {x: 0, y: -60, z: 0}
+      mirror: 0
+    bone: Shin_L
+    both: 1
+    from: {x: 0, y: 0.02, z: 0}
+    press: {x: 0, y: 0, z: -0.35}
+    follow: 0.2
+    raw: 0.19
+    growthPerRank: 0.08
+    motion:
+      pulse: 0
+      pulseRate: 0
+      sway: 0
+      swayRate: 0
+      swayAxis: {x: 0, y: 0, z: 0}
+      fireKick: 0
+      actionKick: 0
+  - model:
+      prefab: {fileID: 9047684476265818937, guid: adc795ca74284e34fb725e70c9c2d7f5, type: 3}
+      scale: 0.17
+      offset: {x: 0.03, y: 0, z: 0}
+      rotation: {x: 0, y: 20, z: 0}
+      mirror: 0
+    bone: Shin_L
+    both: 1
+    from: {x: 0, y: -0.1, z: 0}
+    press: {x: -0.35, y: 0, z: 0}
+    follow: 0.2
+    raw: 0.15
+    growthPerRank: 0.08
+    motion:
+      pulse: 0
+      pulseRate: 0
+      sway: 0
+      swayRate: 0
+      swayAxis: {x: 0, y: 0, z: 0}
+      fireKick: 0
+      actionKick: 0
+  - model:
+      prefab: {fileID: 3857770323055836293, guid: dcbd1af3b9fd7d34ba5dfcebb70d67ed, type: 3}
+      scale: 0.24
+      offset: {x: -0.02, y: 0, z: 0}
+      rotation: {x: 0, y: 0, z: 80}
+      mirror: 0
+    bone: Thigh_R
+    both: 0
+    from: {x: 0, y: -0.12, z: 0.02}
+    press: {x: 0.35, y: 0, z: 0}
+    follow: 0.4
+    raw: 0.12
+    growthPerRank: 0.08
+    motion:
+      pulse: 0
+      pulseRate: 0
+      sway: 0
+      swayRate: 0
+      swayAxis: {x: 0, y: 0, z: 0}
+      fireKick: 0
+      actionKick: 0
   graftColor: {r: 0.45, g: 0.75, b: 0.3, a: 1}
   airJumps: 
   airJumpHeight: []
@@ -39,6 +103,7 @@ MonoBehaviour:
   mineArmTime: 0.4
   mineTrigger: 1.6
   mineLife: 12
+  mineSkin: {r: 0.24, g: 0.2, b: 0.3, a: 1}
   quillDamage: []
   quillRadius: []
   quillCooldown: []

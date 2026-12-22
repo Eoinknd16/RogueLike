@@ -138,9 +138,11 @@ namespace Roguelike
             hero.SetParent(transform, false);
             hero.localPosition = cfg.heroAt;
             var pc = campaign.player != null ? campaign.player : run.Config.player;
-            var model = (heroDef != null && heroDef.model.IsSet ? heroDef.model : pc.model).Spawn(hero, "Hero Model");
+            heroModel = heroDef != null && heroDef.model.IsSet ? heroDef.model : pc.model;
+            var model = heroModel.Spawn(hero, "Hero Model");
             mats.Convert(model);
             if (model == null) return;
+            worn = WornParts.On(model, heroModel, mats, run.Config.gore, staples: false);
             foreach (var t in model.GetComponentsInChildren<Transform>(true)) heroBones.TryAdd(t.name, t);
             if (pc.animatorController == null) return;
             var animator = model.GetComponentInChildren<Animator>();
@@ -152,6 +154,8 @@ namespace Roguelike
         }
 
         Transform seat;
+        PrefabModel heroModel;
+        WornParts worn;
         Transform clampPost, clampArm;
         /// <summary>How much bigger than life the gun is. A long one is held back so it fits the bench.</summary>
         float GunScale { get; set; } = 1f;
@@ -221,7 +225,7 @@ namespace Roguelike
             gameObject.SetActive(true);
             joining = join;
             Mode = Patient.Gun;
-            yaw = tip = shake = heroPain = 0f;
+            yaw = tip = shake = heroPain = 0f; yawWanted = null;
             whimperIn = 1.5f;
             joinedIn = nextIn = autoPull = rehouseIn = -1f;
             gore?.Clear();
@@ -279,7 +283,7 @@ namespace Roguelike
         {
             if (Busy || Holding || joining) return;
             Mode = patient;
-            yaw = tip = 0f;
+            yaw = tip = 0f; yawWanted = null;
         }
 
         void Discard(ref Loose loose)
@@ -452,7 +456,7 @@ namespace Roguelike
         public void Rehouse(System.Action swap)
         {
             if (Busy || Holding || joining) return;
-            yaw = tip = 0f;
+            yaw = tip = 0f; yawWanted = null;
             Vector3 at = Middle, side = CameraSide(at);
             gore?.Burst(at, 1.2f, cfg.ripDrops / 2, cfg.ripChunks, 3.8f, 0f);
             gore?.Spray(at, side + Vector3.up * 0.6f, cfg.ripDrops, 4f, 0.45f);
@@ -480,6 +484,7 @@ namespace Roguelike
         void Begin(Loose part)
         {
             incoming = part;
+            FaceSite(part.graft);
             incomingFrom = part.root.position;
             operationT = 0f;
             Sounded?.Invoke(SurgeryCue.Whimper);
@@ -490,6 +495,7 @@ namespace Roguelike
             if (incoming == null) return;
             operationT += dt;
             Vector3 at = SitePoint(incoming.graft, incoming.home);
+            if (incoming.graft != null && !IsWeapon(incoming.graft) && incoming.graft.worn.Count > 0) incoming.root.rotation = hero.rotation;
             Vector3 side = Vector3.Slerp(CameraSide(at), Vector3.up, 0.35f);
             Vector3 back = at + side * cfg.drawBack;
             float t = operationT / cfg.windUp;
@@ -526,7 +532,7 @@ namespace Roguelike
             Fit?.Invoke(graft);
             pip.ApplyMutations(run.Mutations);
             CloseWound(graft);
-            if (!IsWeapon(graft)) Patch(graft, SitePoint(graft, Vector3.zero));
+            if (!IsWeapon(graft)) Patch(graft);
             Ache(1.2f);
             stapling = graft;
             staplesIn = 0;
@@ -561,7 +567,7 @@ namespace Roguelike
             pullByHand = byHand;
             pull = Vector3.zero;
             pullPoint = SitePoint(graft, Vector3.zero);
-            pulledCopy = MakePart(graft, m >= 0 ? run.Mutations.Level(m) : 1);
+            pulledCopy = MakePart(graft, m >= 0 ? run.Mutations.Level(m) : Mathf.Max(1, run.Sim.Body?.Rank(graft.trait) ?? 1));
             if (m >= 0)
             {
                 // Exactly where and how big it is on the gun, so nothing jumps when the copy takes over.
@@ -569,6 +575,11 @@ namespace Roguelike
                 pulledCopy.root.localScale = pip.transform.lossyScale;
                 pullPoint = pip.transform.TransformPoint(pulledCopy.home);
                 pip.ShowParts(m, false);
+            }
+            else
+            {
+                pulledCopy.root.rotation = hero.rotation;
+                FaceSite(graft);
             }
             pulledCopy.root.position = pullPoint;
             Unmark(graft);
@@ -609,7 +620,7 @@ namespace Roguelike
             int m = MutationIndex(graft);
             if (m >= 0) pip.ShowParts(m, true);
             Vector3 at = SitePoint(graft, Vector3.zero);
-            if (!IsWeapon(graft)) Patch(graft, at);
+            if (!IsWeapon(graft)) Patch(graft);
             StapleAll(graft);
             Ache(0.3f + strain * 0.4f);
             gore?.Spray(at, CameraSide(at), Mathf.RoundToInt(20 * strain), 2.5f, 0.6f);
@@ -720,6 +731,7 @@ namespace Roguelike
         {
             if (Busy) return;
             yaw += degrees.x;
+            yawWanted = null;
             tip = Mathf.Clamp(tip + degrees.y, -cfg.maxTip, cfg.maxTip);
         }
 
@@ -731,6 +743,11 @@ namespace Roguelike
             bool gun = Mode == Patient.Gun;
             gunRoot.gameObject.SetActive(gun);
             hero.gameObject.SetActive(!gun);
+            if (yawWanted is float round)
+            {
+                yaw = Mathf.MoveTowards(yaw, round, cfg.turnToSite * dt);
+                if (Mathf.Approximately(yaw, round)) yawWanted = null;
+            }
             // Side on, so the eye is on the camera's side.
             turntable.localRotation = Quaternion.AngleAxis(tip, Vector3.right) * Quaternion.Euler(0f, 90f - yaw, 0f);
             lamp.localPosition = gun ? cfg.lampAt : cfg.heroLampAt;

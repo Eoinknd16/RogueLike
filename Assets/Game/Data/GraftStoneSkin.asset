@@ -24,6 +24,49 @@ MonoBehaviour:
   - Half a second, and they give up almost at once.
   mutation: {fileID: 0}
   trait: 11
+  worn:
+  - model:
+      prefab: {fileID: 1293663976191393259, guid: 5a9af0485107f684ab11dd64a0dec659, type: 3}
+      scale: 0.36
+      offset: {x: 0.03, y: 0.02, z: 0}
+      rotation: {x: 0, y: 0, z: 25}
+      mirror: 0
+    bone: Body
+    both: 1
+    from: {x: 0.29, y: 0.36, z: 0}
+    press: {x: -0.35, y: -0.15, z: 0}
+    follow: 0.3
+    raw: 0.2
+    growthPerRank: 0.08
+    motion:
+      pulse: 0
+      pulseRate: 0
+      sway: 0
+      swayRate: 0
+      swayAxis: {x: 0, y: 0, z: 0}
+      fireKick: 0
+      actionKick: 0
+  - model:
+      prefab: {fileID: 1293663976191393259, guid: 5a9af0485107f684ab11dd64a0dec659, type: 3}
+      scale: 0.34
+      offset: {x: 0, y: 0, z: 0.02}
+      rotation: {x: 0, y: -90, z: 0}
+      mirror: 0
+    bone: Body
+    both: 0
+    from: {x: 0, y: 0.2, z: 0}
+    press: {x: 0, y: 0, z: -0.5}
+    follow: 0.3
+    raw: 0.22
+    growthPerRank: 0.08
+    motion:
+      pulse: 0
+      pulseRate: 0
+      sway: 0
+      swayRate: 0
+      swayAxis: {x: 0, y: 0, z: 0}
+      fireKick: 0
+      actionKick: 0
   graftColor: {r: 0.6, g: 0.58, b: 0.55, a: 1}
   airJumps: 
   airJumpHeight: []
@@ -39,6 +82,7 @@ MonoBehaviour:
   mineArmTime: 0.4
   mineTrigger: 1.6
   mineLife: 12
+  mineSkin: {r: 0.24, g: 0.2, b: 0.3, a: 1}
   quillDamage: []
   quillRadius: []
   quillCooldown: []

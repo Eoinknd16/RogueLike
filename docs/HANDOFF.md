@@ -133,7 +133,12 @@ Eoin's decisions on 2026-12-22:
   - **Lakes:** the water is only a sheet, so `waterMaterials` and `wadeDepth` put a floor 0.35 m under it. Everyone wades instead of walking unseen along the bottom.
   - **Hero:** running backwards no longer crushes them, the body leans the way it moves, scarves, wings and antennae move, boots stand on slopes (`PlantFeet`), the arms hang when there's no gun, and big guns are held further out.
   - **Menus and HUD:** settings, pause and death use the main menu's panel, and the HUD (`Hud.Look.cs`) has the same fonts, gold and purple.
-  - **Still stand-ins:** Pip as a loose creature, body parts (lumps at the table, nothing on the hero in play), the frames all look alike, and water is a flat colour.
+  - **Still stand-ins:** Pip as a loose creature (Eoin: a real model eventually), the frames all look alike, and water is a flat colour.
+- **Body parts show on the hero (2026-12-22, Eoin asked).** All twelve, on all six heroes, in play, at the table, in your hand and on the cards. Each is made from its creature, set in raw flesh and stapled, and rides the hero's bones.
+  - **Data:** *Worn* on each `GraftConfig`: model, bone, both sides or one, where it's aimed and the way it's pressed until it touches the body, the raw edge's width, growth per rank and its motion.
+  - **Code:** `HeroFit` measures the places once per hero and part on a copy at rest, so one set of numbers fits every hero. `WornParts` puts them on and moves them (a heart beats, tentacles sway, quills and crab plates jump when they do their job).
+  - **At the table** the hero turns round when a part goes on their back. A new body part needs a *Worn* entry; without one it falls back to a lump, and `WornPartsTests` fails.
+  - **Models:** also from *Roguelike > Build Gun Part Models*.
 - **Not built:** levels 1-10, attributes, two more gun bases, the frames' special rules and looks. Still to come: district events, vault puzzles and rewards, the pump, bosses, Toad and the husk.
 - **The Canopy map is in (2026-12-22)** and replaces the Basin copy in `CampaignBasinMap.asset`. Files: `Art/Maps/Canopy/` (six FBXs, two textures) from `Canopy_Campaign_Unity.zip`. Survival keeps the Sunfall map.
   - **Size:** 1,920 x 1,440 m. The original 800 x 640 m Basin is in the middle, with seven regions around it (Root Clinic, Shade Exchange, Bell Quay, Kiln Nine, The Wake, Lantern Hospice, Quiet Scar) and southern ruins.

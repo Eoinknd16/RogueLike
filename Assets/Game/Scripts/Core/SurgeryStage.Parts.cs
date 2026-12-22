@@ -87,7 +87,10 @@ namespace Roguelike
             var pieces = new GameObject("Pieces").transform;
             pieces.SetParent(root, false);
             bool weapon = IsWeapon(graft);
+            bool shaped = !weapon && graft.worn.Count > 0;   // a body part with a look of its own
+            Vector3 middle = Vector3.zero;
             if (weapon) BuildPieces(graft.mutation, rank, pieces);
+            else if (shaped) middle = BuildWorn(graft, rank, pieces);
             else
             {
                 Color skin = SkinOf(graft);
@@ -103,11 +106,12 @@ namespace Roguelike
             if (TryBounds(pieces, out var box))
             {
                 loose.home = pieces.InverseTransformPoint(box.center);
-                pieces.localPosition -= box.center - root.position;
+                // A body part hangs by the middle of its pieces, so it comes off exactly where it was.
+                pieces.localPosition -= shaped ? middle : box.center - root.position;
                 float widest = Mathf.Max(box.size.x, box.size.y, box.size.z);
                 // Small things are held bigger, so they can be seen and grabbed.
                 loose.size = (weapon ? GunScale : 1f) * Mathf.Max(1f, 0.2f / Mathf.Max(0.01f, widest));
-                if (weapon)
+                if (weapon || shaped)
                 {
                     Vector3 cut = Vector3.down * (box.extents.y * 0.75f);
                     float wide = Mathf.Clamp(widest * 0.4f, 0.04f, 0.12f);
@@ -120,6 +124,37 @@ namespace Roguelike
             root.localScale = Vector3.one * loose.size;
             return loose;
         }
+
+        // The main lump of what a body part puts on the hero, laid out as it is on them. Returns the middle of it.
+        Vector3 BuildWorn(GraftConfig graft, int rank, Transform parent)
+        {
+            Vector3 sum = Vector3.zero;
+            int n = 0;
+            foreach (var at in HeroFit.Of(heroModel, graft))
+            {
+                if (!at.main) continue;
+                var p = graft.worn[at.piece];
+                var holder = new GameObject("Piece").transform;
+                holder.SetParent(parent, false);
+                holder.SetLocalPositionAndRotation(at.restAt, at.restTurn);
+                holder.localScale = at.restScale * (1f + p.growthPerRank * (rank - 1));
+                mats.Convert(new PrefabModel { prefab = p.model.prefab, scale = 1f }.Spawn(holder, p.model.prefab.name));
+                sum += at.restAt;
+                n++;
+            }
+            return n > 0 ? sum / n : Vector3.zero;
+        }
+
+        // Turns the hero so the place a part goes is on the camera's side.
+        void FaceSite(GraftConfig graft)
+        {
+            if (graft == null || IsWeapon(graft) || worn == null || !worn.Site(graft, out _, out var faces, out _)) return;
+            Vector3 flat = Vector3.ProjectOnPlane(faces, Vector3.up), to = Vector3.ProjectOnPlane(transform.position + cfg.heroCameraAt - hero.position, Vector3.up);
+            if (flat.sqrMagnitude < 0.05f || Vector3.Angle(flat, to) < 70f) return;
+            // Turning left takes yaw up, the way dragging does.
+            yawWanted = yaw - Mathf.Clamp(Vector3.SignedAngle(flat, to, Vector3.up), -180f, 180f) * 0.85f;
+        }
+        float? yawWanted;
 
         // Everything a mutation shows on the gun at this rank, laid out as it sits there.
         void BuildPieces(MutationConfig mutation, int rank, Transform parent)
@@ -242,6 +277,7 @@ namespace Roguelike
                 int m = MutationIndex(graft);
                 return run.Mutations.Level(m) > 0 ? pip.PartCenter(m) : pip.transform.TransformPoint(home);
             }
+            if (worn != null && worn.Site(graft, out var site, out _, out _)) return site;
             foreach (var s in cfg.bodySites)
                 if (s.mount == graft.mount && heroBones.TryGetValue(s.bone, out var bone)) return bone.position + hero.rotation * s.offset;
             return hero.position + Vector3.up;
@@ -290,6 +326,7 @@ namespace Roguelike
         {
             foreach (var list in marks.Values) foreach (var go in list) if (go != null) Destroy(go);
             marks.Clear();
+            worn?.Show(System.Array.Empty<(GraftConfig, int)>());
         }
 
         void MarkFitted()
@@ -297,8 +334,7 @@ namespace Roguelike
             ClearMarks();
             foreach (var graft in Fitted())
             {
-                Vector3 at = SitePoint(graft, Vector3.zero);
-                if (!IsWeapon(graft)) Patch(graft, at);
+                if (!IsWeapon(graft)) Patch(graft);
                 StapleAll(graft);
             }
         }
@@ -312,14 +348,17 @@ namespace Roguelike
 
         void Unmark(GraftConfig graft)
         {
+            if (!IsWeapon(graft)) worn?.Take(graft);
             if (!marks.TryGetValue(graft.id, out var list)) return;
             foreach (var go in list) if (go != null) Destroy(go);
             marks.Remove(graft.id);
         }
 
-        // The lump of creature that stays sewn into the scavenger.
-        void Patch(GraftConfig graft, Vector3 at)
+        // What stays sewn into the scavenger: the part itself, or a lump of the creature if it has no look yet.
+        void Patch(GraftConfig graft)
         {
+            if (worn != null && worn.Put(graft, Mathf.Max(1, run.Sim.Body?.Rank(graft.trait) ?? 1))) return;
+            Vector3 at = SitePoint(graft, Vector3.zero);
             var patch = Flesh(transform, transform.InverseTransformPoint(at), new Vector3(0.17f, 0.15f, 0.12f), Color.Lerp(SkinOf(graft), Meat, 0.15f));
             patch.rotation = hero.rotation;
             Mark(graft, patch);
@@ -359,11 +398,17 @@ namespace Roguelike
             else
             {
                 Vector3 middle = SitePoint(graft, Vector3.zero);
-                float a = (i + 0.5f) * Mathf.PI * 2f / Mathf.Max(1, cfg.staples) + 0.4f;
+                float a = (i + 0.5f) * Mathf.PI * 2f / Mathf.Max(1, cfg.staples) + 0.4f, out01 = 0.085f, lift = 0.045f;
                 var facing = Quaternion.LookRotation(CameraSide(middle));
+                if (worn != null && worn.Rim(graft, i, out var edge, out var faces, out float wide))
+                {
+                    middle = edge;
+                    facing = Quaternion.LookRotation(faces);
+                    (out01, lift) = (wide * 0.46f, wide * 0.05f);
+                }
                 across = facing * new Vector3(-Mathf.Cos(a), -Mathf.Sin(a), 0f);
                 normal = facing * Vector3.forward;
-                at = middle - across * 0.085f + normal * 0.045f;
+                at = middle - across * out01 + normal * lift;
             }
             var staple = new GameObject("Staple");
             staple.transform.SetParent(transform, false);

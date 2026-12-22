@@ -107,6 +107,7 @@ namespace Roguelike
                      : campaign ? config.campaign.Hero(GameSession.Campaign.Character.heroId) : null;
             bodyConfig = pc;
             var bodyModel = SpawnBody(hero, playerGo.transform, out var bodyAnimator);
+            var worn = campaign ? WornParts.On(bodyModel, ModelOf(hero), materials, config.gore) : null;
             if (bodyModel == null)
             {
                 var body = materials.Primitive(PrimitiveType.Capsule, pc.color, playerGo.transform, "Body", keepCollider: false).transform;
@@ -144,6 +145,7 @@ namespace Roguelike
             var run = runGo.AddComponent<RunController>();
             run.Init(config, playerController, playerHealth, cam, materials, here?.Ground, territories: !practice);
             run.Map = here;
+            run.Worn = worn;
             CampaignSite site = null;
             if (GameSession.Mode == GameMode.Campaign && config.campaign != null)
             {
@@ -191,10 +193,11 @@ namespace Roguelike
         /// <summary>The character being looked at on the menu, or null.</summary>
         [System.NonSerialized] string previewHero;
 
+        PrefabModel ModelOf(HeroDef hero) => hero != null && hero.model.IsSet ? hero.model : bodyConfig.model;
+
         GameObject SpawnBody(HeroDef hero, Transform player, out Animator animator)
         {
-            var model = hero != null && hero.model.IsSet ? hero.model : bodyConfig.model;
-            body = model.Spawn(player, "Body Model");
+            body = ModelOf(hero).Spawn(player, "Body Model");
             materials.Convert(body);
             animator = null;
             if (body == null || bodyConfig.animatorController == null) return body;

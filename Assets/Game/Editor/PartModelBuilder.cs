@@ -24,6 +24,21 @@ namespace Roguelike.EditorTools
             Cut("Stone_Plate", "Stone_Mimic", "Forearm_L", Quaternion.Euler(0f, 90f, 0f), null, new Vector3(0.38f, 0.85f, 1f));
             Cut("Stone_Slab", "Stone_Mimic", "UpperArm_L", Quaternion.identity, null, new Vector3(0.85f, 0.32f, 1f));
             Save("Banner", Banner(), Mat("Armoured_Snail", "coralDark"), Mat("Razorbird", "amber"), Mat("Razorbird", "leatherDark"));
+            // Sewn onto the hero.
+            Cut("Frog_Foot", "Frog_Enemy", "LegLower_L0", Quaternion.identity, null);
+            Cut("Frog_Haunch", "Frog_Enemy", "LegUpper_L0", Quaternion.identity, null);
+            Join("Little_Bomb", "Walking_Bomb", "Body", "Fuse", "Spark");
+            Cut("Cactus_Pad", "Cactus_Hopper", "UpperArm_L", Quaternion.identity, null);
+            Cut("Cactus_Flower", "Cactus_Hopper", "Flower", Quaternion.identity, null);
+            Join("Crab_Claw", "Armoured_Crab", "ClawFore_L", "PincerInner_L", "PincerOuter_L");
+            Cut("Crab_Plate", "Armoured_Crab", "ClawArm_L", Quaternion.identity, null);
+            Cut("Jelly_Bell", "Shock_Jellyfish", "Bell", Quaternion.identity, null);
+            Cut("Jelly_Tentacle", "Shock_Jellyfish", "Tentacle_0", Quaternion.identity, new Vector3(-0.33f, 1.06f, -0.02f));
+            Cut("Bird_Eye", "Razorbird", "Eye_L", Quaternion.identity, null);
+            Cut("Worm_Segment", "Sandworm", "WormSegment_2", Quaternion.identity, null);
+            Save("Quill_Patch", QuillPatch(), Mat("Pufferbeast", "orangeFish"), Mat("Pufferbeast", "tooth2"), Mat("Pufferbeast", "orangeD"));
+            Save("Beetle_Stomach", Stomach(), Mat("Frog_Enemy", "limeFrog"), Mat("Acid_Beetle", "coral"));
+            Save("Mushroom_Heart", Heart(), Mat("Acid_Beetle", "red"), Mat("Acid_Beetle", "coralLight"), Mat("Mushroom_Crawler", "mush"), Mat("Mushroom_Crawler", "stem"), Mat("Mushroom_Crawler", "mushspot"));
             AssetDatabase.SaveAssets();
         }
 
@@ -74,6 +89,39 @@ namespace Roguelike.EditorTools
             mesh.normals = source.normals.Select(n => { n = turn * n; return new Vector3(n.x / flat.x, n.y / flat.y, n.z / flat.z).normalized; }).ToArray();
             mesh.RecalculateBounds();
             Save(name, mesh, part.materials);
+        }
+
+        // Several pieces of a creature as one, laid out as they are on it.
+        static void Join(string name, string creature, params string[] bones)
+        {
+            var assets = AssetDatabase.LoadAllAssetsAtPath(Creatures + creature + "_Rig.asset");
+            var rig = assets.OfType<CreatureRig>().First();
+            var verts = new List<Vector3>();
+            var normals = new List<Vector3>();
+            var tris = new Dictionary<Material, List<int>>();
+            foreach (var bone in bones)
+            {
+                var source = assets.OfType<Mesh>().First(m => m.name == creature + "_" + bone);
+                var materials = rig.parts.First(p => p.bone == bone).materials;
+                int first = verts.Count;
+                verts.AddRange(source.vertices);
+                normals.AddRange(source.normals);
+                for (int i = 0; i < source.subMeshCount; i++)
+                {
+                    if (!tris.TryGetValue(materials[i], out var list)) tris[materials[i]] = list = new List<int>();
+                    foreach (int t in source.GetTriangles(i)) list.Add(first + t);
+                }
+            }
+            var bounds = new Bounds(verts[0], Vector3.zero);
+            foreach (var v in verts) bounds.Encapsulate(v);
+            float size = 1f / Mathf.Max(bounds.size.x, bounds.size.y, bounds.size.z);
+            var mesh = new Mesh { subMeshCount = tris.Count };
+            mesh.SetVertices(verts.Select(v => (v - bounds.center) * size).ToList());
+            mesh.SetNormals(normals);
+            int sub = 0;
+            foreach (var list in tris.Values) mesh.SetTriangles(list, sub++);
+            mesh.RecalculateBounds();
+            Save(name, mesh, tris.Keys.ToArray());
         }
 
         // Flat-shaded triangles in a few materials.
@@ -216,6 +264,101 @@ namespace Roguelike.EditorTools
                 Rod(gold, new Vector3(x * 1.1f, top + 0.03f, 0f), new Vector3(x * 1.24f, top + 0.03f, 0f), 0.09f);
                 Rod(wood, new Vector3(x * 0.55f, top + 0.05f, 0f), new Vector3(x * 0.55f, top + 0.05f, -1f), 0.045f);
             }
+            return shape.Build();
+        }
+
+        // A lump: a ball pushed about by a function of the direction, flat-shaded.
+        static void Blob(Shape shape, int material, Vector3 at, System.Func<Vector3, Vector3> form, int rings = 9, int sides = 12)
+        {
+            Vector3 On(int r, int s)
+            {
+                float a = Mathf.PI * r / rings, b = Mathf.PI * 2f * s / sides;
+                return at + form(new Vector3(Mathf.Sin(a) * Mathf.Cos(b), Mathf.Cos(a), Mathf.Sin(a) * Mathf.Sin(b)));
+            }
+            for (int r = 0; r < rings; r++)
+                for (int s = 0; s < sides; s++)
+                    shape.Quad(material, On(r, s), On(r, s + 1), On(r + 1, s + 1), On(r + 1, s));
+        }
+
+        // A pipe through points, this thick at each.
+        static void Pipe(Shape shape, int material, Vector3[] through, float[] thick, int sides = 8)
+        {
+            var rings = new List<Vector3[]>();
+            Vector3 side = Vector3.zero;
+            for (int i = 0; i < through.Length; i++)
+            {
+                Vector3 along = (through[Mathf.Min(i + 1, through.Length - 1)] - through[Mathf.Max(i - 1, 0)]).normalized;
+                side = side == Vector3.zero ? Vector3.Cross(along, Mathf.Abs(along.y) < 0.9f ? Vector3.up : Vector3.right).normalized : Vector3.ProjectOnPlane(side, along).normalized;
+                Vector3 other = Vector3.Cross(along, side);
+                var ring = new Vector3[sides];
+                for (int s = 0; s < sides; s++) { float a = s * Mathf.PI * 2f / sides; ring[s] = through[i] + (side * Mathf.Cos(a) + other * Mathf.Sin(a)) * thick[i]; }
+                rings.Add(ring);
+            }
+            shape.Tube(rings, _ => material);
+        }
+
+        // Puffer skin a metre across lying in XZ, with quills standing out of it along +Y.
+        static Mesh QuillPatch()
+        {
+            var shape = new Shape(3);
+            Blob(shape, 0, Vector3.zero, n => new Vector3(n.x * 0.5f, n.y * 0.13f, n.z * 0.5f));
+            for (int i = 0; i < 17; i++)
+            {
+                float r = Mathf.Sqrt((i + 0.4f) / 17f) * 0.42f, a = i * 2.39996f;
+                var at = new Vector3(Mathf.Cos(a) * r, 0.08f * (1f - r), Mathf.Sin(a) * r);
+                Vector3 way = new Vector3(at.x * 1.5f, 1f, at.z * 1.5f).normalized;
+                float length = 0.62f - r * 0.5f + 0.1f * Mathf.Sin(i * 5.3f);
+                shape.Cone(2, at, at + way * (length * 0.45f), 0.075f, 6);
+                shape.Cone(1, at + way * (length * 0.12f), at + way * length, 0.05f, 6);
+            }
+            return shape.Build();
+        }
+
+        // A stomach a metre tall facing +Z: a gullet coming down into a fat glowing bag that hooks round to the gut.
+        static Mesh Stomach()
+        {
+            var shape = new Shape(2);
+            Pipe(shape, 0, new[] { new Vector3(-0.16f, 0.3f, 0f), new(-0.17f, 0.2f, 0.02f), new(-0.15f, 0.06f, 0.05f), new(-0.08f, -0.1f, 0.07f), new(0.04f, -0.24f, 0.07f), new(0.18f, -0.28f, 0.05f), new(0.29f, -0.22f, 0.02f), new(0.34f, -0.13f, 0f) },
+                new[] { 0.1f, 0.19f, 0.25f, 0.27f, 0.25f, 0.18f, 0.11f, 0.08f }, 10);
+            Pipe(shape, 1, new[] { new Vector3(-0.12f, 0.52f, -0.1f), new(-0.15f, 0.42f, -0.02f), new(-0.16f, 0.26f, 0f) }, new[] { 0.07f, 0.075f, 0.11f });
+            Pipe(shape, 1, new[] { new Vector3(0.33f, -0.17f, 0f), new(0.36f, -0.04f, 0f), new(0.3f, 0.08f, -0.03f), new(0.2f, 0.1f, -0.1f) }, new[] { 0.1f, 0.07f, 0.065f, 0.06f });
+            for (int i = 0; i < 6; i++)
+            {
+                float a = i * 1.1f;
+                var wart = new Vector3(-0.1f + 0.17f * Mathf.Sin(a * 1.7f), -0.02f - 0.055f * i, 0.27f - 0.012f * i);
+                Blob(shape, 1, wart, n => n * 0.035f, 4, 6);
+            }
+            return shape.Build();
+        }
+
+        // A heart about a metre tall facing +Z, with cut vessels at the top and mushrooms growing out of it.
+        static Mesh Heart()
+        {
+            var shape = new Shape(5);
+            Blob(shape, 0, Vector3.zero, n =>
+            {
+                float wide = Mathf.Lerp(0.12f, 0.38f, Mathf.Pow(Mathf.Clamp01(n.y * 0.5f + 0.5f), 0.75f));
+                return new Vector3(n.x * wide * 1.1f, n.y * 0.36f + 0.12f * Mathf.Abs(n.x) * Mathf.Max(0f, n.y) - 0.04f, n.z * wide * 0.85f);
+            }, 11, 14);
+            Pipe(shape, 1, new[] { new Vector3(-0.05f, 0.2f, 0f), new(-0.08f, 0.38f, 0f), new(0.02f, 0.5f, 0f), new(0.14f, 0.45f, 0f) }, new[] { 0.1f, 0.085f, 0.08f, 0.075f });
+            Pipe(shape, 1, new[] { new Vector3(-0.18f, 0.18f, 0f), new(-0.26f, 0.34f, 0.02f), new(-0.3f, 0.44f, 0.02f) }, new[] { 0.08f, 0.06f, 0.055f });
+            void Mushroom(Vector3 at, Vector3 way, float size)
+            {
+                way.Normalize();
+                Vector3 top = at + way * (size * 0.9f);
+                Pipe(shape, 3, new[] { at - way * 0.05f, at + way * (size * 0.5f), top }, new[] { size * 0.17f, size * 0.13f, size * 0.12f }, 7);
+                var turn = Quaternion.FromToRotation(Vector3.up, way);
+                Blob(shape, 2, top, n => turn * new Vector3(n.x * size * 0.5f, (n.y > 0f ? n.y * 0.42f : n.y * 0.08f) * size, n.z * size * 0.5f), 8, 11);
+                for (int i = 0; i < 4; i++)
+                {
+                    float a = i * 1.7f;
+                    Vector3 n = new Vector3(Mathf.Cos(a) * 0.55f, 0.75f, Mathf.Sin(a) * 0.55f).normalized;
+                    Blob(shape, 4, top + turn * new Vector3(n.x * size * 0.5f, n.y * 0.42f * size, n.z * size * 0.5f), q => q * (size * 0.07f), 4, 6);
+                }
+            }
+            Mushroom(new Vector3(0.22f, 0.2f, 0.1f), new Vector3(0.6f, 1f, 0.35f), 0.42f);
+            Mushroom(new Vector3(0.24f, 0.02f, 0.16f), new Vector3(1f, 0.45f, 0.6f), 0.28f);
+            Mushroom(new Vector3(-0.2f, 0.02f, 0.2f), new Vector3(-0.8f, 0.5f, 0.9f), 0.3f);
             return shape.Build();
         }
 

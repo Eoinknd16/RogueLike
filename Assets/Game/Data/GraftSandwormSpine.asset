@@ -24,6 +24,91 @@ MonoBehaviour:
   - 60 metres, and your first hit on a creature that hasn't noticed you does double damage.
   mutation: {fileID: 0}
   trait: 9
+  worn:
+  - model:
+      prefab: {fileID: 1961839471224123595, guid: ac83b9809399d164dab63a3ea9700dfa, type: 3}
+      scale: 0.27
+      offset: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: 0, z: 0}
+      mirror: 0
+    bone: Head
+    both: 0
+    from: {x: 0, y: 0.45, z: 0.1}
+    press: {x: 0, y: -0.4, z: 0}
+    follow: 0.7
+    raw: 0.2
+    growthPerRank: 0.08
+    motion:
+      pulse: 0
+      pulseRate: 0
+      sway: 0
+      swayRate: 0
+      swayAxis: {x: 0, y: 0, z: 0}
+      fireKick: 0
+      actionKick: 0
+  - model:
+      prefab: {fileID: 1961839471224123595, guid: ac83b9809399d164dab63a3ea9700dfa, type: 3}
+      scale: 0.25
+      offset: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: 0, z: 0}
+      mirror: 0
+    bone: Head
+    both: 0
+    from: {x: 0, y: 0.45, z: -0.06}
+    press: {x: 0, y: -0.4, z: 0}
+    follow: 0.7
+    raw: 0
+    growthPerRank: 0.08
+    motion:
+      pulse: 0
+      pulseRate: 0
+      sway: 0
+      swayRate: 0
+      swayAxis: {x: 0, y: 0, z: 0}
+      fireKick: 0
+      actionKick: 0
+  - model:
+      prefab: {fileID: 1961839471224123595, guid: ac83b9809399d164dab63a3ea9700dfa, type: 3}
+      scale: 0.22
+      offset: {x: 0, y: 0, z: 0}
+      rotation: {x: -20, y: 0, z: 0}
+      mirror: 0
+    bone: Head
+    both: 0
+    from: {x: 0, y: 0.4, z: -0.2}
+    press: {x: 0, y: -0.4, z: 0.1}
+    follow: 0.7
+    raw: 0
+    growthPerRank: 0.08
+    motion:
+      pulse: 0
+      pulseRate: 0
+      sway: 0
+      swayRate: 0
+      swayAxis: {x: 0, y: 0, z: 0}
+      fireKick: 0
+      actionKick: 0
+  - model:
+      prefab: {fileID: 1961839471224123595, guid: ac83b9809399d164dab63a3ea9700dfa, type: 3}
+      scale: 0.19
+      offset: {x: 0, y: 0, z: 0}
+      rotation: {x: -50, y: 0, z: 0}
+      mirror: 0
+    bone: Head
+    both: 0
+    from: {x: 0, y: 0.28, z: -0.25}
+    press: {x: 0, y: -0.2, z: 0.35}
+    follow: 0.5
+    raw: 0.15
+    growthPerRank: 0.08
+    motion:
+      pulse: 0
+      pulseRate: 0
+      sway: 0
+      swayRate: 0
+      swayAxis: {x: 0, y: 0, z: 0}
+      fireKick: 0
+      actionKick: 0
   graftColor: {r: 0.85, g: 0.65, b: 0.4, a: 1}
   airJumps: 
   airJumpHeight: []
@@ -39,6 +124,7 @@ MonoBehaviour:
   mineArmTime: 0.4
   mineTrigger: 1.6
   mineLife: 12
+  mineSkin: {r: 0.24, g: 0.2, b: 0.3, a: 1}
   quillDamage: []
   quillRadius: []
   quillCooldown: []

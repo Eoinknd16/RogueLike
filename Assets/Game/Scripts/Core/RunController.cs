@@ -394,9 +394,13 @@ namespace Roguelike
                     Debug.LogWarning($"The save has a graft this version doesn't know: {id}. It's kept in the save but not fitted.");
                 ApplyWings();
                 gun.ApplyMutations(Mutations, settled: true);
+                if (Sim.Body != null) Worn?.Show(Sim.Body.All);
             }
             finally { Quiet = false; }
         }
+
+        /// <summary>The creature parts showing on the player's body.</summary>
+        public WornParts Worn { get; set; }
 
         public int FxColor(Color color) => fxRenderer.ColorIndex(color);
 
@@ -409,6 +413,9 @@ namespace Roguelike
         {
             var body = Sim.Body;
             if (body == null) return;
+            if (body.BracedThisTick) Worn?.Kick(BodyTrait.Brace);
+            if (body.QuillsThisTick > 0f) Worn?.Kick(BodyTrait.Quills);
+            if (body.GuardedThisTick) Worn?.Kick(BodyTrait.RearGuard);
             if (body.BracedThisTick)
             {
                 Vector3 mid = player.transform.position + Vector3.up * (config.player.capsuleHeight * 0.5f);

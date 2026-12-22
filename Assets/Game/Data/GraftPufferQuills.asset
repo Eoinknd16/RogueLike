@@ -24,6 +24,49 @@ MonoBehaviour:
   - They reach further and hit much harder.
   mutation: {fileID: 0}
   trait: 4
+  worn:
+  - model:
+      prefab: {fileID: 2162116341400437334, guid: 2c3e27bb38992504b816a79a7432cf17, type: 3}
+      scale: 0.4
+      offset: {x: 0, y: 0, z: 0}
+      rotation: {x: -90, y: 0, z: 0}
+      mirror: 0
+    bone: Body
+    both: 0
+    from: {x: 0, y: 0.3, z: -0.1}
+    press: {x: 0, y: 0, z: 0.6}
+    follow: 0
+    raw: 0.4
+    growthPerRank: 0.08
+    motion:
+      pulse: 0.03
+      pulseRate: 0.4
+      sway: 0
+      swayRate: 0
+      swayAxis: {x: 0, y: 0, z: 0}
+      fireKick: 0
+      actionKick: 1
+  - model:
+      prefab: {fileID: 2162116341400437334, guid: 2c3e27bb38992504b816a79a7432cf17, type: 3}
+      scale: 0.24
+      offset: {x: 0, y: 0, z: 0}
+      rotation: {x: -15, y: 0, z: -45}
+      mirror: 0
+    bone: Body
+    both: 1
+    from: {x: 0.25, y: 0.34, z: -0.05}
+    press: {x: -0.25, y: -0.14, z: 0.05}
+    follow: 0.2
+    raw: 0.2
+    growthPerRank: 0.08
+    motion:
+      pulse: 0.03
+      pulseRate: 0.45
+      sway: 0
+      swayRate: 0
+      swayAxis: {x: 0, y: 0, z: 0}
+      fireKick: 0
+      actionKick: 1
   graftColor: {r: 1, g: 0.55, b: 0.25, a: 1}
   airJumps: 
   airJumpHeight: []
@@ -39,6 +82,7 @@ MonoBehaviour:
   mineArmTime: 0.4
   mineTrigger: 1.6
   mineLife: 12
+  mineSkin: {r: 0.24, g: 0.2, b: 0.3, a: 1}
   quillDamage:
   - 8
   - 13

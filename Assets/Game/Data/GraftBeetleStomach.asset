@@ -24,6 +24,28 @@ MonoBehaviour:
   - Stronger poison, and more health back.
   mutation: {fileID: 0}
   trait: 5
+  worn:
+  - model:
+      prefab: {fileID: 4303096145080718349, guid: afc874051ba3c2e4ba51e6071644da66, type: 3}
+      scale: 0.34
+      offset: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: 0, z: 0}
+      mirror: 0
+    bone: Body
+    both: 0
+    from: {x: -0.1, y: 0.07, z: 0}
+    press: {x: 0, y: 0, z: -0.5}
+    follow: 0.2
+    raw: 0.26
+    growthPerRank: 0.08
+    motion:
+      pulse: 0.05
+      pulseRate: 0.6
+      sway: 0
+      swayRate: 0
+      swayAxis: {x: 0, y: 0, z: 0}
+      fireKick: 0
+      actionKick: 0
   graftColor: {r: 0.65, g: 0.9, b: 0.2, a: 1}
   airJumps: 
   airJumpHeight: []
@@ -39,6 +61,7 @@ MonoBehaviour:
   mineArmTime: 0.4
   mineTrigger: 1.6
   mineLife: 12
+  mineSkin: {r: 0.24, g: 0.2, b: 0.3, a: 1}
   quillDamage: []
   quillRadius: []
   quillCooldown: []
