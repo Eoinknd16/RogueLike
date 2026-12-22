@@ -29,6 +29,11 @@ namespace Roguelike
         FeelConfig feel;
         int crabIndex = -1, shockIndex = -1, sporeIndex = -1, pufferIndex = -1, venomIndex = -1;
         int venomColor, allyColor;
+        int shellIndex = -1, wingsIndex = -1, thornsIndex = -1, jawsIndex = -1, platesIndex = -1;
+        int featherColor, jawsColor, slamColor, shieldColor;
+        Transform shieldBubble;
+        Material shieldMaterial;
+        float vacuumFxIn;
         readonly List<Transform> extraTongues = new();
         MaterialFactory materials;
         float slowMoLeft;
@@ -115,6 +120,7 @@ namespace Roguelike
             venomIndex = config.venomSacs != null ? Mutations.IndexOf(config.venomSacs) : -1;
             if (config.venomSacs != null) venomColor = fxRenderer.ColorIndex(config.venomSacs.poisonColor);
             if (config.sporeCap != null) allyColor = fxRenderer.ColorIndex(config.sporeCap.allyColor);
+            InitNewMutations();
 
             // Game feel.
             feel = config.feel;
@@ -136,6 +142,119 @@ namespace Roguelike
                     player.Slid += () => follow.KickFov(feel.slideFovKick);
                     health.Damaged += taken => follow.AddShake(taken * feel.shakePerDamage);
                     Horde.Exploded += ShakeForExplosion;
+                }
+            }
+        }
+
+        // Snail shell, razor wings, cactus thorns, sandworm jaws and stone plates: their effects and the
+        // player moves they add.
+        void InitNewMutations()
+        {
+            int Index(MutationConfig m) => m != null ? Mutations.IndexOf(m) : -1;
+            int FamilyColor(MutationConfig m)
+            {
+                int f = m != null ? config.families.IndexOf(m.family) : -1;
+                return f >= 0 ? deathPopColor[f] : explosionColor;
+            }
+            shellIndex = Index(config.snailShell);
+            wingsIndex = Index(config.razorWings);
+            thornsIndex = Index(config.cactusThorns);
+            jawsIndex = Index(config.sandwormJaws);
+            platesIndex = Index(config.stonePlates);
+            jawsColor = FamilyColor(config.sandwormJaws);
+            slamColor = FamilyColor(config.stonePlates);
+            shieldColor = FamilyColor(config.snailShell);
+            if (config.razorWings != null) featherColor = fxRenderer.ColorIndex(config.razorWings.featherColor);
+
+            if (config.snailShell != null)
+            {
+                shieldBubble = materials.Primitive(PrimitiveType.Sphere, Color.white, transform, "Shield", keepCollider: false).transform;
+                shieldMaterial = new Material(materials.GetTransparent(config.snailShell.shieldColor));
+                var r = shieldBubble.GetComponent<Renderer>();
+                r.sharedMaterial = shieldMaterial;
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                shieldBubble.gameObject.SetActive(false);
+            }
+
+            var motor = player.Motor;
+            if (motor == null) return;
+            ApplyWings();
+            Mutations.LevelChanged += (m, level) => ApplyWings();
+            motor.AirJumped += () =>
+            {
+                Vector3 feet = player.transform.position;
+                Fx.Spawn(feet + Vector3.up * 0.2f, 0.3f, 1.6f, 0.35f, featherColor, 0.25f);
+                gun.OnMutationActed(wingsIndex);
+            };
+            motor.Landed += fall =>
+            {
+                Vector3 feet = player.transform.position;
+                if (!Sim.PlayerLanded(feet, fall)) return;
+                float radius = MutationConfig.PerLevel(config.stonePlates.slamRadius, Mutations.Level(config.stonePlates));
+                Fx.Spawn(feet + Vector3.up * 0.05f, radius * 0.4f, radius * 2f, 0.4f, slamColor, 0.06f);
+                gun.OnMutationActed(platesIndex);
+                if (follow != null && feel != null) follow.AddShake(feel.shakeExplosion);
+            };
+        }
+
+        // Wings set the motor's air moves from the current level.
+        void ApplyWings()
+        {
+            var motor = player.Motor;
+            var w = config.razorWings;
+            int level = w != null ? Mutations.Level(w) : 0;
+            motor.AirJumps = w != null ? Mathf.RoundToInt(MutationConfig.PerLevel(w.airJumps, level)) : 0;
+            motor.AirDashes = w != null ? Mathf.RoundToInt(MutationConfig.PerLevel(w.airDashes, level)) : 0;
+            motor.FlightSeconds = w != null ? MutationConfig.PerLevel(w.flightSeconds, level) : 0f;
+            motor.AirJumpHeight = w != null ? w.airJumpHeight : 0f;
+            motor.FlightLift = w != null ? w.flightLift : 0f;
+        }
+
+        void UpdateNewMutations(float dt)
+        {
+            if (Sim.Knockback != Vector3.zero) player.Motor?.Push(Sim.Knockback);
+
+            if (Sim.Shell != null)
+            {
+                var s = Sim.Shell;
+                bool show = s.Shield > 0f && !Sim.Health.IsDead;
+                if (shieldBubble.gameObject.activeSelf != show) shieldBubble.gameObject.SetActive(show);
+                if (show)
+                {
+                    float size = config.snailShell.bubbleSize * (0.85f + 0.15f * s.Shield01) * (1f + 0.08f * s.Flash01);
+                    shieldBubble.position = player.transform.position + Vector3.up * (config.player.capsuleHeight * 0.5f);
+                    shieldBubble.localScale = Vector3.one * size;
+                    var c = config.snailShell.shieldColor;
+                    c.a = Mathf.Lerp(c.a * (0.5f + 0.5f * s.Shield01), Mathf.Min(1f, c.a * 3f), s.Flash01);
+                    shieldMaterial.SetColor("_BaseColor", c);
+                }
+                if (s.BrokeThisTick)
+                {
+                    Vector3 mid = player.transform.position + Vector3.up * (config.player.capsuleHeight * 0.5f);
+                    Fx.Spawn(mid, config.snailShell.bubbleSize, config.snailShell.bubbleSize * 1.6f, 0.3f, shieldColor);
+                }
+                foreach (int id in s.ReflectedThisTick)
+                {
+                    if (Horde.IsAlive(id)) Fx.Spawn(Horde.Center(id), Horde.Radius(id), Horde.Radius(id) * 2.5f, 0.25f, shieldColor);
+                    gun.OnMutationActed(shellIndex);
+                }
+            }
+            if (Sim.Thorns != null && (Sim.Thorns.SplitsThisTick > 0 || Sim.Thorns.VolleysThisTick.Count > 0)) gun.OnMutationActed(thornsIndex);
+            if (Sim.Jaws != null)
+            {
+                foreach (var at in Sim.Jaws.SwallowedThisTick)
+                {
+                    Fx.Spawn(at, 0.4f, 1.4f, 0.25f, jawsColor);
+                    gun.OnMutationActed(jawsIndex);
+                    if (feel != null) gun.Gulp(feel.gulpScale, feel.gulpDuration);
+                }
+                // The vacuum: rings that shrink into the mouth.
+                vacuumFxIn -= dt;
+                if (Sim.Jaws.Vacuuming && vacuumFxIn <= 0f)
+                {
+                    float r = MutationConfig.PerLevel(config.sandwormJaws.vacuumRadius, Mutations.Level(config.sandwormJaws));
+                    Fx.Spawn(gun.MuzzlePosition, r * 1.2f, 0.3f, 0.45f, jawsColor, 0.04f);
+                    vacuumFxIn = 0.3f;
                 }
             }
         }
@@ -192,6 +311,7 @@ namespace Roguelike
 
         void OnDestroy()
         {
+            if (shieldMaterial != null) Destroy(shieldMaterial);
             if (slowMoLeft > 0f && !GameMenu.Frozen) Time.timeScale = 1f;
         }
 
@@ -317,6 +437,7 @@ namespace Roguelike
                 foreach (int id in Sim.Spores.CharmedThisTick)
                     Fx.Spawn(Horde.Center(id), Horde.Radius(id), Horde.Radius(id) * 3f, config.horde.deathPopDuration * 1.5f, allyColor);
             foreach (int id in Sim.CrabPlates.ThrownThisTick) gun.OnMutationActed(crabIndex);
+            UpdateNewMutations(dt);
 
             Fx.Tick(dt);
             boltRenderer?.Tick(dt);

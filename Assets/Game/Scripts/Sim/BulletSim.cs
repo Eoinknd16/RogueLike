@@ -12,6 +12,8 @@ namespace Roguelike
         readonly float[] damage;
         readonly float[] life;
         readonly bool[] secondary;
+        readonly int[] bouncesLeft, lastHit;
+        readonly float[] bounceRange;
         readonly SlotPool pool;
         readonly float arenaHalf;
         readonly List<int> hits = new();
@@ -32,6 +34,9 @@ namespace Roguelike
             damage = new float[capacity];
             life = new float[capacity];
             secondary = new bool[capacity];
+            bouncesLeft = new int[capacity];
+            lastHit = new int[capacity];
+            bounceRange = new float[capacity];
             pool = new SlotPool(capacity);
             arenaHalf = arenaHalfExtent;
         }
@@ -43,7 +48,8 @@ namespace Roguelike
         public int[] Live => pool.Live;
 
         /// <param name="isSecondary">Secondary bullets (spines) don't set off on-hit effects that make more bullets.</param>
-        public void Fire(Vector3 from, Vector3 velocity, float dmg, float radius, float lifetime, bool isSecondary = false)
+        /// <param name="bounces">Ricochets: after a hit it flies on to the nearest other creature within <paramref name="bounceSearch"/> metres, this many times.</param>
+        public void Fire(Vector3 from, Vector3 velocity, float dmg, float radius, float lifetime, bool isSecondary = false, int bounces = 0, float bounceSearch = 0f)
         {
             int id = pool.Allocate();
             if (id < 0) return;
@@ -53,6 +59,9 @@ namespace Roguelike
             damage[id] = dmg;
             life[id] = lifetime;
             secondary[id] = isSecondary;
+            bouncesLeft[id] = bounces;
+            bounceRange[id] = bounceSearch;
+            lastHit[id] = -1;
         }
 
         public void Clear() => pool.Clear();
@@ -83,7 +92,7 @@ namespace Roguelike
                 int target = -1;
                 foreach (int e in hits)
                 {
-                    if (horde.Flying[e] || horde.CharmLeft[e] > 0f) continue;   // flies over thrown creatures and allies
+                    if (e == lastHit[id] || horde.Flying[e] || horde.CharmLeft[e] > 0f || horde.Burrow[e] >= 0.5f) continue;   // flies over thrown creatures, allies and burrowers
                     // Vertical check too, so bullets pass over enemies they're clearly above.
                     float r = Radius[id] + horde.Radius(e);
                     if ((horde.Center(e) - p).sqrMagnitude <= r * r)
@@ -95,9 +104,30 @@ namespace Roguelike
                 if (target < 0) continue;
 
                 horde.Damage(target, damage[id], byPlayer: true);
-                pool.Release(id);
                 Hit?.Invoke(p, target, secondary[id]);
+                if (bouncesLeft[id] > 0 && Ricochet(id, p, target, horde)) continue;
+                pool.Release(id);
             }
+        }
+
+        // Sends a bullet on from the creature it just hit to the nearest other one. False if there's none in range.
+        bool Ricochet(int id, Vector3 at, int hit, HordeSim horde)
+        {
+            horde.QueryRadius(at, bounceRange[id], hits);
+            int best = -1;
+            float bestSq = float.MaxValue;
+            foreach (int e in hits)
+            {
+                if (e == hit || !horde.Hostile(e)) continue;
+                float sq = (horde.Center(e) - at).sqrMagnitude;
+                if (sq < bestSq) { bestSq = sq; best = e; }
+            }
+            if (best < 0) return false;
+            float speed = Velocity[id].magnitude;
+            Velocity[id] = (horde.Center(best) - at).normalized * speed;
+            lastHit[id] = hit;
+            bouncesLeft[id]--;
+            return true;
         }
     }
 }

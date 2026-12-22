@@ -179,6 +179,20 @@ This is the hook. Every system serves it.
   - **Shock Tentacle:** L2 stuns enemies the chain hits; L3 adds a lightning storm that strikes enemies around the player.
   - **Spore Cap:** L3 clouds can charm enemies. Charmed enemies fight for the player for a while, then burst.
   - **Venom Sacs:** L2 poisoned kills leave acid puddles; L3 puddles spread poison to enemies nearby.
+- **The last five families and their mutations** (2026-12-22). The cap of 12 is now full. Every number is in the family and mutation assets in `Data/`; tests are in `Tests/EditMode/NewFamilyTests.cs`. Debug keys 1 to 5 raise shell, wings, thorns, jaws and plates by one level (wrapping back to 0).
+  - **Armoured Snail:** a slow, tough walker (60 HP, takes half damage, 0.5 s wind-up, heavy bite).
+    - **Snail Shell:** a shield that soaks hits before health, shown as a faint bubble. L1 is 20 shield that refills only after 12 s without a hit; L2 is 30 that refills after 4 s; L3 is 40, and a bite that hits the shield is thrown back, hurting and hurling the biter.
+  - **Razorbird:** flies high (2.8 m) and fast, then dives down to bite when it charges (`diveHeight`, `diveSpeed`).
+    - **Razor Wings:** L1 gives a jump in mid-air; L2 adds an extra air dash; L3 lets you hold jump in the air to fly for 2.5 s. Each trip resets on landing.
+  - **Cactus Hopper:** a hopper like the frog, slower and tougher.
+    - **Cactus Thorns:** bullet hits split into a fan of needles that carry on through the crowd (3, then 4, then 5). L2 needles ricochet once to the nearest other creature, L3 twice, and every 6th shot also fires a fan of 9 needles from the muzzle. Needles are secondary bullets, so they never split again.
+  - **Sandworm:** tunnels underground when far from the player and surfaces within 4 m (`burrows`, `surfaceRange`, `burrowTime`, `burrowDepth`). It can't be shot, bitten, blasted or targeted while underground, and sinks out of sight.
+    - **Sandworm Jaws:** the gun swallows weakened creatures near the muzzle whole (below 25%, then 35%, then 45% of their health; 1, then 3, then 4 at once) and slurps morsels from further away. L3 adds a vacuum that pulls creatures within 7 m toward the mouth. Elders are never swallowed.
+  - **Stone Mimic:** stands still like a rock until the player comes within 6 m or shoots it (`ambushRange`), then charges. Tough and armoured (70 HP, takes 0.6 damage).
+    - **Stone Plates:** take 15%, then 20%, then 25% less damage. From L2 bites and blasts no longer knock you back. L3 adds a ground slam when you land hard (falling at 5 m/s or more): 35 damage within 4.5 m, throwing creatures away.
+  - **Knockback is new:** bites now shove the player (`HordeConfig.biteKnockback`) and blasts throw them (`blastKnockback`, `blastKnockbackLift`), so Stone Plates' immunity means something.
+  - The five creatures use the Living Arsenal models (rigged and animated like the others). Their gun parts are plain shapes for now (stage 1): a shell dome on the stock, two wing blades on the flanks, green spikes, a ring of teeth at the muzzle, and stone slabs on the top and sides.
+  - They join the spawner later in the run, each has two dens of residents, and each has an elder.
 - **Intro cutscene and main menu** (Eoin's mockup, 2026-12-22):
   - **Intro:** Eoin's `Pip_Splice.mp4` (43 s, 1080p) lives in `Art/Video/` and plays full screen on every launch (`MenuConfig` > Intro). The first press shows "Press again to skip"; a second press within `skipWindow` skips it, so a stray key doesn't. The menu then fades in from black. **Watch intro** on the main menu replays it. `Core/IntroVideo.cs` plays it into a render texture on its own clock, since the run is frozen under the menu.
   - **Menu panel:** a dark purple panel on the right with a curved gold edge and diamond, an eye-and-sun badge, "LIVING" over "ARSENAL", centred buttons with a gold banner on the selected one, and key hints. The art is drawn in code from `MenuConfig` > Main menu panel colours. Fonts are Anton (title) and Poppins SemiBold (text), both OFL, in `Art/Fonts/` with their licences. Pause, settings and run-over keep the old left-aligned layout in the new fonts.
@@ -195,8 +209,7 @@ This is the hook. Every system serves it.
 
 The design must not sprawl. Rules:
 - **12 enemy families maximum, one mutation each, three levels per mutation.** Eoin raised this from 8 on 2026-12-21, adopting his "living gun mutation system" design (full text in `docs/V2_IDEAS.md`):
-  - Built: Frog (Tongue), Walking Bomb (Bomb Sacs), Armoured Crab (Crab Plates), Pufferbeast (Puffer Spikes), Shock Jellyfish (Shock Tentacle), Mushroom Crawler (Spore Cap), Acid Beetle (Venom Sacs).
-  - To add: Armoured Snail (shell shield), Razorbird (wings: double jump, air dash, flight), Cactus Hopper (needle-splitting shots), Sandworm (jaws: eat more, vacuum enemies in), Stone Mimic (rock plates: resistance, knockback immunity, ground slam).
+  - All 12 are built: Frog (Tongue), Walking Bomb (Bomb Sacs), Armoured Crab (Crab Plates), Pufferbeast (Puffer Spikes), Shock Jellyfish (Shock Tentacle), Mushroom Crawler (Spore Cap), Acid Beetle (Venom Sacs), Armoured Snail (Snail Shell), Razorbird (Razor Wings), Cactus Hopper (Cactus Thorns), Sandworm (Sandworm Jaws), Stone Mimic (Stone Plates). The cap is full.
   - Each level adds a new behaviour from the design, not just bigger numbers (for example the Tongue: one tongue, then longer and faster, then three tongues).
   - The 10 rare creatures (Vampire Bat, Chameleon and so on) stay in V2.
   - Adopted from the same design: Pip's hunger (section 2). Not adopted: the eating rules (eat below 20% health, 6-mutation cap, healing on eating).
@@ -517,5 +530,5 @@ Budgets: horde enemy 500-1,500 tris, hero 5,000-8,000, gun part 1,000-2,000.
 
 - Game name.
 - GitHub repo name.
-- Models for the five new families (Snail, Razorbird, Cactus Hopper, Sandworm, Stone Mimic). They use plain shapes until then.
+- Gun-part models for the five newest mutations (shell, wings, thorns, jaws, plates). They are plain shapes on the gun until then.
 - Whether level-up card picks exist alongside eating. Stage 1 tests eating alone.

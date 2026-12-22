@@ -33,6 +33,13 @@ namespace Roguelike
         public ShockTentacleSim Shock { get; }
         /// <summary>Null when the config has no spore cap.</summary>
         public SporeCapSim Spores { get; }
+        /// <summary>Null when the config has no snail shell, cactus thorns, sandworm jaws or stone plates.</summary>
+        public SnailShellSim Shell { get; }
+        public CactusThornsSim Thorns { get; }
+        public SandwormJawsSim Jaws { get; }
+        public StonePlatesSim Plates { get; }
+        /// <summary>The shove the player took this tick (bites and blasts), m/s. Zero with Stone Plates level 2.</summary>
+        public Vector3 Knockback { get; private set; }
         public PlayerHealth Health { get; }
         /// <summary>Pip's hunger. Null when the config has no hunger settings.</summary>
         public HungerSim Hunger { get; }
@@ -42,7 +49,7 @@ namespace Roguelike
         /// <summary>Creatures the player has killed this run, and how many of them were elders.</summary>
         public int Kills { get; private set; }
         public int EldersSlain { get; private set; }
-        Vector3 lastFeet;
+        Vector3 lastFeet, lastMuzzle;
 
         /// <summary>A bullet hit an enemy here. For hit sparks.</summary>
         public event Action<Vector3> BulletHit;
@@ -83,7 +90,8 @@ namespace Roguelike
 
             var mutationList = new List<MutationConfig> { config.tongue, config.bombSacs, config.crabPlates };
             // The newer mutations are optional, so a config without them still runs.
-            foreach (MutationConfig m in new MutationConfig[] { config.pufferSpikes, config.shockTentacle, config.sporeCap, config.venomSacs })
+            foreach (MutationConfig m in new MutationConfig[] { config.pufferSpikes, config.shockTentacle, config.sporeCap, config.venomSacs,
+                         config.snailShell, config.razorWings, config.cactusThorns, config.sandwormJaws, config.stonePlates })
                 if (m != null) mutationList.Add(m);
             Mutations = new MutationSystem(mutationList, config.families, Eating);
 
@@ -95,16 +103,22 @@ namespace Roguelike
             if (config.venomSacs != null) Venom = new VenomSacsSim(config.venomSacs, Horde);
             if (config.shockTentacle != null) Shock = new ShockTentacleSim(config.shockTentacle, Horde);
             if (config.sporeCap != null) Spores = new SporeCapSim(config.sporeCap, Horde);
+            if (config.snailShell != null) Shell = new SnailShellSim(config.snailShell, Horde);
+            if (config.cactusThorns != null) Thorns = new CactusThornsSim(config.cactusThorns, Horde, Bullets);
+            if (config.sandwormJaws != null) Jaws = new SandwormJawsSim(config.sandwormJaws, Horde);
+            if (config.stonePlates != null) Plates = new StonePlatesSim(config.stonePlates, Horde);
 
             if (config.hunger != null && config.hunger.stages.Count > 0) Hunger = new HungerSim(config.hunger);
 
             Horde.Killed += OnEnemyKilled;
             // Every shot is loud: calm creatures nearby wake up.
             if (Territory != null) Gun.Fired += () => Horde.Noise(lastFeet, config.territory.shotNoiseRadius);
+            if (Thorns != null) Gun.Fired += () => Thorns.OnFired(lastMuzzle, Gun.AimPoint - lastMuzzle, Mutations.Level(config.cactusThorns));
             Bullets.Hit += OnBulletHit;
             Mutations.LevelChanged += (m, level) =>
             {
-                Health.DamageMultiplier = CrabPlates.DamageMultiplier(Mutations.Level(config.crabPlates));
+                Health.DamageMultiplier = CrabPlates.DamageMultiplier(Mutations.Level(config.crabPlates))
+                    * (Plates != null ? Plates.DamageMultiplier(Mutations.Level(config.stonePlates)) : 1f);
                 Hunger?.SetLevels(Mutations.TotalLevels);
             };
         }
@@ -128,13 +142,24 @@ namespace Roguelike
             var player = PlayerAt(playerFeet);
 
             Venom?.BeginTick();
+            Thorns?.BeginTick();
+            Plates?.BeginTick();
+            lastMuzzle = muzzle;
             Spawner.Enabled = alive;
             Spawner.Tick(dt, playerFeet, isVisible);
             lastFeet = playerFeet;
             Territory?.Tick(dt, playerFeet, Spawner.HealthMultiplier);
 
             float damage = Horde.Tick(dt, player);
+            if (Shell != null)
+            {
+                int shell = alive ? Mutations.Level(Config.snailShell) : 0;
+                Shell.Tick(dt, shell);
+                damage = Shell.Absorb(Horde.PlayerHits, playerFeet, shell);
+            }
             if (damage > 0f) Health.TakeDamage(damage);
+            Knockback = KnockbackFrom(Horde.PlayerHits, playerFeet);
+            Plates?.Tick(dt);
 
             ApplyHunger();
             Gun.Tick(dt, alive, playerFeet, muzzle, gunInput ?? GunInput.None);
@@ -145,15 +170,39 @@ namespace Roguelike
             Spores?.Tick(dt, alive ? Mutations.Level(Config.sporeCap) : 0, playerFeet);
             Puffer?.Tick(dt, alive ? Mutations.Level(Config.pufferSpikes) : 0, player);
             Bombs.Tick(dt, Mutations.Level(Config.bombSacs));
+            Jaws?.Tick(dt, alive ? Mutations.Level(Config.sandwormJaws) : 0, muzzle);
 
             Bullets.Tick(dt, Horde);
             Venom?.Tick(dt, alive ? Mutations.Level(Config.venomSacs) : 0);
             if (Morsels != null)
             {
                 int tongue = alive ? Mutations.Level(Config.tongue) : 0;
-                float reach = alive ? Config.eating.slurpRadius + Config.eating.slurpRadiusPerTongueLevel * tongue + (Hunger != null ? Hunger.Stage.slurpBonus : 0f) : 0f;
+                float reach = alive ? Config.eating.slurpRadius + Config.eating.slurpRadiusPerTongueLevel * tongue + (Hunger != null ? Hunger.Stage.slurpBonus : 0f)
+                    + (Jaws != null ? Jaws.SlurpBonus(Mutations.Level(Config.sandwormJaws)) : 0f) : 0f;
                 Morsels.Tick(dt, muzzle, reach);
             }
+        }
+
+        /// <summary>The scavenger touched down (live game only). Stone Plates level 3 slams the ground.</summary>
+        public bool PlayerLanded(Vector3 feet, float fallSpeed) =>
+            Plates != null && !Health.IsDead && Plates.Land(feet, fallSpeed, Mutations.Level(Config.stonePlates));
+
+        // Bites shove the player a little, blasts and slams a lot. Stone Plates level 2 stands firm.
+        Vector3 KnockbackFrom(List<PlayerHit> hits, Vector3 feet)
+        {
+            if (hits.Count == 0 || Health.IsDead) return Vector3.zero;
+            if (Plates != null && Plates.KnockbackImmune(Mutations.Level(Config.stonePlates))) return Vector3.zero;
+            Vector3 total = Vector3.zero;
+            foreach (var hit in hits)
+            {
+                Vector3 away = feet - hit.from;
+                away.y = 0f;
+                away = away.sqrMagnitude > 1e-4f ? away.normalized : Vector3.zero;
+                total += hit.blast
+                    ? away * Config.horde.blastKnockback + Vector3.up * Config.horde.blastKnockbackLift
+                    : away * Config.horde.biteKnockback;
+            }
+            return total;
         }
 
         /// <summary>Debug: spawns enemies right away around the player.</summary>
@@ -209,6 +258,7 @@ namespace Roguelike
             // Spines are secondary, so they never burst into more spines or more blasts.
             if (secondary) return;
             Puffer?.OnHit(at, Horde.Radius(enemy), Mutations.Level(Config.pufferSpikes));
+            Thorns?.OnHit(at, at - lastMuzzle, enemy, Mutations.Level(Config.cactusThorns));
             Bombs.OnHit(at, Mutations.Level(Config.bombSacs));
         }
     }

@@ -44,3 +44,18 @@ MonoBehaviour:
   - family: {fileID: 11400000, guid: 57f7a6d1d0aa21041afe194ec3f57f9e, type: 2}
     weightStart: 0.1
     weightEnd: 0.5
+  - family: {fileID: 11400000, guid: 52cae8b3fae977c4ca6708fa84d65bad, type: 2}
+    weightStart: 0
+    weightEnd: 0.4
+  - family: {fileID: 11400000, guid: 4898d2663c1028b48b179905c67e53de, type: 2}
+    weightStart: 0.05
+    weightEnd: 0.5
+  - family: {fileID: 11400000, guid: b4e9616082b70ba4c8be9c2a0d7fcc07, type: 2}
+    weightStart: 0.1
+    weightEnd: 0.5
+  - family: {fileID: 11400000, guid: ed26d8b79d4ee8d43a8a8277ee95347b, type: 2}
+    weightStart: 0
+    weightEnd: 0.4
+  - family: {fileID: 11400000, guid: 6f986795ffd904949aa70f834e055693, type: 2}
+    weightStart: 0
+    weightEnd: 0.15

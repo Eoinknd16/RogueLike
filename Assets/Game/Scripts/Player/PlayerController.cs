@@ -71,6 +71,7 @@ namespace Roguelike
                 wishDir = Quaternion.Euler(0f, cam.Yaw, 0f) * new Vector3(stick.x, 0f, stick.y),
                 dashPressed = ControlEnabled && input.DashPressed,
                 jumpPressed = ControlEnabled && input.JumpPressed,
+                jumpHeld = ControlEnabled && input.JumpHeld,
                 slidePressed = ControlEnabled && input.SlidePressed,
             };
 

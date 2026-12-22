@@ -11,6 +11,17 @@ namespace Roguelike
         public float height;
     }
 
+    /// <summary>One thing that hurt the player this tick: a bite or a blast.</summary>
+    public struct PlayerHit
+    {
+        /// <summary>The creature that bit, or -1 for a blast with no creature left behind.</summary>
+        public int id;
+        /// <summary>Where it came from, for knockback.</summary>
+        public Vector3 from;
+        public float damage;
+        public bool blast;
+    }
+
     /// <summary>
     /// Every enemy in the run, stored as flat arrays indexed by slot id. No GameObjects and
     /// no physics: steering toward the player, separation through a spatial grid, hops,
@@ -61,6 +72,15 @@ namespace Roguelike
         public readonly bool[] Flying;
         readonly Vector3[] flyVelocity;
         readonly float[] flyDamage, flyRadius, flyGravity;
+        /// <summary>Burrowers (sandworm): 0 on the surface, 1 fully underground. Past halfway down it can't be hit and can't bite.</summary>
+        public readonly float[] Burrow;
+        /// <summary>Ambushers (stone mimic): holding still, passing for a rock, until the player comes close or it's hurt.</summary>
+        public readonly bool[] Lurking;
+        /// <summary>Health it spawned with, so mutations can tell how hurt it is.</summary>
+        public readonly float[] SpawnHealth;
+        readonly float[] hover;   // floaters' hover height now; divers sink toward their dive height
+        /// <summary>Everything that hurt the player in the last Tick, in order. Shields and knockback read it.</summary>
+        public readonly List<PlayerHit> PlayerHits = new();
 
         readonly HordeConfig cfg;
         readonly EnemyFamilyConfig[] families;
@@ -139,6 +159,10 @@ namespace Roguelike
             flyDamage = new float[n];
             flyRadius = new float[n];
             flyGravity = new float[n];
+            Burrow = new float[n];
+            Lurking = new bool[n];
+            SpawnHealth = new float[n];
+            hover = new float[n];
 
             pool = new SlotPool(n);
             arenaHalf = arenaHalfExtent;
@@ -198,6 +222,10 @@ namespace Roguelike
             CharmLeft[id] = 0f;
             Flying[id] = false;
             AttackLeft[id] = -1f;
+            Burrow[id] = fam.burrows ? 1f : 0f;
+            Lurking[id] = fam.ambushRange > 0f;
+            SpawnHealth[id] = Health[id];
+            hover[id] = fam.floatHeight;
             if (fam.movement == EnemyMovement.Float) Position[id].y += fam.floatHeight;
             Generation[id]++;
             return id;
@@ -282,6 +310,7 @@ namespace Roguelike
             var fam = families[Family[id]];
             Health[id] -= amount * fam.damageTakenMultiplier;
             if (flash) HitFlash[id] = 1f;
+            Lurking[id] = false;
             if (byPlayer) WakeUp(id);
             if (Health[id] > 0f) return false;
             Kill(id, byPlayer);
@@ -300,7 +329,19 @@ namespace Roguelike
         /// Still fighting the player: not held (tongue, claws), not flying through the air and not charmed.
         /// Only these are targets for the gun and the mutations.
         /// </summary>
-        public bool Hostile(int id) => !Grabbed[id] && !Flying[id] && CharmLeft[id] <= 0f;
+        public bool Hostile(int id) => !Grabbed[id] && !Flying[id] && CharmLeft[id] <= 0f && Burrow[id] < 0.5f;
+
+        /// <summary>Moves a creature along the ground by <paramref name="delta"/> (a pull), staying out of walls and cliffs.</summary>
+        public void Nudge(int id, Vector3 delta)
+        {
+            if (!pool.IsLive(id) || Flying[id] || Grabbed[id]) return;
+            Vector3 from = Position[id];
+            Vector3 to = from + new Vector3(delta.x, 0f, delta.z);
+            to = ClampToArena(to, Radius(id));
+            if (Ground != null) to = Ground.Move(from, to);
+            to.y = from.y;
+            Position[id] = to;
+        }
 
         /// <summary>Stuns an enemy: it stands frozen and harmless. A new stun only ever lengthens it.</summary>
         public void Stun(int id, float seconds)
@@ -358,7 +399,7 @@ namespace Roguelike
             QueryRadius(center, radius, queryScratch);
             foreach (int id in queryScratch)
             {
-                if (CharmLeft[id] > 0f) continue;
+                if (CharmLeft[id] > 0f || Burrow[id] >= 0.5f) continue;   // allies and burrowers are spared
                 Vector3 at = Position[id];
                 if (Damage(id, damage, byPlayer: true)) killedAt?.Add(at);
             }
@@ -504,6 +545,7 @@ namespace Roguelike
 
             elapsed += dt;
             float damageToPlayer = 0f;
+            PlayerHits.Clear();
             if (flow != null && (flowTimer -= dt) <= 0f)
             {
                 flow.Build(player.position);
@@ -634,6 +676,19 @@ namespace Roguelike
                     if (winding) { dir = Vector3.zero; HopTime[id] = -1f; }
                 }
 
+                // Ambushers sit tight, passing for a rock, until the player is close (or they get hurt).
+                if (Lurking[id])
+                {
+                    if (dist <= fam.ambushRange) { Lurking[id] = false; Awake[id] = true; Woke?.Invoke(id); }
+                    else dir = Vector3.zero;
+                }
+                // Burrowers travel underground and come up to bite.
+                if (fam.burrows)
+                {
+                    bool under = dist > fam.surfaceRange && AttackLeft[id] < 0f;
+                    Burrow[id] = Mathf.MoveTowards(Burrow[id], under ? 1f : 0f, dt / Mathf.Max(0.05f, fam.burrowTime));
+                }
+
                 // Winding up an attack: planted, glaring at the player.
                 if (AttackLeft[id] >= 0f)
                 {
@@ -672,6 +727,7 @@ namespace Roguelike
                 {
                     float speed = fam.moveSpeed * pace * (FuseLeft[id] >= 0f ? fam.fuseMoveMultiplier : 1f);
                     if (Awake[id] && fam.chargeRange > 0f && dist <= fam.chargeRange) speed *= fam.chargeSpeedMultiplier;
+                    if (Burrow[id] >= 0.5f) speed *= fam.burrowSpeedMultiplier;
                     desired = dir * speed;
                     if (dir != Vector3.zero) Facing[id] = dir;
                 }
@@ -695,14 +751,22 @@ namespace Roguelike
                 if (Ground != null) p = Ground.Move(Position[id], p);
                 float ground = GroundHeight(p);
                 if (fam.movement == EnemyMovement.Float)
+                {
+                    // Divers drop toward the player while charging, then climb back.
+                    bool diving = fam.diveSpeed > 0f && Awake[id] && fam.chargeRange > 0f && dist <= fam.chargeRange;
+                    hover[id] = fam.diveSpeed > 0f ? Mathf.MoveTowards(hover[id], diving ? fam.diveHeight : fam.floatHeight, fam.diveSpeed * dt) : fam.floatHeight;
+                }
+                if (fam.movement == EnemyMovement.Float)
                     // Each enemy gets its own bob phase from its id so a swarm doesn't bob in step.
-                    p.y = ground + (fam.floatHeight + Mathf.Sin((elapsed * fam.bobSpeed + id * 0.618f) * Mathf.PI * 2f) * fam.bobHeight) * Scale[id];
+                    p.y = ground + (hover[id] + Mathf.Sin((elapsed * fam.bobSpeed + id * 0.618f) * Mathf.PI * 2f) * fam.bobHeight) * Scale[id];
                 else
                     p.y = ground + (HopTime[id] >= 0f ? Mathf.Sin(Mathf.PI * Mathf.Clamp01(HopTime[id] / fam.hopDuration)) * fam.hopHeight * Scale[id] : 0f);
                 Position[id] = p;
 
                 // Contact damage, skipped while the player is clear above the enemy.
-                bool playerAbove = player.position.y > p.y + Radius(id) * 2f;
+                bool playerAbove = player.position.y > p.y + Radius(id) * 2f
+                    || p.y > player.position.y + player.height   // flying high overhead
+                    || Burrow[id] >= 0.5f;                         // underground
                 ContactCooldown[id] = Mathf.Max(0f, ContactCooldown[id] - dt);
                 float bite = fam.contactDamage * (elder ? terr.elders[Elder[id]].damageMultiplier : 1f);
                 if (AttackLeft[id] >= 0f)
@@ -712,7 +776,7 @@ namespace Roguelike
                     if (AttackLeft[id] < 0f)
                     {
                         AttackLeft[id] = -1f;
-                        if (!playerAbove && pd <= touch + cfg.contactReach + cfg.attackLunge) damageToPlayer += bite;
+                        if (!playerAbove && pd <= touch + cfg.contactReach + cfg.attackLunge) damageToPlayer += HitPlayer(id, p, bite, false);
                         ContactCooldown[id] = fam.contactCooldown;
                     }
                 }
@@ -721,7 +785,7 @@ namespace Roguelike
                     if (fam.attackWindup > 0f) AttackLeft[id] = fam.attackWindup;
                     else
                     {
-                        damageToPlayer += bite;
+                        damageToPlayer += HitPlayer(id, p, bite, false);
                         ContactCooldown[id] = fam.contactCooldown;
                     }
                 }
@@ -758,7 +822,7 @@ namespace Roguelike
             {
                 if (!pool.IsLive(id) || Elder[id] < 0 || Territory == null) continue;
                 var ed = Territory.elders[Elder[id]];
-                damageToPlayer += Explode(Position[id], ed.slamRadius, 0f, ed.slamDamage, false, player);
+                damageToPlayer += HitPlayer(id, Position[id], Explode(Position[id], ed.slamRadius, 0f, ed.slamDamage, false, player), true);
             }
 
             // Explosions run after the loop so removals can't disturb the iteration.
@@ -768,10 +832,16 @@ namespace Roguelike
                 var fam = families[Family[id]];
                 Vector3 at = Position[id];
                 Kill(id, byPlayer: false);
-                damageToPlayer += Explode(at, fam.explosionRadius, fam.explosionEnemyDamage, fam.explosionPlayerDamage, false, player);
+                damageToPlayer += HitPlayer(-1, at, Explode(at, fam.explosionRadius, fam.explosionEnemyDamage, fam.explosionPlayerDamage, false, player), true);
             }
 
             return damageToPlayer;
+        }
+
+        float HitPlayer(int id, Vector3 from, float damage, bool blast)
+        {
+            if (damage > 0f) PlayerHits.Add(new PlayerHit { id = id, from = from, damage = damage, blast = blast });
+            return damage;
         }
 
         void TickFlash(int id, float dt) =>

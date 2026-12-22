@@ -132,6 +132,13 @@ namespace Roguelike
                     rot *= Quaternion.Euler(time * cfg.thrownSpin + seed[id] * 57f, 0f, 0f);
                     pos = mid - rot * Vector3.up * rad;
                 }
+                // Burrowing: sunk into the sand with only its top showing, rocking as it tunnels.
+                if (horde.Burrow[id] > 0f)
+                {
+                    float b = horde.Burrow[id];
+                    pos.y -= b * fam.burrowDepth * horde.Scale[id];
+                    rot *= Quaternion.Euler(0f, 0f, Mathf.Sin(time * 9f + seed[id] * 5f) * 6f * b);
+                }
                 if (allyBatch != null && horde.CharmLeft[id] > 0f)
                 {
                     float d = rad * 2.6f;

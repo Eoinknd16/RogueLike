@@ -1,0 +1,159 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 509be07a68e58ae42b5b3fa49aa5df11, type: 3}
+  m_Name: CactusHopper
+  m_EditorClassIdentifier: 
+  displayName: Cactus Hopper
+  uiColor: {r: 0.35, g: 0.8, b: 0.55, a: 1}
+  radius: 0.55
+  parts:
+  - name: Body
+    shape: 0
+    offset: {x: 0, y: 0.45, z: 0}
+    scale: {x: 1.1, y: 0.8, z: 1.2}
+    color: {r: 0.45, g: 0.74, b: 0.27, a: 1}
+    rotation: {x: 0, y: 0, z: 0}
+  - name: Belly
+    shape: 0
+    offset: {x: 0, y: 0.38, z: 0.14}
+    scale: {x: 0.85, y: 0.55, z: 0.95}
+    color: {r: 0.88, g: 0.86, b: 0.55, a: 1}
+    rotation: {x: 0, y: 0, z: 0}
+  - name: EyeL
+    shape: 0
+    offset: {x: -0.25, y: 0.82, z: 0.3}
+    scale: {x: 0.26, y: 0.26, z: 0.26}
+    color: {r: 1, g: 0.85, b: 0.2, a: 1}
+    rotation: {x: 0, y: 0, z: 0}
+  - name: EyeR
+    shape: 0
+    offset: {x: 0.25, y: 0.82, z: 0.3}
+    scale: {x: 0.26, y: 0.26, z: 0.26}
+    color: {r: 1, g: 0.85, b: 0.2, a: 1}
+    rotation: {x: 0, y: 0, z: 0}
+  model:
+    mesh: {fileID: 4300000, guid: dc7f9745e5dc1774f953fd23908a3daa, type: 2}
+    materials:
+    - {fileID: 2100000, guid: d711cf13df2318241b81305a704e4952, type: 2}
+    - {fileID: 2100000, guid: 0f835e2756a20fd499caabb0b8328a66, type: 2}
+    - {fileID: 2100000, guid: 1b89967dd59418144815077c7192ef2c, type: 2}
+    - {fileID: 2100000, guid: 9ce580058ea230344b37249895700fec, type: 2}
+    - {fileID: 2100000, guid: 19c6eedda86ede14dbaf2fc5ec1a2774, type: 2}
+    - {fileID: 2100000, guid: 745c705b48aa199439c45845edbfc7f0, type: 2}
+    - {fileID: 2100000, guid: 613536ef2fefb2b409b8093d6eac42fa, type: 2}
+    - {fileID: 2100000, guid: cd69b61ffbf2bf84dbcddb7701e996db, type: 2}
+    - {fileID: 2100000, guid: 4b4cbcfdc171336489c3da5024395af9, type: 2}
+    - {fileID: 2100000, guid: c848266ada7b92a4b9b2d306a3dbab14, type: 2}
+    - {fileID: 2100000, guid: 2e00a2b188b680a4ebc9b463a97ee536, type: 2}
+    - {fileID: 2100000, guid: ec9657391eafe6642bba419bba51325c, type: 2}
+    - {fileID: 2100000, guid: 7b9381c0aaaee9b4aab13b3fdd009dff, type: 2}
+    - {fileID: 2100000, guid: ecab7130ad0c55d408e3f75ac12e3b45, type: 2}
+    - {fileID: 2100000, guid: 7a0e856fdaa09874493ca620f16f65f4, type: 2}
+    - {fileID: 2100000, guid: 8946ea4a692336641bf50a89368e4dcf, type: 2}
+    scale: 0.68816
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+  rig: {fileID: 11400000, guid: 0a3b1e59e058a8945802c44bcac4b86c, type: 2}
+  maxHealth: 18
+  damageTakenMultiplier: 1
+  contactDamage: 9
+  contactCooldown: 0.9
+  attackWindup: 0.25
+  movement: 1
+  moveSpeed: 0
+  chargeSpeedMultiplier: 1
+  chargeRange: 0
+  hopInterval: 1.1
+  hopDuration: 0.5
+  hopHeight: 1.3
+  hopSpeed: 7.5
+  floatHeight: 0
+  bobHeight: 0
+  bobSpeed: 0
+  diveHeight: 0
+  diveSpeed: 0
+  burrows: 0
+  surfaceRange: 0
+  burrowTime: 0.5
+  burrowSpeedMultiplier: 1
+  burrowDepth: 1
+  ambushRange: 0
+  anim:
+    stepsPerMetre: 1.6
+    stepBounce: 0.08
+    waddle: 9
+    stepTwist: 0
+    stepSquash: 0.06
+    lean: 7
+    turnLean: 4
+    breath: 0.07
+    breathRate: 1.4
+    lookAround: 14
+    lookRate: 0.3
+    floatSway: 0
+    floatSwayRate: 0.6
+    pulse: 0
+    pulseRate: 1
+    hopCrouch: 0.3
+    hopCrouchTime: 0.15
+    landSquash: 0.35
+    landTime: 0.16
+    hopPitch: 18
+    wakeJump: 0.9
+    wakeTime: 0.35
+    hitTilt: 14
+    fuseShake: 8
+    slamRear: 22
+    attackRear: 10
+    attackSquash: 0.25
+    attackLunge: 0.9
+    attackPitch: 20
+    legSwing: 28
+    legLift: 22
+    kneeBend: 40
+    hopKick: 90
+    hopReach: 50
+    hopFold: 25
+    armSwing: 22
+    clawRaise: 18
+    clawSnap: 22
+    blinkEvery: 3.5
+    blinkTime: 0.14
+    eyeDart: 14
+    eyeDartRate: 0.9
+    eyeWiden: 0.35
+    jawChatter: 10
+    jawChatterRate: 1.4
+    biteOpen: 30
+    biteTime: 0.3
+    tongueEvery: 3
+    tongueFlick: 2.2
+    tongueTime: 0.35
+    partSway: 9
+    partSwayRate: 0.7
+    tentacleSway: 20
+    tentacleRate: 0.6
+    tentacleDrag: 25
+    wingFlap: 40
+    wingRate: 3
+    tailWag: 25
+    tailRate: 1.3
+    segmentWave: 12
+    lidOpen: 25
+    drillSpin: 540
+  explodes: 0
+  fuseRange: 0
+  fuseTime: 0
+  fuseMoveMultiplier: 1
+  explosionRadius: 0
+  explosionPlayerDamage: 0
+  explosionEnemyDamage: 0

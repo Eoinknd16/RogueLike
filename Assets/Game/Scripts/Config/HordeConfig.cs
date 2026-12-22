@@ -70,5 +70,12 @@ namespace Roguelike
         [Min(0)] public float stunJitter = 0.08f;
         [Tooltip("A thrown creature tumbles this many degrees a second.")]
         public float thrownSpin = 720f;
+
+        [Header("Knocking the player")]
+        [Tooltip("How hard a bite shoves the player away, m/s. Stone Plates level 2 makes the player immune.")]
+        [Min(0)] public float biteKnockback = 2.5f;
+        [Tooltip("How hard a blast or slam throws the player, m/s, and how high.")]
+        [Min(0)] public float blastKnockback = 9f;
+        [Min(0)] public float blastKnockbackLift = 4f;
     }
 }

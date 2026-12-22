@@ -1,0 +1,143 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 509be07a68e58ae42b5b3fa49aa5df11, type: 3}
+  m_Name: Razorbird
+  m_EditorClassIdentifier: Roguelike.Game::Roguelike.EnemyFamilyConfig
+  displayName: Razorbird
+  uiColor: {r: 0.95, g: 0.42, b: 0.38, a: 1}
+  radius: 0.5
+  parts:
+  - name: Body
+    shape: 0
+    offset: {x: 0, y: 0.5, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    color: {r: 0.4, g: 0.9, b: 1, a: 1}
+    rotation: {x: 0, y: 0, z: 0}
+  model:
+    mesh: {fileID: 4300000, guid: 63822d8d97ef48344876c112adbeb3cf, type: 2}
+    materials:
+    - {fileID: 2100000, guid: a1767f50781c3be4481006780e908d0a, type: 2}
+    - {fileID: 2100000, guid: 7cb6b8c7295601042b0e7504ce4d99a3, type: 2}
+    - {fileID: 2100000, guid: d88e2c56ba1eba4478becf5d35720afd, type: 2}
+    - {fileID: 2100000, guid: 56e99f5c56fea764fb27c21f0162a141, type: 2}
+    - {fileID: 2100000, guid: c59eb94e92a7d7f4f82f41765d1f5e7e, type: 2}
+    - {fileID: 2100000, guid: 9ac8cfa17b594914dba550a98e3cdd8a, type: 2}
+    - {fileID: 2100000, guid: ab7a0c4baff1c33418f9d2db3c4cc13a, type: 2}
+    - {fileID: 2100000, guid: 5c582942c6dc97c4e8cf0e9f7754137d, type: 2}
+    - {fileID: 2100000, guid: 0052854c9145701418888d98a90bb87e, type: 2}
+    - {fileID: 2100000, guid: 39a119aacdf046e4ab9787fab20533e8, type: 2}
+    - {fileID: 2100000, guid: e89678696b99f504096441a837f95e3b, type: 2}
+    - {fileID: 2100000, guid: 5d24d55e8a1cb124ea0d9c1ffec2b310, type: 2}
+    - {fileID: 2100000, guid: 02916f7dab17282449646ea00d313ec9, type: 2}
+    - {fileID: 2100000, guid: dabfe894b7c72b848a581b8012c8350d, type: 2}
+    - {fileID: 2100000, guid: 44d7a2eb9a935074184607bcf684ce1b, type: 2}
+    - {fileID: 2100000, guid: 7760586aaafbde047946d6d3f2052cb5, type: 2}
+    - {fileID: 2100000, guid: 54c3a37c376451a418532c7a9a136d2a, type: 2}
+    - {fileID: 2100000, guid: 1e38c7abf8ed99d4285c7b47473c29c2, type: 2}
+    scale: 0.5923981
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+  rig: {fileID: 11400000, guid: e8e1bea99daace64eb87579a0e8c2db2, type: 2}
+  maxHealth: 14
+  damageTakenMultiplier: 1
+  contactDamage: 9
+  contactCooldown: 0.9
+  attackWindup: 0.2
+  movement: 2
+  moveSpeed: 3.4
+  chargeSpeedMultiplier: 1.8
+  chargeRange: 8
+  hopInterval: 0
+  hopDuration: 0.1
+  hopHeight: 0
+  hopSpeed: 0
+  floatHeight: 2.8
+  bobHeight: 0.3
+  bobSpeed: 0.6
+  diveHeight: 0.4
+  diveSpeed: 6
+  burrows: 0
+  surfaceRange: 0
+  burrowTime: 0.5
+  burrowSpeedMultiplier: 1
+  burrowDepth: 1
+  ambushRange: 0
+  anim:
+    stepsPerMetre: 1.6
+    stepBounce: 0.08
+    waddle: 9
+    stepTwist: 0
+    stepSquash: 0.06
+    lean: 12
+    turnLean: 4
+    breath: 0
+    breathRate: 1.1
+    lookAround: 10
+    lookRate: 0.3
+    floatSway: 10
+    floatSwayRate: 0.5
+    pulse: 0.16
+    pulseRate: 1.1
+    hopCrouch: 0.25
+    hopCrouchTime: 0.15
+    landSquash: 0.3
+    landTime: 0.16
+    hopPitch: 15
+    wakeJump: 0.5
+    wakeTime: 0.35
+    hitTilt: 14
+    fuseShake: 8
+    slamRear: 22
+    attackRear: 20
+    attackSquash: 0.15
+    attackLunge: 0.5
+    attackPitch: 20
+    legSwing: 28
+    legLift: 22
+    kneeBend: 30
+    hopKick: 60
+    hopReach: 35
+    hopFold: 25
+    armSwing: 22
+    clawRaise: 18
+    clawSnap: 22
+    blinkEvery: 4.5
+    blinkTime: 0.14
+    eyeDart: 14
+    eyeDartRate: 0.9
+    eyeWiden: 0.35
+    jawChatter: 7
+    jawChatterRate: 1.4
+    biteOpen: 38
+    biteTime: 0.3
+    tongueEvery: 4
+    tongueFlick: 1.6
+    tongueTime: 0.35
+    partSway: 9
+    partSwayRate: 0.7
+    tentacleSway: 24
+    tentacleRate: 0.55
+    tentacleDrag: 30
+    wingFlap: 40
+    wingRate: 3
+    tailWag: 25
+    tailRate: 1.3
+    segmentWave: 12
+    lidOpen: 25
+    drillSpin: 540
+  explodes: 0
+  fuseRange: 0
+  fuseTime: 0
+  fuseMoveMultiplier: 1
+  explosionRadius: 0
+  explosionPlayerDamage: 0
+  explosionEnemyDamage: 0

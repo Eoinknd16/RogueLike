@@ -1,0 +1,118 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed6bb813af8f4914a9fae039d2fca7b2, type: 3}
+  m_Name: SandwormJaws
+  m_EditorClassIdentifier: Roguelike.Game::Roguelike.SandwormJawsMutationConfig
+  displayName: Sandworm Jaws
+  family: {fileID: 11400000, guid: ed26d8b79d4ee8d43a8a8277ee95347b, type: 2}
+  thresholds: 0c0000001e00000050000000i
+  parts:
+  - level: 1
+    lastLevel: 0
+    bodyModule: 
+    socket: Muzzle
+    part:
+      name: Muzzle
+      shape: 2
+      offset: {x: 0, y: 0, z: 0.01}
+      scale: {x: 0.24, y: 0.03, z: 0.24}
+      color: {r: 0.95, g: 0.88, b: 0.74, a: 1}
+      rotation: {x: 90, y: 0, z: 0}
+    model:
+      prefab: {fileID: 0}
+      scale: 0
+      offset: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: 0, z: 0}
+      mirror: 0
+    spikes:
+      count: 0
+      length: 0
+      radius: 0
+      color: {r: 0, g: 0, b: 0, a: 0}
+      shell: 0
+      maxForward: 0
+      minUp: 0
+      lengthJitter: 0
+      sink: 0
+    bones: []
+    growthPerLevel: 0.15
+    motion:
+      pulse: 0.05
+      pulseRate: 1.2
+      sway: 0
+      swayRate: 0
+      swayAxis: {x: 0, y: 0, z: 0}
+      fireKick: 0
+      actionKick: 0.5
+  - level: 1
+    lastLevel: 0
+    bodyModule: 
+    socket: Muzzle
+    part:
+      name: Muzzle
+      shape: 2
+      offset: {x: 0, y: 0, z: 0.02}
+      scale: {x: 0.17, y: 0.032, z: 0.17}
+      color: {r: 0.4, g: 0.14, b: 0.14, a: 1}
+      rotation: {x: 90, y: 0, z: 0}
+    model:
+      prefab: {fileID: 0}
+      scale: 0
+      offset: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: 0, z: 0}
+      mirror: 0
+    spikes:
+      count: 0
+      length: 0
+      radius: 0
+      color: {r: 0, g: 0, b: 0, a: 0}
+      shell: 0
+      maxForward: 0
+      minUp: 0
+      lengthJitter: 0
+      sink: 0
+    bones: []
+    growthPerLevel: 0.15
+    motion:
+      pulse: 0.05
+      pulseRate: 1.2
+      sway: 0
+      swayRate: 0
+      swayAxis: {x: 0, y: 0, z: 0}
+      fireKick: 0
+      actionKick: 0.5
+  biteRange:
+  - 2.2
+  - 2.6
+  - 3
+  biteHealthShare:
+  - 0.25
+  - 0.35
+  - 0.45
+  biteCount:
+  - 1
+  - 3
+  - 4
+  slurpBonus:
+  - 1
+  - 1.5
+  - 2
+  vacuumRadius:
+  - 0
+  - 0
+  - 7
+  vacuumSpeed:
+  - 0
+  - 0
+  - 3
+  biteInterval: 0.9
+  biteElders: 0

@@ -1,0 +1,139 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 509be07a68e58ae42b5b3fa49aa5df11, type: 3}
+  m_Name: ArmouredSnail
+  m_EditorClassIdentifier: Roguelike.Game::Roguelike.EnemyFamilyConfig
+  displayName: Armoured Snail
+  uiColor: {r: 0.85, g: 0.62, b: 0.42, a: 1}
+  radius: 0.6
+  parts:
+  - name: Body
+    shape: 0
+    offset: {x: 0, y: 0.6, z: 0}
+    scale: {x: 1.2, y: 1.2, z: 1.2}
+    color: {r: 0.75, g: 0.55, b: 0.95, a: 1}
+    rotation: {x: 0, y: 0, z: 0}
+  model:
+    mesh: {fileID: 4300000, guid: 380e54c432b4fbd4884907b85a82845f, type: 2}
+    materials:
+    - {fileID: 2100000, guid: 33fc65fc21bdd6d4880831d712f757d5, type: 2}
+    - {fileID: 2100000, guid: e8a5af433f850254081286db831e42eb, type: 2}
+    - {fileID: 2100000, guid: 73ee3b4bcfb9d5541a0a5a1d2b1bdd4d, type: 2}
+    - {fileID: 2100000, guid: 7229c445845609e42b3bf8a8f692a02f, type: 2}
+    - {fileID: 2100000, guid: 050bbb652109a8f41b01c58a4af5347b, type: 2}
+    - {fileID: 2100000, guid: 8aaa2dd5cc76d6241a94525104de2e8c, type: 2}
+    - {fileID: 2100000, guid: 7c00c6e29a16a5f4eb481818a39d887e, type: 2}
+    - {fileID: 2100000, guid: dcbfe0d2622ccd94986c85e1de549d58, type: 2}
+    - {fileID: 2100000, guid: e4982f1984e29e04787d8d7170ba6422, type: 2}
+    - {fileID: 2100000, guid: f935331849b21774aa4c2b6613ea64b5, type: 2}
+    - {fileID: 2100000, guid: 844acdfa19150014ebed0c7fee97bcde, type: 2}
+    - {fileID: 2100000, guid: 9ae3c4510d032da4499837535ad76f45, type: 2}
+    - {fileID: 2100000, guid: bde1c533f8da96a48a3986cca42f0879, type: 2}
+    - {fileID: 2100000, guid: ddf169b633c55084c81cafa97db572eb, type: 2}
+    scale: 0.7643315
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+  rig: {fileID: 11400000, guid: 280eeede8b1c37f489c58a29978b159d, type: 2}
+  maxHealth: 60
+  damageTakenMultiplier: 0.5
+  contactDamage: 12
+  contactCooldown: 1.1
+  attackWindup: 0.5
+  movement: 0
+  moveSpeed: 1.3
+  chargeSpeedMultiplier: 1
+  chargeRange: 0
+  hopInterval: 0
+  hopDuration: 0.1
+  hopHeight: 0
+  hopSpeed: 0
+  floatHeight: 0
+  bobHeight: 0
+  bobSpeed: 0
+  diveHeight: 0
+  diveSpeed: 0
+  burrows: 0
+  surfaceRange: 0
+  burrowTime: 0.5
+  burrowSpeedMultiplier: 1
+  burrowDepth: 1
+  ambushRange: 0
+  anim:
+    stepsPerMetre: 2
+    stepBounce: 0.1
+    waddle: 13
+    stepTwist: 0
+    stepSquash: 0.08
+    lean: 4
+    turnLean: 4
+    breath: 0.05
+    breathRate: 1.1
+    lookAround: 28
+    lookRate: 0.25
+    floatSway: 0
+    floatSwayRate: 0.6
+    pulse: 0
+    pulseRate: 1
+    hopCrouch: 0.25
+    hopCrouchTime: 0.15
+    landSquash: 0.3
+    landTime: 0.16
+    hopPitch: 15
+    wakeJump: 0.8
+    wakeTime: 0.35
+    hitTilt: 14
+    fuseShake: 8
+    slamRear: 22
+    attackRear: 18
+    attackSquash: 0.15
+    attackLunge: 0.7
+    attackPitch: 20
+    legSwing: 32
+    legLift: 24
+    kneeBend: 30
+    hopKick: 60
+    hopReach: 35
+    hopFold: 25
+    armSwing: 22
+    clawRaise: 18
+    clawSnap: 22
+    blinkEvery: 3.5
+    blinkTime: 0.14
+    eyeDart: 14
+    eyeDartRate: 0.9
+    eyeWiden: 0.35
+    jawChatter: 7
+    jawChatterRate: 1.4
+    biteOpen: 38
+    biteTime: 0.3
+    tongueEvery: 4
+    tongueFlick: 1.6
+    tongueTime: 0.35
+    partSway: 6
+    partSwayRate: 0.7
+    tentacleSway: 20
+    tentacleRate: 0.6
+    tentacleDrag: 25
+    wingFlap: 40
+    wingRate: 3
+    tailWag: 25
+    tailRate: 1.3
+    segmentWave: 12
+    lidOpen: 25
+    drillSpin: 540
+  explodes: 0
+  fuseRange: 0
+  fuseTime: 0
+  fuseMoveMultiplier: 1
+  explosionRadius: 0
+  explosionPlayerDamage: 0
+  explosionEnemyDamage: 0

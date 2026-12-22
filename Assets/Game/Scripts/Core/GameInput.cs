@@ -16,6 +16,7 @@ namespace Roguelike
         readonly InputAction debugSpawn, debugTongue, debugBombSacs, debugCrabPlates, debugInvincible;
         readonly InputAction debugPuffer, debugShock, debugSpores, debugVenom, debugHunger;
         readonly InputAction debugAutopilot;
+        readonly InputAction debugShell, debugWings, debugThorns, debugJaws, debugPlates;
 
         public GameInput()
         {
@@ -95,6 +96,11 @@ namespace Roguelike
             debugVenom = map.AddAction("DebugGrantVenomSacs", InputActionType.Button, "<Keyboard>/f10");
             debugHunger = map.AddAction("DebugHungerStage", InputActionType.Button, "<Keyboard>/f12");
             debugAutopilot = map.AddAction("DebugAutopilot", InputActionType.Button, "<Keyboard>/f11");
+            debugShell = map.AddAction("DebugGrantSnailShell", InputActionType.Button, "<Keyboard>/1");
+            debugWings = map.AddAction("DebugGrantRazorWings", InputActionType.Button, "<Keyboard>/2");
+            debugThorns = map.AddAction("DebugGrantCactusThorns", InputActionType.Button, "<Keyboard>/3");
+            debugJaws = map.AddAction("DebugGrantSandwormJaws", InputActionType.Button, "<Keyboard>/4");
+            debugPlates = map.AddAction("DebugGrantStonePlates", InputActionType.Button, "<Keyboard>/5");
 
             map.Enable();
         }
@@ -116,6 +122,7 @@ namespace Roguelike
         /// <summary>Fire button held (left mouse, right trigger).</summary>
         public bool FireHeld => !Blocked && fire.IsPressed();
         public bool JumpPressed => !Blocked && jump.WasPressedThisFrame();
+        public bool JumpHeld => !Blocked && jump.IsPressed();
         public bool DashPressed => !Blocked && dash.WasPressedThisFrame();
         public bool SlidePressed => !Blocked && slide.WasPressedThisFrame();
 
@@ -138,6 +145,11 @@ namespace Roguelike
         public bool DebugShockPressed => DebugKey(debugShock);
         public bool DebugSporesPressed => DebugKey(debugSpores);
         public bool DebugVenomPressed => DebugKey(debugVenom);
+        public bool DebugShellPressed => DebugKey(debugShell);
+        public bool DebugWingsPressed => DebugKey(debugWings);
+        public bool DebugThornsPressed => DebugKey(debugThorns);
+        public bool DebugJawsPressed => DebugKey(debugJaws);
+        public bool DebugPlatesPressed => DebugKey(debugPlates);
         public bool DebugHungerPressed => DebugKey(debugHunger);
         public bool DebugAutopilotPressed => DebugKey(debugAutopilot);
 

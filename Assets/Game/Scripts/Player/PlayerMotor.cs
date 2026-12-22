@@ -17,6 +17,8 @@ namespace Roguelike
         public Vector3 wishDir;
         public bool dashPressed;
         public bool jumpPressed;
+        /// <summary>Jump held down. Keeps a flight going.</summary>
+        public bool jumpHeld;
         public bool slidePressed;
     }
 
@@ -53,6 +55,29 @@ namespace Roguelike
         public event Action Dashed;
         public event Action Slid;
         public event Action Jumped;
+        /// <summary>A jump in mid-air (wings).</summary>
+        public event Action AirJumped;
+        /// <summary>Touched down after a jump or fall. The downward speed at impact, m/s.</summary>
+        public event Action<float> Landed;
+
+        /// <summary>Wings: extra jumps allowed in mid-air, refilled on landing.</summary>
+        public int AirJumps { get; set; }
+        /// <summary>Wings: height of each mid-air jump, metres.</summary>
+        public float AirJumpHeight { get; set; }
+        /// <summary>Wings: extra dashes allowed in mid-air while the dash is cooling down, refilled on landing.</summary>
+        public int AirDashes { get; set; }
+        /// <summary>Wings: seconds of flight per trip into the air (hold jump once airborne), and the climb speed, m/s.</summary>
+        public float FlightSeconds { get; set; }
+        public float FlightLift { get; set; }
+        /// <summary>True while flying.</summary>
+        public bool Flying { get; private set; }
+        /// <summary>Flight left this trip, 0 to 1.</summary>
+        public float Flight01 => FlightSeconds > 0f ? flightLeft / FlightSeconds : 0f;
+
+        int airJumpsLeft, airDashesLeft;
+        float flightLeft;
+        bool wasGrounded = true;
+        float lastVertical;
 
         public PlayerMotor(PlayerConfig config) => cfg = config;
 
@@ -67,15 +92,32 @@ namespace Roguelike
         public void Tick(float dt, MotorInput input, bool grounded, Vector3 facing)
         {
             Grounded = grounded;
+            if (grounded)
+            {
+                if (!wasGrounded && timeSinceGrounded > cfg.coyoteTime) Landed?.Invoke(-lastVertical);
+                airJumpsLeft = AirJumps;
+                airDashesLeft = AirDashes;
+                flightLeft = FlightSeconds;
+            }
+            wasGrounded = grounded;
             dashCooldownLeft = Mathf.Max(0f, dashCooldownLeft - dt);
             slideBoostCooldownLeft = Mathf.Max(0f, slideBoostCooldownLeft - dt);
             timeSinceGrounded = grounded ? 0f : timeSinceGrounded + dt;
             timeSinceJumpPressed = input.jumpPressed ? 0f : timeSinceJumpPressed + dt;
             timeSinceSlidePressed = input.slidePressed ? 0f : timeSinceSlidePressed + dt;
 
-            // Dash, also out of a slide.
-            if (input.dashPressed && DashReady && State != MoveState.Dash)
-                StartDash(input.wishDir, facing);
+            // Dash, also out of a slide. In the air, wings give extra dashes while it cools down.
+            if (input.dashPressed && State != MoveState.Dash)
+            {
+                if (DashReady) StartDash(input.wishDir, facing);
+                else if (!grounded && airDashesLeft > 0)
+                {
+                    airDashesLeft--;
+                    float cool = dashCooldownLeft;
+                    StartDash(input.wishDir, facing);
+                    dashCooldownLeft = cool;
+                }
+            }
 
             // Slide: pressing again stands up. Otherwise start one on the ground, from a run
             // that's fast enough or out of a dash. Buffered, so a press just before landing counts.
@@ -104,6 +146,22 @@ namespace Roguelike
                 timeSinceGrounded = float.MaxValue;
                 Jumped?.Invoke();
             }
+            // Wings: a jump in mid-air.
+            else if (input.jumpPressed && Airborne && airJumpsLeft > 0)
+            {
+                airJumpsLeft--;
+                Vertical = Mathf.Sqrt(2f * cfg.gravity * Mathf.Max(0.1f, AirJumpHeight));
+                timeSinceJumpPressed = float.MaxValue;
+                AirJumped?.Invoke();
+            }
+
+            // Wings: hold jump in the air (once the jumps are spent or while falling) to fly.
+            Flying = !grounded && Airborne && input.jumpHeld && flightLeft > 0f && (airJumpsLeft == 0 || Vertical < 0f) && !input.jumpPressed;
+            if (Flying)
+            {
+                flightLeft = Mathf.Max(0f, flightLeft - dt);
+                Vertical = Mathf.MoveTowards(Vertical, FlightLift, cfg.gravity * 2f * dt) + cfg.gravity * dt;   // gravity below is cancelled
+            }
 
             switch (State)
             {
@@ -113,6 +171,15 @@ namespace Roguelike
             }
 
             Vertical -= cfg.gravity * dt;
+            lastVertical = Vertical;
+        }
+
+        /// <summary>A shove (knockback): adds to the ground speed and lifts at least this much.</summary>
+        public void Push(Vector3 velocity)
+        {
+            Planar += new Vector3(velocity.x, 0f, velocity.z);
+            if (velocity.y > 0f) Vertical = Mathf.Max(Vertical, velocity.y);
+            if (State == MoveState.Slide) State = MoveState.Run;
         }
 
         /// <summary>Call when the controller bumped its head, so the jump stops rising.</summary>

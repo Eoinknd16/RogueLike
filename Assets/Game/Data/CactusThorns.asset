@@ -1,0 +1,81 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c4d3730884af00c49bc4f1c2dd1e72db, type: 3}
+  m_Name: CactusThorns
+  m_EditorClassIdentifier: Roguelike.Game::Roguelike.CactusThornsMutationConfig
+  displayName: Cactus Thorns
+  family: {fileID: 11400000, guid: b4e9616082b70ba4c8be9c2a0d7fcc07, type: 2}
+  thresholds: 0c0000001e00000050000000i
+  parts:
+  - level: 1
+    lastLevel: 0
+    bodyModule: 
+    socket: 
+    part:
+      name: 
+      shape: 0
+      offset: {x: 0, y: 0, z: 0}
+      scale: {x: 0, y: 0, z: 0}
+      color: {r: 0, g: 0, b: 0, a: 0}
+      rotation: {x: 0, y: 0, z: 0}
+    model:
+      prefab: {fileID: 0}
+      scale: 0
+      offset: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: 0, z: 0}
+      mirror: 0
+    spikes:
+      count: 18
+      length: 0.054000005
+      radius: 0.0108
+      color: {r: 0.4, g: 0.72, b: 0.35, a: 1}
+      shell: 0.95
+      maxForward: 0.7
+      minUp: -0.3
+      lengthJitter: 0.3
+      sink: 0.2
+    bones: []
+    growthPerLevel: 0.15
+    motion:
+      pulse: 0
+      pulseRate: 0
+      sway: 0
+      swayRate: 0
+      swayAxis: {x: 0, y: 0, z: 0}
+      fireKick: 0.08
+      actionKick: 0.3
+  needles:
+  - 3
+  - 4
+  - 5
+  needleDamage:
+  - 4
+  - 5
+  - 6
+  ricochets:
+  - 0
+  - 1
+  - 2
+  volleyEvery:
+  - 0
+  - 0
+  - 6
+  volleyNeedles:
+  - 0
+  - 0
+  - 9
+  splitSpread: 35
+  volleySpread: 18
+  needleSpeed: 34
+  needleRadius: 0.12
+  needleLifetime: 0.45
+  ricochetRange: 7

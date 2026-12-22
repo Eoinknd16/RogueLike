@@ -1,0 +1,150 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a0362d6c3336c64f81dc43261db2194, type: 3}
+  m_Name: StonePlates
+  m_EditorClassIdentifier: Roguelike.Game::Roguelike.StonePlatesMutationConfig
+  displayName: Stone Plates
+  family: {fileID: 11400000, guid: 6f986795ffd904949aa70f834e055693, type: 2}
+  thresholds: 0c0000001e00000050000000i
+  parts:
+  - level: 1
+    lastLevel: 0
+    bodyModule: 
+    socket: Top
+    part:
+      name: Top
+      shape: 3
+      offset: {x: 0, y: 0.02, z: -0.06}
+      scale: {x: 0.2, y: 0.05, z: 0.24}
+      color: {r: 0.72, g: 0.66, b: 0.56, a: 1}
+      rotation: {x: 0, y: 0, z: 4}
+    model:
+      prefab: {fileID: 0}
+      scale: 0
+      offset: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: 0, z: 0}
+      mirror: 0
+    spikes:
+      count: 0
+      length: 0
+      radius: 0
+      color: {r: 0, g: 0, b: 0, a: 0}
+      shell: 0
+      maxForward: 0
+      minUp: 0
+      lengthJitter: 0
+      sink: 0
+    bones: []
+    growthPerLevel: 0.12
+    motion:
+      pulse: 0
+      pulseRate: 0
+      sway: 0
+      swayRate: 0
+      swayAxis: {x: 0, y: 0, z: 0}
+      fireKick: 0
+      actionKick: 0.2
+  - level: 1
+    lastLevel: 0
+    bodyModule: 
+    socket: Left
+    part:
+      name: Left
+      shape: 3
+      offset: {x: -0.02, y: -0.02, z: -0.12}
+      scale: {x: 0.045, y: 0.15, z: 0.2}
+      color: {r: 0.66240007, g: 0.6072, b: 0.5152, a: 0.92}
+      rotation: {x: 0, y: 0, z: -6}
+    model:
+      prefab: {fileID: 0}
+      scale: 0
+      offset: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: 0, z: 0}
+      mirror: 0
+    spikes:
+      count: 0
+      length: 0
+      radius: 0
+      color: {r: 0, g: 0, b: 0, a: 0}
+      shell: 0
+      maxForward: 0
+      minUp: 0
+      lengthJitter: 0
+      sink: 0
+    bones: []
+    growthPerLevel: 0.12
+    motion:
+      pulse: 0
+      pulseRate: 0
+      sway: 0
+      swayRate: 0
+      swayAxis: {x: 0, y: 0, z: 0}
+      fireKick: 0
+      actionKick: 0.2
+  - level: 1
+    lastLevel: 0
+    bodyModule: 
+    socket: Right
+    part:
+      name: Right
+      shape: 3
+      offset: {x: 0.02, y: -0.02, z: -0.12}
+      scale: {x: 0.045, y: 0.15, z: 0.2}
+      color: {r: 0.66240007, g: 0.6072, b: 0.5152, a: 0.92}
+      rotation: {x: 0, y: 0, z: 6}
+    model:
+      prefab: {fileID: 0}
+      scale: 0
+      offset: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: 0, z: 0}
+      mirror: 0
+    spikes:
+      count: 0
+      length: 0
+      radius: 0
+      color: {r: 0, g: 0, b: 0, a: 0}
+      shell: 0
+      maxForward: 0
+      minUp: 0
+      lengthJitter: 0
+      sink: 0
+    bones: []
+    growthPerLevel: 0.12
+    motion:
+      pulse: 0
+      pulseRate: 0
+      sway: 0
+      swayRate: 0
+      swayAxis: {x: 0, y: 0, z: 0}
+      fireKick: 0
+      actionKick: 0.2
+  damageMultiplier:
+  - 0.85
+  - 0.8
+  - 0.75
+  knockbackImmune:
+  - 0
+  - 1
+  - 1
+  slamDamage:
+  - 0
+  - 0
+  - 35
+  slamRadius:
+  - 0
+  - 0
+  - 4.5
+  slamMinFallSpeed: 5
+  slamCooldown: 0.8
+  slamPush: 7
+  slamLift: 5
+  slamGravity: 25

@@ -1,0 +1,137 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 509be07a68e58ae42b5b3fa49aa5df11, type: 3}
+  m_Name: Sandworm
+  m_EditorClassIdentifier: Roguelike.Game::Roguelike.EnemyFamilyConfig
+  displayName: Sandworm
+  uiColor: {r: 0.95, g: 0.72, b: 0.45, a: 1}
+  radius: 0.55
+  parts:
+  - name: Body
+    shape: 0
+    offset: {x: 0, y: 0.55, z: 0}
+    scale: {x: 1.1, y: 1.1, z: 1.1}
+    color: {r: 0.5, g: 1, b: 0.3, a: 1}
+    rotation: {x: 0, y: 0, z: 0}
+  model:
+    mesh: {fileID: 4300000, guid: bb12809877f76734f9269a7139f74017, type: 2}
+    materials:
+    - {fileID: 2100000, guid: 3060a2c1cb739e243a0b3d429048c1e8, type: 2}
+    - {fileID: 2100000, guid: 3e0db9ec373e5514a821a31305bc1e94, type: 2}
+    - {fileID: 2100000, guid: 093aefc70f0170b438487226380cd4dd, type: 2}
+    - {fileID: 2100000, guid: 35fbbd3ac1ec3ef47a5c5e2e2cb0d888, type: 2}
+    - {fileID: 2100000, guid: a1d9bfc843ad4514aa3766c26f461788, type: 2}
+    - {fileID: 2100000, guid: 4d5240675289c624181e618022edc200, type: 2}
+    - {fileID: 2100000, guid: f7d1b6e3042ac3e4ab26da5fbb359327, type: 2}
+    - {fileID: 2100000, guid: 5a9174c0a0ba81e4282fa4f70962ab71, type: 2}
+    - {fileID: 2100000, guid: d0c0b2c1d45dd7c468a8880705b29b56, type: 2}
+    - {fileID: 2100000, guid: 15d4c87ce190349418d6444af4afd33f, type: 2}
+    - {fileID: 2100000, guid: b9eed2ade9683134789ce477b99e344e, type: 2}
+    - {fileID: 2100000, guid: 215dee6e51cb64b4088904b48ec20d78, type: 2}
+    scale: 0.57814115
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+  rig: {fileID: 11400000, guid: 65e74f9d5a772974c8f3ae94fbcc9339, type: 2}
+  maxHealth: 30
+  damageTakenMultiplier: 1
+  contactDamage: 14
+  contactCooldown: 1.2
+  attackWindup: 0.35
+  movement: 0
+  moveSpeed: 3
+  chargeSpeedMultiplier: 1
+  chargeRange: 0
+  hopInterval: 0
+  hopDuration: 0.1
+  hopHeight: 0
+  hopSpeed: 0
+  floatHeight: 0
+  bobHeight: 0
+  bobSpeed: 0
+  diveHeight: 0
+  diveSpeed: 0
+  burrows: 1
+  surfaceRange: 4
+  burrowTime: 0.45
+  burrowSpeedMultiplier: 1.4
+  burrowDepth: 0.79237694
+  ambushRange: 0
+  anim:
+    stepsPerMetre: 3.8
+    stepBounce: 0.03
+    waddle: 3
+    stepTwist: 7
+    stepSquash: 0.03
+    lean: 6
+    turnLean: 4
+    breath: 0.04
+    breathRate: 1.1
+    lookAround: 16
+    lookRate: 0.3
+    floatSway: 0
+    floatSwayRate: 0.6
+    pulse: 0
+    pulseRate: 1
+    hopCrouch: 0.25
+    hopCrouchTime: 0.15
+    landSquash: 0.3
+    landTime: 0.16
+    hopPitch: 15
+    wakeJump: 0.45
+    wakeTime: 0.35
+    hitTilt: 14
+    fuseShake: 8
+    slamRear: 22
+    attackRear: 16
+    attackSquash: 0.15
+    attackLunge: 0.8
+    attackPitch: 20
+    legSwing: 26
+    legLift: 22
+    kneeBend: 24
+    hopKick: 60
+    hopReach: 35
+    hopFold: 25
+    armSwing: 22
+    clawRaise: 18
+    clawSnap: 22
+    blinkEvery: 3.5
+    blinkTime: 0.14
+    eyeDart: 14
+    eyeDartRate: 0.9
+    eyeWiden: 0.35
+    jawChatter: 9
+    jawChatterRate: 2.2
+    biteOpen: 35
+    biteTime: 0.3
+    tongueEvery: 4
+    tongueFlick: 1.6
+    tongueTime: 0.35
+    partSway: 14
+    partSwayRate: 1.1
+    tentacleSway: 20
+    tentacleRate: 0.6
+    tentacleDrag: 25
+    wingFlap: 40
+    wingRate: 3
+    tailWag: 25
+    tailRate: 1.3
+    segmentWave: 12
+    lidOpen: 25
+    drillSpin: 540
+  explodes: 0
+  fuseRange: 0
+  fuseTime: 0
+  fuseMoveMultiplier: 1
+  explosionRadius: 0
+  explosionPlayerDamage: 0
+  explosionEnemyDamage: 0

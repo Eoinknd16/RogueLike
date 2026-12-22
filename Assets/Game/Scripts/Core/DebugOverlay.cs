@@ -73,6 +73,11 @@ namespace Roguelike
             if (input.DebugShockPressed) GrantLevel(run.Config.shockTentacle);
             if (input.DebugSporesPressed) GrantLevel(run.Config.sporeCap);
             if (input.DebugVenomPressed) GrantLevel(run.Config.venomSacs);
+            if (input.DebugShellPressed) GrantLevel(run.Config.snailShell);
+            if (input.DebugWingsPressed) GrantLevel(run.Config.razorWings);
+            if (input.DebugThornsPressed) GrantLevel(run.Config.cactusThorns);
+            if (input.DebugJawsPressed) GrantLevel(run.Config.sandwormJaws);
+            if (input.DebugPlatesPressed) GrantLevel(run.Config.stonePlates);
             if (input.DebugHungerPressed && run.Sim.Hunger != null) run.Sim.Hunger.ForceStage((run.Sim.Hunger.StageIndex + 1) % run.Sim.Hunger.Config.stages.Count);
             if (input.DebugAutopilotPressed) CycleAutopilot();
         }
@@ -105,7 +110,7 @@ namespace Roguelike
             float x = Screen.width / s - PanelWidth - 20f;
             float y = 20f;
 
-            int lines = 14 + run.Eating.FamilyCount + run.Mutations.Count + (run.TongueBombComboActive ? 1 : 0);
+            int lines = 15 + run.Eating.FamilyCount + run.Mutations.Count + (run.TongueBombComboActive ? 1 : 0);
             GUI.Box(new Rect(x - 10, 10, PanelWidth + 20, lines * 26 + 40), GUIContent.none);
 
             float fps = smoothedDelta > 0f ? 1f / smoothedDelta : 0f;
@@ -140,6 +145,7 @@ namespace Roguelike
             Line($"  F2 spawn {BurstSize}   F6 invincible");
             Line("  F3 tongue   F4 bomb sacs   F5 crab plates");
             Line("  F7 puffer   F8 shock   F9 spores   F10 venom");
+            Line("  1 shell   2 wings   3 thorns   4 jaws   5 plates");
             Line("  F11 autopilot (off / Kite / Casual / Explore)   F12 next hunger stage");
 
             void Line(string text)

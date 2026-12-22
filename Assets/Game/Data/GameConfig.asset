@@ -34,6 +34,11 @@ MonoBehaviour:
   - {fileID: 11400000, guid: c1f44e6cb8e33e6488c136cb09102341, type: 2}
   - {fileID: 11400000, guid: 274fba8355c61044f81e7430e7b75a5e, type: 2}
   - {fileID: 11400000, guid: 57f7a6d1d0aa21041afe194ec3f57f9e, type: 2}
+  - {fileID: 11400000, guid: 52cae8b3fae977c4ca6708fa84d65bad, type: 2}
+  - {fileID: 11400000, guid: 4898d2663c1028b48b179905c67e53de, type: 2}
+  - {fileID: 11400000, guid: b4e9616082b70ba4c8be9c2a0d7fcc07, type: 2}
+  - {fileID: 11400000, guid: ed26d8b79d4ee8d43a8a8277ee95347b, type: 2}
+  - {fileID: 11400000, guid: 6f986795ffd904949aa70f834e055693, type: 2}
   tongue: {fileID: 11400000, guid: bd4a7e97de294a5fa38a0e91e2e98671, type: 2}
   bombSacs: {fileID: 11400000, guid: 5ad63035790745c1a0ea35d4c337eafd, type: 2}
   crabPlates: {fileID: 11400000, guid: 18261c575bf344ef8bdf60562a018431, type: 2}
@@ -42,4 +47,9 @@ MonoBehaviour:
   shockTentacle: {fileID: 11400000, guid: 2e5ad64474a54e04abc0c9f246daa9fb, type: 2}
   sporeCap: {fileID: 11400000, guid: 2be50f34be69b794b822321229857a27, type: 2}
   venomSacs: {fileID: 11400000, guid: 7727afde3df61e54cb06dbfdba8267d5, type: 2}
+  snailShell: {fileID: 11400000, guid: b645efc17fb75e3429867a38f9b76632, type: 2}
+  razorWings: {fileID: 11400000, guid: 57373f1c5f9b9ef4481ca42a4f555253, type: 2}
+  cactusThorns: {fileID: 11400000, guid: 61c8e76ccf659e34bbc3e08dd0dec470, type: 2}
+  sandwormJaws: {fileID: 11400000, guid: b45c035eb97a07040b41dff33d150fe5, type: 2}
+  stonePlates: {fileID: 11400000, guid: c8027e6e082c62441907d23d3d715495, type: 2}
   hunger: {fileID: 11400000, guid: 59536cf8760b11940beee1e59a9bca26, type: 2}

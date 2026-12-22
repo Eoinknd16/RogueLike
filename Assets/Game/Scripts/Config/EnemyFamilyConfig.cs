@@ -64,6 +64,26 @@ namespace Roguelike
         [Tooltip("Bobs per second.")]
         [Min(0)] public float bobSpeed;
 
+        [Tooltip("Floaters that charge also dive: they sink to this hover height while charging, at Dive Speed m/s. Dive Speed 0 = no dive.")]
+        [Min(0)] public float diveHeight;
+        [Min(0)] public float diveSpeed;
+
+        [Header("Burrowing")]
+        [Tooltip("Travels underground (can't be shot, can't bite) and comes up near the player.")]
+        public bool burrows;
+        [Tooltip("Surfaces when the player is this close, metres.")]
+        [Min(0)] public float surfaceRange;
+        [Tooltip("Seconds to dig in or come up.")]
+        [Min(0.05f)] public float burrowTime = 0.5f;
+        [Tooltip("Speed multiplier while underground.")]
+        [Min(0)] public float burrowSpeedMultiplier = 1f;
+        [Tooltip("How far it sinks when fully underground, metres. Leave a little showing, like a fin in the sand.")]
+        [Min(0)] public float burrowDepth = 1f;
+
+        [Header("Ambush")]
+        [Tooltip("Holds perfectly still, passing for a rock, until the player is this close or it gets hurt. 0 = never.")]
+        [Min(0)] public float ambushRange;
+
         [Tooltip("Cartoon body animation: waddles, bounces, leans, squash and stretch.")]
         public CreatureAnim anim = new();
 
