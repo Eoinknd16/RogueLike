@@ -16,7 +16,10 @@ namespace Roguelike
         const string SoundKey = "settings.soundVolume";
         const string AmbienceKey = "settings.ambienceVolume";
 
+        const string GoreKey = "settings.gore";
+
         static bool loaded;
+        static bool gore = true;
         static float mouse = 1f, stick = 1f;
         static bool invert;
         static float sound = 1f, ambience = 1f;
@@ -28,6 +31,7 @@ namespace Roguelike
             mouse = PlayerPrefs.GetFloat(MouseKey, 1f);
             stick = PlayerPrefs.GetFloat(StickKey, 1f);
             invert = PlayerPrefs.GetInt(InvertKey, 0) != 0;
+            gore = PlayerPrefs.GetInt(GoreKey, 1) != 0;
             sound = PlayerPrefs.GetFloat(SoundKey, 1f);
             ambience = PlayerPrefs.GetFloat(AmbienceKey, 1f);
         }
@@ -49,6 +53,13 @@ namespace Roguelike
         {
             get { Load(); return invert; }
             set { Load(); invert = value; PlayerPrefs.SetInt(InvertKey, value ? 1 : 0); PlayerPrefs.Save(); }
+        }
+
+        /// <summary>Blood and chunks. On unless the player turns it off.</summary>
+        public static bool Gore
+        {
+            get { Load(); return gore; }
+            set { Load(); gore = value; PlayerPrefs.SetInt(GoreKey, value ? 1 : 0); PlayerPrefs.Save(); }
         }
 
         /// <summary>Master volume, 0 to 1.</summary>

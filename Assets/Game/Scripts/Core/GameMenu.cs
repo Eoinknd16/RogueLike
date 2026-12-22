@@ -234,6 +234,7 @@ namespace Roguelike
                     Toggle("Invert look Y", () => GameSettings.InvertY, v => GameSettings.InvertY = v);
                     Volume("Sound volume", () => GameSettings.SoundVolume, v => GameSettings.SoundVolume = v);
                     Volume("Ambience volume", () => GameSettings.AmbienceVolume, v => GameSettings.AmbienceVolume = v);
+                    Toggle("Blood and gore", () => GameSettings.Gore, v => GameSettings.Gore = v);
                     Toggle("Fullscreen", () => GameSettings.Fullscreen, v => GameSettings.Fullscreen = v);
                     Button("Back", () => Show(settingsReturn));
                     break;

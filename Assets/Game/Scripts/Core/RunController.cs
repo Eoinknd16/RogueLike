@@ -8,7 +8,7 @@ namespace Roguelike
     /// real player and gun positions, then draws it: enemies, bullets, effects, the gun and its tongue,
     /// plus game feel (sparks, shards, shake, kicks).
     /// </summary>
-    public class RunController : MonoBehaviour
+    public partial class RunController : MonoBehaviour
     {
         // Effect slots are purely visual, so these are safe ceilings, not tuning values.
         const int FxCapacity = 1024;
@@ -123,6 +123,7 @@ namespace Roguelike
             if (config.venomSacs != null) venomColor = fxRenderer.ColorIndex(config.venomSacs.poisonColor);
             if (config.sporeCap != null) allyColor = fxRenderer.ColorIndex(config.sporeCap.allyColor);
             InitNewMutations();
+            InitGore();
 
             // Game feel.
             feel = config.feel;
@@ -543,6 +544,7 @@ namespace Roguelike
             UpdateBody();
 
             Fx.Tick(dt);
+            TickGore(dt);
             boltRenderer?.Tick(dt);
         }
 
@@ -552,6 +554,7 @@ namespace Roguelike
             hordeRenderer.Render(Time.time);
             morselRenderer?.Render(Time.time);
             fxRenderer.Render();
+            DrawGore();
             boltRenderer?.Render();
             UpdateTongueVisual();
         }

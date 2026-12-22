@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 34eeebce5557bc14f86ed2f69ab80df8, type: 3}
+  m_Name: Gore
+  m_EditorClassIdentifier: Roguelike.Game::Roguelike.GoreConfig
+  blood: {r: 0.62, g: 0.02, b: 0.05, a: 1}
+  darkBlood: {r: 0.36, g: 0.01, b: 0.04, a: 1}
+  meat: {r: 0.75, g: 0.16, b: 0.2, a: 1}
+  bone: {r: 0.95, g: 0.88, b: 0.72, a: 1}
+  shine: 0.7
+  maxDrops: 1600
+  maxStains: 420
+  maxChunks: 160
+  gravity: 16
+  dropSize: {x: 0.03, y: 0.11}
+  stainChance: 0.4
+  stainSpread: {x: 3, y: 6}
+  stainSeconds: 45
+  chunkSize: {x: 0.09, y: 0.2}
+  chunkSeconds: 14
+  boneShare: 0.35
+  chunkBounce: 0.35
+  hitDrops: 7
+  hitSpeed: 5
+  killDrops: 34
+  killChunks: 6
+  killSpeed: 6.5
+  killPool: 1.5
+  wallReach: 3
+  biggest: 4
+  hurtDropsPerDamage: 1.2
+  hurtMaxDrops: 30
+  screenSplashes: 4
+  screenSeconds: 1.6
+  eatDrops: 8

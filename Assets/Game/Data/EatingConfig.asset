@@ -16,9 +16,11 @@ MonoBehaviour:
   blinkSeconds: 2
   size: 0.35
   sizePerWorth: 0.04
+  sizePerLevel: 0.5
+  elderLifetime: 30
   popSpeed: 4
   gravity: 20
-  meatTint: 0.35
+  meatTint: 0.6
   meatColor: {r: 0.55, g: 0.1, b: 0.12, a: 1}
   capacity: 400
   slurpRadius: 2.5

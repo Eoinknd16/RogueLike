@@ -110,6 +110,9 @@ Shader "Roguelike/Toon"
             #pragma multi_compile_fragment _ _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
             #pragma multi_compile_fog
             #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
+            #pragma multi_compile _ _ADDITIONAL_LIGHTS
+            #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
+            #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 
@@ -255,6 +258,28 @@ Shader "Roguelike/Toon"
                     ambient *= ao.indirectAmbientOcclusion;
                 #endif
                 float3 color = albedo * shade * sun.color + ambient;
+
+                // Lamps: the same hard step as the sun, so a pool of light has a drawn edge.
+                #if defined(_ADDITIONAL_LIGHTS)
+                {
+                    InputData inputData = (InputData)0;
+                    inputData.positionWS = i.positionWS;
+                    inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(i.positionCS);
+                    uint lampCount = GetAdditionalLightsCount();
+                    LIGHT_LOOP_BEGIN(lampCount)
+                        Light lamp = GetAdditionalLight(lightIndex, i.positionWS, half4(1, 1, 1, 1));
+                        float lampLambert = dot(n, lamp.direction) * 0.5 + 0.5;
+                        float lampLit = smoothstep(_ShadeThreshold - _ShadeSoftness, _ShadeThreshold + _ShadeSoftness, lampLambert);
+                        float reach = saturate(lamp.distanceAttenuation) * smoothstep(0.4, 0.6, lamp.shadowAttenuation);
+                        color += albedo * lamp.color * lampLit * reach;
+                        if (_SpecStrength > 0)
+                        {
+                            float lampNh = saturate(dot(n, normalize(lamp.direction + v)));
+                            color += lamp.color * smoothstep(1.0 - _SpecSize - 0.01, 1.0 - _SpecSize + 0.01, lampNh) * _SpecStrength * lampLit * reach;
+                        }
+                    LIGHT_LOOP_END
+                }
+                #endif
 
                 // Hard cartoon highlight: a crisp blob, only on the lit side.
                 if (_SpecStrength > 0)

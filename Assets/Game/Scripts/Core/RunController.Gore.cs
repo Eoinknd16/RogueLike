@@ -1,0 +1,88 @@
+using UnityEngine;
+
+namespace Roguelike
+{
+    /// <summary>Blood in the fight: what bleeds, when and which way. Off with the player's setting.</summary>
+    public partial class RunController
+    {
+        GoreSim gore;
+        GoreRenderer goreRenderer;
+        /// <summary>Raised when the player is hurt, for blood on the screen. The damage taken.</summary>
+        public event System.Action<float> Bled;
+
+        void InitGore()
+        {
+            var g = config.gore;
+            if (g == null) return;
+            gore = new GoreSim(g, GroundUnder);
+            goreRenderer = new GoreRenderer(gore, materials);
+
+            Bullets.Hit += (at, enemy, secondary) =>
+            {
+                if (!GameSettings.Gore) return;
+                // Out of the back, along the shot, and a little back at the shooter.
+                Vector3 along = at - gun.MuzzlePosition;
+                int drops = secondary ? g.hitDrops / 2 : g.hitDrops;
+                gore.Spray(at, along.normalized + Vector3.up * 0.35f, drops, g.hitSpeed, 0.35f);
+                gore.Spray(at, Vector3.up * 0.5f - along.normalized, drops / 3, g.hitSpeed * 0.6f, 0.5f);
+            };
+            Horde.Killed += (family, at, byPlayer) =>
+            {
+                if (!GameSettings.Gore) return;
+                float size = Mathf.Clamp(Horde.KillRadius / 0.5f, 0.5f, g.biggest);
+                Vector3 middle = at + Vector3.up * Horde.KillRadius;
+                // Swallowed whole: it comes apart in Pip's mouth instead.
+                if (Horde.KillSwallowed) { BleedFromMouth(g.eatDrops * 2); return; }
+                gore.Burst(middle, size, g.killDrops, g.killChunks, g.killSpeed, g.killPool);
+                SplashWalls(middle, size);
+            };
+            Sim.Eating.Eaten += (family, count) => { if (GameSettings.Gore) BleedFromMouth(g.eatDrops); };
+            Sim.Health.Damaged += taken =>
+            {
+                if (!GameSettings.Gore) return;
+                Vector3 chest = player.transform.position + Vector3.up * (config.player.capsuleHeight * 0.55f);
+                Vector3 away = Horde.PlayerHits.Count > 0 ? chest - Horde.PlayerHits[0].from : Vector3.zero;
+                away.y = 0f;
+                gore.Spray(chest, away.normalized + Vector3.up * 0.5f, Mathf.Min(g.hurtMaxDrops, Mathf.CeilToInt(taken * g.hurtDropsPerDamage)), g.hitSpeed, 0.45f);
+                Bled?.Invoke(taken);
+            };
+        }
+
+        void BleedFromMouth(int drops)
+        {
+            Vector3 out_ = gun.transform.forward;
+            gore.Spray(gun.MuzzlePosition - out_ * 0.1f, out_ * 0.5f + Vector3.up * 0.4f, drops, 2.2f, 0.6f, 0.7f);
+        }
+
+        // A few rays out from a kill: any wall close by gets a splash.
+        void SplashWalls(Vector3 from, float size)
+        {
+            float reach = config.gore.wallReach * Mathf.Sqrt(size);
+            float start = Random.value * 360f;
+            for (int i = 0; i < 4; i++)
+            {
+                Vector3 dir = Quaternion.Euler(-10f, start + i * 90f, 0f) * Vector3.forward;
+                if (!Physics.Raycast(from, dir, out var hit, reach, ~0, QueryTriggerInteraction.Ignore) || hit.normal.y > 0.7f) continue;
+                if (hit.collider.transform.IsChildOf(player.transform)) continue;
+                gore.AddStain(hit.point, hit.normal, Mathf.Lerp(1.3f, 0.5f, hit.distance / reach) * Mathf.Sqrt(size));
+            }
+        }
+
+        // The creature grid is quick to ask and close enough to tell when a drop is about to land; then one
+        // ray finds the real surface, so stains lie on slopes and steps properly.
+        bool GroundUnder(Vector3 at, out Vector3 point, out Vector3 normal)
+        {
+            normal = Vector3.up;
+            float height = Horde.Ground != null ? Horde.Ground.Height(at) : 0f;
+            point = new Vector3(at.x, height, at.z);
+            if (at.y > height + 0.6f) return true;
+            if (!Physics.Raycast(at + Vector3.up * 0.8f, Vector3.down, out var hit, 2.5f, ~0, QueryTriggerInteraction.Ignore) || hit.collider is CharacterController) return true;
+            point = hit.point;
+            normal = hit.normal;
+            return true;
+        }
+
+        void TickGore(float dt) => gore?.Tick(dt);
+        void DrawGore() { if (GameSettings.Gore) goreRenderer?.Render(); }
+    }
+}

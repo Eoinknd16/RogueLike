@@ -19,6 +19,8 @@ namespace Roguelike
         public EatingConfig eating;
         [Tooltip("Optional. Leave empty for no sparks, shake, flashes or kicks.")]
         public FeelConfig feel;
+        [Tooltip("Optional. Blood and chunks. Empty = a clean game.")]
+        public GoreConfig gore;
         [Tooltip("Optional. The look: toon shading, sky, ground, scenery, post-processing. Empty = plain stage 1 look.")]
         public VisualConfig visual;
         [Tooltip("Optional. A hand-built map to play on instead of the flat square arena.")]

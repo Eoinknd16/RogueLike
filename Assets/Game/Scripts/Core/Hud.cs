@@ -33,6 +33,7 @@ namespace Roguelike
             hunger = run.Sim.Hunger;
             if (hunger != null) hunger.StageChanged += OnHungerStage;
             health.Damaged += OnDamaged;
+            run.Bled += OnBled;
             InitCampaign(campaignSite, campaignConfig);
         }
 
@@ -263,8 +264,70 @@ namespace Roguelike
             static void Bar(float x, float y, float w, float h) => GUI.DrawTexture(new Rect(x, y, w, h), Texture2D.whiteTexture);
         }
 
+        // Blood on the screen: a few blots round the edge that slide down and thin out.
+        struct Splash { public Vector2 at; public float size, born; public int shape; }
+        readonly System.Collections.Generic.List<Splash> splashes = new();
+        static Texture2D[] blots;
+
+        void OnBled(float taken)
+        {
+            var g = run.Config.gore;
+            int count = Mathf.Clamp(Mathf.CeilToInt(taken / 6f), 1, g.screenSplashes);
+            for (int i = 0; i < count; i++)
+            {
+                // Never over the crosshair.
+                float a = Random.value * Mathf.PI * 2f, r = Random.Range(0.36f, 0.52f);
+                splashes.Add(new Splash { at = new Vector2(0.5f + Mathf.Cos(a) * r, 0.5f + Mathf.Sin(a) * r), size = Random.Range(0.12f, 0.3f), born = Time.time, shape = Random.Range(0, 3) });
+            }
+        }
+
+        void DrawSplashes()
+        {
+            if (splashes.Count == 0 || !GameSettings.Gore) return;
+            var g = run.Config.gore;
+            blots ??= new[] { Blot(1), Blot(2), Blot(3) };
+            var prev = GUI.color;
+            for (int i = splashes.Count - 1; i >= 0; i--)
+            {
+                var s = splashes[i];
+                float t = (Time.time - s.born) / g.screenSeconds;
+                if (t >= 1f) { splashes.RemoveAt(i); continue; }
+                float size = s.size * Screen.height, run01 = t * t;
+                GUI.color = new Color(g.blood.r, g.blood.g, g.blood.b, 0.8f * (1f - run01));
+                GUI.DrawTexture(new Rect(s.at.x * Screen.width - size * 0.5f, s.at.y * Screen.height - size * 0.5f + run01 * size * 0.35f, size, size * (1f + run01 * 0.5f)), blots[s.shape]);
+            }
+            GUI.color = prev;
+        }
+
+        // A white ragged blot, tinted when drawn.
+        static Texture2D Blot(int seed)
+        {
+            const int n = 96;
+            var rng = new System.Random(seed);
+            var centres = new Vector3[14];
+            centres[0] = new Vector3(0.5f, 0.5f, 0.2f);
+            for (int i = 1; i < centres.Length; i++)
+            {
+                double a = rng.NextDouble() * System.Math.PI * 2.0, d = 0.14 + 0.28 * rng.NextDouble();
+                centres[i] = new Vector3(0.5f + (float)(System.Math.Cos(a) * d), 0.5f + (float)(System.Math.Sin(a) * d), 0.02f + 0.07f * (float)rng.NextDouble());
+            }
+            var tex = new Texture2D(n, n, TextureFormat.RGBA32, false) { hideFlags = HideFlags.HideAndDontSave, wrapMode = TextureWrapMode.Clamp };
+            for (int y = 0; y < n; y++)
+            for (int x = 0; x < n; x++)
+            {
+                // Blobs that melt together where they're close.
+                float field = 0f;
+                foreach (var c in centres)
+                    field += c.z * c.z / Mathf.Max(1e-5f, (new Vector2((x + 0.5f) / n, (y + 0.5f) / n) - (Vector2)c).sqrMagnitude);
+                tex.SetPixel(x, y, new Color(1f, 1f, 1f, Mathf.Clamp01((field - 1f) * 3f)));
+            }
+            tex.Apply();
+            return tex;
+        }
+
         void DrawHurtFlash()
         {
+            DrawSplashes();
             var feel = run.Config.feel;
             if (feel == null || Time.time >= hurtUntil) return;
             float k = (hurtUntil - Time.time) / feel.hurtFlashDuration;   // 1 at the hit, fading to 0
