@@ -513,7 +513,7 @@ MonoBehaviour:
   clampArm: Clamp Arm
   gunAt: {x: 0, y: 1.2, z: 0}
   gunScale: 1.5
-  longestGun: 1.4
+  longestGun: 1.55
   turnPerPixel: 0.35
   maxTip: 35
   turnPerSecond: 150

@@ -46,6 +46,22 @@ namespace Roguelike
             return i;
         }
 
+        readonly Dictionary<Color, int> softIndex = new();
+
+        /// <summary>The same for a soft puff (steam, dust) drawn with Roguelike/Puff. Without the shader it's an ordinary one.</summary>
+        public int SoftIndex(Color color, Shader puff)
+        {
+            if (puff == null) return ColorIndex(color);
+            if (softIndex.TryGetValue(color, out int i)) return i;
+            i = fxBatches.Count;
+            var material = new Material(puff) { name = "Fx Puff", enableInstancing = true };
+            material.SetColor("_BaseColor", color);
+            material.SetColor("_ShadeColor", Color.Lerp(color, new Color(0.45f, 0.42f, 0.55f), 0.5f));
+            fxBatches.Add(new InstancedBatch(MeshLibrary.Get(PrimitiveType.Sphere), material, fxCapacity, castShadows: false));
+            softIndex[color] = i;
+            return i;
+        }
+
         public void Render()
         {
             bulletBatch.Clear();

@@ -56,7 +56,7 @@ Eoin's decisions on 2026-12-22:
   - **Pip is now `Guns/Living_Gun.fbx` in both modes.** Its parts are separate meshes named `Living_Gun__<Part>_Mesh`. `GunConfig` > *Module Prefix* finds them, *Base Modules* always show, and *Growth Modules* (hood, tail, flask) appear at 2, 4 and 6 total mutation levels.
   - **Built-in parts in use:** tongue, bomb sacs, venom glands, barbs (Puffer Spikes), crab legs, and the crab shell from level 2. Snail Shell, Stone Plates, Razor Wings, Sandworm Jaws and Cactus Thorns are still code-made placeholder shapes; Shock Tentacle and Spore Cap use the older mutation models.
   - **Grip:** it's part of the model, so Pip grows around the hand. Growth is gentler than before: 3% per level, up to 1.4x (was 6%, up to 1.7x).
-  - **Three guns still aren't in play** (Puffer Launcher, Squid Cannon, Mouth Minigun). All were tried in the running game.
+  - **Two guns still aren't in play** (Puffer Launcher, Squid Cannon). All were tried in the running game.
   - **Left out:** the pack's own scripts (our gun code does the same job), and its older separate bases and chassis, because the new guns have both built in.
 - **The opening (Eoin's design, 2026-12-22):** the player starts with no gun. They find a chassis near camp, explore and find Pip, and join the two at a surgery table. After that, killing or eating creatures unlocks parts to fit at a table.
   - **Steps:** `OpeningStep` on the character record (Start, HasChassis, FoundPip, Joined), changed only by `CampaignSession.AdvanceOpening`, in order, saved each time. Characters from before this count as Joined.
@@ -106,6 +106,13 @@ Eoin's decisions on 2026-12-22:
   - **Where:** among the giant cacti on Bloom Mesa, in the Basin, with a den of six Cactus Hoppers. The plan gives it to the "Bloom runner" (Tern, rescued there); that rescue isn't built, so the gun lies where it would happen.
   - **Firing** (`BurstSim`, `Data/Burst.asset`): three rounds 0.075 s apart, then 0.6 s of recovery. Let go of the trigger from 0.06 s before the third round to 0.17 s after it and the recovery is 0.2 s. A burst always finishes once started, and a pull during recovery is remembered. The three marks under the crosshair go out as rounds leave, the third flashes when it's time, and all turn green when it was right.
   - **Numbers:** 5 damage a round, 30 m reach. In play, five seconds of holding the trigger fired 21 rounds and perfect timing 39.
+  - **Not balanced by a person yet**, and the sounds are existing clips at other pitches.
+- **The Mouth Minigun is the fifth gun to find (2026-12-22).** The plan's line is "Heavy. Spin up behind cover. Heat persists between bursts."
+  - **Where:** under the first gantry on the road from the Basin to Kiln Nine, with four Stone Mimics among the rocks. The plan says "Kiln rail yard"; the map has no rails, and the gantry is the nearest thing. Kiln Nine's surgery table is about 100 m further on.
+  - **Firing** (`SpinSim`, `Data/Spin.asset`): **hold** and it spins up, fires after 0.55 s at 6 rounds a second and reaches 13 at full speed. Letting go leaves it turning for 1.3 s. Each round adds 0.014 heat; it starts cooling after half a second, slowly (0.13 a second). Rounds scatter from 1 degree cold to 4.2 hot. At full heat it **locks** until it's down to a quarter. In play that was about 6 s of solid fire and then 3 s of waiting.
+  - **Heavy** means half walking speed at full spin and no sprinting. The plan also says heavy guns need an Ironjaw or bigger frame. That isn't enforced, because none of the frames' special rules are built yet; do it with them.
+  - **Numbers:** 3.5 damage a round, 26 m reach. One round in four sets off Bomb Sacs and the like.
+  - **Look:** the ring of mouths turns and glows with heat, and steams while it's locked. The bar by the crosshair is the heat, and the thin line beside it the spin. *Socket Shifts* in `GunConfig` move parts out of the rotor's way.
   - **Not balanced by a person yet**, and the sounds are existing clips at other pitches.
 - **Creatures can walk in the vault rooms** (`roomMarkers` and `floorsUnderRoofs` on the campaign map). The full ground check takes the campaign map's load from about 3.3 s to 5.3 s in the editor. Survival's map doesn't use it.
 - **Not built:** levels 1-10, attributes, two more gun bases, the frames' special rules and looks. Still to come: district events, vault puzzles and rewards, the pump, bosses, Toad and the husk.

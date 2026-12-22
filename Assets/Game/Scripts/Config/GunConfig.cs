@@ -50,6 +50,10 @@ namespace Roguelike
         [Tooltip("Set: it fires in bursts, and Fire Interval isn't used.")]
         public BurstConfig burst;
 
+        [Header("Spin and heat (a heavy gun)")]
+        [Tooltip("Set: it spins up before it fires and heats as it does, and Fire Interval isn't used.")]
+        public SpinConfig spin;
+
         [Header("Living feed (sprays instead of shooting)")]
         [Tooltip("Set: the trigger works this feed, and the shot settings below aren't used.")]
         public SporeFeedConfig spores;
@@ -103,6 +107,8 @@ namespace Roguelike
 
         [Tooltip("Named attachment points. Mutation parts snap onto these. With a model, positions are from the centre of its body mesh (see Body Mesh); a Socket_<name> marker in the model overrides them.")]
         public List<SocketDef> sockets = new();
+        [Tooltip("Moves sockets the model has marked, by name, for a gun with something in the way (a rotor). In the gun's space, metres.")]
+        public List<SocketDef> socketShifts = new();
         [Tooltip("Name of the socket bullets fire from.")]
         public string muzzleSocket;
 

@@ -34,12 +34,15 @@ namespace Roguelike
         /// <summary>How far a held shot has been squeezed, 0 to 1.</summary>
         public float Squeeze01 => squeeze;
         /// <summary>Half the width of the cone a shot would have now, degrees.</summary>
-        public float Spread => Mathf.Lerp(cfg.spread, cfg.tightSpread, squeeze);
+        public float Spread => cfg.spin != null ? Mathf.Lerp(cfg.spin.spread.x, cfg.spin.spread.y, Spin.Heat) : Mathf.Lerp(cfg.spread, cfg.tightSpread, squeeze);
 
         /// <summary>The breath being drawn, for a gun that needs one.</summary>
         public BreathSim Breath { get; } = new();
         /// <summary>The burst under way, for a gun that fires in them.</summary>
         public BurstSim Burst { get; } = new();
+        /// <summary>The rotor and its heat, for a heavy gun.</summary>
+        public SpinSim Spin { get; } = new();
+        int spun;
         /// <summary>The last shot was let go while the breath was held.</summary>
         public bool TimedShot { get; private set; }
 
@@ -51,6 +54,7 @@ namespace Roguelike
             cooldown = squeeze = 0f;
             Breath.Drop();
             Burst.Stop();
+            Spin.Reset();
             squeezing = queued = false;
         }
 
@@ -166,6 +170,14 @@ namespace Roguelike
                 hasAim |= wantFire;
                 cooldown = 0f;
             }
+            int volley = 1;
+            if (cfg.spin != null)
+            {
+                // It turns and cools whatever the trigger is doing.
+                volley = Spin.Tick(dt, cfg.spin, wantFire, Mathf.Max(0.1f, FireRateMultiplier));
+                wantFire = volley > 0;
+                cooldown = 0f;
+            }
 
             if (wantFire && hasAim && cooldown <= 0f)
             {
@@ -176,9 +188,15 @@ namespace Roguelike
                 TimedShot = shot.timed;
                 if (shot.wobble > 0f) dir = Off(dir, (float)rng.NextDouble() * 360f, (float)rng.NextDouble() * shot.wobble);
                 float life = cfg.bulletLifetime * Mathf.Lerp(1f, cfg.squeezedReach, squeeze);
-                for (int i = 0; i < Mathf.Max(1, cfg.pellets); i++)
-                    bullets.Fire(muzzle, InCone(dir, i) * cfg.bulletSpeed, cfg.bulletDamage * DamageMultiplier * shot.damage, cfg.bulletRadius, life,
-                        isSecondary: i > 0, push: cfg.pelletPush, pierce: shot.pierce, pierceKeeps: shot.keeps, pastArmour: shot.pastArmour);
+                for (int v = 0; v < volley; v++)
+                {
+                    // A heavy gun's rounds each go their own way, and only some set off things like Bomb Sacs.
+                    bool minor = cfg.spin != null && spun++ % cfg.spin.procEvery != 0;
+                    Vector3 way = cfg.spin != null ? Off(dir, (float)rng.NextDouble() * 360f, Spread * Mathf.Sqrt((float)rng.NextDouble())) : dir;
+                    for (int i = 0; i < Mathf.Max(1, cfg.pellets); i++)
+                        bullets.Fire(muzzle, InCone(way, i) * cfg.bulletSpeed, cfg.bulletDamage * DamageMultiplier * shot.damage, cfg.bulletRadius, life,
+                            isSecondary: i > 0 || minor, push: cfg.pelletPush, pierce: shot.pierce, pierceKeeps: shot.keeps, pastArmour: shot.pastArmour);
+                }
                 squeeze = 0f;
                 Breath.Drop();
                 queued = false;

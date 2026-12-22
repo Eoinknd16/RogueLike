@@ -1,0 +1,72 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 40b9b124bcef4524cb4b9b2efe245671, type: 3}
+  m_Name: Spin
+  m_EditorClassIdentifier: Roguelike.Game::Roguelike.SpinConfig
+  spinUp: 1
+  spinDown: 1.3
+  firesFrom: 0.55
+  rounds: {x: 6, y: 13}
+  procEvery: 4
+  pace: 0.5
+  heatEach: 0.014
+  coolsAfter: 0.5
+  cooling: 0.13
+  venting: 0.32
+  readyAt: 0.25
+  spread: {x: 1, y: 4.2}
+  rotorBone: BarrelRotor
+  turns: 4.5
+  hotModule: Barrels_Mesh
+  hotGlow: {r: 1.1, g: 0.22, b: 0.05, a: 1}
+  steamColor: {r: 0.97, g: 0.94, b: 0.92, a: 0.5}
+  steamSize: 0.42
+  puffShader: {fileID: 4800000, guid: a61733c49b6d0764ab6fd76244ba53a2, type: 3}
+  burn: 0.9
+  spinSound:
+    clips:
+    - {fileID: 8300000, guid: c8e716c14cc8c9b4baa60b831653e240, type: 3}
+    - {fileID: 8300000, guid: 86a06ce0732983a47bd7591eff49f84b, type: 3}
+    - {fileID: 8300000, guid: 8fcd2e4ac3b3e5043a24360798f42abf, type: 3}
+    - {fileID: 8300000, guid: e9f9739bb48de6642b04f04afc4ff582, type: 3}
+    volume: 0.7
+    pitchJitter: 0.07
+    pitch: 1.35
+    spatial: 0
+    minGap: 0.3
+    maxVoices: 1
+  overheatSound:
+    clips:
+    - {fileID: 8300000, guid: 4ee10f1a16fe7a24489973cb1849db19, type: 3}
+    - {fileID: 8300000, guid: 668f3e4026a159e4d9de48be48f8a8b2, type: 3}
+    - {fileID: 8300000, guid: 3437a2e159ef346418753a54dd304dd1, type: 3}
+    - {fileID: 8300000, guid: 896c846bac405f64899a31c6740d7dc0, type: 3}
+    - {fileID: 8300000, guid: e65508254b278694d840552fd8518283, type: 3}
+    volume: 0.9
+    pitchJitter: 0.07
+    pitch: 1.3
+    spatial: 0
+    minGap: 0.5
+    maxVoices: 1
+  readySound:
+    clips:
+    - {fileID: 8300000, guid: 842590098e3fc7c408274d78965a2032, type: 3}
+    - {fileID: 8300000, guid: 507e0100421529841a9c2b9182cf8845, type: 3}
+    - {fileID: 8300000, guid: 481741aa6b8352a4399cb0217b93612f, type: 3}
+    - {fileID: 8300000, guid: 119e7d2ffef92ac47982da1cf2034b8f, type: 3}
+    - {fileID: 8300000, guid: ea96734e03a124b4cbe9ece322384747, type: 3}
+    volume: 0.6
+    pitchJitter: 0.07
+    pitch: 1.1
+    spatial: 0
+    minGap: 0.2
+    maxVoices: 1

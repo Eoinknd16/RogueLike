@@ -158,6 +158,7 @@ namespace Roguelike
                 DrawPressure(w * 0.5f, ReferenceHeight * 0.5f);
                 DrawBreath(w * 0.5f, ReferenceHeight * 0.5f);
                 DrawBurst(w * 0.5f, ReferenceHeight * 0.5f);
+                DrawHeat(w * 0.5f, ReferenceHeight * 0.5f);
             }
 
             void Line(string text)
@@ -232,6 +233,29 @@ namespace Roguelike
             GUI.DrawTexture(new Rect(x, foot - tall * p, wide, tall * p), Texture2D.whiteTexture);
             GUI.color = Color.white;
             GUI.DrawTexture(new Rect(x - 3f, foot - tall * feed.cloudNeeds - 1f, wide + 6f, 2f), Texture2D.whiteTexture);
+            GUI.color = old;
+        }
+
+        // A heavy gun's heat: a bar beside the crosshair that goes from white to red, and flashes while it's
+        // locked, with a notch where it works again. The thin line along it is how fast the rotor's turning.
+        void DrawHeat(float cx, float cy)
+        {
+            var cfg = run.GunInUse != null ? run.GunInUse.spin : null;
+            if (cfg == null) return;
+            var spin = run.Sim.Gun.Spin;
+            if (spin.Heat <= 0f && spin.Speed <= 0f) return;
+            const float tall = 80f, wide = 7f;
+            float x = cx + 58f, foot = cy + tall * 0.5f;
+            var old = GUI.color;
+            GUI.color = new Color(0f, 0f, 0f, 0.55f);
+            GUI.DrawTexture(new Rect(x - 2f, foot - tall - 2f, wide + 9f, tall + 4f), Texture2D.whiteTexture);
+            Color c = Color.Lerp(new Color(1f, 0.95f, 0.8f), new Color(1f, 0.25f, 0.1f), spin.Heat);
+            if (spin.Overheated) c = Color.Lerp(c, Color.white, 0.5f + 0.5f * Mathf.Sin(Time.time * 18f));
+            GUI.color = c;
+            GUI.DrawTexture(new Rect(x, foot - tall * spin.Heat, wide, tall * spin.Heat), Texture2D.whiteTexture);
+            GUI.color = spin.Speed >= cfg.firesFrom ? Color.white : new Color(1f, 1f, 1f, 0.45f);
+            GUI.DrawTexture(new Rect(x + wide + 2f, foot - tall * spin.Speed, 3f, tall * spin.Speed), Texture2D.whiteTexture);
+            if (spin.Overheated) GUI.DrawTexture(new Rect(x - 3f, foot - tall * cfg.readyAt - 1f, wide + 6f, 2f), Texture2D.whiteTexture);
             GUI.color = old;
         }
 

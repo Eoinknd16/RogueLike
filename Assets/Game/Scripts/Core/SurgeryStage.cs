@@ -158,7 +158,7 @@ namespace Roguelike
 
         void Seat()
         {
-            float length = pip.BodyExtents.z * 2f;
+            float length = pip.Length;
             GunScale = length > 0.01f ? Mathf.Min(cfg.gunScale, cfg.longestGun / length) : cfg.gunScale;
             gunRoot.localScale = Vector3.one * GunScale;
             seat.localPosition = -pip.BodyCenter * GunScale;

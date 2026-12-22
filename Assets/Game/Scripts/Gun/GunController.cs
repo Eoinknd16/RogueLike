@@ -58,6 +58,8 @@ namespace Roguelike
             liveParts.Clear(); mutationParts.Clear(); boneRest.Clear();
             shownLevels = null;
             sac = null;
+            rotor = null;
+            shownHeat = 0f;
             Pressure = 0f;
             tongue = jawUpper = jawLower = tonguePivot = eyeL = eyeR = null;
             tongueRestLength = 0f;
@@ -112,6 +114,7 @@ namespace Roguelike
                 // A "Socket_<name>" empty in the model overrides the position from data.
                 var marker = model != null ? FindChild(model.transform, "Socket_" + socket.name) : null;
                 if (marker != null) t.localPosition = transform.InverseTransformPoint(marker.position);
+                foreach (var shift in cfg.socketShifts) if (shift.name == socket.name) t.localPosition += shift.localPosition;
                 sockets[socket.name] = t;
             }
 
@@ -199,16 +202,30 @@ namespace Roguelike
             foreach (var r in model.GetComponentsInChildren<Renderer>(true))
             {
                 bool body = !string.IsNullOrEmpty(cfg.bodyMesh) && r.name.StartsWith(cfg.bodyMesh);
-                if (!body && !(ShortName(cfg, r.name) is { } part && cfg.baseModules.Contains(part))) continue;
+                if (!body && !(ShortName(cfg, r.name) is { } part && cfg.baseModules.Contains(part) && !(cfg.spin != null && part == cfg.spin.hotModule))) continue;   // nothing rests on a rotor
                 Mesh mesh = r is SkinnedMeshRenderer s ? s.sharedMesh : r.GetComponent<MeshFilter>()?.sharedMesh;
                 if (mesh == null || !mesh.isReadable) continue;
                 int first = verts.Count;
                 foreach (var v in mesh.vertices) verts.Add(transform.InverseTransformPoint(r.transform.TransformPoint(v)));
                 foreach (int t in mesh.triangles) tris.Add(first + t);
             }
+            float far = 0f;
+            foreach (var r in model.GetComponentsInChildren<Renderer>(true))
+                if (ShortName(cfg, r.name) is { } shown && cfg.baseModules.Contains(shown))
+                    for (int i = 0; i < 8; i++)
+                    {
+                        // Corners in the gun's space, so its turn in the hand doesn't matter.
+                        var b = r.localBounds;
+                        var corner = b.center + Vector3.Scale(b.extents, new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1));
+                        far = Mathf.Max(far, Mathf.Abs(transform.InverseTransformPoint((r is SkinnedMeshRenderer s && s.rootBone != null ? s.rootBone : r.transform).TransformPoint(corner)).z - bodyCenter.z));
+                    }
+            Length = Mathf.Max(bodyExtents.z, far) * 2f;
             skinVerts = verts.ToArray();
             skinTris = tris.ToArray();
         }
+
+        /// <summary>Twice as far as anything on it reaches from the middle of its body, along the barrel.</summary>
+        public float Length { get; private set; }
 
         /// <summary>How far from a point (in gun space) to the gun's surface that way, or infinity.</summary>
         public float Reach(Vector3 from, Vector3 direction)
@@ -690,6 +707,7 @@ namespace Roguelike
             float lengthTarget = tongueLevel > 0 ? cfg.lollStretch + cfg.lollStretchPerLevel * (tongueLevel - 1) : cfg.lollStretchLocked;
             lengthTarget *= 1f - cfg.fearTongueIn * Fear;
             if (cfg.breath != null) lengthTarget *= 1f - Pressure;   // out of the way of the shot
+            if (cfg.spin != null) lengthTarget *= 1f - 0.85f * Turning;   // not while it's all going round
             lollLength = Mathf.MoveTowards(lollLength, lengthTarget, cfg.lollRegrow * dt);
             // A slow ripple along it, so it never sits dead still.
             float roll = Mathf.Sin(lollTime * cfg.lollFloatRate * 1.9f * Mathf.PI * 2f) * cfg.lollFloat * 0.5f;
@@ -1060,6 +1078,33 @@ namespace Roguelike
         /// <summary>How full a living feed's sac is, or how deep the breath, 0 to 1. The gun swells with it, and shivers when it's full.</summary>
         public float Pressure { get; set; }
 
+        /// <summary>How fast a heavy gun's rotor turns, and how hot it is, both 0 to 1.</summary>
+        public float Turning { get; set; }
+        public float Heat { get; set; }
+        Transform rotor;
+        readonly List<Renderer> hot = new();
+        float rotorAngle, shownHeat;
+        MaterialPropertyBlock hotBlock;
+
+        void TurnRotor(float dt)
+        {
+            if (cfg.spin == null || bodyModel == null) return;
+            if (rotor == null)
+            {
+                rotor = FindChild(bodyModel.transform, cfg.spin.rotorBone);
+                hot.Clear();
+                foreach (var r in bodyModel.GetComponentsInChildren<Renderer>(true)) if (ShortName(cfg, r.name) == cfg.spin.hotModule) hot.Add(r);
+            }
+            if (rotor == null) return;
+            rotorAngle = Mathf.Repeat(rotorAngle + Turning * cfg.spin.turns * 360f * dt, 360f);
+            rotor.rotation = Quaternion.AngleAxis(rotorAngle, transform.forward) * rotor.rotation;
+            if (Mathf.Approximately(Heat, shownHeat)) return;
+            shownHeat = Heat;
+            hotBlock ??= new MaterialPropertyBlock();
+            hotBlock.SetColor(EmissionColorId, cfg.spin.hotGlow * (Heat * Heat));
+            foreach (var r in hot) if (r != null) r.SetPropertyBlock(hotBlock);
+        }
+
         void SwellSac()
         {
             string bone = cfg.spores != null ? cfg.spores.sacBone : cfg.breath != null ? cfg.breath.swellBone : cfg.burst != null ? cfg.burst.flareBone : null;
@@ -1306,6 +1351,7 @@ namespace Roguelike
             ResetParts();   // before the idle clip, so bones it doesn't key don't stack up
             AnimateRig(animDt);
             AnimateParts(animDt);
+            TurnRotor(animDt);
             SwellSac();
         }
 

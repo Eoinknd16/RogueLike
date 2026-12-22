@@ -98,6 +98,7 @@ namespace Roguelike
             Sim.SporeFeed.Sprayed += () => gun.Kick(GunInUse.spores != null ? GunInUse.spores.sprayKick : 0f);
             Sim.SporeFeed.Burst += OnCloud;
             Sim.Gun.Fired += LeaveTrail;
+            Sim.Gun.Spin.Overheat += () => gun.Hurt(GunInUse.spin.burn);
             Sim.Gun.Burst.Released += () => flare = 1f;
             sporeRenderer = new SporeRenderer(Sim.SporeFeed, GroundUnder, mats);
             Sim.Gun.Fired += () => { if (GunInUse.shotShake > 0f) follow?.AddShake(Sim.Gun.TimedShot ? GunInUse.breath.timedShake : GunInUse.shotShake); };
@@ -269,6 +270,20 @@ namespace Roguelike
         }
         float flare;
 
+        // The rotor's speed and glow, and steam while it's too hot to fire.
+        void Turn(float dt)
+        {
+            gun.Turning = GunInUse.spin != null ? Sim.Gun.Spin.Speed : 0f;
+            gun.Heat = GunInUse.spin != null ? Sim.Gun.Spin.Heat : 0f;
+            if (GunInUse.spin == null || !Sim.Gun.Spin.Overheated || (steamIn -= dt) > 0f) return;
+            var spin = GunInUse.spin;
+            steamIn = 0.06f;
+            Vector3 off = new Vector3((float)fxRng.NextDouble() - 0.5f, (float)fxRng.NextDouble(), (float)fxRng.NextDouble() - 0.5f);
+            int steam = fxRenderer.SoftIndex(spin.steamColor, spin.puffShader);
+            Fx.SpawnShard(gun.MuzzlePosition + new Vector3(off.x, 0f, off.z) * 0.2f, new Vector3(off.x * 0.8f, 1.1f + off.y, off.z * 0.8f), -0.6f, spin.steamSize * (0.5f + 0.5f * off.y), 0.8f, steam);
+        }
+        float steamIn;
+
         float zoomLeft;
 
         // A drawn breath narrows the view and slows the walk. The view stays a moment after the shot.
@@ -277,7 +292,8 @@ namespace Roguelike
             var b = GunInUse.breath;
             bool drawing = b != null && Sim.Gun.Breath.Drawing;
             zoomLeft = drawing ? b.zoomStays : b == null ? 0f : zoomLeft - dt;
-            player.Motor.Pace = drawing ? b.pace : 1f;
+            var heavy = GunInUse.spin;
+            player.Motor.Pace = drawing ? b.pace : heavy != null ? Mathf.Lerp(1f, heavy.pace, Sim.Gun.Spin.Speed) : 1f;
             if (follow == null) return;
             follow.ZoomTo = zoomLeft > 0f ? b.zoom : 1f;
             if (b != null) follow.ZoomSharpness = b.zoomSharpness;
@@ -588,6 +604,7 @@ namespace Roguelike
             gun.UpdateAim(dt);
             gun.Pressure = GunInUse.breath != null ? Sim.Gun.Breath.Air : GunInUse.burst != null ? Flare(dt) : Sim.SporeFeed.Pressure;
             Steady(dt);
+            Turn(dt);
             // Pip's eyes go wilder as he gets hungrier (or, without hunger, as the gun grows).
             gun.Crazed = Sim.Hunger != null ? Sim.Hunger.Fraction : maxTotalLevels > 0 ? (float)Mutations.TotalLevels / maxTotalLevels : 0f;
             gun.SetTongue(Sim.Tongue.IsOut, Sim.Tongue.Tip, Sim.Tongue.Reaching >= 0);   // the gun's rig applies it in LateUpdate

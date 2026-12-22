@@ -363,6 +363,19 @@ MonoBehaviour:
     marker: Bloom Mesa
     offset: {x: -19, y: 4, z: -4}
     hint: There's a Mantis Carbine among the giant cacti on Bloom Mesa.
+  - id: mouth_minigun
+    displayName: Mouth Minigun
+    summary: 'A ring of mouths. Hold to spin it up behind cover, then step out: the longer it turns, the faster it bites.
+
+
+      Every round heats it, and the heat stays when you let go. Too hot and it locks until it has cooled, and Pip screams.
+
+
+      Heavy. You walk slowly while it turns.'
+    gun: {fileID: 11400000, guid: b121df6dbd8458748a7813dd660dd0c2, type: 2}
+    marker: Kiln Nine
+    offset: {x: 95, y: 7, z: -33}
+    hint: There's a Mouth Minigun under the first gantry on the road to Kiln Nine.
   patternReach: 2.6
   patternShowScale: 1.7
   stability: 30
@@ -518,6 +531,11 @@ MonoBehaviour:
     position: {x: -276, y: 0, z: -2}
     radius: 10
     residents: 6
+  - marker: 
+    family: {fileID: 11400000, guid: 6f986795ffd904949aa70f834e055693, type: 2}
+    position: {x: -606, y: 0, z: -124}
+    radius: 10
+    residents: 4
   passages:
   - marker: Way_0
     displayName: the Lung Room

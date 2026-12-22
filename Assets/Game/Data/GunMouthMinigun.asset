@@ -1,0 +1,206 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3ab366a7941c3134bb3242e43ba1bb86, type: 3}
+  m_Name: GunMouthMinigun
+  m_EditorClassIdentifier: 
+  startAutoAim: 0
+  startAutoFire: 0
+  range: 26
+  aimFaceHold: 0.6
+  fireInterval: 0.05
+  bulletSpeed: 52
+  bulletDamage: 3.5
+  bulletRadius: 0.1
+  bulletLifetime: 0.52
+  bulletCapacity: 512
+  bulletColor: {r: 1, g: 0.55, b: 0.75, a: 1}
+  bulletStreak: 0.012
+  shotShake: 0.06
+  shotSound:
+    clips:
+    - {fileID: 8300000, guid: f2fd4a46411c28b4699d073615c8f482, type: 3}
+    - {fileID: 8300000, guid: 714cabcdd02203a468652aca01cd6c91, type: 3}
+    - {fileID: 8300000, guid: 23fc5b4e28fccbe488842e92ae385a8e, type: 3}
+    - {fileID: 8300000, guid: ed82f011561f57c499758122effeef30, type: 3}
+    - {fileID: 8300000, guid: 540373e1f0ab36c4097e4a97f99d932f, type: 3}
+    volume: 0.5
+    pitchJitter: 0.07
+    pitch: 1.35
+    spatial: 0
+    minGap: 0.055
+    maxVoices: 5
+  breath: {fileID: 0}
+  burst: {fileID: 0}
+  spin: {fileID: 11400000, guid: 18ea52bef8e7c5d44b384c0b9416f56e, type: 2}
+  spores: {fileID: 0}
+  pellets: 1
+  spread: 0
+  tightSpread: 0
+  squeezeSeconds: 0
+  squeezedReach: 1
+  pelletPush: 0
+  holdOffset: {x: 0.42, y: 0.85, z: 0.3}
+  aimTurnSpeed: 900
+  parts:
+  - name: Barrel
+    shape: 3
+    offset: {x: 0, y: 0, z: 0.1}
+    scale: {x: 0.28, y: 0.28, z: 0.85}
+    color: {r: 0.45, g: 0.28, b: 0.18, a: 1}
+    rotation: {x: 0, y: 0, z: 0}
+  - name: Mouth
+    shape: 3
+    offset: {x: 0, y: 0, z: 0.55}
+    scale: {x: 0.34, y: 0.34, z: 0.1}
+    color: {r: 0.3, g: 0.18, b: 0.12, a: 1}
+    rotation: {x: 0, y: 0, z: 0}
+  - name: AmmoWindow
+    shape: 3
+    offset: {x: 0.145, y: 0, z: 0.05}
+    scale: {x: 0.02, y: 0.14, z: 0.45}
+    color: {r: 1, g: 0.6, b: 0.15, a: 1}
+    rotation: {x: 0, y: 0, z: 0}
+  - name: Eye
+    shape: 0
+    offset: {x: 0, y: 0.2, z: 0.3}
+    scale: {x: 0.16, y: 0.16, z: 0.16}
+    color: {r: 1, g: 0.85, b: 0.2, a: 1}
+    rotation: {x: 0, y: 0, z: 0}
+  - name: Grip
+    shape: 3
+    offset: {x: 0, y: -0.2, z: -0.1}
+    scale: {x: 0.12, y: 0.25, z: 0.14}
+    color: {r: 0.8, g: 0.7, b: 0.5, a: 1}
+    rotation: {x: 0, y: 0, z: 0}
+  model:
+    prefab: {fileID: 919132149155446097, guid: 702acc5d94ebe1047b08d6a5ab78bf91, type: 3}
+    scale: 0.75
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  bodyOffsetFromHand: {x: 0, y: 0, z: 0}
+  grip: []
+  bodyMesh: Mouth_Minigun__Chassis
+  modulePrefix: Mouth_Minigun__
+  spareModel: {fileID: 919132149155446097, guid: 2279500414392ab4f9e0c5a3a5a5c7b4, type: 3}
+  sparePrefix: Living_Gun__
+  baseModules:
+  - Chassis_Mesh
+  - Barrels_Mesh
+  - Carapace_Mesh
+  - Eyes_Mesh
+  - Reservoir_Mesh
+  chassisModules:
+  - Chassis_Mesh
+  - Barrels_Mesh
+  growthModules: []
+  gripInModel: 1
+  sockets:
+  - name: Muzzle
+    localPosition: {x: 0, y: 0, z: 0.62}
+  - name: Top
+    localPosition: {x: 0, y: 0.2, z: 0.05}
+  - name: Underside
+    localPosition: {x: 0, y: -0.18, z: 0.2}
+  - name: Stock
+    localPosition: {x: 0, y: 0, z: -0.35}
+  - name: Left
+    localPosition: {x: -0.17, y: 0, z: 0.1}
+  - name: Right
+    localPosition: {x: 0.17, y: 0, z: 0.1}
+  - name: Belly
+    localPosition: {x: 0, y: -0.1, z: 0}
+  - name: Tail
+    localPosition: {x: 0, y: 0, z: -0.3}
+  socketShifts:
+  - name: Belly
+    localPosition: {x: 0, y: 0, z: -0.17}
+  muzzleSocket: Muzzle
+  idleClip: {fileID: -3100369314251171874, guid: 702acc5d94ebe1047b08d6a5ab78bf91, type: 3}
+  tongueBone: Tongue
+  tongueThickness: 4
+  jawUpperBone: JawUpper
+  jawLowerBone: JawLower
+  jawOpenDegrees: 16
+  eyeSideways: 1
+  eyeBoneL: Eye_0
+  eyeBoneR: Eye_2
+  jawStiffness: 400
+  jawDamping: 18
+  maxJaw: 1.6
+  spitJaw: 0.3
+  spitRecoil: 0.06
+  spitSquash: 0.06
+  recoilStiffness: 300
+  recoilDamping: 15
+  reachJaw: 1.3
+  pullJaw: 0.8
+  stickLurch: 0.1
+  swallowChomps: 3
+  chompInterval: 0.11
+  chompJaw: 0.55
+  swallowTilt: 20
+  tiltStiffness: 110
+  tiltDamping: 9
+  eyeWide: 1.3
+  eyeSquint: 0.35
+  tongueModule: Tongue_Mesh
+  tongueAlwaysOut: 1
+  lollStretchLocked: 5
+  lollStretch: 7.5
+  lollStretchPerLevel: 1
+  lollThickness: 4.5
+  lollDroop: 2
+  lollJaw: 0.6
+  lollFloat: 12
+  lollFloatRate: 1.1
+  lollDrag: 5
+  lollMaxDrag: 55
+  lollStiffness: 40
+  lollDamping: 5
+  lollRegrow: 12
+  blinkEvery: {x: 2.5, y: 6}
+  blinkTime: 0.14
+  dartAngle: 10
+  dartEvery: {x: 0.7, y: 2.4}
+  dartSpeed: 28
+  hurtSquint: 0.55
+  hurtTime: 0.35
+  startleWiden: 0.45
+  startleTime: 0.7
+  crazedWiden: 0.3
+  crazedMismatch: 0.22
+  crazedTwitch: 0.07
+  crazedTwitchAngle: 7
+  crazedDartAngle: 28
+  crazedDartEvery: 0.22
+  crazedFlutter: 0.6
+  crazedTint: {r: 1, g: 0.22, b: 0.12, a: 1}
+  crazedTintAmount: 0.75
+  crazedGlow: 0.6
+  eyeColorMaterial: amber
+  fearShake: 0.006
+  fearShakeAngle: 1.6
+  fearShakeRate: 19
+  fearWiden: 0.3
+  watchAngle: 26
+  fearChatter: 0.16
+  fearTongueIn: 0.45
+  painJaw: 1.5
+  painTilt: 16
+  painSeconds: 1.1
+  growthPerLevel: 0.03
+  maxScale: 1.4
+  growthAnchor: {x: -1.8, y: -1, z: -1.3}
+  partStiffness: 170
+  partDamping: 9
+  partLevelUpDip: 0.55
