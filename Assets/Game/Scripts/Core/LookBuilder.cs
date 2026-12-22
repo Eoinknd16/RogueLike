@@ -57,15 +57,36 @@ namespace Roguelike
         }
 
         /// <summary>Feeds the outline pass (Roguelike/Outline on PC_Renderer). Off without toon shading.</summary>
-        static void SetOutlines(VisualConfig look)
+        public static void SetOutlines(VisualConfig look, LookStyle style = null)
         {
-            Shader.SetGlobalFloat(OutlineStrengthId, look.useToon ? look.outlineStrength : 0f);
-            Shader.SetGlobalFloat(OutlineThicknessId, look.outlineThickness);
-            Shader.SetGlobalColor(OutlineColorId, look.outlineColor);
+            Shader.SetGlobalFloat(OutlineStrengthId, !look.useToon ? 0f : style != null ? style.ink : look.outlineStrength);
+            Shader.SetGlobalFloat(OutlineThicknessId, style != null ? style.inkWidth : look.outlineThickness);
+            Shader.SetGlobalColor(OutlineColorId, style != null ? style.inkColor : look.outlineColor);
             Shader.SetGlobalFloat(OutlineDepthId, look.outlineDepthThreshold);
-            Shader.SetGlobalFloat(OutlineNormalId, look.outlineNormalThreshold);
-            Shader.SetGlobalFloat(OutlineFadeStartId, look.outlineFade.x);
-            Shader.SetGlobalFloat(OutlineFadeEndId, look.outlineFade.y);
+            Shader.SetGlobalFloat(OutlineNormalId, style != null ? style.inkCreases : look.outlineNormalThreshold);
+            Shader.SetGlobalFloat(OutlineFadeStartId, style != null ? style.inkFade.x : look.outlineFade.x);
+            Shader.SetGlobalFloat(OutlineFadeEndId, style != null ? style.inkFade.y : look.outlineFade.y);
+        }
+
+        /// <summary>The sky's colours, clouds and the haze in low places: a style's, or the look's with the map's over it.</summary>
+        public static void SetSky(VisualConfig look, MapConfig map, LookStyle style, MaterialFactory mats)
+        {
+            var sky = mats.Sky();
+            bool mapped = map != null && map.overrideColours;
+            if (sky != null)
+            {
+                sky.SetColor(TopId, style != null ? style.skyTop : mapped ? map.skyTop : look.skyTop);
+                sky.SetColor(HorizonId, style != null ? style.skyHorizon : mapped ? map.skyHorizon : look.skyHorizon);
+                sky.SetColor(BottomId, style != null ? style.skyBelow : mapped ? map.skyBelowHorizon : look.skyBelowHorizon);
+                sky.SetFloat(SharpnessId, style != null ? style.skySharpness : look.horizonSharpness);
+                sky.SetColor(SunColorId, style != null ? style.sunDisc : look.sunDiscColor);
+                sky.SetFloat(SunGlowStrengthId, style != null ? style.sunGlow : look.sunGlowStrength);
+                sky.SetColor(CloudColorId, style != null ? style.cloudLit : look.cloudColor);
+                sky.SetColor(CloudShadeId, style != null ? style.cloudShade : look.cloudShade);
+                sky.SetFloat(CloudCoverageId, style != null ? style.clouds : look.cloudCoverage);
+            }
+            Shader.SetGlobalVector(HeightFogId, new Vector4(look.heightFogBase, look.heightFogFalloff, style != null ? style.hazeDensity : look.heightFogDensity, style != null ? style.hazeMost : look.heightFogMaxOpacity));
+            Shader.SetGlobalColor(HeightFogColorId, style != null ? style.haze : look.heightFogColor);
         }
 
         /// <summary>Turns the outlines off again, so they don't linger in the editor after play.</summary>

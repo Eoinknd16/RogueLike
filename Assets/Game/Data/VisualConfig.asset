@@ -15,6 +15,7 @@ MonoBehaviour:
   useToon: 1
   toonShader: {fileID: 4800000, guid: 9723d21375afa534d99fa8f832f0ac2f, type: 3}
   puffShader: {fileID: 4800000, guid: a61733c49b6d0764ab6fd76244ba53a2, type: 3}
+  waterShader: {fileID: 4800000, guid: 5623a14ce1444e04e8ee87e5e05d024b, type: 3}
   shadowTint: {r: 0.72, g: 0.58, b: 0.74, a: 1}
   shadeThreshold: 0.5
   shadeSoftness: 0.2
@@ -57,7 +58,7 @@ MonoBehaviour:
   - materialName: mouth
     color: {r: 0.70980394, g: 0.13725491, b: 0.2901961, a: 1}
   - materialName: tongue
-    color: {r: 1, g: 0.36078432, b: 0.5882353, a: 1}
+    color: {r: 1, g: 0.4, b: 0.44, a: 1}
   - materialName: tooth
     color: {r: 1, g: 0.9490196, b: 0.8, a: 1}
   - materialName: teal

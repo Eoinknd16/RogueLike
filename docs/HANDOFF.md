@@ -133,12 +133,23 @@ Eoin's decisions on 2026-12-22:
   - **Lakes:** the water is only a sheet, so `waterMaterials` and `wadeDepth` put a floor 0.35 m under it. Everyone wades instead of walking unseen along the bottom.
   - **Hero:** running backwards no longer crushes them, the body leans the way it moves, scarves, wings and antennae move, boots stand on slopes (`PlantFeet`), the arms hang when there's no gun, and big guns are held further out.
   - **Menus and HUD:** settings, pause and death use the main menu's panel, and the HUD (`Hud.Look.cs`) has the same fonts, gold and purple.
-  - **Still stand-ins:** Pip as a loose creature (Eoin: a real model eventually), the frames all look alike, and water is a flat colour.
+  - **Still stand-ins:** Pip as a loose creature (Eoin: a real model eventually), the frames all look alike.
 - **Body parts show on the hero (2026-12-22, Eoin asked).** All twelve, on all six heroes, in play, at the table, in your hand and on the cards. Each is made from its creature, set in raw flesh and stapled, and rides the hero's bones.
   - **Data:** *Worn* on each `GraftConfig`: model, bone, both sides or one, where it's aimed and the way it's pressed until it touches the body, the raw edge's width, growth per rank and its motion.
   - **Code:** `HeroFit` measures the places once per hero and part on a copy at rest, so one set of numbers fits every hero. `WornParts` puts them on and moves them (a heart beats, tentacles sway, quills and crab plates jump when they do their job).
   - **At the table** the hero turns round when a part goes on their back. A new body part needs a *Worn* entry; without one it falls back to a lump, and `WornPartsTests` fails.
   - **Models:** also from *Roguelike > Build Gun Part Models*.
+- **Pip's body (2026-12-22, Eoin: "if an item is attached it should feel like a part of the gun", and it was overanimated).** All in `Data/PipBody.asset` (`PipBodyConfig`), shared by every gun.
+  - **Nothing attached moves by itself.** The whole gun shares one slow breath. Each part has a *Loose* value (0 bolted on, 1 a tentacle) and hangs on a spring (`Jiggle`), so it swings when the gun does. Don't bring back per-part pulsing. The heart is the one thing that beats.
+  - **The tongue is a rope** (`LivingTongue`), drawn in place of the model's stiff one, which is only measured for where it grows. It lies on the jaw, hangs over the lip, whips round late in a spin and flaps at a run. When all is calm it now and then blows a raspberry, licks his face or slurps it in. `PipBodyTests` fails if it moves while the gun is still.
+- **Camera:** looks from 65 degrees up to 70 down (it was 5 up). Looking up, it comes in close over the shoulder (*Look Up* values on the camera configs).
+- **Look styles (2026-12-22): three versions of the look to choose between,** plus the original. **F2** or Settings > *Look* flips them live, and the choice is saved. Picture: `docs/look-styles.png`. Data: `Data/Looks/`, listed on `GameConfig` > *Looks*; the first is the default. **Eoin hasn't picked one yet.**
+  - **Storybook** (the default): golden light, violet shade, brushed stone. **Saturday Cartoon:** flat colour, crisp shade, thick ink. **Toybox:** soft, glossy, pink light.
+  - **How:** a `LookStyle` is laid over the map's look by `LookSwitcher` as shader globals (`_Style...` in `Toon.shader`), plus the sky, air, ink and a post volume of its own. The map's look is never changed, so going back is exact.
+  - **Low-poly models are shaded round** (`SmoothMeshes`): a second normal in the tangent, marked by w = 2. Corners over 66 degrees stay sharp. Scenery keeps its facets.
+  - **Water** is its own shader (`Water.shader`): webs of light, depth, glints, and foam round the shore and anything standing in it.
+  - **For every look:** noise on stone no longer looks like pixels, near things fade more finely, and hairline gaps in models no longer get inked.
+  - **Cost:** up to about 1 ms a frame on Eoin's RTX 4070. Not measured on the GTX 1080 target.
 - **Not built:** levels 1-10, attributes, two more gun bases, the frames' special rules and looks. Still to come: district events, vault puzzles and rewards, the pump, bosses, Toad and the husk.
 - **The Canopy map is in (2026-12-22)** and replaces the Basin copy in `CampaignBasinMap.asset`. Files: `Art/Maps/Canopy/` (six FBXs, two textures) from `Canopy_Campaign_Unity.zip`. Survival keeps the Sunfall map.
   - **Size:** 1,920 x 1,440 m. The original 800 x 640 m Basin is in the middle, with seven regions around it (Root Clinic, Shade Exchange, Bell Quay, Kiln Nine, The Wake, Lantern Hospice, Quiet Scar) and southern ruins.

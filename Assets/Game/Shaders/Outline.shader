@@ -38,14 +38,9 @@ Shader "Roguelike/Outline"
                 return 1.0 / LinearEyeDepth(SampleSceneDepth(uv), _ZBufferParams);
             }
 
-            half4 Frag(Varyings input) : SV_Target
+            // How strongly there's an edge here, looking this far to each side.
+            float Edge(float2 uv, float2 px)
             {
-                UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
-                float2 uv = input.texcoord;
-                half4 col = SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_PointClamp, uv);
-                if (_OutlineStrength <= 0) return col;
-
-                float2 px = _OutlineThickness / _ScreenParams.xy;
                 float2 uvL = uv - float2(px.x, 0), uvR = uv + float2(px.x, 0);
                 float2 uvD = uv - float2(0, px.y), uvU = uv + float2(0, px.y);
 
@@ -53,19 +48,32 @@ Shader "Roguelike/Outline"
                 // is zero on planes (no lines on the ground) and spikes at silhouettes.
                 float i0 = InvDepth(uv);
                 float iL = InvDepth(uvL), iR = InvDepth(uvR), iD = InvDepth(uvD), iU = InvDepth(uvU);
-                float depth0 = 1.0 / i0;
                 float lap = abs(iL + iR - 2.0 * i0) + abs(iD + iU - 2.0 * i0);
                 // Lines only on the nearer side of a silhouette, so they sit on the object, not the background.
                 float nearest = max(max(iL, iR), max(iD, iU));
                 // Soft thresholds instead of a hard step, so lines fade in at their edges instead of stair-stepping.
-                float depthEdge = smoothstep(_OutlineDepthThreshold * 0.5, _OutlineDepthThreshold * 1.5, lap * depth0) * step(nearest, i0 * 1.02);
+                float depthEdge = smoothstep(_OutlineDepthThreshold * 0.5, _OutlineDepthThreshold * 1.5, lap / i0) * step(nearest, i0 * 1.02);
 
                 float3 n0 = SampleSceneNormals(uv);
                 float crease = max(max(1.0 - dot(n0, SampleSceneNormals(uvL)), 1.0 - dot(n0, SampleSceneNormals(uvR))),
                                    max(1.0 - dot(n0, SampleSceneNormals(uvD)), 1.0 - dot(n0, SampleSceneNormals(uvU))));
-                float normalEdge = smoothstep(_OutlineNormalThreshold * 0.7, _OutlineNormalThreshold * 1.3, crease);
+                return max(depthEdge, smoothstep(_OutlineNormalThreshold * 0.7, _OutlineNormalThreshold * 1.3, crease));
+            }
 
-                float edge = max(depthEdge, normalEdge);
+            half4 Frag(Varyings input) : SV_Target
+            {
+                UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
+                float2 uv = input.texcoord;
+                half4 col = SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_PointClamp, uv);
+                if (_OutlineStrength <= 0) return col;
+
+                // The same width on any screen, and finer further off.
+                float far = LinearEyeDepth(SampleSceneDepth(uv), _ZBufferParams);
+                float2 px = max(1.0, _OutlineThickness * (_ScreenParams.y / 1080.0) * lerp(1.0, 0.6, saturate(far / max(1.0, _OutlineFadeStart)))) / _ScreenParams.xy;
+                // A real edge is still there a little further out. A hairline gap between two faces isn't, and got inked as specks.
+                float edge = Edge(uv, px);
+                if (edge > 0.01) edge = min(edge, Edge(uv, px * 1.7));
+                float depth0 = far;
                 // Far edges thin out, so distant scenery doesn't turn into scribble. The sky never gets lines.
                 edge *= 1.0 - smoothstep(_OutlineFadeStart, max(_OutlineFadeStart + 0.01, _OutlineFadeEnd), depth0);
 

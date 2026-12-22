@@ -23,6 +23,8 @@ namespace Roguelike
         public GoreConfig gore;
         [Tooltip("Optional. The look: toon shading, sky, ground, scenery, post-processing. Empty = plain stage 1 look.")]
         public VisualConfig visual;
+        [Tooltip("Versions of the look to flip between while playing (F2, or Look in Settings). The first is what a new player gets; the map's own look is always there too.")]
+        public List<LookStyle> looks = new();
         [Tooltip("Optional. A hand-built map to play on instead of the flat square arena.")]
         public MapConfig map;
         [Tooltip("The campaign mode. Optional: without it the menu only offers survival.")]

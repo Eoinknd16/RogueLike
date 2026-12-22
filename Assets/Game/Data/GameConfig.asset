@@ -23,6 +23,10 @@ MonoBehaviour:
   feel: {fileID: 11400000, guid: 45ea700edb44d5749b20f74667318d17, type: 2}
   gore: {fileID: 11400000, guid: fc99af0a9ff620f45abc9d9af8abb3fa, type: 2}
   visual: {fileID: 11400000, guid: fbc76c5fc802bef4aae5dba70ed10ab8, type: 2}
+  looks:
+  - {fileID: 11400000, guid: fa468daa5886eae4383eabc35ed3c4e5, type: 2}
+  - {fileID: 11400000, guid: 12a2656b570fefa4c989216b3e457872, type: 2}
+  - {fileID: 11400000, guid: 4e83fbb5088b159418dcb8fc9ba13c67, type: 2}
   map: {fileID: 11400000, guid: 2e809b64e66e5ed4a8953df19c1ed166, type: 2}
   campaign: {fileID: 11400000, guid: 96da480d693898549bdd669b4615f42d, type: 2}
   bot: {fileID: 11400000, guid: 251bba9d5de8bf544bfcd32c49914652, type: 2}

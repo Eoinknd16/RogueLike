@@ -50,6 +50,7 @@ namespace Roguelike
         readonly bool[] back;
         readonly Matrix4x4[] local;
         readonly Matrix4x4[][] matrices;
+        readonly Mesh[] meshes;
         readonly RenderParams[][] renderParams;
         int count;
         readonly int capacity;
@@ -77,6 +78,7 @@ namespace Roguelike
             back = new bool[n];
             local = new Matrix4x4[n];
             matrices = new Matrix4x4[n][];
+            meshes = new Mesh[n];
             renderParams = new RenderParams[n][];
 
             float bodyZ = 0f;
@@ -103,6 +105,7 @@ namespace Roguelike
                 liftAxis[i] = dh.sqrMagnitude > 0.04f && l.sqrMagnitude > 1e-6f ? l.normalized : Vector3.forward * side[i];
 
                 if (p.mesh == null) continue;
+                meshes[i] = SmoothMeshes.Of(p.mesh);
                 matrices[i] = new Matrix4x4[Mathf.Max(1, capacity)];
                 int subs = Mathf.Min(p.mesh.subMeshCount, p.materials.Length);
                 renderParams[i] = new RenderParams[subs];
@@ -190,7 +193,7 @@ namespace Roguelike
             for (int i = 0; i < n; i++)
             {
                 if (matrices[i] == null) continue;
-                var mesh = rig.parts[i].mesh;
+                var mesh = meshes[i];
                 var rps = renderParams[i];
                 if (camera != null) for (int sm = 0; sm < rps.Length; sm++) rps[sm].camera = camera;
                 for (int sm = 0; sm < rps.Length; sm++)

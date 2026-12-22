@@ -11,7 +11,7 @@ namespace Roguelike
     public sealed class GameInput : IDisposable
     {
         readonly InputActionMap map;
-        readonly InputAction move, lookMouse, lookStick, fire, jump, dash, slide, restart, debugToggle, click;
+        readonly InputAction move, lookMouse, lookStick, fire, jump, dash, slide, restart, debugToggle, nextLook, click;
         readonly InputAction pause, navigate, submit, back;
         readonly InputAction sprint, sprintToggle, dodge, shoulderSwap, interact;
         readonly InputAction debugLaps;
@@ -77,6 +77,8 @@ namespace Roguelike
             debugToggle = map.AddAction("DebugToggle", InputActionType.Button);
             debugToggle.AddBinding("<Keyboard>/f1");
             debugToggle.AddBinding("<Gamepad>/select");
+
+            nextLook = map.AddAction("NextLook", InputActionType.Button, "<Keyboard>/f2");
 
             click = map.AddAction("Click", InputActionType.Button, "<Mouse>/leftButton");
 
@@ -160,6 +162,8 @@ namespace Roguelike
 
         bool DebugKey(InputAction a) => DebugAllowed && !Blocked && a.WasPressedThisFrame();
         public bool DebugTogglePressed => DebugKey(debugToggle);
+        /// <summary>Flips to the next look style.</summary>
+        public bool NextLookPressed => nextLook.WasPressedThisFrame();
         public bool DebugSpawnPressed => DebugKey(debugSpawn);
         public bool DebugTonguePressed => DebugKey(debugTongue);
         public bool DebugBombSacsPressed => DebugKey(debugBombSacs);

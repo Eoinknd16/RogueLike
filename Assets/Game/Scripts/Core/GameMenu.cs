@@ -238,6 +238,8 @@ namespace Roguelike
                     Volume("Sound volume", () => GameSettings.SoundVolume, v => GameSettings.SoundVolume = v);
                     Volume("Ambience volume", () => GameSettings.AmbienceVolume, v => GameSettings.AmbienceVolume = v);
                     Toggle("Blood and gore", () => GameSettings.Gore, v => GameSettings.Gore = v);
+                    if (LookSwitcher.Current != null)
+                        items.Add(new Item { label = "Look", value = () => LookSwitcher.Current.StyleName, cycle = s => LookSwitcher.Current.Step(s), press = () => LookSwitcher.Current.Step(1) });
                     Toggle("Fullscreen", () => GameSettings.Fullscreen, v => GameSettings.Fullscreen = v);
                     Button("Back", () => Show(settingsReturn));
                     break;
@@ -887,7 +889,9 @@ namespace Roguelike
                 Shadowed(new Rect(row.x + 28 + sl * cfg.selectSlide, row.y + 4, 480, row.height), it.label, itemStyle, labelColour);
 
                 Rect bar = new(row.x + 520, row.y + row.height * 0.5f - 7, 220, 14);
-                if (it.toggle)
+                if (it.cycle != null && it.value != null)
+                    Shadowed(new Rect(row.x + 520, row.y + 4, 330, row.height), $"<  {it.value()}  >", itemStyle, sel ? cfg.gold : cfg.dimText);
+                else if (it.toggle)
                 {
                     bool on = it.get() > 0.5f;
                     Shadowed(new Rect(row.x + 520, row.y + 4, 300, row.height), on ? "On" : "Off", itemStyle, on ? cfg.gold : cfg.dimText);

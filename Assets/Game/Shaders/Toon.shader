@@ -83,6 +83,25 @@ Shader "Roguelike/Toon"
         float4 _HeightFog;
         float4 _HeightFogColor;
 
+        // The look style (LookStyle, set by LookSwitcher). _StyleOn 0: the plain look, and none of this is used.
+        float _StyleOn;
+        float4 _StyleShade;     // rgb: colour of the shaded side
+        float4 _StyleGlow;      // rgb: colour along the edge of the light, a: how strong
+        float4 _StyleBand;      // x: where light turns to shade, y: how softly, z: how far on the brightest tone starts, w: how much brighter
+        float4 _StyleColor;     // x: vividness, y: brightness, z: vividness in shade, w: lighter from above
+        float4 _StyleSurface;   // x: rounded normals, y: painted variation, z: wear and tear kept, w: how ragged the edge of the light is on stone
+        float4 _StyleRim;       // rgb: rim colour, a: strength
+        float4 _StyleRim2;      // x: narrowness, y: softness, z: share of it scenery gets, w: velvet glow round the edges of models
+        float4 _StyleStone;     // rgb: what stone and sand are multiplied by, a: how much of the shade's colour models keep out of
+        float4 _StyleSpec;      // x: highlight size, y: highlight strength, z: soft gloss, w: wash of the shade's colour on stone
+
+        // Low-poly models carry a rounded normal beside their flat one (SmoothMeshes), marked by w = 2.
+        float3 Rounded(float3 flatNormal, float4 tangentOS)
+        {
+            if (_StyleOn < 0.5 || tangentOS.w < 1.5) return flatNormal;
+            return normalize(lerp(flatNormal, tangentOS.xyz, _StyleSurface.x));
+        }
+
         // Screen-door fade for scenery close to the camera, so walls and rocks never hide the player.
         // Clipped in every pass that writes depth, so the depth prepass matches.
         void NearFadeClip(float3 positionWS, float4 positionCS)
@@ -90,9 +109,8 @@ Shader "Roguelike/Toon"
             if (_NearFade <= 0) return;
             float dist = distance(GetCameraPositionWS(), positionWS);
             float keep = saturate((dist - _NearFade * 0.6) / (_NearFade * 0.4));
-            const float bayer[16] = { 0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5 };
-            uint2 p = (uint2)positionCS.xy % 4;
-            clip(keep - (bayer[p.y * 4 + p.x] + 0.5) / 16.0);
+            // Interleaved gradient noise: finer and more even than a grid, and the anti-aliasing smooths it.
+            clip(keep - frac(52.9829189 * frac(dot(floor(positionCS.xy), float2(0.06711056, 0.00583715)))) - 0.001);
         }
         ENDHLSL
 
@@ -123,6 +141,7 @@ Shader "Roguelike/Toon"
             {
                 float4 positionOS : POSITION;
                 float3 normalOS : NORMAL;
+                float4 tangentOS : TANGENT;
                 float2 uv : TEXCOORD0;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
@@ -146,24 +165,29 @@ Shader "Roguelike/Toon"
                 VertexPositionInputs pos = GetVertexPositionInputs(input.positionOS.xyz);
                 o.positionCS = pos.positionCS;
                 o.positionWS = pos.positionWS;
-                o.normalWS = TransformObjectToWorldNormal(input.normalOS);
+                o.normalWS = TransformObjectToWorldNormal(Rounded(input.normalOS, input.tangentOS));
                 o.uv = TRANSFORM_TEX(input.uv, _BaseMap);
                 return o;
             }
 
-            // Cheap smooth value noise for the ground's colour variation.
-            // Wrapped, because sin() runs out of precision a kilometre from the origin and the noise turns into checkers.
-            float Hash(float2 p) { p -= 1024.0 * trunc(p / 1024.0); return frac(sin(dot(p, float2(127.1, 311.7))) * 43758.5453); }
+            // Gradient noise, 0 to 1: round blobs at any size. (Plain value noise shows its grid, and looked like pixels.)
+            float2 Hash(float2 p)
+            {
+                p -= 1024.0 * trunc(p / 1024.0);   // precision runs out a kilometre from the origin
+                float3 q = frac(p.xyx * float3(0.1031, 0.1030, 0.0973));
+                q += dot(q, q.yzx + 33.33);
+                return frac((q.xx + q.yz) * q.zy) * 2.0 - 1.0;
+            }
             float ValueNoise(float2 p)
             {
-                float2 i = floor(p);
-                float2 f = frac(p);
-                f = f * f * (3.0 - 2.0 * f);
-                return lerp(lerp(Hash(i), Hash(i + float2(1, 0)), f.x),
-                            lerp(Hash(i + float2(0, 1)), Hash(i + float2(1, 1)), f.x), f.y);
+                float2 i = floor(p), f = frac(p);
+                float2 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+                float n = lerp(lerp(dot(Hash(i), f), dot(Hash(i + float2(1, 0)), f - float2(1, 0)), u.x),
+                               lerp(dot(Hash(i + float2(0, 1)), f - float2(0, 1)), dot(Hash(i + float2(1, 1)), f - float2(1, 1)), u.x), u.y);
+                return saturate(n * 0.95 + 0.5);
             }
 
-            // Value noise projected on the three world planes and blended by the normal, so it wraps cliffs without stretching.
+            // Noise projected on the three world planes and blended by the normal, so it wraps cliffs without stretching.
             float TriNoise(float3 p, float3 w)
             {
                 return ValueNoise(p.yz) * w.x + ValueNoise(p.xz + 31.7) * w.y + ValueNoise(p.xy + 63.1) * w.z;
@@ -175,9 +199,10 @@ Shader "Roguelike/Toon"
             {
                 float3 w = abs(n); w /= (w.x + w.y + w.z);
                 float s = _WeatherScale;
+                float wear = _StyleOn > 0.5 ? _StyleSurface.z : 1.0;
                 float big = TriNoise(p * s, w) * 0.65 + TriNoise(p * s * 2.7 + 11.0, w) * 0.35;
                 float grain = TriNoise(p * s * 14.0, w);
-                albedo *= 1.0 + (big - 0.5) * _Weather + (grain - 0.5) * _Weather * 0.35;
+                albedo *= 1.0 + ((big - 0.5) * _Weather + (grain - 0.5) * _Weather * 0.35) * wear;
 
                 float steep = 1.0 - saturate(abs(n.y) * 1.6);
                 // Two warped wave trains make uneven layers of different thickness, and a patch mask lets some
@@ -186,25 +211,94 @@ Shader "Roguelike/Toon"
                 float y = p.y + big * _StrataSpacing * 1.2;
                 float band = sin(y * k) + 0.7 * sin(y * k * 0.37 + big * 3.0);
                 float bandPatch = smoothstep(0.3, 0.6, TriNoise(p * s * 0.35 + 51.0, w));
-                albedo *= 1.0 + (smoothstep(-0.3, 0.3, band) - 0.5) * _Strata * steep * bandPatch * 0.45;
+                albedo *= 1.0 + (smoothstep(-0.3, 0.3, band) - 0.5) * _Strata * steep * bandPatch * 0.45 * lerp(1.0, wear, 0.5);
 
                 float top = smoothstep(0.55, 0.9, n.y);
                 float dustMask = smoothstep(0.38, 0.62, big + (grain - 0.5) * 0.5);
-                albedo = lerp(albedo, _DustColor.rgb, top * dustMask * _DustStrength);
+                albedo = lerp(albedo, _DustColor.rgb, top * dustMask * _DustStrength * wear);
 
                 albedo *= 1.0 - saturate(-n.y) * _Grime;
 
                 // Cartoon cracks: thin lines where a noise field crosses its midpoint, only in some patches.
-                if (_Cracks > 0)
+                if (_Cracks * wear > 0.05)
                 {
                     float3 q = p * s * 4.0;
                     float field = TriNoise(q, w) + (TriNoise(q * 2.3 + 7.0, w) - 0.5) * 0.35;
                     float width = fwidth(field) * 1.2 + 0.006;
                     float crack = 1.0 - smoothstep(0.0, width, abs(field - 0.5));
                     float patch = smoothstep(0.52, 0.68, TriNoise(p * s * 0.7 + 23.0, w));
-                    albedo = lerp(albedo, albedo * _CrackColor.rgb * 1.4, crack * patch * _Cracks);
+                    albedo = lerp(albedo, albedo * _CrackColor.rgb * 1.4, crack * patch * _Cracks * wear);
                 }
                 return albedo;
+            }
+
+            // More colour where there's little. What's rich already stays as it is, so nothing goes neon.
+            float3 Vivid(float3 c, float amount)
+            {
+                float grey = dot(c, float3(0.299, 0.587, 0.114));
+                float hi = max(c.r, max(c.g, c.b)), lo = min(c.r, min(c.g, c.b));
+                return max(0.0, lerp(grey.xxx, c, 1.0 + amount * saturate(1.0 - 1.05 * (hi - lo) / (hi + 1e-4))));
+            }
+
+            // Everything the sun and sky do in a look style.
+            float3 Styled(float3 albedo, float3 p, float3 n, float3 v, Light sun, float2 screenUV, out float lit)
+            {
+                bool stone = _Weather > 0, model = _RimStrength > 0;
+                albedo = Vivid(albedo, _StyleColor.x) * _StyleColor.y;
+                if (stone) albedo *= _StyleStone.rgb;
+                // Characters and creatures take less of the shade's colour, so a teal hood stays teal in the dark.
+                float3 shadeColor = model ? lerp(_StyleShade.rgb, dot(_StyleShade.rgb, float3(0.35, 0.45, 0.2)).xxx, _StyleStone.a) : _StyleShade.rgb;
+                float ragged = 0;
+                if (stone && _StyleSurface.y + _StyleSurface.w > 0)
+                {
+                    // Brushed on: broad drifts of warmer and cooler colour, and strokes across them.
+                    float3 w = abs(n); w /= (w.x + w.y + w.z);
+                    float drift = TriNoise(p * 0.11 + 3.0, w), stroke = TriNoise(p * float3(0.7, 2.1, 0.7) + 17.0, w);
+                    albedo *= lerp(1.0, lerp(float3(0.86, 0.94, 1.12), float3(1.14, 1.04, 0.88), smoothstep(0.25, 0.75, drift)), _StyleSurface.y);
+                    albedo *= 1.0 + (stroke - 0.5) * 0.5 * _StyleSurface.y;
+                    ragged = (stroke - 0.5) * _StyleSurface.w * 0.5;
+                }
+
+                float halfLambert = dot(n, sun.direction) * 0.5 + 0.5 + ragged;
+                float soft = max(_StyleBand.y, fwidth(halfLambert) * 0.75);   // never narrower than a pixel, so the edge isn't jagged
+                float facing = smoothstep(_StyleBand.x - soft, _StyleBand.x + soft, halfLambert);
+                float open = smoothstep(0.3, 0.7, sun.shadowAttenuation);
+                lit = facing * open;
+                float bright = smoothstep(_StyleBand.x + _StyleBand.z - soft, _StyleBand.x + _StyleBand.z + soft, halfLambert) * open;
+                // Light bleeds into the shade in a band of rich colour, the way it does through skin and in paintings.
+                float edge = saturate(4.0 * facing * (1.0 - facing) * open + 4.0 * open * (1.0 - open) * facing);
+
+                float power = dot(sun.color, float3(0.299, 0.587, 0.114));
+                float3 shaded = Vivid(albedo, _StyleColor.z) * shadeColor * power;
+                // Shade on stone is washed with its own colour as well, so orange sand goes violet in the dark and not brown.
+                if (stone) shaded = lerp(shaded, shadeColor * (dot(albedo, float3(0.35, 0.45, 0.2)) * 1.15 * power), _StyleSpec.w);
+                float3 color = lerp(shaded, albedo * sun.color * (1.0 + bright * _StyleBand.w), lit);
+                color += Vivid(albedo, 0.6) * _StyleGlow.rgb * (_StyleGlow.a * edge * power);
+                color *= lerp(1.0, 0.8 + 0.4 * saturate(n.y * 0.5 + 0.5), _StyleColor.w);
+
+                float3 sky = SampleSH(n);
+                if (model) sky = lerp(sky, dot(sky, float3(0.35, 0.45, 0.2)).xxx, _StyleStone.a);
+                float3 ambient = albedo * sky * _AmbientStrength;
+                #if defined(_SCREEN_SPACE_OCCLUSION)
+                    AmbientOcclusionFactor ao = GetScreenSpaceAmbientOcclusion(screenUV);
+                    color *= lerp(shadeColor, 1.0, ao.directAmbientOcclusion);
+                    ambient *= ao.indirectAmbientOcclusion;
+                #endif
+                color += ambient;
+
+                float grazing = saturate(1.0 - dot(n, v)), share = model ? 1.0 : _StyleRim2.z;
+                if (model) color += Vivid(albedo, 0.5) * (grazing * grazing * _StyleRim2.w * (0.4 + 0.6 * lit) * power);
+                float rim = smoothstep(0.5 - _StyleRim2.y, 0.5 + _StyleRim2.y, pow(grazing, _StyleRim2.x)) * _StyleRim.a * share;
+                color += _StyleRim.rgb * (rim * (0.3 + 0.7 * lit) * saturate(n.y * 0.6 + 0.6));
+
+                if (_SpecStrength > 0)
+                {
+                    float nh = saturate(dot(n, normalize(sun.direction + v))), size = saturate(_SpecSize * _StyleSpec.x);
+                    float aa = max(0.012, fwidth(nh));
+                    color += sun.color * (smoothstep(1.0 - size - aa, 1.0 - size + aa, nh) * _SpecStrength * _StyleSpec.y * lit);
+                    color += sun.color * (pow(nh, 10.0) * _SpecStrength * _StyleSpec.z * lit);
+                }
+                return color;
             }
 
             half4 Frag(Varyings i) : SV_Target
@@ -239,9 +333,13 @@ Shader "Roguelike/Toon"
                 }
 
                 Light sun = GetMainLight(TransformWorldToShadowCoord(i.positionWS));
+                float lit;
+                float3 color;
+                if (_StyleOn > 0.5) color = Styled(albedo, i.positionWS, n, v, sun, GetNormalizedScreenSpaceUV(i.positionCS), lit);
+                else {
                 // Cel bands: half-Lambert through a narrow step. Shadows snap to the same band.
                 float halfLambert = dot(n, sun.direction) * 0.5 + 0.5;
-                float lit = smoothstep(_ShadeThreshold - _ShadeSoftness, _ShadeThreshold + _ShadeSoftness, halfLambert);
+                lit = smoothstep(_ShadeThreshold - _ShadeSoftness, _ShadeThreshold + _ShadeSoftness, halfLambert);
                 lit *= smoothstep(0.4, 0.6, sun.shadowAttenuation);
                 float3 shade = lerp(_ShadowTint.rgb, 1.0, lit);
                 // Faces shade gently by angle inside each band, so a cliff's facets read as form, not one flat fill.
@@ -257,7 +355,8 @@ Shader "Roguelike/Toon"
                     shade = lerp(_ShadowTint.rgb, shade, ao.directAmbientOcclusion);
                     ambient *= ao.indirectAmbientOcclusion;
                 #endif
-                float3 color = albedo * shade * sun.color + ambient;
+                color = albedo * shade * sun.color + ambient;
+                }
 
                 // Lamps: the same hard step as the sun, so a pool of light has a drawn edge.
                 #if defined(_ADDITIONAL_LIGHTS)
@@ -282,7 +381,7 @@ Shader "Roguelike/Toon"
                 #endif
 
                 // Hard cartoon highlight: a crisp blob, only on the lit side.
-                if (_SpecStrength > 0)
+                if (_SpecStrength > 0 && _StyleOn < 0.5)
                 {
                     float nh = saturate(dot(n, normalize(sun.direction + v)));
                     float spec = smoothstep(1.0 - _SpecSize - 0.01, 1.0 - _SpecSize + 0.01, nh);
@@ -290,9 +389,12 @@ Shader "Roguelike/Toon"
                 }
 
                 // Hard rim band round the silhouette, brighter on the lit side.
+                if (_StyleOn < 0.5)
+                {
                 float rimRaw = pow(saturate(1.0 - dot(n, v)), _RimPower);
                 float rim = smoothstep(0.45, 0.55, rimRaw) * _RimStrength;
                 color += _RimColor.rgb * rim * (0.35 + 0.65 * lit);
+                }
 
                 color += _EmissionColor.rgb;
                 // Fog per pixel: the ground is one huge slab, and per-vertex fog smeared its far corners over the whole floor.
@@ -414,6 +516,7 @@ Shader "Roguelike/Toon"
             {
                 float4 positionOS : POSITION;
                 float3 normalOS : NORMAL;
+                float4 tangentOS : TANGENT;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -430,7 +533,7 @@ Shader "Roguelike/Toon"
                 Varyings o;
                 o.positionWS = TransformObjectToWorld(input.positionOS.xyz);
                 o.positionCS = TransformWorldToHClip(o.positionWS);
-                o.normalWS = TransformObjectToWorldNormal(input.normalOS);
+                o.normalWS = TransformObjectToWorldNormal(Rounded(input.normalOS, input.tangentOS));
                 return o;
             }
 

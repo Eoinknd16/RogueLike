@@ -17,8 +17,8 @@ MonoBehaviour:
   pitch: 12
   minPitch: -65
   maxPitch: 70
-  lookUpDistance: 2.4
-  lookUpShoulder: 0.95
+  lookUpDistance: 2.6
+  lookUpShoulder: 1.25
   lookUpRise: 0.25
   invertY: 0
   shoulderOffset: 0.8

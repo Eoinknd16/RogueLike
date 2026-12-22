@@ -1,0 +1,215 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+
+namespace Roguelike
+{
+    /// <summary>
+    /// Lays the chosen LookStyle over the map's own look, and flips between them live: F2, or Look in Settings.
+    /// The map's look is noted first, so going back to it puts everything where it was. Looks only.
+    /// </summary>
+    public sealed class LookSwitcher : MonoBehaviour
+    {
+        static readonly int OnId = Shader.PropertyToID("_StyleOn"), ShadeId = Shader.PropertyToID("_StyleShade"), GlowId = Shader.PropertyToID("_StyleGlow"),
+            BandId = Shader.PropertyToID("_StyleBand"), ColorId = Shader.PropertyToID("_StyleColor"), SurfaceId = Shader.PropertyToID("_StyleSurface"),
+            RimId = Shader.PropertyToID("_StyleRim"), Rim2Id = Shader.PropertyToID("_StyleRim2"), SpecId = Shader.PropertyToID("_StyleSpec"), StoneId = Shader.PropertyToID("_StyleStone");
+        const float NameSeconds = 3.2f;
+
+        /// <summary>The one in this game, for Settings.</summary>
+        public static LookSwitcher Current { get; private set; }
+
+        List<LookStyle> styles;
+        VisualConfig look;
+        MapConfig map;
+        MaterialFactory mats;
+        MenuConfig menu;
+        GameInput input;
+        Light sun;
+        Volume finish;
+        VolumeProfile profile;
+        Before before;
+        bool airWaiting;
+        float nameUntil;
+        GUIStyle title, line;
+
+        // The map's own light and air.
+        struct Before
+        {
+            public Color sun, ambientSky, ambientSides, ambientGround, fog;
+            public float sunIntensity, fogDensity;
+            public bool fogOn;
+        }
+
+        /// <summary>The style in use, or null for the map's own look.</summary>
+        public LookStyle Style { get; private set; }
+        public string StyleName => Style != null ? Style.displayName : "Original";
+
+        public static LookSwitcher Create(GameObject on, GameConfig config, MaterialFactory materials, GameInput gameInput)
+        {
+            var s = on.AddComponent<LookSwitcher>();
+            s.styles = config.looks.FindAll(l => l != null);
+            s.mats = materials;
+            s.menu = config.menu;
+            s.input = gameInput;
+            Current = s;
+            string saved = GameSettings.Look;
+            s.Style = saved == null ? s.styles.Count > 0 ? s.styles[0] : null : s.styles.Find(l => l.displayName == saved);
+            return s;
+        }
+
+        /// <summary>A world was just built and lit: notes how, and lays the style over it.</summary>
+        public void Dress(VisualConfig visual, MapConfig onMap, Light worldSun)
+        {
+            look = visual;
+            map = onMap;
+            sun = worldSun;
+            before = new Before
+            {
+                sun = sun != null ? sun.color : Color.white, sunIntensity = sun != null ? sun.intensity : 1f,
+                ambientSky = RenderSettings.ambientSkyColor, ambientSides = RenderSettings.ambientEquatorColor, ambientGround = RenderSettings.ambientGroundColor,
+                fog = RenderSettings.fogColor, fogDensity = RenderSettings.fogDensity, fogOn = RenderSettings.fog,
+            };
+            Apply();
+        }
+
+        /// <summary>The next or previous one, with the map's own look among them.</summary>
+        public void Step(int by)
+        {
+            if (styles.Count == 0) return;
+            int at = Style == null ? styles.Count : styles.IndexOf(Style), n = styles.Count + 1;
+            at = ((at + by) % n + n) % n;
+            Show(at < styles.Count ? styles[at] : null);
+        }
+
+        public void Show(LookStyle style)
+        {
+            Style = style;
+            GameSettings.Look = StyleName;
+            Apply();
+            nameUntil = Time.unscaledTime + NameSeconds;
+        }
+
+        void Update()
+        {
+            if (input != null && input.NextLookPressed) Step(1);
+            // The operating room has its own light and puts the world's back when you leave. Wait for that.
+            if (airWaiting && GameMenu.Current != GameMenu.Screen.Surgery) Air();
+        }
+
+        void Apply()
+        {
+            if (look == null) return;
+            var s = Style;
+            Shader.SetGlobalFloat(OnId, s != null && look.useToon ? 1f : 0f);
+            if (s != null)
+            {
+                Shader.SetGlobalVector(ShadeId, Linear(s.shade));
+                Shader.SetGlobalVector(GlowId, Linear(s.edgeGlow, s.edgeGlowStrength));
+                Shader.SetGlobalVector(BandId, new Vector4(s.shadeAt, s.shadeSoftness, s.brightFrom, s.brighter));
+                Shader.SetGlobalVector(ColorId, new Vector4(s.vivid, s.lift, s.vividShade, s.fromAbove));
+                Shader.SetGlobalVector(SurfaceId, new Vector4(s.rounded, s.painted, s.wear, s.ragged));
+                Shader.SetGlobalVector(RimId, Linear(s.rim, s.rimStrength));
+                Shader.SetGlobalVector(Rim2Id, new Vector4(s.rimPower, s.rimSoftness, s.rimOnStone, s.velvet));
+                var stone = Linear(s.stone);
+                Shader.SetGlobalVector(StoneId, new Vector4(stone.x * s.stoneLift, stone.y * s.stoneLift, stone.z * s.stoneLift, s.trueColours));
+                Shader.SetGlobalVector(SpecId, new Vector4(s.highlightSize, s.highlight, s.gloss, s.shadeWash));
+            }
+            LookBuilder.SetOutlines(look, s);
+            mats.TintWater(s);
+            Finish();
+            if (GameMenu.Current == GameMenu.Screen.Surgery) airWaiting = true; else Air();
+        }
+
+        static Vector4 Linear(Color c, float w = 1f)
+        {
+            c = c.linear;
+            return new Vector4(c.r, c.g, c.b, w);
+        }
+
+        // The sun, the sky and what hangs in the air.
+        void Air()
+        {
+            airWaiting = false;
+            var s = Style;
+            if (sun != null) { sun.color = s != null ? s.sunColor : before.sun; sun.intensity = s != null ? s.sunIntensity : before.sunIntensity; }
+            RenderSettings.ambientSkyColor = s != null ? s.ambientSky : before.ambientSky;
+            RenderSettings.ambientEquatorColor = s != null ? s.ambientSides : before.ambientSides;
+            RenderSettings.ambientGroundColor = s != null ? s.ambientGround : before.ambientGround;
+            RenderSettings.fog = s != null ? s.airDensity > 0f : before.fogOn;
+            RenderSettings.fogColor = s != null ? s.air : before.fog;
+            RenderSettings.fogDensity = s != null ? s.airDensity : before.fogDensity;
+            LookBuilder.SetSky(look, map, s, mats);
+        }
+
+        // Its own volume above the map's, so the map's is never changed.
+        void Finish()
+        {
+            if (finish == null)
+            {
+                finish = new GameObject("Look Style").AddComponent<Volume>();
+                finish.transform.SetParent(transform, false);
+                finish.isGlobal = true;
+                finish.priority = 200f;
+                profile = ScriptableObject.CreateInstance<VolumeProfile>();
+                profile.name = "Look Style (runtime)";
+                finish.sharedProfile = profile;
+            }
+            var s = Style;
+            finish.weight = s != null ? 1f : 0f;
+            if (s == null) return;
+            T On<T>() where T : VolumeComponent => profile.TryGet<T>(out var c) ? c : profile.Add<T>(true);
+            On<Tonemapping>().mode.Override(s.tonemapping switch { TonemapStyle.ACES => TonemappingMode.ACES, TonemapStyle.Neutral => TonemappingMode.Neutral, _ => TonemappingMode.None });
+            var color = On<ColorAdjustments>();
+            color.postExposure.Override(s.exposure);
+            color.contrast.Override(s.contrast);
+            color.saturation.Override(s.saturation);
+            color.colorFilter.Override(Color.white);
+            color.hueShift.Override(0f);
+            var bloom = On<Bloom>();
+            bloom.intensity.Override(s.bloom);
+            bloom.threshold.Override(s.bloomFrom);
+            bloom.scatter.Override(s.bloomSpread);
+            var vignette = On<Vignette>();
+            vignette.intensity.Override(s.vignette);
+            vignette.smoothness.Override(0.45f);
+            var split = On<SplitToning>();
+            split.shadows.Override(s.toneShadows);
+            split.highlights.Override(s.toneHighlights);
+            split.balance.Override(0f);
+            var white = On<WhiteBalance>();
+            white.temperature.Override(s.warmth);
+            white.tint.Override(s.pinkness);
+        }
+
+        void OnDestroy()
+        {
+            Shader.SetGlobalFloat(OnId, 0f);
+            if (profile != null) Destroy(profile);
+            if (Current == this) Current = null;
+        }
+
+        // Its name, for a moment after a change.
+        void OnGUI()
+        {
+            float left = nameUntil - Time.unscaledTime;
+            if (left <= 0f || Event.current.type != EventType.Repaint || GameMenu.Current == GameMenu.Screen.Settings) return;
+            title ??= new GUIStyle(GUI.skin.label) { font = menu != null ? menu.titleFont : null, fontSize = 46, alignment = TextAnchor.LowerCenter };
+            line ??= new GUIStyle(GUI.skin.label) { font = menu != null ? menu.bodyFont : null, fontSize = 22, alignment = TextAnchor.UpperCenter, wordWrap = true };
+            float scale = Screen.height / 1080f, w = Screen.width / scale, a = Mathf.Clamp01(left / 0.5f);
+            GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
+            GUI.depth = -10;
+            void Text(Rect r, string text, GUIStyle style, Color c)
+            {
+                style.normal.textColor = new Color(0.05f, 0.02f, 0.08f, 0.8f * a);
+                GUI.Label(new Rect(r.x + 2f, r.y + 3f, r.width, r.height), text, style);
+                c.a = a;
+                style.normal.textColor = c;
+                GUI.Label(r, text, style);
+            }
+            int at = Style == null ? styles.Count + 1 : styles.IndexOf(Style) + 1;
+            Text(new Rect(0f, 800f, w, 70f), StyleName, title, menu != null ? menu.gold : Color.yellow);
+            Text(new Rect(w * 0.5f - 450f, 872f, 900f, 60f), $"{(Style != null ? Style.summary : "The map's own look.")}   {at} of {styles.Count + 1}, F2 for the next", line, menu != null ? menu.cream : Color.white);
+        }
+    }
+}

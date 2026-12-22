@@ -18,6 +18,8 @@ namespace Roguelike
 
         const string GoreKey = "settings.gore";
 
+        const string LookKey = "settings.look";
+
         static bool loaded;
         static bool gore = true;
         static float mouse = 1f, stick = 1f;
@@ -60,6 +62,13 @@ namespace Roguelike
         {
             get { Load(); return gore; }
             set { Load(); gore = value; PlayerPrefs.SetInt(GoreKey, value ? 1 : 0); PlayerPrefs.Save(); }
+        }
+
+        /// <summary>The name of the chosen look, or null if the player has never picked one.</summary>
+        public static string Look
+        {
+            get => PlayerPrefs.HasKey(LookKey) ? PlayerPrefs.GetString(LookKey) : null;
+            set { PlayerPrefs.SetString(LookKey, value); PlayerPrefs.Save(); }
         }
 
         /// <summary>Master volume, 0 to 1.</summary>

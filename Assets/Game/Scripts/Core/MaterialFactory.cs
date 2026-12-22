@@ -203,6 +203,7 @@ namespace Roguelike
         public void Convert(GameObject root, bool scenery = false, bool nearFade = true)
         {
             if (!Toon || root == null) return;
+            if (!scenery) SmoothMeshes.Swap(root);
             foreach (var r in root.GetComponentsInChildren<Renderer>(true))
             {
                 var mats = r.sharedMaterials;
@@ -225,9 +226,33 @@ namespace Roguelike
             return mat;
         }
 
-        /// <summary>The surface of water: clean like a plant, but it stays put when the camera is close.</summary>
+        static readonly int ShallowId = Shader.PropertyToID("_ShallowColor"), WebsId = Shader.PropertyToID("_Webs");
+        readonly List<(Material mat, Color own)> lakes = new();
+
+        /// <summary>Lakes in a style's colours, or their own.</summary>
+        public void TintWater(LookStyle style)
+        {
+            foreach (var (mat, own) in lakes)
+            {
+                if (mat == null) continue;
+                mat.SetColor(BaseColorId, style != null ? style.waterDeep : own);
+                mat.SetColor(ShallowId, style != null ? style.waterShallow : Color.Lerp(own, Color.white, 0.4f));
+                mat.SetFloat(WebsId, style != null ? style.waterWebs : 0.3f);
+            }
+        }
+
+        /// <summary>The surface of a lake: the water shader, or without one a plain colour that stays put when the camera is close.</summary>
         public Material Water(Material source)
         {
+            if (Toon && look.waterShader != null)
+            {
+                if (waterCache.TryGetValue(source, out var lake)) return lake;
+                lake = new Material(look.waterShader) { name = source.name + " (Water)" };
+                extra.Add(lake);
+                lakes.Add((lake, source.HasProperty(BaseColorId) ? source.GetColor(BaseColorId) : new Color(0.07f, 0.7f, 0.74f)));
+                TintWater(LookSwitcher.Current != null ? LookSwitcher.Current.Style : null);
+                return waterCache[source] = lake;
+            }
             var clean = Convert(source, scenery: true);
             if (clean == source || !clean.HasProperty(NearFadeId)) return clean;
             if (waterCache.TryGetValue(source, out var mat)) return mat;

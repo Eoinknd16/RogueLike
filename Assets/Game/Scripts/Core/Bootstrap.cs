@@ -24,6 +24,8 @@ namespace Roguelike
         /// <summary>The campaign plays on its own copy of the map; survival on the original.</summary>
         MapConfig ActiveMap => GameSession.Mode == GameMode.Campaign && config.campaign != null && config.campaign.map != null ? config.campaign.map : config.map;
 
+        LookSwitcher looks;
+
         // The map is slow to build, so it outlives the world and is reused on restart.
         MapInstance map;
 
@@ -85,6 +87,9 @@ namespace Roguelike
                 Debug.Log($"Map {mapConfig.name}: spawned in {map.SpawnSeconds:F2}s, ground sampled in {map.GroundSeconds:F2}s, " +
                           $"{map.Ground.WalkableCount} walkable cells of {map.Ground.Width * map.Ground.Depth}.");
             }
+
+            looks ??= LookSwitcher.Create(gameObject, config, materials, input);
+            if (Look != null) looks.Dress(Look, mapConfig, world.GetComponentInChildren<Light>());
 
             var here = practice ? null : map;
 
