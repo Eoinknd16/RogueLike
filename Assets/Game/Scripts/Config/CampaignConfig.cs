@@ -15,6 +15,19 @@ namespace Roguelike
         public bool body;
     }
 
+    /// <summary>A second way through a vault room, once its puzzle's solved: a ladder in the room and a hatch in a district.</summary>
+    [Serializable]
+    public class Shortcut
+    {
+        [Tooltip("The room, by its door's marker, e.g. Way_1.")]
+        public string room;
+        [Tooltip("Where the hatch is: a marker in the map, and metres from it (x and z).")]
+        public string marker;
+        public Vector2 offset;
+        [Tooltip("What the ladder and the hatch say.")]
+        public string upText, downText;
+    }
+
     /// <summary>What the camp shows for what you've done. Places are metres from its marker (x and z), and the way each faces in degrees.</summary>
     [Serializable]
     public class CampConfig
@@ -274,6 +287,12 @@ namespace Roguelike
         [Tooltip("The one under the plaza. He only comes if somebody reaches for his bait. Empty: none.")]
         public PackThiefConfig thief;
         public CampConfig camp = new();
+        [Header("Shortcuts through the rooms")]
+        public List<Shortcut> shortcuts = new();
+        public PrefabModel ladder, hatch;
+        [Tooltip("Where the ladder stands in every room, from the middle of it: X across, Z towards the door.")]
+        public Vector3 ladderAt = new(7.4f, 0f, 1.5f);
+        [Min(0.5f)] public float shortcutReach = 2.2f;
         [Tooltip("What there is on the roads between districts. Empty: nothing.")]
         public RoadConfig roads;
         [Tooltip("Where the sockets stand: one lights for every warden beaten.")]

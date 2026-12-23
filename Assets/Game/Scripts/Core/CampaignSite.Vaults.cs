@@ -63,6 +63,7 @@ namespace Roguelike
         {
             session.SolveVault(v.sim.Room.id, v.name);
             run.SlowTime(0.4f);
+            OpenShortcuts();
             Announced?.Invoke(v.name + " is open", Waiting(v) ? "Something has come loose on the plinth" : "");
         }
 

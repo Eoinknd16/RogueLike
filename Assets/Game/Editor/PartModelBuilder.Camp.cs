@@ -31,6 +31,11 @@ namespace Roguelike.EditorTools
                 Save("Camp_Rack", GunRack(), wood, woodDark, iron, cloth, gold);
                 Save("Camp_Pen", Pen(), wood, woodDark, rope, straw, water, red);
                 Save("Camp_Post", CrownPost(), wood, woodDark, red, gold);
+                var stone = Paint("Camp_stone", "D9A56C");
+                var dark = Paint("Camp_dark", "1A0E1C");
+                var light = Paint("Camp_lampGlow", "FFD36B");
+                Save("Camp_Hatch", Hatch(), stone, woodDark, wood, iron, dark, light, cloth);
+                Save("Camp_Ladder", Ladder(), wood, woodDark, rope, light, iron);
             }
             finally { outFolder = old; }
             AssetDatabase.SaveAssets();
@@ -123,6 +128,69 @@ namespace Roguelike.EditorTools
             // A dish of water.
             Pipe(shape, dark, new[] { new Vector3(1.4f, -0.02f, 0.5f), new(1.4f, 0.1f, 0.5f) }, new[] { 0.3f, 0.38f }, 12);
             Pipe(shape, water, new[] { new Vector3(1.4f, 0.1f, 0.5f), new(1.4f, 0.106f, 0.5f) }, new[] { 0.33f, 0.32f }, 12);
+            return shape.Build();
+        }
+
+        // A hole with a stone rim, its lid thrown open behind it, a ladder's end sticking out and a lamp on a stick. Two metres across, facing +Z.
+        static Mesh Hatch()
+        {
+            const int stone = 0, dark = 1, wood = 2, iron = 3, black = 4, light = 5, cloth = 6;
+            var shape = new Shape(7);
+            for (int i = 0; i < 12; i++)
+            {
+                float a = i * Mathf.PI * 2f / 12f, tall = 0.12f + 0.04f * Mathf.Sin(i * 3.1f);
+                Vector3 out_ = new(Mathf.Sin(a), 0f, Mathf.Cos(a)), side = new(out_.z, 0f, -out_.x);
+                Blob(shape, stone, out_ * 0.86f + Vector3.up * 0.05f, n => out_ * (Pow(n.z) * 0.15f) + side * (Pow(n.x) * 0.24f) + Vector3.up * (Pow(n.y) * tall), 5, 8);
+            }
+            Blob(shape, black, new Vector3(0f, 0.06f, 0f), n => new Vector3(n.x * 0.78f, n.y * 0.03f, n.z * 0.78f), 4, 16);
+            // The lid, leaning back.
+            var lean = Quaternion.Euler(-66f, 0f, 0f);
+            Vector3 hinge = new(0f, 0.12f, -0.95f);
+            for (int i = 0; i < 5; i++)
+            {
+                float x = -0.6f + 0.3f * i, half = Mathf.Sqrt(1f - x * x * 0.85f) * 0.72f;
+                Beam(shape, i % 2 == 0 ? wood : dark, hinge + lean * new Vector3(x, 0f, 0.05f), hinge + lean * new Vector3(x, 0f, 0.05f + half * 2f), 0.28f, 0.07f, lean * Vector3.up);
+            }
+            foreach (float z in new[] { 0.4f, 1f }) Beam(shape, iron, hinge + lean * new Vector3(-0.68f, 0.05f, z), hinge + lean * new Vector3(0.68f, 0.05f, z), 0.1f, 0.04f, lean * Vector3.up);
+            // The ladder's top.
+            foreach (float x in new[] { -0.24f, 0.24f }) Beam(shape, wood, new Vector3(x, -0.4f, 0.4f), new Vector3(x, 1.05f, 0.62f), 0.08f, 0.08f, Vector3.right);
+            foreach (float y in new[] { 0.25f, 0.6f, 0.92f }) Pipe(shape, dark, new[] { new Vector3(-0.24f, y, 0.5f + y * 0.13f), new(0.24f, y, 0.5f + y * 0.13f) }, new[] { 0.03f, 0.03f }, 6);
+            // A lamp, and a bit of cloth to see from a way off.
+            Vector3 pole = new(1.12f, 0f, -0.35f);
+            Beam(shape, dark, pole + Vector3.down * 0.2f, pole + Vector3.up * 2.3f, 0.09f, 0.09f, Vector3.forward);
+            Pipe(shape, iron, new[] { pole + Vector3.up * 2.15f, pole + new Vector3(-0.3f, 2.22f, 0.05f), pole + new Vector3(-0.42f, 2.08f, 0.07f) }, new[] { 0.025f, 0.025f, 0.02f }, 5);
+            Vector3 lamp = pole + new Vector3(-0.42f, 1.88f, 0.07f);
+            Pipe(shape, iron, new[] { lamp + Vector3.up * 0.2f, lamp + Vector3.up * 0.13f }, new[] { 0.03f, 0.14f }, 8);
+            Pipe(shape, light, new[] { lamp + Vector3.up * 0.13f, lamp, lamp + Vector3.down * 0.13f }, new[] { 0.09f, 0.12f, 0.09f }, 8);
+            Pipe(shape, iron, new[] { lamp + Vector3.down * 0.13f, lamp + Vector3.down * 0.17f }, new[] { 0.13f, 0.11f }, 8);
+            for (int i = 0; i < 5; i++)
+            {
+                float a = i / 5f, b = (i + 1f) / 5f;
+                Vector3 F(float t, float d) => pole + new Vector3(0.05f + 0.75f * t, 2.25f - 0.42f * d * (1f - t * 0.6f) - 0.12f * t, 0.05f * Mathf.Sin(t * 6f));
+                shape.Quad(cloth, F(a, 0f), F(b, 0f), F(b, 1f), F(a, 1f));
+                shape.Quad(cloth, F(b, 0f), F(a, 0f), F(a, 1f), F(b, 1f));
+            }
+            return shape.Build();
+        }
+
+        static float Pow(float v) => Mathf.Sign(v) * Mathf.Pow(Mathf.Abs(v), 0.6f);
+
+        // A ladder up out of a room, seven metres of it, with a lamp at its foot. Its front's +Z.
+        static Mesh Ladder()
+        {
+            const int wood = 0, dark = 1, rope = 2, light = 3, iron = 4;
+            var shape = new Shape(5);
+            foreach (float x in new[] { -0.32f, 0.32f }) Beam(shape, wood, new Vector3(x, -0.1f, 0.35f), new Vector3(x, 7f, -0.55f), 0.1f, 0.09f, Vector3.right);
+            for (int i = 0; i < 17; i++)
+            {
+                float y = 0.3f + 0.4f * i, z = 0.35f - 0.127f * y;
+                Pipe(shape, dark, new[] { new Vector3(-0.38f, y, z), new(0.38f, y, z) }, new[] { 0.035f, 0.035f }, 6);
+                if (i % 4 == 1) foreach (float x in new[] { -0.32f, 0.32f }) Pipe(shape, rope, new[] { new Vector3(x, y - 0.07f, z), new(x, y + 0.07f, z) }, new[] { 0.085f, 0.085f }, 7);
+            }
+            Vector3 lamp = new(0.72f, 0.16f, 0.4f);
+            Pipe(shape, iron, new[] { lamp + Vector3.down * 0.16f, lamp + Vector3.down * 0.1f }, new[] { 0.16f, 0.15f }, 9);
+            Pipe(shape, light, new[] { lamp + Vector3.down * 0.1f, lamp + Vector3.up * 0.05f, lamp + Vector3.up * 0.18f }, new[] { 0.1f, 0.135f, 0.1f }, 9);
+            Pipe(shape, iron, new[] { lamp + Vector3.up * 0.18f, lamp + Vector3.up * 0.28f }, new[] { 0.15f, 0.03f }, 9);
             return shape.Build();
         }
 

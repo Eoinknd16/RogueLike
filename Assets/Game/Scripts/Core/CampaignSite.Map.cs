@@ -69,6 +69,7 @@ namespace Roguelike
                 bool done = RoomDone(d);
                 marks.Add(new MapMark { at = d.front, label = done ? "" : Title(d.def.displayName), kind = MapMarkKind.Door, done = done });
             }
+            foreach (var open in openWays) if (Explored(open.hatch)) marks.Add(new MapMark { at = open.hatch, label = "", kind = MapMarkKind.Door, done = true });
             if (toad != null && toad.Alive && Explored(toad.Position)) marks.Add(new MapMark { at = toad.Position, label = cfg.toad.displayName, kind = MapMarkKind.Boss });
             if (brassback != null && brassback.Alive && Explored(brassback.Position)) marks.Add(new MapMark { at = brassback.Position, label = cfg.brassback.displayName, kind = MapMarkKind.Boss });
             if (thief != null && thief.Alive && ThiefMet) marks.Add(new MapMark { at = thief.Bait, label = cfg.thief.displayName, kind = MapMarkKind.Boss });

@@ -130,6 +130,7 @@ namespace Roguelike
             InitThief();
             InitRoads();
             InitCamp();
+            OpenShortcuts();
 
             run.Flask = new FlaskSim(run.PlayerHealth, cfg.flaskSwigs, cfg.flaskHeals, cfg.flaskSeconds);
             InitHusk();
@@ -343,7 +344,7 @@ namespace Roguelike
             LookAround(feet);
             LookAhead(feet);
             Explore(feet);
-            if (RipPipOff(feet) || UseVaults(feet) || LookInPack(feet) || UseRoads(feet) || UseCamp(feet)) return;
+            if (RipPipOff(feet) || UseVaults(feet) || LookInPack(feet) || UseRoads(feet) || UseShortcuts(feet) || UseCamp(feet)) return;
             if (KeepOnMap(feet) || UpdateOpening(feet) || TakeGun(feet) || UseDoors(feet)) return;
 
             Vector3 tableAt = TablePosition;

@@ -356,6 +356,61 @@ MonoBehaviour:
       maxVoices: 3
     packAt: {x: 5.4, y: 10.2}
     reach: 2.8
+  shortcuts:
+  - room: Way_0
+    marker: Spore Hollow
+    offset: {x: 8, y: -10}
+    upText: Up through the skylight, into Spore Hollow
+    downText: Down to the Lung Room
+  - room: Way_1
+    marker: Trailhead
+    offset: {x: -14, y: -13}
+    upText: Up the rope, to the Trailhead
+    downText: Down to the Nursery
+  - room: Way_2
+    marker: Sun Gate
+    offset: {x: -19, y: 37}
+    upText: Up the ramp, to the Sun Gate
+    downText: Down to the Dry Lock
+  - room: Way_3
+    marker: Bloom Mesa
+    offset: {x: 10, y: 12}
+    upText: Up through the cellar, to Bloom Mesa
+    downText: Down to the Cask
+  - room: Way_4
+    marker: Springwell
+    offset: {x: -31, y: 15}
+    upText: Out by the drain, to Springwell
+    downText: Down to the Spill Room
+  - room: Way_5
+    marker: High Aqueduct
+    offset: {x: -17, y: 11}
+    upText: Up the lift shaft, to the High Aqueduct
+    downText: Down to Surgery Six
+  - room: Way_6
+    marker: The Crown
+    offset: {x: -67, y: 6}
+    upText: Up behind the seats, at the Crown
+    downText: Down to the Bone Choir
+  - room: Way_7
+    marker: Glass Reach
+    offset: {x: 13, y: 11}
+    upText: Up the rail stair, to Glass Reach
+    downText: Down to the Furnace Mail
+  ladder:
+    prefab: {fileID: 744786493305160003, guid: 7d5f7d0b15a98784489b9a65bc0289b2, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  hatch:
+    prefab: {fileID: 4900263270946854959, guid: 698dcc953f1016b4b8c274234dd0bb31, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  ladderAt: {x: 8.2, y: 0, z: 10.5}
+  shortcutReach: 2.2
   roads: {fileID: 11400000, guid: ce509d29852070740a80f694932d2a49, type: 2}
   socketMarker: Sun Gate
   socket:

@@ -180,7 +180,8 @@ Eoin's decisions on 2026-12-22:
   - Leaving for 3 s starts a room over. A solved room stays solved (world flag `vault/<id>`) and pays 60 XP.
   - **Keepsakes** (`Levels.asset`): stamina, luck, a flask swig, cheaper dodges, biomass, health, fire rate. They add to attributes and are listed on the character screen. They stand in for the plan's gear.
   - **`Strikes`** knows everywhere the player's shots, blasts, spores and ink went, so anything in the world can be shot at with any gun. The Mother Toad's bells use it too.
-  - **Not built from the plan:** the shortcuts each room opens. **No person has played these yet.**
+  - **Shortcuts:** solving a room opens a second way through it for good: a ladder in its entrance hall and a hatch in a district, both ways (`CampaignSite.Shortcuts.cs`, `Campaign.asset` > Shortcuts). The plan's own places: the Nursery comes up at the Trailhead, the Spill Room's drain at Springwell, the Bone Choir behind the Crown's seats, and so on.
+  - **No person has played these yet.**
 - **The Brassback, the Basin's optional boss (2026-12-23).** An old crab at Springwell who wears an upturned brass bathtub. `Data/Brassback.asset` (`BrassbackConfig`), rules in `BrassbackSim`, looks in `BrassbackView`, models from *Roguelike > Build Brassback Models*, tests in `BrassbackTests`.
   - **Where he's soft depends on where you stand:** the tub lets 10% through (55% once it cracks at half health), his face 22% behind raised claws and 110% while they're down (after a slam, before a charge, blowing bubbles), and his belly 210%.
   - **Moves:** a claw slam ahead of him; a charge that follows you, then runs until something stops him, which flips him onto his back for 4.2 s; bubbles, one in three aimed where you're running. Cracked, he also spins after you in the tub and ends up dizzy.
