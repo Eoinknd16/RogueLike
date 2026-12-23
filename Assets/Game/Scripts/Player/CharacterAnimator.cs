@@ -227,6 +227,8 @@ namespace Roguelike
             squash = Mathf.Clamp(squash + squashVel * dt, -cfg.maxSquash, cfg.maxSquash);
 
             Topple(dt);
+            joltVel += (-jolt * cfg.joltStiffness - joltVel * cfg.joltDamping) * dt;
+            jolt = Mathf.Clamp(jolt + joltVel * dt, -cfg.joltMost, cfg.joltMost);
             PoseModel(runWeight, step, speed);
             PoseLegs(runWeight, speed01);
             PlantFeet(dt);
@@ -240,7 +242,72 @@ namespace Roguelike
                 PlaceGun(dt, runWeight, step);
                 SolveArms();
             }
+            Busy(dt);
         }
+
+        // ---------- being hit, drinking, reaching for things ----------
+
+        Vector3 joltAxis = Vector3.right;
+        float jolt, joltVel, drink, drinkFor, reach = 1f;
+        Vector3 reachAt;
+
+        /// <summary>The flask, for when it's in their hand.</summary>
+        public Transform Flask { get; set; }
+
+        /// <summary>Something's hit them.</summary>
+        /// <param name="from">Where it came from.</param>
+        /// <param name="hard">0 to 1.</param>
+        public void Jolt(Vector3 from, float hard)
+        {
+            hard = Mathf.Clamp01(hard);
+            Vector3 away = Vector3.ProjectOnPlane(transform.position - from, Vector3.up);
+            away = away.sqrMagnitude > 0.01f ? away.normalized : -Forward;
+            joltAxis = Vector3.Cross(Vector3.up, away).normalized;
+            joltVel += Mathf.Lerp(cfg.joltKick.x, cfg.joltKick.y, hard);
+            squashVel -= Mathf.Lerp(0.8f, 2.6f, hard);
+        }
+
+        /// <summary>A hand goes out to something: a wheel, a door, a jar.</summary>
+        public void Reach(Vector3 at) => (reach, reachAt) = (0f, at);
+
+        /// <summary>They start on the ground, and get up.</summary>
+        public void Wake()
+        {
+            (fall, down, dropped, rising) = (1f, 0f, true, cfg.wakeSeconds);
+            var flat = Quaternion.LookRotation(Forward, Vector3.up);
+            dropAt = transform.position + flat * new Vector3(0.75f, cfg.dropLies, 0.75f);
+            (dropGoes, dropSpin, dropLies) = (Vector3.zero, 0f, flat * Quaternion.Euler(cfg.dropTurn));
+        }
+        float rising;
+
+        // The hand that isn't on the gun, up to the mouth, or out to whatever it is.
+        void Busy(float dt)
+        {
+            bool drinking = player.Drinking && !player.Fallen;
+            drink = Mathf.MoveTowards(drink, drinking ? 1f : 0f, dt * 5.5f);
+            drinkFor = drinking ? drinkFor + dt : 0f;
+            if (reach < 1f) reach += dt / cfg.reachSeconds;
+            bool shown = drink > 0.35f && fall <= 0f && supHand.Valid;
+            if (Flask != null && Flask.gameObject.activeSelf != shown) Flask.gameObject.SetActive(shown);
+            if (!supUpper.Valid || !supFore.Valid || !supHand.Valid || fall > 0f) return;
+            if (reach < 1f && drink <= 0f)
+            {
+                float out_ = Mathf.Sin(Mathf.Clamp01(reach) * Mathf.PI);
+                Vector3 shoulder = supUpper.t.position, far = shoulder + Vector3.ClampMagnitude(reachAt - shoulder, ArmLength);
+                TwoBoneIK(supUpper.t, supFore.t, supHand.t, Vector3.Lerp(supHand.t.position, far, Mathf.SmoothStep(0f, 1f, out_ * 1.3f)), Hint(supUpper.t, -1f));
+            }
+            if (drink <= 0f || !head.Valid) return;
+            float side = Mathf.Sign(Vector3.Dot(supUpper.t.position - (body.Valid ? body.t.position : transform.position), BodyRight) + 1e-4f), up = Mathf.SmoothStep(0f, 1f, drink);
+            Quaternion torso = Quaternion.AngleAxis(hipRel + twist, Vector3.up) * Quaternion.LookRotation(Forward, Vector3.up);
+            Vector3 mouth = head.t.position + torso * new Vector3(cfg.drinkAt.x * side, cfg.drinkAt.y, cfg.drinkAt.z);
+            TwoBoneIK(supUpper.t, supFore.t, supHand.t, Vector3.Lerp(supHand.t.position, mouth, up), Hint(supUpper.t, -1f));
+            if (Flask == null) return;
+            // Tipped up further as it goes down.
+            float tip = Mathf.Lerp(30f, cfg.drinkTip, Mathf.Clamp01(drinkFor * 1.8f)) * up + 5f * Mathf.Sin(time * 16f) * up;
+            Flask.SetPositionAndRotation(supHand.t.position + torso * new Vector3(0f, 0.05f, 0f), torso * Quaternion.Euler(-tip, 0f, 0f));
+        }
+
+        float ArmLength => ((supFore.t.position - supUpper.t.position).magnitude + (supHand.t.position - supFore.t.position).magnitude) * 0.97f;
 
         // ---------- falling down dead ----------
 
@@ -260,7 +327,8 @@ namespace Roguelike
         {
             bool fallen = player.Fallen;
             down = fallen ? down + dt : 0f;
-            fall = Mathf.MoveTowards(fall, fallen ? 1f : 0f, dt / (fallen ? cfg.fallSeconds : cfg.riseSeconds));
+            fall = Mathf.MoveTowards(fall, fallen ? 1f : 0f, dt / (fallen ? cfg.fallSeconds : rising > 0f ? rising : cfg.riseSeconds));
+            if (fall <= 0f) rising = 0f;
             float knees = Mathf.Clamp01(fall / cfg.fallKnees);
             over = Mathf.Clamp01((fall - cfg.fallKnees * 0.8f) / (1f - cfg.fallKnees * 0.8f));
             over *= over;   // slowly, and then all at once
@@ -384,6 +452,13 @@ namespace Roguelike
             model.localPosition = modelBasePos + Vector3.up * (hop - cfg.slideDrop * slideBlend);
             // Lean and roll stay in the movement frame; the hips turn inside it.
             model.localRotation = Quaternion.Inverse(transform.rotation) * leaning * transform.rotation * Quaternion.Euler(0f, 0f, roll) * HipRot * modelBaseRot;
+            float lunge = jolt, most = Mathf.Sin(Mathf.Clamp01(reach) * Mathf.PI) * cfg.reachLean;
+            if (Mathf.Abs(lunge) > 0.05f || most > 0.05f)
+            {
+                var knock = Quaternion.AngleAxis(lunge, joltAxis) * Quaternion.AngleAxis(most, BodyRight);
+                model.rotation = knock * model.rotation;
+                model.position = transform.position + knock * (model.position - transform.position);
+            }
             if (fall > 0f || tend > 0f)
             {
                 float busy = tend * (1f + 0.35f * Mathf.Sin(time * 9f));
@@ -469,6 +544,9 @@ namespace Roguelike
                 float nod = -squash * 40f;   // nods on landings and footfalls
                 float look = (Mathf.Clamp(aimYaw, -110f, 110f) - twist) * cfg.headAimFollow;
                 head.t.rotation = Quaternion.AngleAxis(look * (1f - fall), Vector3.up) * level * Quaternion.AngleAxis(nod, BodyRight) * head.t.rotation;
+                // Whipped the other way by a hit, and back for a drink.
+                if (Mathf.Abs(jolt) > 0.05f) head.t.rotation = Quaternion.AngleAxis(-jolt * 0.9f, joltAxis) * head.t.rotation;
+                if (drink > 0f) head.t.rotation = Quaternion.AngleAxis(-cfg.drinkHead * Mathf.SmoothStep(0f, 1f, drink), BodyRight) * head.t.rotation;
                 // Thrown back by it, and then lolling to one side.
                 if (fall > 0f) head.t.rotation = Quaternion.AngleAxis(-26f * kneel, BodyRight) * Quaternion.AngleAxis(34f * over, head.t.rotation * Quaternion.Inverse(head.rest) * Vector3.up) * head.t.rotation;
             }

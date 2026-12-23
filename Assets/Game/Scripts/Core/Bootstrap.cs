@@ -215,6 +215,7 @@ namespace Roguelike
 
         // ---- the player's body ----
 
+        bool woken;   // the last world ended with them dying in it
         CampaignSite bodySite;
         ThirdPersonCamera eye;
         MenuStage stage;
@@ -246,6 +247,10 @@ namespace Roguelike
             if (bodyConfig.animation == null || model == null) return null;
             bodyMotion = playerController.gameObject.AddComponent<CharacterAnimator>();
             bodyMotion.Init(bodyConfig.animation, playerController, bodyConfig, model.transform, bodyRun.Gun);
+            bodyMotion.Flask = FlaskProp.Build(materials, playerController.transform);
+            bodyRun.BodyMotion = bodyMotion;
+            if (woken) bodyMotion.Wake();
+            woken = false;
             return bodyMotion;
         }
 
@@ -268,6 +273,7 @@ namespace Roguelike
             GameSession.Campaign?.Save();
             // It's their friends' world as well. They wake up in it as it is.
             if (Coop.Together && bodySite != null && playerHealth.IsDead && GameSession.Mode == GameMode.Campaign && !GameSession.InPractice) { Wake(); return; }
+            woken = playerHealth.IsDead && GameSession.Mode == GameMode.Campaign && !GameSession.InPractice;
             // Destroy is deferred to end of frame, so detach first to keep this frame's lookups clean.
             world.gameObject.SetActive(false);
             Destroy(world.gameObject);
@@ -281,6 +287,7 @@ namespace Roguelike
             playerHealth.Wake();
             playerController.ControlEnabled = !(playerController.Fallen = false);
             bodySite.WakeUp();
+            if (bodyMotion != null) bodyMotion.Wake();
             if (menu != null) menu.Bind(bodyRun, playerHealth, eye, playerController.transform, stage);
         }
 

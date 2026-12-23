@@ -37,6 +37,9 @@ namespace Roguelike
         public GunController Gun => gun;
         public bool Fallen => Pose.Is(PoseFlags.Dead);
         public bool Kneeling => Pose.Is(PoseFlags.Helping);
+        public bool Drinking => Pose.Is(PoseFlags.Drinking);
+        CharacterAnimator motion;
+        float hadHealth = 1f;
 
         /// <param name="sound">Plays one, somewhere, this loud.</param>
         public static FriendView Build(CoopPlayer who, RunController run, CoopConfig coop, MaterialFactory mats, Transform parent, Action<SoundSet, Vector3, float> sound)
@@ -97,7 +100,9 @@ namespace Roguelike
             gun.ApplyMutations(mutations, settled: true);
 
             if (figure == null || body.animation == null) return;
-            shown.AddComponent<CharacterAnimator>().Init(body.animation, this, body, figure.transform, gun);
+            motion = shown.AddComponent<CharacterAnimator>();
+            motion.Init(body.animation, this, body, figure.transform, gun);
+            motion.Flask = FlaskProp.Build(mats, shown.transform);
         }
 
         /// <summary>Moves them to where they are now, and fires whatever they've fired.</summary>
@@ -112,6 +117,10 @@ namespace Roguelike
             transform.SetPositionAndRotation(p.at, Quaternion.Euler(0f, p.yaw, 0f));
             var state = p.Is(PoseFlags.Dashing) ? MoveState.Dash : p.Is(PoseFlags.Sliding) ? MoveState.Slide : MoveState.Run;
             Motor.Follow(p.velocity, p.Is(PoseFlags.Airborne), state);
+
+            // Something's hit them, going by how they are.
+            if (motion != null && !Fallen && p.health < hadHealth - 0.03f) motion.Jolt(transform.position + transform.forward, (hadHealth - p.health) * 3f);
+            hadHealth = p.health;
 
             sim.PointAt(transform.position + Vector3.up * (body.capsuleHeight * 0.6f) + p.Aim * AimAhead);
             gun.AimAtCrosshair = p.Is(PoseFlags.Aiming);

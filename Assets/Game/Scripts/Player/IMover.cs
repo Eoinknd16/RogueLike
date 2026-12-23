@@ -10,5 +10,7 @@ namespace Roguelike
         bool Fallen { get; }
         /// <summary>Down on one knee over somebody.</summary>
         bool Kneeling { get; }
+        /// <summary>Having a swig from the flask.</summary>
+        bool Drinking { get; }
     }
 }

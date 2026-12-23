@@ -87,8 +87,23 @@ namespace Roguelike
         public float fallBounce = 9f, fallKick = 62f;
         [Tooltip("The gun, out of their hand: how fast it goes (right, up, forward), m/s, how high above the ground it lies, metres, and how it lies, degrees.")]
         public Vector3 dropThrow = new(1.5f, 2.6f, 1.9f);
-        public float dropLies = -0.13f;
+        public float dropLies = -0.09f;
         public Vector3 dropTurn = new(-6f, 118f, 68f);
+
+        [Header("Being hit, drinking, reaching")]
+        [Tooltip("Most the body's knocked over by a hit, degrees, how fast it comes back (a spring), and how much of its wobble goes each second.")]
+        public float joltMost = 24f;
+        [Tooltip("How hard a scratch and a real blow knock it, degrees a second.")]
+        public Vector2 joltKick = new(190f, 640f);
+        [Min(1)] public float joltStiffness = 210f, joltDamping = 15f;
+        [Tooltip("Where the flask is while they drink, from the head bone (to its own side, up, forward), metres. How far the head goes back, and how far the flask's tipped up by the end, degrees.")]
+        public Vector3 drinkAt = new(0.07f, 0.02f, 0.4f);
+        public float drinkHead = 26f, drinkTip = 118f;
+        [Tooltip("Seconds a hand's out for something, and how far they lean for it, degrees.")]
+        [Min(0.05f)] public float reachSeconds = 0.42f;
+        public float reachLean = 13f;
+        [Tooltip("Seconds it takes to get up in the morning.")]
+        [Min(0.1f)] public float wakeSeconds = 1.5f;
 
         [Header("Feet on slopes and steps")]
         public string footL = "Foot_L", footR = "Foot_R";

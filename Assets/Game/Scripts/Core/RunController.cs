@@ -74,7 +74,12 @@ namespace Roguelike
             if (Sim.Morsels != null) morselRenderer = new MorselRenderer(Sim.Morsels, config, mats);
             // The gun gulps whenever something actually goes down its throat: a morsel, or a tongue catch.
             Sim.Eating.Eaten += (family, count) => { if (feel != null) gun.Gulp(feel.gulpScale, feel.gulpDuration); };
-            Sim.Health.Damaged += taken => gun.Flinch();
+            Sim.Health.Damaged += taken =>
+            {
+                gun.Flinch();
+                Vector3 from = Horde.PlayerHits.Count > 0 ? Horde.PlayerHits[0].from : player.transform.position + player.transform.forward;
+                if (BodyMotion != null) BodyMotion.Jolt(from, taken / Mathf.Max(1f, Sim.Health.Max) * 4f);
+            };
             Sim.Health.Died += Slump;
             Sim.Health.WentDown += Slump;
             for (int m = 0; m < Mutations.Count; m++) maxTotalLevels += Mutations.Config(m).MaxLevel;
@@ -382,6 +387,7 @@ namespace Roguelike
             if (Flask != null)
             {
                 Flask.Tick(dt);
+                player.Drinking = Flask.Drinking;
                 if (player.ControlEnabled && player.Input != null && player.Input.FlaskPressed && Flask.Drink()) gun.Gulp(1.1f, 0.5f, true);
                 if (Flask.Drinking)
                 {
@@ -467,6 +473,8 @@ namespace Roguelike
             motor.DodgeOpening = 1f + Sim.Perks.Amount(Perk.LongDodge);
         }
 
+        /// <summary>What moves the player's body. Null: nothing does.</summary>
+        public CharacterAnimator BodyMotion { get; set; }
         /// <summary>The creature parts showing on the player's body.</summary>
         public WornParts Worn { get; set; }
 
@@ -690,6 +698,26 @@ namespace Roguelike
             Time.timeScale = slowMoLeft <= 0f ? 1f : Mathf.Lerp(1f, feel.unlockSlowMo, Mathf.Clamp01(slowMoLeft / total * 2f));
         }
 
+        readonly List<int> stood = new();
+
+        // What killed them crowds round, but not through.
+        void ClearBody(float dt)
+        {
+            Vector3 feet = player.transform.position, along = player.transform.forward * config.player.capsuleHeight;
+            Horde.QueryRadius(feet + along * 0.5f, config.player.capsuleHeight * 0.5f + 1.5f, stood);
+            foreach (int id in stood)
+            {
+                if (Horde.Driven[id]) continue;
+                Vector3 p = Horde.Position[id] - feet;
+                Vector3 off = p - along * Mathf.Clamp01(Vector3.Dot(p, along) / Mathf.Max(0.01f, along.sqrMagnitude));
+                off.y = 0f;
+                float want = Horde.Radius(id) + config.player.capsuleRadius + 0.1f, far = off.magnitude;
+                if (far >= want) continue;
+                Vector3 way = far > 0.02f ? off / far : player.transform.right;
+                Horde.Nudge(id, way * Mathf.Min(want - far, 4f * dt));
+            }
+        }
+
         /// <summary>The player's been killed: it lands, and everything nearby takes a moment over it.</summary>
         void Slump()
         {
@@ -842,6 +870,7 @@ namespace Roguelike
             UpdateBody();
 
             Fx.Tick(dt);
+            if (Sim.Health.IsDead) ClearBody(dt);
             TickGore(dt);
             boltRenderer?.Tick(dt);
         }

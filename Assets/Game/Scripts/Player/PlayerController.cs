@@ -23,6 +23,7 @@ namespace Roguelike
         public bool ControlEnabled { get; set; } = true;
         public bool Fallen { get; set; }
         public bool Kneeling { get; set; }
+        public bool Drinking { get; set; }
         public bool IsDashing => Motor != null && Motor.State == MoveState.Dash;
         public bool IsSliding => Motor != null && Motor.State == MoveState.Slide;
         /// <summary>Raised the moment a dash starts.</summary>
