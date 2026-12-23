@@ -77,6 +77,7 @@ namespace Roguelike.Campaign
     {
         public float health, stamina, sprintSpeed, dodgeCost, heavyPace, steadiness, fireRate, tongueSpeed, mealHealing;
         public int flaskSwigs;
+        public float flaskEase;
 
         public static CharacterStats Of(CharacterRecord c, LevelConfig cfg)
         {
@@ -86,7 +87,7 @@ namespace Roguelike.Campaign
             {
                 health = T(AttributeEffect.Health), stamina = T(AttributeEffect.Stamina), sprintSpeed = T(AttributeEffect.SprintSpeed),
                 dodgeCost = T(AttributeEffect.DodgeCost), heavyPace = T(AttributeEffect.HeavyPace), steadiness = T(AttributeEffect.Steadiness),
-                flaskSwigs = (int)T(AttributeEffect.FlaskSwigs),
+                flaskSwigs = (int)T(AttributeEffect.FlaskSwigs), flaskEase = Mathf.Clamp01(T(AttributeEffect.FlaskEase)),
                 fireRate = T(AttributeEffect.FireRate), tongueSpeed = T(AttributeEffect.TongueSpeed), mealHealing = T(AttributeEffect.MealHealing),
             };
         }

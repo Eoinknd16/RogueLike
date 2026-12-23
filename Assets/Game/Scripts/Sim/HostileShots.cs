@@ -15,6 +15,8 @@ namespace Roguelike
             public Vector3 position, velocity, target;
             public float radius, damage, life, burst, gravity, flight;
             public Color color;
+            /// <summary>0: a hot ball. Otherwise something its owner draws: the first thing it throws is 1.</summary>
+            public int thing;
         }
 
         public const int Most = 160;
@@ -38,14 +40,14 @@ namespace Roguelike
         }
 
         /// <summary>Throws one to come down on a spot after this many seconds.</summary>
-        public void Lob(Vector3 from, Vector3 at, float seconds, float damage, float radius, float burst, Color color)
+        public void Lob(Vector3 from, Vector3 at, float seconds, float damage, float radius, float burst, Color color, int thing = 0)
         {
             if (shots.Count >= Most) return;
             const float gravity = 14f;
             seconds = Mathf.Max(0.3f, seconds);
             Vector3 v = (at - from) / seconds;
             v.y += 0.5f * gravity * seconds;
-            shots.Add(new Shot { position = from, velocity = v, target = at, damage = damage, radius = radius, life = seconds, flight = seconds, burst = burst, gravity = gravity, color = color });
+            shots.Add(new Shot { position = from, velocity = v, target = at, damage = damage, radius = radius, life = seconds, flight = seconds, burst = burst, gravity = gravity, color = color, thing = thing });
         }
 
         /// <summary>Moves them all. Returns the damage to the player, which is also in the horde's list of hits.</summary>

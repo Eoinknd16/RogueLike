@@ -1,0 +1,146 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 36a4633c4bdd55240ad5752182ce61a0, type: 3}
+  m_Name: Thief_Rig
+  m_EditorClassIdentifier: Roguelike.Game::Roguelike.CreatureRig
+  parts:
+  - bone: Root
+    parent: -1
+    pivot: {x: 0, y: 0, z: 0}
+    reach: {x: 0, y: 0, z: 0}
+    mesh: {fileID: 0}
+    materials: []
+  - bone: Body
+    parent: 0
+    pivot: {x: 0, y: 0.5099999, z: 0}
+    reach: {x: 0, y: 0, z: 0}
+    mesh: {fileID: 0}
+    materials: []
+  - bone: WormSegment_0
+    parent: 1
+    pivot: {x: 0, y: 0.14999993, z: -0.26999992}
+    reach: {x: 0, y: -0.0019499809, z: 0.043249965}
+    mesh: {fileID: -7111977832184659469, guid: 65e74f9d5a772974c8f3ae94fbcc9339, type: 2}
+    materials:
+    - {fileID: 2100000, guid: 869fb73d3da6a3b4e93225d50f0bbc53, type: 2}
+    - {fileID: 2100000, guid: 869fb73d3da6a3b4e93225d50f0bbc53, type: 2}
+    - {fileID: 2100000, guid: d28f409b12de2a743a97f465f7ff326f, type: 2}
+    - {fileID: 2100000, guid: d28f409b12de2a743a97f465f7ff326f, type: 2}
+    - {fileID: 2100000, guid: 63fc173a93f2fc7489fd1962d975d531, type: 2}
+  - bone: WormSegment_1
+    parent: 2
+    pivot: {x: 0, y: 0.4099999, z: -0.31999993}
+    reach: {x: 0, y: -0.004575014, z: 0.047625065}
+    mesh: {fileID: 7552410307731009963, guid: 65e74f9d5a772974c8f3ae94fbcc9339, type: 2}
+    materials:
+    - {fileID: 2100000, guid: 64ceec71de80c8144869f18d6b0ab060, type: 2}
+    - {fileID: 2100000, guid: 8190e537681192b4cb325931e91b6fec, type: 2}
+    - {fileID: 2100000, guid: 8190e537681192b4cb325931e91b6fec, type: 2}
+    - {fileID: 2100000, guid: 63fc173a93f2fc7489fd1962d975d531, type: 2}
+  - bone: WormSegment_2
+    parent: 3
+    pivot: {x: 0, y: 0.6899998, z: -0.21999991}
+    reach: {x: 0, y: -0.0035998821, z: 0.051999956}
+    mesh: {fileID: 2042637009049870021, guid: 65e74f9d5a772974c8f3ae94fbcc9339, type: 2}
+    materials:
+    - {fileID: 2100000, guid: 869fb73d3da6a3b4e93225d50f0bbc53, type: 2}
+    - {fileID: 2100000, guid: 869fb73d3da6a3b4e93225d50f0bbc53, type: 2}
+    - {fileID: 2100000, guid: d28f409b12de2a743a97f465f7ff326f, type: 2}
+    - {fileID: 2100000, guid: d28f409b12de2a743a97f465f7ff326f, type: 2}
+    - {fileID: 2100000, guid: 63fc173a93f2fc7489fd1962d975d531, type: 2}
+  - bone: WormSegment_3
+    parent: 4
+    pivot: {x: 0, y: 0.9399997, z: -0.04000002}
+    reach: {x: 0, y: 0.0029001236, z: 0.056375057}
+    mesh: {fileID: 1308109309658653072, guid: 65e74f9d5a772974c8f3ae94fbcc9339, type: 2}
+    materials:
+    - {fileID: 2100000, guid: 64ceec71de80c8144869f18d6b0ab060, type: 2}
+    - {fileID: 2100000, guid: 8190e537681192b4cb325931e91b6fec, type: 2}
+    - {fileID: 2100000, guid: 8190e537681192b4cb325931e91b6fec, type: 2}
+    - {fileID: 2100000, guid: 63fc173a93f2fc7489fd1962d975d531, type: 2}
+  - bone: WormSegment_4
+    parent: 5
+    pivot: {x: 0, y: 1.1499999, z: 0.23999989}
+    reach: {x: 0, y: 0.0093996525, z: 0.05769992}
+    mesh: {fileID: -4033604859903404705, guid: 65e74f9d5a772974c8f3ae94fbcc9339, type: 2}
+    materials:
+    - {fileID: 2100000, guid: 869fb73d3da6a3b4e93225d50f0bbc53, type: 2}
+    - {fileID: 2100000, guid: 869fb73d3da6a3b4e93225d50f0bbc53, type: 2}
+    - {fileID: 2100000, guid: d28f409b12de2a743a97f465f7ff326f, type: 2}
+    - {fileID: 2100000, guid: d28f409b12de2a743a97f465f7ff326f, type: 2}
+    - {fileID: 2100000, guid: 63fc173a93f2fc7489fd1962d975d531, type: 2}
+  - bone: Head
+    parent: 6
+    pivot: {x: 0, y: 1.1699996, z: 0.3399998}
+    reach: {x: 0, y: 0.00000011920929, z: 0.13899997}
+    mesh: {fileID: -5779066325569193873, guid: 65e74f9d5a772974c8f3ae94fbcc9339, type: 2}
+    materials:
+    - {fileID: 2100000, guid: 2f8e801f9f1233a4e944ef996d1cd93d, type: 2}
+    - {fileID: 2100000, guid: 04c6af0d4b68cb84b8b7f7b88b89b079, type: 2}
+    - {fileID: 2100000, guid: 5a9174c0a0ba81e4282fa4f70962ab71, type: 2}
+  - bone: Drill
+    parent: 7
+    pivot: {x: -0.000000049188344, y: 1.1599996, z: 0.6199999}
+    reach: {x: -0.022307035, y: 0.012030125, z: 0.29351288}
+    mesh: {fileID: 7813913709469066916, guid: 65e74f9d5a772974c8f3ae94fbcc9339, type: 2}
+    materials:
+    - {fileID: 2100000, guid: ff71908ebc54c9e47bd8db7568fb6532, type: 2}
+    - {fileID: 2100000, guid: 6881a4b3a7dd29c4c941704eef76acc0, type: 2}
+  - bone: Eye_L
+    parent: 7
+    pivot: {x: 0.24999997, y: 1.3699996, z: 0.53000003}
+    reach: {x: 0, y: 0, z: 0.004099846}
+    mesh: {fileID: 5984724963915339797, guid: 65e74f9d5a772974c8f3ae94fbcc9339, type: 2}
+    materials:
+    - {fileID: 2100000, guid: 2f8e801f9f1233a4e944ef996d1cd93d, type: 2}
+    - {fileID: 2100000, guid: 35fbbd3ac1ec3ef47a5c5e2e2cb0d888, type: 2}
+    - {fileID: 2100000, guid: a1d9bfc843ad4514aa3766c26f461788, type: 2}
+    - {fileID: 2100000, guid: 4d5240675289c624181e618022edc200, type: 2}
+  - bone: Eye_R
+    parent: 7
+    pivot: {x: -0.25000003, y: 1.3699996, z: 0.53000003}
+    reach: {x: 0, y: 0, z: 0.0040997863}
+    mesh: {fileID: 7507112755773811256, guid: 65e74f9d5a772974c8f3ae94fbcc9339, type: 2}
+    materials:
+    - {fileID: 2100000, guid: 2f8e801f9f1233a4e944ef996d1cd93d, type: 2}
+    - {fileID: 2100000, guid: 35fbbd3ac1ec3ef47a5c5e2e2cb0d888, type: 2}
+    - {fileID: 2100000, guid: a1d9bfc843ad4514aa3766c26f461788, type: 2}
+    - {fileID: 2100000, guid: 4d5240675289c624181e618022edc200, type: 2}
+  - bone: Thief_Mask
+    parent: 7
+    pivot: {x: 0, y: 1.1699996, z: 0.3399998}
+    reach: {x: 0, y: 0, z: 0}
+    mesh: {fileID: 4300000, guid: 72152a29ca23a524090b885d3102183f, type: 2}
+    materials:
+    - {fileID: 2100000, guid: 4a79ff072977d5b45b0dccd1b81299d9, type: 2}
+  - bone: Thief_Pack
+    parent: 4
+    pivot: {x: 0, y: 0.6899998, z: -0.21999991}
+    reach: {x: 0, y: 0, z: 0}
+    mesh: {fileID: 4300000, guid: b9f1ef1287a2c5a4db3c6cfaff53eef7, type: 2}
+    materials:
+    - {fileID: 2100000, guid: ea46650701155694b8f7bd2f337a4a60, type: 2}
+    - {fileID: 2100000, guid: 22b0efc71819e2f478ddb7beaeb9c04a, type: 2}
+    - {fileID: 2100000, guid: 203fa4a029c98d447936efa3d7fbbd40, type: 2}
+    - {fileID: 2100000, guid: a9587feb815f5c84790dabf78e8e816d, type: 2}
+    - {fileID: 2100000, guid: ae190c733e3b02d4e98ba7db16858f86, type: 2}
+    - {fileID: 2100000, guid: ff71908ebc54c9e47bd8db7568fb6532, type: 2}
+    - {fileID: 2100000, guid: e2c71cec06215b64fbeb9619dbaa5d73, type: 2}
+    - {fileID: 2100000, guid: 869fb73d3da6a3b4e93225d50f0bbc53, type: 2}
+  - bone: Thief_Straps
+    parent: 4
+    pivot: {x: 0, y: 0.6899998, z: -0.21999991}
+    reach: {x: 0, y: 0, z: 0}
+    mesh: {fileID: 4300000, guid: b67911ecc2293124abe8abc747c156f9, type: 2}
+    materials:
+    - {fileID: 2100000, guid: 203fa4a029c98d447936efa3d7fbbd40, type: 2}
+    - {fileID: 2100000, guid: ff71908ebc54c9e47bd8db7568fb6532, type: 2}

@@ -184,6 +184,14 @@ Eoin's decisions on 2026-12-22:
   - **Moves:** a claw slam ahead of him; a charge that follows you, then runs until something stops him, which flips him onto his back for 4.2 s; bubbles, one in three aimed where you're running. Cracked, he also spins after you in the tub and ends up dizzy.
   - **Numbers:** 2,700 health. A test bot took 130 to 195 s with a bare gun and 60 to 85 s with parts. **Not balanced by a person yet.**
   - **He pays once:** 240 XP, 50 crab research, the Ironjaw frame (also still earned at 120 research) and the guard plate, a keepsake with +20 health.
+- **The Pack Thief, the second optional boss (2026-12-23).** A sandworm in a mask and a striped jersey who lives under the plaza. `Data/PackThief.asset` (`PackThiefConfig`), rules in `PackThiefSim`, looks in `PackThiefView`, what he does to the player's build in `CampaignSite.Thief.cs`, models from *Roguelike > Build Pack Thief Models*, tests in `PackThiefTests`.
+  - **He only comes if you ask:** a pack lies at the foot of the plaza steps on the Crown side. Reaching for it (E) starts the fight, so the road past stays safe.
+  - **He steals.** A lunge down a marked strip takes a random part off Pip (or a swig of the flask, with no parts on). It's gone from the gun and in his teeth until he's lost 5% of his health, gets dazed, dies, or you leave. The saved build never changes. Missed or dodged, his drill's stuck for 3 s and the pack takes 210%.
+  - **Under the sand nothing hurts him,** but shooting the lump he makes for 2.6 s brings him up dizzy, whatever the gun.
+  - **From half health** the pack splits: he comes up three times running, and ploughs across the ground three times and ends up dizzy.
+  - **Numbers:** 2,500 health. A test bot took 125 to 295 s with a bare gun and 60 to 165 s with parts. **Not balanced by a person yet.**
+  - **He pays once:** 240 XP, 50 sandworm research, the Scout frame (also still earned at 60 research) and the second pocket, a keepsake that makes the flask 60% quicker and hardly slows you down. In the plan it's a pocket for a second tool, but there are no tools.
+  - `HostileShots.Lob` can throw *things* now: give it a number and draw them yourself.
 - **The map (2026-12-23).** M, left on the pad, or the pause menu. `GameMenu.Map.cs` draws it; what's on it comes from `CampaignSite.Map.cs`.
   - The picture is the real map from above (`Art/Maps/Canopy/Map_Overview.png`, north at the top, so west, +X, is on the left). If the map changes, bake it again: an orthographic camera at height 700, size 720, with fog, vignette and shadows off and flat blue lakes.
   - **Fog** clears within 85 m of where the player walks, and is saved with the character in 64 by 48 squares. Tables, doors, places and bosses show once their square is clear. The husk always shows.

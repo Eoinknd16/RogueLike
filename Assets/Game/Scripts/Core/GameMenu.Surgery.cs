@@ -216,7 +216,10 @@ namespace Roguelike
                 if (lost) Note("Whatever had no mount on this frame came off with the old one.", false);
                 return;
             }
-            if (locked != null) Note($"{locked.displayName} unlocks at {locked.unlockResearch} research over all species{(campaignCfg.brassback != null && campaignCfg.brassback.frame == locked.id ? ", or it can be won from something at Springwell" : "")}. You have {Session.Character.TotalResearch}.", true);
+            if (locked == null) return;
+            string other = campaignCfg.brassback != null && campaignCfg.brassback.frame == locked.id ? ", or it can be won from something at Springwell"
+                : campaignCfg.thief != null && campaignCfg.thief.frame == locked.id ? ", or it can be won from something under the plaza" : "";
+            Note($"{locked.displayName} unlocks at {locked.unlockResearch} research over all species{other}. You have {Session.Character.TotalResearch}.", true);
         }
 
         void CyclePattern(int sign)

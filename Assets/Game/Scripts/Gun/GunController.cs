@@ -1236,6 +1236,38 @@ namespace Roguelike
         public void OnMutationActed(int mutation) { if (cfg != null) KickParts(mutation, false); }
 
         /// <summary>Middle of a mutation's parts on the gun, or the muzzle if it shows none.</summary>
+        /// <summary>A still copy of everything a mutation has on the gun, hung by its middle. Null if it shows nothing.</summary>
+        public Transform CopyParts(int mutation, Transform parent)
+        {
+            var found = new List<Renderer>();
+            foreach (var p in liveParts)
+                if (p.mutation == mutation && p.shown != null) found.AddRange(p.shown.GetComponentsInChildren<Renderer>(false));
+            if (found.Count == 0) return null;
+            var box = found[0].bounds;
+            foreach (var r in found) box.Encapsulate(r.bounds);
+            var root = new GameObject("Copy").transform;
+            root.SetParent(parent, false);
+            root.SetPositionAndRotation(box.center, transform.rotation);
+            foreach (var r in found)
+            {
+                Mesh mesh;
+                if (r is SkinnedMeshRenderer skin)
+                {
+                    mesh = new Mesh();
+                    skin.BakeMesh(mesh, true);
+                }
+                else if (r.TryGetComponent<MeshFilter>(out var filter)) mesh = filter.sharedMesh;
+                else continue;
+                var piece = new GameObject(r.name).transform;
+                piece.SetParent(root, false);
+                piece.SetPositionAndRotation(r.transform.position, r.transform.rotation);
+                piece.localScale = r.transform.lossyScale;
+                piece.gameObject.AddComponent<MeshFilter>().sharedMesh = mesh;
+                piece.gameObject.AddComponent<MeshRenderer>().sharedMaterials = r.sharedMaterials;
+            }
+            return root;
+        }
+
         public Vector3 PartCenter(int mutation)
         {
             Vector3 sum = Vector3.zero; int n = 0;

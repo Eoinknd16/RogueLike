@@ -45,6 +45,8 @@ namespace Roguelike
         public ToadSim Toad { get; set; }
         /// <summary>The Basin's other boss, while he's alive on this map (campaign).</summary>
         public BrassbackSim Brassback { get; set; }
+        /// <summary>The worm under the plaza, while he's alive on this map (campaign).</summary>
+        public PackThiefSim Thief { get; set; }
         /// <summary>The player's own body, walking about with Pip on its neck (campaign).</summary>
         public HuskSim Husk { get; set; }
         /// <summary>Shots in the air that hurt the player. Null until something can fire them.</summary>
@@ -251,6 +253,7 @@ namespace Roguelike
             Strikes.Read(Bullets, dt);
             if (Toad != null) damage += Toad.Tick(dt, player, alive);
             if (Brassback != null) damage += Brassback.Tick(dt, player, alive);
+            if (Thief != null) damage += Thief.Tick(dt, player, alive);
             if (Husk != null) damage += Husk.Tick(dt, player, alive);
             if (Shots != null) damage += Shots.Tick(dt, player, alive);
             if (Vaults.Count > 0)

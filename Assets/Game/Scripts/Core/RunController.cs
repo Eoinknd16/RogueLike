@@ -825,6 +825,7 @@ namespace Roguelike
             warnings.Clear();
             if (Sim.Toad != null) warnings.AddRange(Sim.Toad.Warnings);
             if (Sim.Brassback != null) warnings.AddRange(Sim.Brassback.Warnings);
+            if (Sim.Thief != null) warnings.AddRange(Sim.Thief.Warnings);
             if (Sim.Shots != null)
             {
                 if (hostileRenderer == null)

@@ -29,6 +29,8 @@ namespace Roguelike
         MealHealing,
         /// <summary>More swigs in the healing flask.</summary>
         FlaskSwigs,
+        /// <summary>Share quicker to drink from the flask, and less slowed down by it.</summary>
+        FlaskEase,
     }
 
     /// <summary>Something found once that helps from then on.</summary>

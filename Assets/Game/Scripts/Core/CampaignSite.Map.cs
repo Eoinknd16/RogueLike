@@ -67,6 +67,7 @@ namespace Roguelike
             }
             if (toad != null && toad.Alive && Explored(toad.Position)) marks.Add(new MapMark { at = toad.Position, label = cfg.toad.displayName, kind = MapMarkKind.Boss });
             if (brassback != null && brassback.Alive && Explored(brassback.Position)) marks.Add(new MapMark { at = brassback.Position, label = cfg.brassback.displayName, kind = MapMarkKind.Boss });
+            if (thief != null && thief.Alive && ThiefMet) marks.Add(new MapMark { at = thief.Bait, label = cfg.thief.displayName, kind = MapMarkKind.Boss });
             if (HuskAbout) marks.Add(new MapMark { at = HuskAt, label = cfg.husk.displayName, kind = MapMarkKind.Husk });
             if (Waypoint is { at: { } goal } w) marks.Add(new MapMark { at = goal, label = w.title, kind = MapMarkKind.Waypoint });
         }
@@ -105,6 +106,13 @@ namespace Roguelike
             {
                 bool done = session.HuntDone(cfg.brassback.id), known = session.HasReceipt("xp/place/" + cfg.brassback.marker);
                 leads.Add(new Lead { title = done || known ? cfg.brassback.displayName : "A bath, to the west", line = done ? "Dead. The bath is free" : known ? "Sitting at Springwell. Nobody makes you fight him" : "Somebody's left one out by the waterfall", done = done, at = spring, color = new Color(0.3f, 0.85f, 0.75f) });
+            }
+
+            if (ThiefAt(cfg, run.Map) is { } pack)
+            {
+                bool done = session.HuntDone(cfg.thief.id);
+                if (done || ThiefMet || session.HasReceipt("xp/place/" + cfg.thief.marker))
+                    leads.Add(new Lead { title = done || ThiefMet ? cfg.thief.displayName : "Somebody's pack", line = done ? "Dead. Everybody's things are still lying there" : ThiefMet ? "Under the plaza, waiting for you to reach for it again" : "At the foot of the plaza steps, with nobody near it", done = done, at = pack, color = new Color(0.95f, 0.5f, 0.3f) });
             }
 
             // Rooms: the nearest one that isn't finished.

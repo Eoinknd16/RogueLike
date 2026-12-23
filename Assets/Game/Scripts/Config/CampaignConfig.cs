@@ -213,6 +213,8 @@ namespace Roguelike
         public ToadConfig toad;
         [Tooltip("The Basin's other boss, for whoever goes looking. Empty: none.")]
         public BrassbackConfig brassback;
+        [Tooltip("The one under the plaza. He only comes if somebody reaches for his bait. Empty: none.")]
+        public PackThiefConfig thief;
         [Tooltip("Where the sockets stand: one lights for every warden beaten.")]
         public string socketMarker = "Sun Gate";
         public PrefabModel socket;

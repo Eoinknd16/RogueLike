@@ -70,6 +70,11 @@ namespace Roguelike
                 float clear = cfg.brassback.leaveRange + 4f;
                 if (off.magnitude < clear) fell = bath + (off.sqrMagnitude > 1f ? off.normalized : Vector3.forward) * clear;
             }
+            if (thief != null && thief.Alive && (fell - thief.Bait).sqrMagnitude < 12f * 12f)
+            {
+                Vector3 off = Vector3.ProjectOnPlane(fell - thief.Bait, Vector3.up);   // not on top of the bait
+                fell = thief.Bait + (off.sqrMagnitude > 1f ? off.normalized : Vector3.forward) * 12f;
+            }
             if (ground == null) return fell;
             if ((!ground.Walkable(fell) || Mathf.Abs(ground.Height(fell) - fell.y) > 4f) && ground.TryNearestWalkable(fell, 40, out var near)) fell = near;
             else if (!ground.Walkable(fell)) fell = safeSpot;

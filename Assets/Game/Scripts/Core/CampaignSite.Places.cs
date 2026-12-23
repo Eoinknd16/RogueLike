@@ -26,6 +26,8 @@ namespace Roguelike
             var stats = CharacterStats.Of(session.Character, cfg.levels);
             run.ApplyStats(stats);
             run.Flask?.Hold(cfg.flaskSwigs + stats.flaskSwigs);
+            run.Flask?.Ease(stats.flaskEase);
+            run.FlaskPace = Mathf.Lerp(cfg.flaskPace, 1f, stats.flaskEase);
         }
 
         void LookAround(Vector3 feet)

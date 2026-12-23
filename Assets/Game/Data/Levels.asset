@@ -166,6 +166,11 @@ MonoBehaviour:
     line: +20 health. It was part of a bath
     effect: 0
     amount: 20
+  - id: second_pocket
+    displayName: the second pocket
+    line: The flask is quick to reach now, and hardly slows you down
+    effect: 13
+    amount: 0.6
   chassis: 100
   foundPip: 200
   joined: 300

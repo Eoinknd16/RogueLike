@@ -259,6 +259,7 @@ namespace Roguelike
             for (int i = 0; i < shots.Live.Count; i++)
             {
                 var s = shots.Live[i];
+                if (s.thing > 0) continue;   // whoever threw it draws it
                 if (!cores.TryGetValue(s.color, out var batch))
                     cores[s.color] = batch = new InstancedBatch(MeshLibrary.Get(PrimitiveType.Sphere), mats.Glow(s.color), HostileShots.Most, castShadows: false);
                 float d = s.radius * 2f, speed = s.velocity.magnitude, beat = 1f + 0.12f * Mathf.Sin(time * 30f + i);

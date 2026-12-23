@@ -58,7 +58,7 @@ namespace Roguelike
             if (site.InRange || !run.Armed) return;
             armedFor += Time.deltaTime;
             var sim = run.Sim;
-            bool boss = sim.Toad is { Fighting: true } || sim.Brassback is { Fighting: true } || sim.Husk is { Fighting: true };
+            bool boss = sim.Toad is { Fighting: true } || sim.Brassback is { Fighting: true } || sim.Thief is { Fighting: true } || sim.Husk is { Fighting: true };
             if (health.Current < health.Max * 0.55f && !health.IsDead && run.Flask is { Left: > 0 }) Tip("flask", "F", "Drink from your flask. A table fills it again");
             if (boss) Tip("dodge", "Alt", "Dodge. Nothing lands at the start of one");
             if (armedFor > 6f) Tip("map", "M", "The map, and what there is to do");
@@ -195,9 +195,10 @@ namespace Roguelike
                 var fitted = build.Get(m.id);
                 if (fitted == null) continue;
                 var g = campaign.Graft(fitted.graftId);
-                Pips(270f, y + 12f, fitted.rank, ranks);
-                Write(new Rect(330f, y, 180f, 24f), g != null && g.mutation == null ? BodyNote(g.trait).Trim() : "", small, look.gold);
-                Write(new Rect(44f, y, 200f, 24f), g == null ? "Unknown part" : g.displayName, small, look.cream);
+                bool stolen = g != null && site != null && site.Stolen == g.id;
+                Pips(270f, y + 12f, stolen ? 0 : fitted.rank, ranks);
+                Write(new Rect(330f, y, 180f, 24f), stolen ? "stolen" : g != null && g.mutation == null ? BodyNote(g.trait).Trim() : "", small, stolen ? new Color(1f, 0.42f, 0.3f) : look.gold);
+                Write(new Rect(44f, y, 200f, 24f), g == null ? "Unknown part" : g.displayName, small, stolen ? Faded(look.cream, 0.45f) : look.cream);
                 y += 25f;
             }
         }

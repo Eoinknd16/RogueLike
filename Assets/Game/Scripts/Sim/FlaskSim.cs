@@ -7,8 +7,8 @@ namespace Roguelike
     public sealed class FlaskSim
     {
         readonly PlayerHealth health;
-        readonly float share, seconds;
-        float left;
+        readonly float share, slowest;
+        float left, seconds;
 
         public int Most { get; private set; }
         public int Left { get; private set; }
@@ -22,8 +22,21 @@ namespace Roguelike
             health = playerHealth;
             Most = Left = Mathf.Max(0, swigs);
             share = shareHealed;
-            seconds = Mathf.Max(0.05f, drinkSeconds);
+            slowest = seconds = Mathf.Max(0.05f, drinkSeconds);
         }
+
+        /// <summary>Easier to get at: a swig takes this share less time.</summary>
+        public void Ease(float less) => seconds = Mathf.Max(0.05f, slowest * (1f - Mathf.Clamp01(less)));
+
+        /// <summary>One swig's worth gone, or back.</summary>
+        public bool Lose()
+        {
+            if (Left <= 0) return false;
+            Left--;
+            return true;
+        }
+
+        public void Regain() => Left = Mathf.Min(Most, Left + 1);
 
         public void Fill() => Left = Most;
 
