@@ -1,3 +1,4 @@
+using System.Collections;
 using Roguelike.Campaign;
 using UnityEngine;
 
@@ -22,12 +23,19 @@ namespace Roguelike
         {
             run.PlayerHealth.Died += OnPlayerDied;
             var h = session.Character.husk;
+            MakeHusk(new Vector3(h.x, h.y, h.z), null);
+        }
+
+        // He's put there, or he gets up there.
+        void MakeHusk(Vector3 at, Vector3? risingFrom)
+        {
+            var h = session.Character.husk;
             var c = cfg.husk;
             if (c == null || !h.active || c.family == null) return;
             int family = run.Config.families.IndexOf(c.family);
             if (family < 0) return;
             run.Sim.Shots ??= new HostileShots(run.Horde);
-            husk = new HuskSim(c, run.Horde, run.Sim.Shots, family, h.build, session.Character.level, new Vector3(h.x, h.y, h.z));
+            husk = new HuskSim(c, run.Horde, run.Sim.Shots, family, h.build, session.Character.level, at, risingFrom: risingFrom);
             run.Sim.Husk = husk;
             husk.Woke += () => Announced?.Invoke(c.wokeTitle, c.wokeLine);
             husk.Pulled += pull => { if (run.Player.ControlEnabled) run.Player.Motor?.Push(pull); };
@@ -48,7 +56,42 @@ namespace Roguelike
         void OnPlayerDied()
         {
             if (step != OpeningStep.Joined) return;
+            bool another = session.Character.husk.active;   // there's one out there already
             session.Fall(HuskSpot(run.Player.transform.position));
+            GettingUp = !another && session.Character.husk.active && BodyMotion != null;
+            if (GettingUp) StartCoroutine(GetUp());
+        }
+
+        /// <summary>Pip's about to walk off in the player's body, or is.</summary>
+        public bool GettingUp { get; private set; }
+
+        /// <summary>What moves the player's body.</summary>
+        public CharacterAnimator BodyMotion { get; set; }
+
+        // Pip goes for the neck, and what's left of them stands up under him.
+        IEnumerator GetUp()
+        {
+            var c = cfg.husk;
+            yield return new WaitForSeconds(c.takenAfter);
+            Vector3 ahead = run.Player.transform.forward;
+            var gun = run.Gun.transform;
+            Vector3 from = gun.position;
+            Quaternion was = gun.rotation, upright = Quaternion.LookRotation(ahead);
+            run.Gun.Startle();
+            for (float t = 0f; t < 1f; t += Time.deltaTime / c.takenSeconds)
+            {
+                BodyMotion.GunTaken = (Vector3.Lerp(from, BodyMotion.Neck, t) + Vector3.up * (c.takenHigh * Mathf.Sin(t * Mathf.PI)), Quaternion.Slerp(was, upright, t * 1.4f));
+                yield return null;
+            }
+            Vector3 neck = BodyMotion.Neck;
+            run.Gush(neck, 1.3f);
+            PlaySound?.Invoke(c.rip, neck, 1f);
+            BodyMotion.GunTaken = null;
+            if (run.Worn != null) run.Worn.gameObject.SetActive(false);
+            run.Gun.gameObject.SetActive(false);
+            MakeHusk(run.Player.transform.position, ahead);
+            // He's got something to say about it, and he says it to whoever's watching.
+            if (husk != null && Camera.main is { } eye) husk.LooksTo = Vector3.ProjectOnPlane(eye.transform.position - husk.Position, Vector3.up).normalized;
         }
 
         // Where he gets up: where the player fell, unless that's a warden's arena, a room behind a door or a hole.

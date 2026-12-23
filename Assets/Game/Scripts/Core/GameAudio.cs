@@ -178,8 +178,13 @@ namespace Roguelike
                 run.Bullets.Hit += (at, id, secondary) => { if (b.Fighting && horde.IsAlive(id) && horde.Driven[id] && horde.Softness[id] < 0.7f && (at - b.Position).sqrMagnitude < 40f) Play(b.Config.clang, at); };
             }
             if (sim.Thief != null) sim.Thief.Sounded += (set, at) => Play(set, at);
-            if (sim.Husk != null) sim.Husk.Sounded += (set, at) => Play(set, at);
-            if (sim.Husk != null) sim.Husk.Died += () => Play(sim.Husk.Config.rip, sim.Husk.Position);
+            void Husk(HuskSim h)
+            {
+                h.Sounded += (set, at) => Play(set, at);
+                h.Died += () => Play(h.Config.rip, h.Position);
+            }
+            if (sim.Husk != null) Husk(sim.Husk);
+            sim.HuskCame += Husk;
             if (sim.Shots != null) sim.Shots.Ended += (at, burst, color) => Play(burst > 0f ? cfg.spineBurst : cfg.wallHit, at);
             if (run.Flask != null) run.Flask.Drunk += () => Play(cfg.swallow);
             horde.SlamStarted += (id, radius, windup) => Play(cfg.elderSlam, horde.Position[id]);

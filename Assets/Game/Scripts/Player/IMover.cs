@@ -6,5 +6,7 @@ namespace Roguelike
     public interface IMover
     {
         PlayerMotor Motor { get; }
+        /// <summary>They've been killed, or as good as.</summary>
+        bool Fallen { get; }
     }
 }

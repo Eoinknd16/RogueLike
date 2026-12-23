@@ -41,6 +41,16 @@ namespace Roguelike
         [Tooltip("How tightly the camera follows. Higher is snappier.")]
         [Min(0)] public float followSharpness;
 
+        [Header("Over a body")]
+        [Tooltip("When they're killed it draws back this far, looks down this much and goes round this fast (degrees a second), taking this long about it.")]
+        [Min(1)] public float mournDistance = 5.4f;
+        [Range(-20, 80)] public float mournPitch = 27f;
+        public float mournTurns = 5f;
+        [Min(0.1f)] public float mournSeconds = 1.6f;
+        [Tooltip("How high it looks, and how far to the side. Below 0 puts them on the right, clear of the menu. Metres.")]
+        [Min(0)] public float mournHeight = 0.6f;
+        public float mournSide = -1.7f;
+
         [Header("Collision")]
         [Tooltip("The camera is a ball this wide (metres) that pulls in towards the player when something is in the way.")]
         [Min(0)] public float collisionRadius = 0.3f;

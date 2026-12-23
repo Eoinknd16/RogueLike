@@ -71,6 +71,23 @@ namespace Roguelike
         public float slideLeadThigh = 75f;
         public float slideTuckThigh = 20f, slideTuckShin = 100f;
 
+        [Header("Falling down dead")]
+        [Tooltip("Seconds it takes: down on both knees, then flat on the face. And getting up again, with help.")]
+        [Min(0.1f)] public float fallSeconds = 0.85f;
+        [Min(0.1f)] public float riseSeconds = 0.7f;
+        [Tooltip("Share of that spent going down on the knees, and how far down that is, metres.")]
+        [Range(0.05f, 0.9f)] public float fallKnees = 0.42f;
+        [Min(0)] public float fallKneel = 0.2f;
+        [Tooltip("How far over they end up, degrees, and how high the middle of the body lies, metres: it's as thick as it is.")]
+        public float fallTilt = 84f;
+        [Min(0)] public float fallRaise = 0.27f;
+        [Tooltip("Degrees it bounces when it lands, and how hard one leg kicks afterwards.")]
+        public float fallBounce = 9f, fallKick = 62f;
+        [Tooltip("The gun, out of their hand: how fast it goes (right, up, forward), m/s, how high above the ground it lies, metres, and how it lies, degrees.")]
+        public Vector3 dropThrow = new(1.5f, 2.6f, 1.9f);
+        public float dropLies = -0.13f;
+        public Vector3 dropTurn = new(-6f, 118f, 68f);
+
         [Header("Feet on slopes and steps")]
         public string footL = "Foot_L", footR = "Foot_R";
         [Tooltip("Most a boot tilts to lie along the ground, degrees.")]

@@ -64,7 +64,9 @@ namespace Roguelike
         /// <summary>Things to meet on the roads (campaign).</summary>
         public readonly List<RoadSim> Roads = new();
         /// <summary>The player's own body, walking about with Pip on its neck (campaign).</summary>
-        public HuskSim Husk { get; set; }
+        public HuskSim Husk { get => husk; set { husk = value; if (husk != null) HuskCame?.Invoke(husk); } }
+        HuskSim husk;
+        public event Action<HuskSim> HuskCame;
         /// <summary>Shots in the air that hurt the player. Null until something can fire them.</summary>
         public HostileShots Shots { get; set; }
         /// <summary>The puzzles in the rooms behind the doors (campaign).</summary>

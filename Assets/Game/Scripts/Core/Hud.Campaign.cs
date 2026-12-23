@@ -55,7 +55,7 @@ namespace Roguelike
 
         void LookForTips()
         {
-            if (site.InRange || !run.Armed) return;
+            if (site.InRange || !run.Armed || health.IsDead) return;
             armedFor += Time.deltaTime;
             var sim = run.Sim;
             bool boss = sim.Toad is { Joined: true } || sim.Brassback is { Joined: true } || sim.Thief is { Joined: true } || sim.Husk is { Fighting: true };
@@ -282,7 +282,7 @@ namespace Roguelike
             Marker(cam, w, site.TablePosition + Vector3.up * 3f, "Surgery table", 8f, campaign.tableMarkerRange, look.gold);
             if (site.Waypoint is { at: { } goal } way) Marker(cam, w, goal + Vector3.up * 4f, way.title.Split("   ")[0], 7f, float.MaxValue, way.color);
             if (campaign.hunts != null && site.Contract.Active && site.WantedAt is { } hatted) Marker(cam, w, hatted, site.Contract.who, 3f, 900f, new Color(1f, 0.42f, 0.36f));
-            if (site.HuskAbout && !run.Sim.Husk.Fighting) Marker(cam, w, site.HuskAt + Vector3.up * 2.6f, campaign.husk.displayName, 6f, float.MaxValue, campaign.husk.shot);
+            if (site.HuskAbout && !run.Sim.Husk.Fighting && !health.IsDead) Marker(cam, w, site.HuskAt + Vector3.up * 2.6f, campaign.husk.displayName, 6f, float.MaxValue, campaign.husk.shot);
         }
 
         // Words and a diamond over somewhere to go, with how far it is. Hidden from nearer or further than these.

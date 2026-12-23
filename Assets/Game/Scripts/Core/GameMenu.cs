@@ -364,7 +364,7 @@ namespace Roguelike
                     {
                         input.Blocked = true;
                         deadFor += Time.unscaledDeltaTime;
-                        if (deadFor >= cfg.deathScreenDelay) EnterRunOver();
+                        if (deadFor >= cfg.deathScreenDelay + (mapSite != null && mapSite.GettingUp ? cfg.deathScreenLonger : 0f) || deadFor > 1f && input.SubmitPressed) EnterRunOver();
                     }
                     return;
                 case Screen.RunOver:
@@ -550,7 +550,8 @@ namespace Roguelike
                 DrawFade(w);
                 return;
             }
-            Fill(new Rect(0, 0, w, ReferenceHeight), cfg.backdrop);
+            // What's left of them is worth seeing.
+            Fill(new Rect(0, 0, w, ReferenceHeight), screen == Screen.RunOver ? WithAlpha(cfg.backdrop, cfg.backdrop.a * cfg.deathShade * appear) : cfg.backdrop);
 
             float x = Mathf.Max(80f, w * 0.07f);
             float y = ReferenceHeight * 0.2f;

@@ -46,6 +46,28 @@ namespace Roguelike
                 gore.Spray(chest, away.normalized + Vector3.up * 0.5f, Mathf.Min(g.hurtMaxDrops, Mathf.CeilToInt(taken * g.hurtDropsPerDamage)), g.hitSpeed, 0.45f);
                 Bled?.Invoke(taken);
             };
+            Sim.Health.Died += () => poolFor = 0f;
+        }
+
+        // Where they fell it goes on spreading for a while.
+        float poolFor = -1f, poolIn;
+
+        void Pool(float dt)
+        {
+            if (poolFor < 0f || !Sim.Health.IsDead) { poolFor = -1f; return; }
+            var g = config.gore;
+            poolFor += dt;
+            if (poolFor < g.poolAfter || poolFor > g.poolAfter + g.poolSeconds || (poolIn -= dt) > 0f) return;
+            poolIn = 0.12f;
+            float grown = (poolFor - g.poolAfter) / g.poolSeconds;
+            Vector3 chest = player.transform.position + player.transform.forward * 0.75f + Quaternion.Euler(0f, Random.value * 360f, 0f) * Vector3.forward * (0.45f * grown * Random.value);
+            if (GameSettings.Gore && GroundUnder(chest + Vector3.up * 0.3f, out var at, out var normal)) gore.AddStain(at, normal, Mathf.Lerp(0.5f, g.poolWidth, grown) * (0.8f + 0.4f * Random.value));
+        }
+
+        /// <summary>A lot of blood in one place, thrown up out of it. For things that happen to bodies.</summary>
+        public void Gush(Vector3 at, float size)
+        {
+            if (GameSettings.Gore && gore != null) gore.Burst(at, size, config.gore.killDrops, config.gore.killChunks / 2, config.gore.killSpeed * 0.7f, 0f);
         }
 
         // Several bodies' worth, thrown further and further out.
@@ -91,7 +113,12 @@ namespace Roguelike
             return true;
         }
 
-        void TickGore(float dt) => gore?.Tick(dt);
+        void TickGore(float dt)
+        {
+            if (gore == null) return;
+            Pool(dt);
+            gore.Tick(dt);
+        }
         void DrawGore() { if (GameSettings.Gore) goreRenderer?.Render(); }
     }
 }

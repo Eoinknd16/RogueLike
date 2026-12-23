@@ -60,6 +60,8 @@ namespace Roguelike
         [Tooltip("Drops per point of damage taken.")]
         [Min(0)] public float hurtDropsPerDamage = 1.2f;
         [Min(0)] public int hurtMaxDrops = 30;
+        [Tooltip("Killed, blood spreads from under them: seconds before it starts, seconds it goes on, and how wide it gets, metres.")]
+        [Min(0)] public float poolAfter = 0.8f, poolSeconds = 2.2f, poolWidth = 1.7f;
         [Tooltip("Splashes on the screen when hurt, and how long they take to run off, seconds.")]
         [Min(0)] public int screenSplashes = 4;
         [Min(0.1f)] public float screenSeconds = 1.6f;

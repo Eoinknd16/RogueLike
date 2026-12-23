@@ -41,6 +41,14 @@ namespace Roguelike
         public EnemyFamilyConfig family;
         [Min(0.1f)] public float scale = 1.5f;
 
+        [Header("Getting up")]
+        [Tooltip("Seconds after the player's been killed that Pip goes for the neck, how long the jump takes, and how high it goes, metres.")]
+        [Min(0)] public float takenAfter = 1.3f;
+        [Min(0.05f)] public float takenSeconds = 0.36f;
+        [Min(0)] public float takenHigh = 0.85f;
+        [Tooltip("Seconds it takes him to stand up in it.")]
+        [Min(0.1f)] public float riseSeconds = 2.8f;
+
         [Header("How tough")]
         [Min(1)] public float health = 380f;
         [Min(0)] public float healthPerLevel = 22f;

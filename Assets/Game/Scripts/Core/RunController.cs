@@ -75,6 +75,7 @@ namespace Roguelike
             // The gun gulps whenever something actually goes down its throat: a morsel, or a tongue catch.
             Sim.Eating.Eaten += (family, count) => { if (feel != null) gun.Gulp(feel.gulpScale, feel.gulpDuration); };
             Sim.Health.Damaged += taken => gun.Flinch();
+            Sim.Health.Died += Slump;
             for (int m = 0; m < Mutations.Count; m++) maxTotalLevels += Mutations.Config(m).MaxLevel;
             fxRenderer = new FxRenderer(Bullets, config.gun.bulletColor, config.gun.bulletCapacity, Fx, FxCapacity, mats, config.horde.effectOpacity);
             deathPopColor = new int[config.families.Count];
@@ -686,6 +687,14 @@ namespace Roguelike
             slowMoLeft -= Time.unscaledDeltaTime;
             float total = Mathf.Max(1e-3f, feel.unlockSlowMoSeconds);
             Time.timeScale = slowMoLeft <= 0f ? 1f : Mathf.Lerp(1f, feel.unlockSlowMo, Mathf.Clamp01(slowMoLeft / total * 2f));
+        }
+
+        /// <summary>The player's been killed: it lands, and everything nearby takes a moment over it.</summary>
+        void Slump()
+        {
+            SlowTime(feel != null ? feel.deathSlowSeconds : 0.5f);
+            follow?.AddShake(feel != null ? feel.unlockShake * 2f : 0.6f);
+            gun.Startle();
         }
 
         void OnDestroy()

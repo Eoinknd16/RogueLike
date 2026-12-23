@@ -121,7 +121,7 @@ namespace Roguelike
             if (soleL == null || soleR == null || !thighL.Valid || !thighR.Valid) return;
             thighL.t.localPosition = hipAtL;
             thighR.t.localPosition = hipAtR;
-            float w = cfg.footPlant * (1f - airBlend) * (1f - slideBlend) * (1f - dashBlend), follow = 1f - Mathf.Exp(-cfg.footFollow * dt);
+            float w = cfg.footPlant * (1f - airBlend) * (1f - slideBlend) * (1f - dashBlend) * (1f - fall), follow = 1f - Mathf.Exp(-cfg.footFollow * dt);
             footL = Mathf.Lerp(footL, Under(soleL.position, out var underL) * w, follow);
             footR = Mathf.Lerp(footR, Under(soleR.position, out var underR) * w, follow);
             groundL = Vector3.Slerp(groundL, Vector3.Slerp(Vector3.up, underL, w), follow);
@@ -226,14 +226,97 @@ namespace Roguelike
             squashVel += (-(squash - target) * cfg.springStiffness - squashVel * cfg.springDamping) * dt;
             squash = Mathf.Clamp(squash + squashVel * dt, -cfg.maxSquash, cfg.maxSquash);
 
+            Topple(dt);
             PoseModel(runWeight, step, speed);
             PoseLegs(runWeight, speed01);
             PlantFeet(dt);
             PoseTorso(speed01, step, runWeight, dt);
             PoseScarf(speed, dt);
             PoseLoose(speed);
+            if (fall > 0f && gunHeld()) DropGun(dt, runWeight, step);
+            else
+            {
+                dropped = false;
+                PlaceGun(dt, runWeight, step);
+                SolveArms();
+            }
+        }
+
+        // ---------- falling down dead ----------
+
+        float fall, over, kneel, down;   // 0 to 1: how far down, how far over, how much on the knees. Seconds since.
+        bool dropped;
+        Vector3 dropAt, dropGoes;
+        Quaternion dropLies = Quaternion.identity;
+        float dropSpin;
+
+        /// <summary>Something's picked the gun up off the ground and has it here. Null: it lies where it fell.</summary>
+        public (Vector3 at, Quaternion turn)? GunTaken { get; set; }
+        /// <summary>Where the neck is now.</summary>
+        public Vector3 Neck => head.Valid ? head.t.position : transform.position + Vector3.up;
+
+        void Topple(float dt)
+        {
+            bool fallen = player.Fallen;
+            down = fallen ? down + dt : 0f;
+            fall = Mathf.MoveTowards(fall, fallen ? 1f : 0f, dt / (fallen ? cfg.fallSeconds : cfg.riseSeconds));
+            float knees = Mathf.Clamp01(fall / cfg.fallKnees);
+            over = Mathf.Clamp01((fall - cfg.fallKnees * 0.8f) / (1f - cfg.fallKnees * 0.8f));
+            over *= over;   // slowly, and then all at once
+            kneel = Mathf.SmoothStep(0f, 1f, knees) * (1f - over);
+            if (fallen && down >= cfg.fallSeconds && down - dt < cfg.fallSeconds) squashVel -= cfg.landSquashPerSpeed * 5f;
+        }
+
+        // How far past the landing: a bounce, and a bit after it, a kick.
+        float Settling(float after, float rate) => down > cfg.fallSeconds + after ? Mathf.Abs(Mathf.Sin((down - cfg.fallSeconds - after) * rate)) * Mathf.Exp(-(down - cfg.fallSeconds - after) * rate * 0.45f) : 0f;
+
+        // Out of the hand, along the ground, and lying there. Both arms go wherever they like.
+        void DropGun(float dt, float runWeight, float step)
+        {
             PlaceGun(dt, runWeight, step);
-            SolveArms();
+            Vector3 held = gun.position;
+            Quaternion aimed = gun.rotation;
+            var flat = Quaternion.LookRotation(Vector3.ProjectOnPlane(BodyForward, Vector3.up), Vector3.up);
+            if (!dropped)
+            {
+                if (!player.Fallen) { SolveArms(); return; }
+                (dropped, dropAt, dropGoes, dropLies, dropSpin) = (true, held, flat * cfg.dropThrow + player.Motor.Planar * 0.4f, flat * Quaternion.Euler(cfg.dropTurn), 1f);
+            }
+            if (player.Fallen)
+            {
+                dropGoes.y -= playerCfg.gravity * 0.55f * dt;
+                dropAt += dropGoes * dt;
+                float floor = (Physics.Raycast(dropAt + Vector3.up * 0.9f, Vector3.down, out var hit, 6f, ~0, QueryTriggerInteraction.Ignore) && !hit.collider.transform.IsChildOf(transform)
+                    ? hit.point.y : transform.position.y) + cfg.dropLies;
+                if (dropAt.y <= floor)
+                {
+                    dropAt.y = floor;
+                    dropGoes = new Vector3(dropGoes.x * 0.45f, dropGoes.y < -1.2f ? -dropGoes.y * 0.34f : 0f, dropGoes.z * 0.45f);
+                    dropSpin *= 0.4f;
+                }
+                dropSpin = Mathf.MoveTowards(dropSpin, 0f, dt * 0.5f);
+            }
+            // Helped up, it's back in the hand by the time they're standing.
+            float back = player.Fallen ? 0f : 1f - fall;
+            Quaternion lies = Quaternion.AngleAxis(dropSpin * down * 700f, dropLies * Vector3.right) * dropLies;
+            gun.SetPositionAndRotation(Vector3.Lerp(dropAt, held, back), Quaternion.Slerp(lies, aimed, back));
+            if (GunTaken is { } taken) gun.SetPositionAndRotation(taken.at, taken.turn);
+
+            Fling(gripUpper, gripFore, gripHand, 0.55f);
+            Fling(supUpper, supFore, supHand, 0.15f);
+        }
+
+        void Fling(Bone upper, Bone fore, Bone hand, float elbow)
+        {
+            if (!upper.Valid || !fore.Valid || !hand.Valid) return;
+            float side = Mathf.Sign(Vector3.Dot(upper.t.position - (body.Valid ? body.t.position : transform.position), BodyRight) + 1e-4f);
+            Vector3 hang = Vector3.down * 0.9f + BodyRight * (side * 0.35f), flung = BodyForward * 0.62f + BodyRight * (side * 0.8f) + Vector3.down * 0.16f;
+            // After the gun, to begin with, and up in the air as they go over.
+            hang = Vector3.Slerp(BodyForward + Vector3.down * 0.45f, hang, Mathf.Clamp01(fall * 4f));
+            Vector3 dir = Vector3.Slerp(hang, flung, Mathf.Clamp01(over * 1.6f)).normalized + Vector3.up * (0.9f * Mathf.Sin(Mathf.Clamp01(fall * 1.15f) * Mathf.PI));
+            fore.t.localRotation = fore.rest;
+            upper.t.rotation = Quaternion.FromToRotation(fore.t.position - upper.t.position, dir) * upper.t.rotation;
+            fore.t.rotation = Quaternion.FromToRotation(hand.t.position - fore.t.position, dir.normalized + BodyForward * elbow * over) * fore.t.rotation;
         }
 
         Vector3 Right => transform.right;
@@ -249,6 +332,7 @@ namespace Roguelike
         // as they must. An aim straight behind flips them through the aim, never through the body.
         void TurnHips(float dt)
         {
+            if (dropped) return;   // it isn't in their hand to be followed
             float facing = Yaw(Forward);
             aimYawWorld = facing;
             if (gun != null)
@@ -296,6 +380,12 @@ namespace Roguelike
             model.localPosition = modelBasePos + Vector3.up * (hop - cfg.slideDrop * slideBlend);
             // Lean and roll stay in the movement frame; the hips turn inside it.
             model.localRotation = Quaternion.Inverse(transform.rotation) * leaning * transform.rotation * Quaternion.Euler(0f, 0f, roll) * HipRot * modelBaseRot;
+            if (fall > 0f)
+            {
+                var tip = Quaternion.AngleAxis(cfg.fallTilt * over - cfg.fallBounce * Settling(0f, 13f) - 10f * kneel, BodyRight);
+                model.rotation = tip * model.rotation;
+                model.position = transform.position + tip * (model.position - transform.position) + Vector3.up * (cfg.fallRaise * over - cfg.fallKneel * kneel);
+            }
             float tall = 1f + squash;
             float wide = 1f / Mathf.Sqrt(Mathf.Max(0.2f, tall));
             model.localScale = Vector3.Scale(modelBaseScale, new Vector3(wide, tall, wide));
@@ -330,6 +420,12 @@ namespace Roguelike
             swingL = Mathf.Lerp(swingL, cfg.slideTuckThigh, slideBlend);
             kneeL = Mathf.Lerp(kneeL, cfg.slideTuckShin, slideBlend);
 
+            if (fall > 0f)
+            {
+                float kick = cfg.fallKick * Settling(0.25f, 9f);
+                (swingL, swingR) = (Mathf.Lerp(swingL, 14f * kneel, fall), Mathf.Lerp(swingR, -6f * kneel - 10f * over, fall));
+                (kneeL, kneeR) = (Mathf.Lerp(kneeL, 96f * kneel + 8f * over, fall), Mathf.Lerp(kneeR, 96f * kneel + 22f * over + kick, fall));
+            }
             Swing(thighL, swingL); Bend(shinL, kneeL);
             Swing(thighR, swingR); Bend(shinR, kneeR);
         }
@@ -358,7 +454,7 @@ namespace Roguelike
             {
                 body.t.localRotation = body.rest;
                 float bounce = Mathf.Sin(step * Mathf.PI * 2f) * 4f * runWeight;
-                body.t.rotation = Quaternion.AngleAxis(twist, Vector3.up) * Quaternion.AngleAxis(bounce, BodyForward) * body.t.rotation;
+                body.t.rotation = Quaternion.AngleAxis(twist * (1f - fall), Vector3.up) * Quaternion.AngleAxis(bounce, BodyForward) * body.t.rotation;
             }
             if (head.Valid)
             {
@@ -367,7 +463,9 @@ namespace Roguelike
                 Quaternion level = Quaternion.Slerp(Quaternion.identity, Quaternion.Inverse(leaning), cfg.headCounterLean);
                 float nod = -squash * 40f;   // nods on landings and footfalls
                 float look = (Mathf.Clamp(aimYaw, -110f, 110f) - twist) * cfg.headAimFollow;
-                head.t.rotation = Quaternion.AngleAxis(look, Vector3.up) * level * Quaternion.AngleAxis(nod, BodyRight) * head.t.rotation;
+                head.t.rotation = Quaternion.AngleAxis(look * (1f - fall), Vector3.up) * level * Quaternion.AngleAxis(nod, BodyRight) * head.t.rotation;
+                // Thrown back by it, and then lolling to one side.
+                if (fall > 0f) head.t.rotation = Quaternion.AngleAxis(-26f * kneel, BodyRight) * Quaternion.AngleAxis(34f * over, head.t.rotation * Quaternion.Inverse(head.rest) * Vector3.up) * head.t.rotation;
             }
         }
 

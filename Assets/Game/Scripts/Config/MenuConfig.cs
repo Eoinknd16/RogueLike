@@ -96,7 +96,11 @@ namespace Roguelike
 
         [Header("Run over")]
         [Tooltip("Real seconds between dying and the run-over screen, so the death lands first.")]
-        [Min(0)] public float deathScreenDelay = 1.6f;
+        [Min(0)] public float deathScreenDelay = 1.9f;
+        [Tooltip("More than that when Pip's walking off in the body: it's worth watching.")]
+        [Min(0)] public float deathScreenLonger = 2.2f;
+        [Tooltip("How dark the world goes behind it, as a share of the usual.")]
+        [Range(0, 1)] public float deathShade = 0.25f;
 
         [Header("Settings")]
         [Tooltip("Range of the sensitivity sliders, as multiples of the camera config's values.")]

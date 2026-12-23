@@ -139,7 +139,7 @@ namespace Roguelike
             if (resume != null) playerHealth.Restore(resume.health);
             playerController = playerGo.AddComponent<PlayerController>();
             playerController.Animator = bodyAnimator;
-            playerHealth.Died += () => playerController.ControlEnabled = false;
+            playerHealth.Died += () => playerController.ControlEnabled = !(playerController.Fallen = true);
 
             // Camera.
             var camGo = new GameObject("Main Camera") { tag = "MainCamera" };
@@ -153,6 +153,7 @@ namespace Roguelike
 
             playerController.Init(pc, input, follow, campaign);
             follow.Init(camCfg, input, playerGo.transform);
+            playerHealth.Died += () => follow.Mourning = true;
 
             // The run: enemies, spawner, gun, bullets, eating.
             var runGo = new GameObject("Run");
@@ -186,6 +187,7 @@ namespace Roguelike
 
             bodyRun = run;
             var animator = Animate(bodyModel);
+            if (site != null) site.BodyMotion = animator;
             BodyHider.On(bodyModel, run.Gun.transform, camCfg, pc, camGo.transform);
             if (sound != null) sound.Bind(run, animator, camGo.transform);
             if (sound != null && site != null) site.PlaySound += (set, at, pitch) => sound.Play(set, at, 1f, pitch);

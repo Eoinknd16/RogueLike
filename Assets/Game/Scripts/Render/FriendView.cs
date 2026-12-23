@@ -13,7 +13,7 @@ namespace Roguelike
     /// </summary>
     public sealed class FriendView : MonoBehaviour, IMover
     {
-        const float FallSeconds = 0.45f, FallenTilt = -84f, AimAhead = 40f;
+        const float AimAhead = 40f;
 
         RunController run;
         GameConfig config;
@@ -24,7 +24,7 @@ namespace Roguelike
         GameObject shown;       // everything there is to see
         GunController gun;
         GunSim sim;
-        float fallen, swallow;
+        float swallow;
         double lastShown;
 
         public CoopPlayer Who { get; private set; }
@@ -35,6 +35,7 @@ namespace Roguelike
         public bool Here => shown != null && shown.activeSelf;
         public Color Colour => cfg.Colour(Who.Slot);
         public GunController Gun => gun;
+        public bool Fallen => Pose.Is(PoseFlags.Dead);
 
         /// <param name="sound">Plays one, somewhere, this loud.</param>
         public static FriendView Build(CoopPlayer who, RunController run, CoopConfig coop, MaterialFactory mats, Transform parent, Action<SoundSet, Vector3, float> sound)
@@ -107,9 +108,7 @@ namespace Roguelike
             if (shown.activeSelf != here) shown.SetActive(here);
             if (!here) { Who.Shots.Clear(); return; }
 
-            fallen = Mathf.MoveTowards(fallen, p.Is(PoseFlags.Dead) ? 1f : 0f, dt / FallSeconds);
-            // They go over backwards, about the feet.
-            transform.SetPositionAndRotation(p.at, Quaternion.Euler(0f, p.yaw, 0f) * Quaternion.Euler(FallenTilt * Mathf.SmoothStep(0f, 1f, fallen), 0f, 0f));
+            transform.SetPositionAndRotation(p.at, Quaternion.Euler(0f, p.yaw, 0f));
             var state = p.Is(PoseFlags.Dashing) ? MoveState.Dash : p.Is(PoseFlags.Sliding) ? MoveState.Slide : MoveState.Run;
             Motor.Follow(p.velocity, p.Is(PoseFlags.Airborne), state);
 
@@ -141,6 +140,6 @@ namespace Roguelike
         }
 
         /// <summary>Somewhere over their head, for a name.</summary>
-        public Vector3 Over => transform.position + Vector3.up * (fallen > 0.5f ? 0.9f : body.capsuleHeight + 0.35f);
+        public Vector3 Over => transform.position + Vector3.up * (Fallen ? 0.95f : body.capsuleHeight + 0.35f);
     }
 }

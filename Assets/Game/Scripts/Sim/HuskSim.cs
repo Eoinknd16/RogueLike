@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Roguelike
 {
-    public enum HuskMove { Roaming, Screaming, Circling, Aiming, Firing, Rolling, Rearing, Reaching, Kneeling, Gone }
+    public enum HuskMove { Roaming, Screaming, Circling, Aiming, Firing, Rolling, Rearing, Reaching, Kneeling, Gone, Rising }
 
     /// <summary>
     /// The player's own body, up and walking with Pip where its head was. He fights the way they were built to:
@@ -39,13 +39,16 @@ namespace Roguelike
         /// <summary>How he's moving over the ground, metres a second.</summary>
         public Vector3 Velocity { get; private set; }
         public bool Alive => id >= 0 && horde.IsAlive(id) && horde.Generation[id] == generation;
-        public bool Fighting => Alive && Move != HuskMove.Roaming;
+        public bool Fighting => Alive && Move is not (HuskMove.Roaming or HuskMove.Rising);
         public float Health01 => Alive ? Mathf.Clamp01(horde.Health[id] / max) : 0f;
         public float HitFlash => Alive ? horde.HitFlash[id] : 0f;
         /// <summary>Where Pip's mouth is. The view sets it, so shots leave from what you see.</summary>
         public Vector3 Mouth { get; set; }
         /// <summary>The end of the tongue while he's reaching for the player.</summary>
         public Vector3 TongueTip { get; private set; }
+
+        /// <summary>Which way he turns as he first gets up. Null: he doesn't.</summary>
+        public Vector3? LooksTo { get; set; }
 
         /// <summary>He's just seen the player.</summary>
         public event Action Woke;
@@ -57,7 +60,7 @@ namespace Roguelike
         public event Action<Vector3> Pulled;
         public event Action<SoundSet, Vector3> Sounded;
 
-        public HuskSim(HuskConfig config, HordeSim hordeSim, HostileShots hostile, int familyIndex, BuildRecord build, int level, Vector3 at, int seed = 11)
+        public HuskSim(HuskConfig config, HordeSim hordeSim, HostileShots hostile, int familyIndex, BuildRecord build, int level, Vector3 at, int seed = 11, Vector3? risingFrom = null)
         {
             cfg = config;
             horde = hordeSim;
@@ -74,6 +77,13 @@ namespace Roguelike
             id = horde.SpawnDriven(familyIndex, home, cfg.scale, max);
             generation = id >= 0 ? horde.Generation[id] : 0;
             Mouth = Position + Vector3.up * 1.6f;
+            if (risingFrom is { } lay)
+            {
+                // Right where it fell, whatever's there.
+                Position = new Vector3(at.x, horde.Ground != null ? horde.Ground.Height(at) : at.y, at.z);
+                if (lay.sqrMagnitude > 0.01f) Facing = lay.normalized;
+                Begin(HuskMove.Rising, cfg.riseSeconds);
+            }
             Put();
         }
 
@@ -134,6 +144,14 @@ namespace Roguelike
             Vector3 toward = dist > 0.01f ? to / dist : Facing;
             Vector3 want = Vector3.zero;
 
+            if (Move == HuskMove.Rising)
+            {
+                if (T > 0.5f && LooksTo is { } way && way.sqrMagnitude > 0.5f) Face(way, dt, 4.5f);
+                if (T >= 0.82f && T - dt / Mathf.Max(0.01f, length) < 0.82f) Sounded?.Invoke(cfg.scream, Position);
+                if (T >= 1f) Begin(HuskMove.Roaming);
+                Put();
+                return 0f;
+            }
             if (Move == HuskMove.Roaming)
             {
                 want = Roam(dt);

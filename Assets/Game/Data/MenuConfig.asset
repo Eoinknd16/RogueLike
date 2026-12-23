@@ -62,7 +62,7 @@ MonoBehaviour:
   orbitHeight: 2.6
   orbitLookHeight: 1.2
   orbitLookSide: -1.6
-  deathScreenDelay: 1.6
+  deathScreenDelay: 1.9
   sensitivityMin: 0.25
   sensitivityMax: 3
   sensitivityStep: 0.05

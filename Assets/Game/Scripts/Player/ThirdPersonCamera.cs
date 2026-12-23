@@ -61,11 +61,17 @@ namespace Roguelike
             Pitch = Mathf.Clamp(pitch ?? cfg.pitch, cfg.minPitch, cfg.maxPitch);
             smoothedPivot = lastTargetPos = target.position;
             targetVelocity = Vector3.zero;
+            Mourning = false;
+            grief = 0f;
             Zoom = ZoomTo = 1f;
             pulledIn = 1f;
             Physics.SyncTransforms();
             Apply(0f);
         }
+
+        /// <summary>They're dead: it draws back and goes slowly round what's left. Until it's warped.</summary>
+        public bool Mourning { get; set; }
+        float grief;
 
         /// <summary>Turns on shake and kicks. Null turns them off.</summary>
         public void SetFeel(FeelConfig feelConfig) => feel = feelConfig;
@@ -101,6 +107,14 @@ namespace Roguelike
                 Pitch += input.LookMouse.y * cfg.mouseSensitivity * GameSettings.MouseSensitivity * ySign * Zoom;
             Pitch += input.LookStick.y * cfg.stickPitchSpeed * GameSettings.StickSensitivity * dt * ySign * Zoom;
             Pitch = Mathf.Clamp(Pitch, Mathf.Min(cfg.minPitch, cfg.maxPitch), Mathf.Max(cfg.minPitch, cfg.maxPitch));
+
+            grief = Mathf.MoveTowards(grief, Mourning ? 1f : 0f, dt / Mathf.Max(0.1f, cfg.mournSeconds));
+            if (Mourning)
+            {
+                ZoomTo = 1f;
+                Yaw = Mathf.Repeat(Yaw + cfg.mournTurns * grief * dt, 360f);
+                Pitch = Mathf.Lerp(Pitch, cfg.mournPitch, 1f - Mathf.Exp(-2.4f * grief * dt));
+            }
 
             float t = 1f - Mathf.Exp(-cfg.followSharpness * dt);
             if (dt > 0f) targetVelocity = Vector3.Lerp(targetVelocity, (target.position - lastTargetPos) / dt, 1f - Mathf.Exp(-10f * dt));
@@ -213,7 +227,10 @@ namespace Roguelike
             // Looking up, it comes in close over the shoulder, so the player isn't standing in the way.
             float up = Pitch < 0f && cfg.minPitch < 0f ? Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(Pitch / cfg.minPitch * 1.4f)) : 0f;
             float side = Mathf.Lerp(cfg.shoulderOffset, cfg.lookUpShoulder, up), back = Mathf.Lerp(cfg.distance, cfg.lookUpDistance, up);
-            Vector3 pivot = smoothedPivot + Vector3.up * (cfg.pivotHeight + cfg.lookUpRise * up) + Quaternion.Euler(0f, Yaw, 0f) * Vector3.right * (side * shoulder);
+            float g = Mathf.SmoothStep(0f, 1f, grief);
+            back = Mathf.Lerp(back, cfg.mournDistance, g);
+            float high = Mathf.Lerp(cfg.pivotHeight + cfg.lookUpRise * up, cfg.mournHeight, g);
+            Vector3 pivot = smoothedPivot + Vector3.up * high + Quaternion.Euler(0f, Yaw, 0f) * Vector3.right * Mathf.Lerp(side * shoulder, cfg.mournSide, g);
             Vector3 pos = pivot - rot * Vector3.forward * back;
             // It never goes under the sand: it slides up its own line of sight instead, so what you aim at stays put.
             float floor = smoothedPivot.y + cfg.groundClearance;

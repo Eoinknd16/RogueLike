@@ -23,6 +23,7 @@ namespace Roguelike
         Quaternion jawRest;
         Bone torso, thighL, thighR, shinL, shinR, armL, armR, foreL, foreR;
         Vector3 pipRest;
+        CharacterAnimConfig names;
         float phase, gape, lurch, kneel, roll, recoil, stagger, dripIn;
         System.Action gone;
 
@@ -65,7 +66,7 @@ namespace Roguelike
             }
             worn?.Show(parts);
 
-            var names = run.Config.player.animation;
+            names = run.Config.player.animation;
             var bones = new Dictionary<string, Transform>();
             foreach (var t in body.GetComponentsInChildren<Transform>(true)) bones.TryAdd(t.name, t);
             Bone Find(string bone) => bones.TryGetValue(bone, out var t) ? new Bone { t = t, rest = Quaternion.Inverse(transform.rotation) * t.rotation } : default;
@@ -166,6 +167,11 @@ namespace Roguelike
             phase += dt * Mathf.Lerp(1.6f, 7.5f, Mathf.Clamp01(speed / cfg.fightSpeed)) * Mathf.Clamp01(speed * 2f + 0.05f);
             float stride = Mathf.Clamp01(speed / 1.2f), step = Mathf.Sin(phase);
             float want = sim.Move switch { HuskMove.Kneeling => 1f, _ => 0f };
+            // Getting up for the first time: on his face, then his knees, then his feet, none of it smoothly.
+            bool rising = sim.Move == HuskMove.Rising;
+            float t = sim.T, lying = rising ? 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.2f, 0.5f, t)) : 0f;
+            float jerk = rising ? Mathf.Sin(time * 37f) * Mathf.Exp(-14f * Mathf.Repeat(t * 5f, 1f)) : 0f;
+            if (rising) want = Mathf.InverseLerp(0.2f, 0.42f, t) * (1f - Mathf.InverseLerp(0.6f, 0.82f, t));
             kneel = Mathf.Lerp(kneel, want, 1f - Mathf.Exp(-8f * dt));
             recoil = Mathf.Max(0f, recoil - dt * 6f);
             stagger = Mathf.Max(stagger - dt * 3f, sim.HitFlash);
@@ -179,6 +185,7 @@ namespace Roguelike
                 HuskMove.Rearing => sim.T,
                 HuskMove.Reaching => 0.9f,
                 HuskMove.Kneeling => 0.25f + 0.2f * Mathf.Sin(time * 9f),
+                HuskMove.Rising => t > 0.8f ? 1f : 0.35f + 0.3f * Mathf.Sin(time * 13f),
                 _ => 0.12f + 0.08f * Mathf.Sin(time * 1.7f),
             };
             gape = Mathf.Lerp(gape, open, 1f - Mathf.Exp(-16f * dt));
@@ -192,6 +199,13 @@ namespace Roguelike
             transform.rotation = whole * facing;
             transform.position = sim.Position + hub - whole * hub + Vector3.down * (0.42f * kneel) + Vector3.up * (0.05f * stride * Mathf.Abs(step));
 
+            if (rising)
+            {
+                // About the feet, as thick as he is off the ground.
+                var tip = Quaternion.AngleAxis(names.fallTilt * lying - 16f * Mathf.Sin(Mathf.InverseLerp(0.5f, 0.95f, t) * Mathf.PI) + 5f * jerk, transform.right);
+                transform.SetPositionAndRotation(sim.Position + tip * (transform.position - sim.Position) + Vector3.up * (names.fallRaise * lying), tip * transform.rotation);
+            }
+
             float sway = Mathf.Sin(time * 1.3f) * 4f * (1f - stride);
             Turn(torso, 8f + lurch + 22f * kneel + 6f * stride + stagger * -14f, step * 5f * stride, sway + step * 9f * stride);
             float drag = 0.62f;   // the left leg does less of the work
@@ -200,7 +214,7 @@ namespace Roguelike
             Turn(shinL, -26f * stride * step * drag + 20f * stride * drag + 24f * kneel + 40f * Tuck(roll), 0f, 0f);
             Turn(shinR, 34f * stride * step + 34f * stride * Mathf.Max(0f, step) + 70f * kneel + 40f * Tuck(roll), 0f, 0f);
             float grab = sim.Fighting ? 1f : 0.45f, flail = Mathf.Sin(time * 5.2f) * 7f;
-            float raise = sim.Move == HuskMove.Kneeling ? 0.1f : sim.Move == HuskMove.Screaming ? 1.5f : grab;
+            float raise = sim.Move == HuskMove.Kneeling ? 0.1f : sim.Move == HuskMove.Screaming ? 1.5f : rising ? Mathf.Lerp(2.4f, t > 0.8f ? 1.5f : 0.5f, 1f - lying) + 0.3f * jerk : grab;
             Turn(armL, -cfg.armsOut * raise + flail + step * 16f * stride, 0f, -6f);
             Turn(armR, -cfg.armsOut * raise * 0.86f - flail - step * 16f * stride, 0f, 6f);
             Turn(foreL, -cfg.armsOut * raise - 24f + flail * 1.4f, 0f, 0f);
@@ -211,6 +225,8 @@ namespace Roguelike
             {
                 float wobble = Mathf.Sin(time * 2.3f) * 5f;
                 pip.rotation = transform.rotation * Quaternion.Euler(cfg.pipTurn) * Quaternion.Euler(-14f * recoil - 10f * gape + 26f * kneel, wobble, wobble * 1.4f + step * 6f * stride);
+                // He's looking where he's going even when what he's on is face down.
+                if (rising) pip.rotation = Quaternion.AngleAxis(-names.fallTilt * 0.8f * lying, transform.right) * pip.rotation * Quaternion.Euler(0f, 26f * Mathf.Sin(time * 5f) * (1f - lying), 9f * jerk);
                 pip.localPosition = pipRest;
                 if (jaw != null) jaw.localRotation = jawRest * Quaternion.Euler(Opening * gape, 0f, 0f);
             }

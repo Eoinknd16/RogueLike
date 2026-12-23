@@ -90,5 +90,7 @@ namespace Roguelike
         [Tooltip("Game speed during the unlock moment, and how long it lasts in real seconds. It eases back over the second half.")]
         [Range(0.05f, 1)] public float unlockSlowMo = 0.3f;
         [Min(0)] public float unlockSlowMoSeconds = 0.5f;
+        [Tooltip("The same as they're killed.")]
+        [Min(0)] public float deathSlowSeconds = 0.6f;
     }
 }
