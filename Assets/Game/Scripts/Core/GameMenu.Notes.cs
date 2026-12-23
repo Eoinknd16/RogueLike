@@ -80,7 +80,7 @@ namespace Roguelike
                 Shadowed(new Rect(text, row.y + 4f, 420f, rowH), items[i].label, itemStyle, ink);
                 if (e.type == EventType.MouseDown && e.button == 0 && over) { selected = i; if (back) pendingPress = i; e.Use(); }
             }
-            if (selected < notes.Count) DrawPage(notes[selected], x + 1010f, ReferenceHeight * 0.075f, Mathf.Min(760f, w - x - 1080f), appear, ranks);
+            if (selected < notes.Count) DrawPage(notes[selected], x + 990f, ReferenceHeight * 0.075f, Mathf.Min(760f, w - x - 1030f), appear, ranks);
         }
 
         // A page torn out of a notebook.
@@ -93,14 +93,17 @@ namespace Roguelike
                 inkBody = new GUIStyle(GUI.skin.label) { font = cfg.bodyFont, fontSize = 27, wordWrap = true, alignment = TextAnchor.UpperLeft };
                 inkSmall = new GUIStyle(inkBody) { fontSize = 23 };
             }
-            float tall = ReferenceHeight * 0.85f, pad = 46f, inner = wide - pad * 2f;
+            // Smaller writing on a narrow page (a Steam Deck's).
+            bool narrow = wide < 660f;
+            (inkBody.fontSize, inkSmall.fontSize) = narrow ? (23, 20) : (27, 23);
+            float tall = ReferenceHeight * 0.85f, pad = narrow ? 32f : 46f, inner = wide - pad * 2f;
             Fill(new Rect(x + 10f, y + 14f, wide, tall), new Color(0.05f, 0.02f, 0.05f, 0.45f * appear));
             Fill(new Rect(x, y, wide, tall), WithAlpha(hunts.paper * 0.94f, appear));
             Fill(new Rect(x + 12f, y + 12f, wide - 24f, 3f), WithAlpha(hunts.ink, 0.55f * appear));
             Fill(new Rect(x + 12f, y + tall - 15f, wide - 24f, 3f), WithAlpha(hunts.ink, 0.55f * appear));
             var ink = WithAlpha(hunts.ink, appear);
             var faint = WithAlpha(hunts.ink, 0.62f * appear);
-            float py = y + 34f, size = Mathf.Min(340f, inner * 0.52f);
+            float py = y + 34f, size = Mathf.Min(340f, inner * (narrow ? 0.46f : 0.52f));
             if (mapSite.Picture(n.species, n.met, print: false) is { } picture) Tinted(new Rect(x + wide - pad - size, py, size, size), picture, new Color(1f, 1f, 1f, appear));
             float left = inner - size - 10f;
             Plain(new Rect(x + pad, py, inner, 80f), n.met ? n.species.displayName : "Not yet", inkTitle, ink);
@@ -122,7 +125,7 @@ namespace Roguelike
             cy = Mathf.Max(cy, py + size + 22f);
 
             void Head(string text) { Plain(new Rect(x + pad, cy, inner, 44f), text, new GUIStyle(inkTitle) { fontSize = 34 }, ink); cy += 54f; }
-            Head(n.rank < ranks ? $"Research {n.research} / {campaignCfg.researchForRank[n.rank]}" : $"Research {n.research}, and nothing left to learn");
+            Head(n.rank < ranks ? $"Research {n.research} / {campaignCfg.researchForRank[n.rank]}" : "Nothing left to learn");
             float share = n.rank < ranks ? n.research / (float)campaignCfg.researchForRank[n.rank] : 1f;
             Fill(new Rect(x + pad, cy, inner, 8f), WithAlpha(hunts.ink, 0.18f * appear));
             Fill(new Rect(x + pad, cy, inner * Mathf.Clamp01(share), 8f), ink);

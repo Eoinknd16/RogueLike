@@ -112,8 +112,12 @@ namespace Roguelike
             y += 58f;
 
             // Beside the panel: what the attributes with enough points offer, then what they've picked up along the way.
-            const float rowH = 68f, asideWide = 850f, column = 410f;
+            const float rowH = 68f;
             float kx = x + 1010f, ky = ReferenceHeight * 0.13f;
+            // One column of them where there isn't the width for two.
+            float asideWide = Mathf.Min(850f, w - kx - 40f);
+            bool two = asideWide > 640f;
+            float column = two ? (asideWide - 30f) * 0.5f : asideWide;
             var wrapped = new GUIStyle(smallStyle) { wordWrap = true };
             void Aside(string title) { Shadowed(new Rect(kx, ky, asideWide, 50f), title, itemStyle, WithAlpha(cfg.gold, appear)); ky += 54f; }
             bool anyChoice = false;
@@ -185,7 +189,7 @@ namespace Roguelike
                 }
             }
             if (anyChoice) ky += 22f;
-            bool any = false, right = false, brief = items.FindAll(i => i.value != null).Count > 2;   // no room for what each is about
+            bool any = false, right = false, brief = items.FindAll(i => i.value != null).Count > (two ? 2 : 0);   // no room for what each is about
             float tallest = 0f;
             foreach (var k in l.keepsakes)
             {
@@ -196,8 +200,8 @@ namespace Roguelike
                 Shadowed(new Rect(at, ky, column, 38f), char.ToUpperInvariant(k.displayName[0]) + k.displayName[1..], subStyle, WithAlpha(cfg.cream, appear));
                 if (!brief) Shadowed(new Rect(at, ky + 32f, column, lines + 4f), k.line, wrapped, WithAlpha(cfg.dimText, appear));
                 tallest = Mathf.Max(tallest, 40f + lines);
-                if (right) { ky += tallest; tallest = 0f; }
-                right = !right;
+                if (right || !two) { ky += tallest; tallest = 0f; }
+                right = two && !right;
             }
             string about = characterNote ?? (selected >= 0 && selected < items.Count && items[selected].attribute != null ? AboutAttribute(items[selected].attribute) : "");
             Shadowed(new Rect(x + 4f, y + 14f, 900f, 80f), about, subStyle, WithAlpha(characterNote != null ? BadColour : cfg.text, appear));

@@ -556,7 +556,9 @@ namespace Roguelike
             string hint = Joining ? "Drag Pip onto the chassis     Esc / B: leave"
                 : "Drag: turn / attach / rip     Click or A: do it for me     Tab / LB: " + (body ? "Pip" : "yourself") + "     Esc / B: leave";
             Fill(new Rect(0f, ReferenceHeight - 58f, w, 58f), new Color(0.03f, 0.01f, 0.03f, 0.7f * appear));
-            Shadowed(new Rect(ListLeft + ListWidth + 60f, ReferenceHeight - 50f, 1100, 40), hint, lineStyle, WithAlpha(cfg.text, appear));
+            // Beside the list, or as far along as it'll fit.
+            float hintWide = lineStyle.CalcSize(new GUIContent(hint)).x;
+            Shadowed(new Rect(Mathf.Min(ListLeft + ListWidth + 60f, w - hintWide - 36f), ReferenceHeight - 50f, hintWide + 20f, 40), hint, lineStyle, WithAlpha(cfg.text, appear));
         }
 
         // "Your legs" is just "Legs" on this screen.

@@ -38,7 +38,7 @@ namespace Roguelike
 
         static readonly (string what, string keys, string pad)[] LastControls =
         {
-            ("Next look, and the one before", "F2, Shift + F2", ""),
+            ("Next look, last look", "F2, Shift + F2", ""),
             ("Pause", "Esc", "Start"),
         };
 
@@ -52,7 +52,7 @@ namespace Roguelike
         {
             var key = new GUIStyle(smallStyle) { alignment = TextAnchor.MiddleLeft };
             void Head(string text, float at) => Shadowed(new Rect(at, y - 6f, 300f, 36f), text, key, WithAlpha(cfg.gold, appear));
-            Head("Keyboard and mouse", x + 400f);
+            Head("Keys and mouse", x + 400f);
             Head("Controller", x + 690f);
             y += 36f;
             foreach (var group in new[] { Controls, GameSession.Mode == GameMode.Campaign ? CampaignControls : SurvivalControls, LastControls })
