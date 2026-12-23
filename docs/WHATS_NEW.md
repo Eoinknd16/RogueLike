@@ -1,6 +1,6 @@
 # What's new, and how to try it
 
-Built on 22 and 23 December 2026. Everything is committed and pushed, and all 467 tests pass, but **no person has played any of this yet**, so treat every difficulty number as a first guess.
+Built on 22 and 23 December 2026. Everything is committed and pushed, and all 472 tests pass, but **no person has played any of this yet**, so treat every difficulty number as a first guess.
 
 ## Your first real playtest
 
@@ -9,7 +9,7 @@ Built on 22 and 23 December 2026. Everything is committed and pushed, and all 46
 3. Play it straight for half an hour. No debug keys. Find the chassis, find Pip, do the surgery, then hunt what's near the camp until you can fit a part.
 4. Write down three things as they happen: **where you died and whether you saw it coming**, **anywhere you didn't know what to do**, and **anything that looked or sounded wrong**.
 
-**One thing I already know about:** after you find the chassis, the *Something moving* marker points straight through a cliff. Follow the lamps round it. There's a fix on the `way-markers` branch, but it hasn't been run yet.
+**Markers lead you round the rocks now,** and the distance on them is the walk, not the straight line. They only used to point through them.
 
 After that, use the rest of this page to jump to particular things.
 

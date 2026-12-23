@@ -329,6 +329,7 @@ namespace Roguelike
         void Update()
         {
             Look();
+            if (!InRange && !GameMenu.Frozen) FindWays();
             // They put a hand out for it, whatever it is.
             if (Prompt != null && !PromptBlocked && BodyMotion != null && !GameMenu.Frozen && input.InteractPressed)
                 BodyMotion.Reach(run.Player.transform.position + run.Player.transform.forward * 1.1f + Vector3.up * 0.85f);

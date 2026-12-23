@@ -447,6 +447,9 @@ namespace Roguelike
         [Header("Falling out of the map")]
         [Tooltip("This far below the lowest part of the map, the player goes back to where they last stood, metres.")]
         [Min(0)] public float fallMargin = 5f;
+        [Tooltip("Markers point along the way there, round the rocks: this many metres ahead at most. If that's within this many degrees of straight there, they point straight there.")]
+        [Min(10)] public float guideAhead = 55f;
+        [Range(0, 90)] public float guideWithin = 22f;
         [Tooltip("Seconds between remembering where the player stands.")]
         [Min(0.1f)] public float safeSpotSeconds = 1f;
 

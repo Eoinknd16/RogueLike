@@ -364,7 +364,7 @@ namespace Roguelike
                     {
                         input.Blocked = true;
                         deadFor += Time.unscaledDeltaTime;
-                        if (deadFor >= cfg.deathScreenDelay + (mapSite != null && mapSite.GettingUp ? cfg.deathScreenLonger : 0f) || deadFor > 1f && input.SubmitPressed) EnterRunOver();
+                        if (deadFor >= cfg.deathScreenDelay + (mapSite != null && mapSite.GettingUp ? cfg.deathScreenLonger : 0f) || deadFor > 1f && input.SkipPressed) EnterRunOver();
                     }
                     return;
                 case Screen.RunOver:
@@ -467,7 +467,8 @@ namespace Roguelike
                 else Adjust(dir == 4 ? 1 : -1);
             }
 
-            if (input.SubmitPressed) Press(selected);
+            // Somebody who's just died was pressing everything.
+            if (input.SubmitPressed && (screen != Screen.RunOver || shownFor > 0.6f)) Press(selected);
         }
 
         void Adjust(int sign)

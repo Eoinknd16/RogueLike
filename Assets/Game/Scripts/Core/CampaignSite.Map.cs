@@ -37,6 +37,30 @@ namespace Roguelike
         /// <summary>Points the way to a lead, or stops if it's the one already chosen.</summary>
         public void Follow(Lead lead) => Waypoint = lead.at == null || (Waypoint is { } w && w.title == lead.title) ? null : lead;
 
+        Guide toObjective, toLead, toHusk;
+
+        /// <summary>Where to point the player for something this way off, and how far it is on foot.</summary>
+        Vector3 Toward(ref Guide guide, Vector3 goal, out float far)
+        {
+            guide ??= new Guide(ground, cfg.guideAhead, cfg.guideWithin);
+            Vector3 at = guide.Next(run.Player.transform.position, goal, Time.deltaTime);
+            far = guide.Far;
+            return at;
+        }
+
+        /// <summary>The next place to head for, for each thing there's a marker to, and the walk that's left.</summary>
+        public (Vector3 at, float far) ObjectiveWay { get; private set; }
+        public (Vector3 at, float far) LeadWay { get; private set; }
+        public (Vector3 at, float far) HuskWay { get; private set; }
+
+        void FindWays()
+        {
+            float far;
+            if (InOpening) ObjectiveWay = (Toward(ref toObjective, ObjectiveAt, out far), far);
+            if (Waypoint is { at: { } goal }) LeadWay = (Toward(ref toLead, goal, out far), far);
+            if (HuskAbout) HuskWay = (Toward(ref toHusk, HuskAt, out far), far);
+        }
+
         void Explore(Vector3 feet)
         {
             if (Waypoint is { at: { } goal } && Near(new Vector3(feet.x, goal.y, feet.z), goal, 7f)) Waypoint = null;   // there

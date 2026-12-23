@@ -203,6 +203,9 @@ namespace Roguelike
         public bool PausePressed => pause.WasPressedThisFrame();
         public Vector2 Navigate => navigate.ReadValue<Vector2>();
         public bool SubmitPressed => submit.WasPressedThisFrame();
+        /// <summary>On with it. Not the jump button, which is likely to be going up and down already.</summary>
+        public bool SkipPressed => Keyboard.current != null && (Keyboard.current.enterKey.wasPressedThisFrame || Keyboard.current.numpadEnterKey.wasPressedThisFrame)
+            || Gamepad.current != null && Gamepad.current.startButton.wasPressedThisFrame;
         public bool BackPressed => back.WasPressedThisFrame();
 
         bool DebugKey(InputAction a) => DebugAllowed && !Blocked && a.WasPressedThisFrame();

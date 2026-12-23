@@ -327,7 +327,9 @@ namespace Roguelike
         {
             bool fallen = player.Fallen;
             down = fallen ? down + dt : 0f;
-            fall = Mathf.MoveTowards(fall, fallen ? 1f : 0f, dt / (fallen ? cfg.fallSeconds : rising > 0f ? rising : cfg.riseSeconds));
+            // Off already? Then they're quick about it.
+            float hurry = !fallen && rising > 0f && player.Motor.Planar.magnitude > 1f ? 4f : 1f;
+            fall = Mathf.MoveTowards(fall, fallen ? 1f : 0f, hurry * dt / (fallen ? cfg.fallSeconds : rising > 0f ? rising : cfg.riseSeconds));
             if (fall <= 0f) rising = 0f;
             float knees = Mathf.Clamp01(fall / cfg.fallKnees);
             over = Mathf.Clamp01((fall - cfg.fallKnees * 0.8f) / (1f - cfg.fallKnees * 0.8f));

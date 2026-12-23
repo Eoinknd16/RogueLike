@@ -24,7 +24,7 @@ namespace Roguelike
         [Own] float bumpIn, sincePoke, sinceRobbed = 10f;
         int turnsLeft, risesLeft, ploughsLeft, lootOf, lastPrey;
         [AtStart] int left;
-        [Own] bool struck, wasSplit;
+        [Own] bool struck, wasSplit, again;   // again: up once more, without going back under
         bool running, wentFar;
         [Own] string had;
         Vector3 lastSeen, theirWay;
@@ -93,6 +93,7 @@ namespace Roguelike
             var set = Move switch
             {
                 ThiefMove.Swallowing or ThiefMove.Under => Config.rumble,
+                ThiefMove.Rising when again => Config.rumble,
                 ThiefMove.Rising or ThiefMove.Lining or ThiefMove.Aiming => Config.windup,
                 ThiefMove.Lunging => Config.lunge,
                 ThiefMove.Ploughing => Config.plough,
@@ -271,7 +272,12 @@ namespace Roguelike
                     break;
                 case ThiefMove.Diving:
                     if (T < 1f) break;
-                    if (risesLeft > 0) Begin(ThiefMove.Rising, Config.riseWindup * 0.8f);
+                    if (risesLeft > 0)
+                    {
+                        again = true;
+                        Begin(ThiefMove.Rising, Config.riseWindup * 0.8f);
+                        again = false;
+                    }
                     else GoUnder();
                     break;
                 case ThiefMove.Lining:

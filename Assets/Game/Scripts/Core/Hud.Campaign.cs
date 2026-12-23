@@ -278,22 +278,30 @@ namespace Roguelike
                 Vector3 v = cam.WorldToViewportPoint(ring);
                 if (v.z > 0f) Key(v.x * w - 18f, (1f - v.y) * ReferenceHeight - 18f, "G", 1f);
             }
-            if (site.InOpening) { Marker(cam, w, site.ObjectiveAt + Vector3.up * 1.6f, site.ObjectiveLabel, 8f, float.MaxValue, look.gold); return; }
+            if (site.InOpening) { Guided(cam, w, site.ObjectiveWay, site.ObjectiveAt, 1.6f, site.ObjectiveLabel, 8f, look.gold); return; }
             Marker(cam, w, site.TablePosition + Vector3.up * 3f, "Surgery table", 8f, campaign.tableMarkerRange, look.gold);
-            if (site.Waypoint is { at: { } goal } way) Marker(cam, w, goal + Vector3.up * 4f, way.title.Split("   ")[0], 7f, float.MaxValue, way.color);
+            if (site.Waypoint is { at: { } goal } way) Guided(cam, w, site.LeadWay, goal, 4f, way.title.Split("   ")[0], 7f, way.color);
             if (campaign.hunts != null && site.Contract.Active && site.WantedAt is { } hatted) Marker(cam, w, hatted, site.Contract.who, 3f, 900f, new Color(1f, 0.42f, 0.36f));
-            if (site.HuskAbout && !run.Sim.Husk.Fighting && !health.IsDead) Marker(cam, w, site.HuskAt + Vector3.up * 2.6f, campaign.husk.displayName, 6f, float.MaxValue, campaign.husk.shot);
+            if (site.HuskAbout && !run.Sim.Husk.Fighting && !health.IsDead) Guided(cam, w, site.HuskWay, site.HuskAt, 2.6f, campaign.husk.displayName, 6f, campaign.husk.shot);
+        }
+
+        // The same for somewhere there may be rocks in front of: it's over the next place to head for, with how far there is to walk.
+        void Guided(Camera cam, float w, (Vector3 at, float far) way, Vector3 goal, float high, string text, float near, Color color)
+        {
+            if (Vector3.Distance(player.transform.position, goal) < near) return;
+            bool there = (way.at - goal).sqrMagnitude < 9f;
+            Marker(cam, w, (there ? goal : way.at) + Vector3.up * high, text, 0f, float.MaxValue, color, way.far);
         }
 
         // Words and a diamond over somewhere to go, with how far it is. Hidden from nearer or further than these.
-        void Marker(Camera cam, float w, Vector3 goal, string text, float near, float far, Color color)
+        void Marker(Camera cam, float w, Vector3 goal, string text, float near, float far, Color color, float walk = -1f)
         {
             float distance = Vector3.Distance(player.transform.position, goal);
             Vector3 v = cam.WorldToViewportPoint(goal);
             if (distance < near || distance > far || v.z <= 0f || v.x < 0f || v.x > 1f || v.y < 0f || v.y > 1f) return;
             var at = new Rect(v.x * w - 200f, (1f - v.y) * ReferenceHeight - 20f, 400f, 40f);
             if (at.center.x < 520f && at.y < listHeight + 170f) return;   // it would sit on the list
-            WriteOutlined(at, $"{text}  {Mathf.RoundToInt(distance)} m", markerStyle, look.cream);
+            WriteOutlined(at, $"{text}  {Mathf.RoundToInt(walk >= 0f ? walk : distance)} m", markerStyle, look.cream);
             Diamond(at.center.x, at.yMax + 6f, 22f, look.goldDark);
             Diamond(at.center.x, at.yMax + 6f, 14f, color);
         }
