@@ -1,6 +1,8 @@
 # What's new, and how to try it
 
-Built overnight, 22 to 23 December 2026. Everything is committed and pushed. All tests pass and an unattended soak test gave no errors, but **no person has played any of this yet**, so treat every difficulty number as a first guess.
+Built overnight, 22 to 23 December 2026. Everything is committed and pushed. All 350 tests pass, unattended soak tests and a script mashing random keys gave no errors, and rebuilding the world a dozen times leaks nothing, but **no person has played any of this yet**, so treat every difficulty number as a first guess.
+
+**Restart Unity before anything else.** It's been open since the 21st, and after a night of my recompiling it's holding about 22 GB of memory.
 
 ## The quick way round
 
