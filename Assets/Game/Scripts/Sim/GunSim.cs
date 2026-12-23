@@ -51,6 +51,9 @@ namespace Roguelike
         /// <summary>No waiting for the next shot.</summary>
         public void Ready() => cooldown = 0f;
 
+        /// <summary>A friend's gun points where they say it does. Nothing ticks it, so it never fires by itself.</summary>
+        public void PointAt(Vector3 at) => AimPoint = at;
+
         /// <summary>Swaps the gun. Aim and fire upgrades carry over.</summary>
         public void Use(GunConfig config)
         {

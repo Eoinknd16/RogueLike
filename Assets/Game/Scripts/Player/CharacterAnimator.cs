@@ -13,7 +13,7 @@ namespace Roguelike
     public class CharacterAnimator : MonoBehaviour
     {
         CharacterAnimConfig cfg;
-        PlayerController player;
+        IMover player;
         PlayerConfig playerCfg;
         Transform model;          // the spawned body model; origin at the feet
         Transform gun;
@@ -59,7 +59,8 @@ namespace Roguelike
             public bool Valid => t != null;
         }
 
-        public void Init(CharacterAnimConfig config, PlayerController controller, PlayerConfig pc, Transform bodyModel, GunController gunController)
+        /// <param name="controller">Who's being moved: the player, or a friend's puppet.</param>
+        public void Init(CharacterAnimConfig config, IMover controller, PlayerConfig pc, Transform bodyModel, GunController gunController)
         {
             cfg = config;
             player = controller;

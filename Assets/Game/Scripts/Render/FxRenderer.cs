@@ -23,8 +23,8 @@ namespace Roguelike
 
         readonly BulletSim bullets;
         readonly FxSim fx;
-        InstancedBatch bulletBatch;
-        float streak;
+        // The first is the player's own gun. The rest are friends'.
+        readonly List<(InstancedBatch batch, float streak)> bulletLooks = new() { default };
         readonly List<Look> looks = new();
         readonly MaterialFactory mats;
         readonly int fxCapacity;
@@ -43,11 +43,17 @@ namespace Roguelike
 
         /// <summary>Changes how bullets look, for another gun.</summary>
         /// <param name="streakSeconds">Drawn as a streak this many seconds of flight long. 0: a ball.</param>
-        public void SetBullets(Color color, float streakSeconds, int capacity)
+        public void SetBullets(Color color, float streakSeconds, int capacity) => bulletLooks[0] = (Bullets(color, capacity), streakSeconds);
+
+        /// <summary>One more way for a bullet to look: somebody else's gun. Gives the number for BulletSim.</summary>
+        public int AddBullets(Color color, float streakSeconds, int capacity)
         {
-            streak = streakSeconds;
-            bulletBatch = new InstancedBatch(MeshLibrary.Get(PrimitiveType.Sphere), MaterialFactory.Vital(mats.Shiny(color, 0f, 0.05f)), capacity, castShadows: false);
+            bulletLooks.Add((Bullets(color, capacity), streakSeconds));
+            return bulletLooks.Count - 1;
         }
+
+        InstancedBatch Bullets(Color color, int capacity) =>
+            new(MeshLibrary.Get(PrimitiveType.Sphere), MaterialFactory.Vital(mats.Shiny(color, 0f, 0.05f)), capacity, castShadows: false);
 
         /// <summary>The same as ColorIndex, for a liquid: its flying bits are drops instead of lumps.</summary>
         public int LiquidIndex(Color color)
@@ -95,18 +101,19 @@ namespace Roguelike
 
         public void Render(float time)
         {
-            bulletBatch.Clear();
+            foreach (var b in bulletLooks) b.batch.Clear();
             int[] live = bullets.Live;
             for (int k = 0; k < bullets.Count; k++)
             {
                 int id = live[k];
+                var (bulletBatch, streak) = bulletLooks[bullets.Look[id]];
                 float d = bullets.Radius[id] * 2f;
                 Vector3 v = bullets.Velocity[id];
                 float trail = v.magnitude * streak;
                 if (trail > d) bulletBatch.Add(Matrix4x4.TRS(bullets.Position[id] - v * (streak * 0.5f), Quaternion.LookRotation(v), new Vector3(d, d, trail)));
                 else bulletBatch.Add(Matrix4x4.TRS(bullets.Position[id], Quaternion.identity, new Vector3(d, d, d)));
             }
-            bulletBatch.Draw();
+            foreach (var b in bulletLooks) b.batch.Draw();
 
             foreach (var l in looks)
             {

@@ -63,6 +63,17 @@ namespace Roguelike
             while (record.hour >= 24f) { record.hour -= 24f; record.day++; }
         }
 
+        /// <summary>In a friend's world: what the host says the time and the weather are.</summary>
+        public void Adopt(SkyRecord host)
+        {
+            // Close enough is left alone, so the sun doesn't twitch.
+            if (host.day != record.day || Mathf.Abs(host.hour - record.hour) > 0.02f) (record.day, record.hour) = (host.day, host.hour);
+            if (host.weather != record.weather) Turn(Config.Weather(host.weather));
+            record.calm = host.calm;
+            // The host turns it, so this never gets to the end first.
+            record.weatherLeft = host.weatherLeft + 60f;
+        }
+
         /// <summary>That much later, all at once.</summary>
         public void Skip(float hours) => Pass(Mathf.Max(0f, hours));
 

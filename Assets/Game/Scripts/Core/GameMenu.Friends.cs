@@ -1,0 +1,160 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace Roguelike
+{
+    /// <summary>Playing together: opening your world from the pause menu, and going to somebody else's from the main one.</summary>
+    public partial class GameMenu
+    {
+        Screen friendsReturn = Screen.Paused;
+        string typedAddress = "";
+        GUIStyle friendLine, friendBig;
+        int friendsShown;
+
+        // Changes whenever what's on offer here might.
+        int FriendsNow => Coop.Current == null ? 0 : Coop.Current.Players + (Coop.Current.Hosting ? 100 : 0) + (Coop.Current.Knocking ? 200 : 0) + (Coop.Current.Visiting ? 400 : 0);
+
+        void Refresh()
+        {
+            int at = selected;
+            BuildItems();
+            selected = Mathf.Clamp(at, 0, items.Count - 1);
+        }
+
+        bool CanPlayTogether => Coop.Current != null;
+
+        void OpenFriends(Screen from)
+        {
+            friendsReturn = from;
+            if (typedAddress.Length == 0) typedAddress = GameSettings.LastAddress;
+            Show(Screen.Friends);
+        }
+
+        string FriendsLabel()
+        {
+            var c = Coop.Current;
+            return c.Visiting || c.Hosting ? $"Friends   {Colour($"{c.Players} here", cfg.gold)}" : "Play with friends";
+        }
+
+        void BuildFriendItems()
+        {
+            var c = Coop.Current;
+            if (friendsReturn == Screen.Campaign)
+            {
+                if (c.Knocking) Button("Give up", () => { c.Leave(); Show(Screen.Friends); });
+                else Button("Join", JoinTyped);
+            }
+            else if (c.Hosting) Button(c.WithRobot ? "Send the robot home" : "Close it to everybody", () => { c.Leave(); Show(Screen.Friends); });
+            else if (c.Visiting) Button("Go home", GoToMainMenu);
+            else Button("Open to friends", () => { c.Open(); Show(Screen.Friends); });
+            Button("Back", LeaveFriends);
+        }
+
+        void LeaveFriends()
+        {
+            if (Coop.Current is { Knocking: true } c) c.Leave();
+            Show(friendsReturn);
+        }
+
+        void JoinTyped()
+        {
+            GameSettings.LastAddress = typedAddress;
+            Coop.Current.Join(typedAddress);
+            Show(Screen.Friends);
+        }
+
+        /// <summary>The campaign's world again, with whoever's in it: for going into a friend's.</summary>
+        public void EnterFriends() => EnterCampaign();
+
+        /// <summary>The host's gone. Back to the menu, with the reason.</summary>
+        public void ThrownOut(string why)
+        {
+            friendsReturn = Screen.Campaign;
+            screen = Screen.Friends;
+            restart();
+        }
+
+        void GoToMainMenu()
+        {
+            Coop.Current?.Leave();
+            GameSession.EndPractice(resume: false);
+            screen = Screen.Main;
+            restart();
+        }
+
+        // Numbers, dots and a colon: all an address needs, and none of it moves the menu about.
+        // True when backspace was for the address, not for the menu.
+        bool TypeAddress()
+        {
+            if (friendsReturn != Screen.Campaign || Coop.Current.Knocking) return false;
+            var keys = Keyboard.current;
+            if (keys == null) return false;
+            if (keys.ctrlKey.isPressed && keys.vKey.wasPressedThisFrame) foreach (char c in GUIUtility.systemCopyBuffer ?? "") Typed(c);
+            if (!keys.backspaceKey.wasPressedThisFrame || typedAddress.Length == 0) return false;
+            typedAddress = typedAddress.Substring(0, typedAddress.Length - 1);
+            return true;
+        }
+
+        void Typed(char c)
+        {
+            if ((char.IsDigit(c) || c == '.' || c == ':') && typedAddress.Length < 21) typedAddress += c;
+        }
+
+        // From OnGUI, which hears characters whatever the keyboard's layout is.
+        void HearTyping()
+        {
+            var e = Event.current;
+            if (friendsReturn == Screen.Campaign && e.type == EventType.KeyDown && e.character != 0 && !Coop.Current.Knocking) Typed(e.character);
+        }
+
+        float DrawFriends(float x, float y, float w)
+        {
+            friendLine ??= new GUIStyle(smallStyle) { fontSize = 27, wordWrap = true };
+            friendBig ??= new GUIStyle(smallStyle) { fontSize = 46, wordWrap = false };
+            HearTyping();
+            var c = Coop.Current;
+            float wide = Mathf.Min(820f, w * 0.72f - x - 40f);
+            void Line(string text, Color colour)
+            {
+                float h = friendLine.CalcHeight(new GUIContent(text), wide);
+                Shadowed(new Rect(x, y, wide, h), text, friendLine, colour);
+                y += h + 14f;
+            }
+
+            if (friendsReturn == Screen.Campaign)
+            {
+                Line("Type the address your friend's game shows them. You bring your own character, and keep whatever you learn. The world's theirs.", cfg.text);
+                var box = new Rect(x, y, 520f, 72f);
+                Fill(box, WithAlpha(cfg.panelBottom, 0.9f));
+                Fill(new Rect(box.x, box.yMax - 3f, box.width, 3f), cfg.gold);
+                bool caret = !c.Knocking && Mathf.Repeat(Time.unscaledTime, 1f) < 0.55f;
+                Shadowed(new Rect(box.x + 18f, box.y + 6f, box.width - 30f, 60f), typedAddress + (caret ? "|" : ""), friendBig, cfg.cream);
+                y += 92f;
+                if (c.News != null) Line(c.News, c.Knocking ? cfg.gold : cfg.text);
+                return y + 14f;
+            }
+
+            if (c.Visiting) Line("You're in a friend's world. Whatever you learn and find is yours to keep.", cfg.text);
+            else if (c.WithRobot) Line("A robot's here, for testing.", cfg.text);
+            else if (c.Hosting)
+            {
+                Line("Your world's open. A friend in the same house can join from Campaign > Join a friend, with this:", cfg.text);
+                for (int i = 0; i < Mathf.Min(3, c.Addresses.Count); i++)
+                {
+                    if (i == 1) Line("Or if they're on the same VPN as you:", cfg.text);
+                    Shadowed(new Rect(x, y, wide, 60f), i == 0 ? c.Addresses[i].address : $"{c.Addresses[i].address}   {Colour(c.Addresses[i].network, cfg.dimText)}", friendBig, cfg.gold);
+                    y += 66f;
+                }
+                Line("Steam invites will do away with all this.", cfg.dimText);
+            }
+            else
+            {
+                Line("Up to " + c.Config.mostPlayers + " of you, each with your own character, in this world. Nothing stops while you're in a menu.", cfg.text);
+                if (c.News != null && Time.unscaledTime - c.NewsAt < 12f) Line(c.News, cfg.gold);
+            }
+            foreach (var f in c.Friends)
+                if (f != null) Line($"{Colour(f.Who.Look.name, f.Colour)}   level {f.Who.Look.level}", cfg.cream);
+            return y + 14f;
+        }
+    }
+}

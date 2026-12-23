@@ -29,6 +29,8 @@ namespace Roguelike
         /// <summary>Set for one world build after the range: where the player was.</summary>
         public static PracticeState Resume { get; set; }
         public static bool InPractice => Mode == GameMode.Campaign && Practice != null;
+        /// <summary>Set for one world build on joining a friend: where they are.</summary>
+        public static (Vector3 at, float yaw)? Arrive { get; set; }
 
         /// <param name="resume">Put the player back at the table. Off: a clean start (back to the main menu).</param>
         public static void EndPractice(bool resume)
@@ -46,6 +48,7 @@ namespace Roguelike
             Testing = false;
             Practice = null;
             Resume = null;
+            Arrive = null;
         }
     }
 }

@@ -1,0 +1,10 @@
+using UnityEngine;
+
+namespace Roguelike
+{
+    /// <summary>Somebody whose body can be animated: the player, or a friend moved by what's heard from them.</summary>
+    public interface IMover
+    {
+        PlayerMotor Motor { get; }
+    }
+}

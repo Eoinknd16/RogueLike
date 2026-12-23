@@ -132,12 +132,7 @@ namespace Roguelike
                 Morsels.Eaten += (family, worth, levels, at) => Feed(family, worth, levels);
             }
 
-            var mutationList = new List<MutationConfig> { config.tongue, config.bombSacs, config.crabPlates };
-            // The newer mutations are optional, so a config without them still runs.
-            foreach (MutationConfig m in new MutationConfig[] { config.pufferSpikes, config.shockTentacle, config.sporeCap, config.venomSacs,
-                         config.snailShell, config.razorWings, config.cactusThorns, config.sandwormJaws, config.stonePlates })
-                if (m != null) mutationList.Add(m);
-            Mutations = new MutationSystem(mutationList, config.families, Eating);
+            Mutations = new MutationSystem(MutationsIn(config), config.families, Eating);
 
             Gun = new GunSim(config.gun, Horde, Bullets);
             SporeFeed = new SporeFeedSim(Horde, Bullets);
@@ -205,6 +200,17 @@ namespace Roguelike
                     * (Plates != null ? Plates.DamageMultiplier(Mutations.Level(config.stonePlates)) : 1f);
                 Hunger?.SetLevels(Mutations.TotalLevels);
             };
+        }
+
+        /// <summary>Everything Pip can grow, in the order the game knows them by.</summary>
+        public static List<MutationConfig> MutationsIn(GameConfig config)
+        {
+            var list = new List<MutationConfig> { config.tongue, config.bombSacs, config.crabPlates };
+            // The newer mutations are optional, so a config without them still runs.
+            foreach (MutationConfig m in new MutationConfig[] { config.pufferSpikes, config.shockTentacle, config.sporeCap, config.venomSacs,
+                         config.snailShell, config.razorWings, config.cactusThorns, config.sandwormJaws, config.stonePlates })
+                if (m != null) list.Add(m);
+            return list;
         }
 
         /// <summary>Campaign rules: the surgery table sets the build, so eating doesn't grow it, and the body can carry a graft.</summary>

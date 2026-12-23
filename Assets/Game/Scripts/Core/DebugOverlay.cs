@@ -86,6 +86,7 @@ namespace Roguelike
             if (input.DebugNextStopPressed) Visit(1);
             if (input.DebugLastStopPressed) Visit(-1);
             if (input.DebugTesterPressed) SwapTester();
+            if (input.DebugRobotPressed && Coop.Current != null) Say(Coop.Current.RobotForTesting(), "B: a robot friend, and away again");
             if (input.DebugLaterPressed) Say(FindAnyObjectByType<CampaignSite>()?.LaterForTesting(), "End: an hour later");
             if (input.DebugWeatherPressed) Say(FindAnyObjectByType<CampaignSite>()?.WeatherForTesting(), "Delete: the next weather");
         }
@@ -121,6 +122,7 @@ namespace Roguelike
             var cfg = run.Config.campaign;
             var menu = FindAnyObjectByType<GameMenu>();
             if (cfg == null || menu == null || GameSession.InPractice) return;
+            Coop.Current?.Leave();
             GameSession.Campaign?.Save();
             GameSession.Testing = !GameSession.Testing;
             GameSession.Campaign = null;   // the real one's loaded again
@@ -222,6 +224,7 @@ namespace Roguelike
             if (campaign != null) Line("  Page Down / Page Up: go to the next thing to try");
             if (campaign != null) Line("  Home: a test character with everything, and back");
             if (campaign != null) Line("  End: an hour later   Delete: the next weather");
+            if (campaign != null) Line("  B: a robot friend joins, and leaves");
             Line("  F3 tongue   F4 bomb sacs   F5 crab plates");
             Line("  F7 puffer   F8 shock   F9 spores   F10 venom");
             Line("  1 shell   2 wings   3 thorns   4 jaws   5 plates");

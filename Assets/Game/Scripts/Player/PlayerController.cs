@@ -9,7 +9,7 @@ namespace Roguelike
     /// faces the camera's direction instead.
     /// </summary>
     [RequireComponent(typeof(CharacterController))]
-    public class PlayerController : MonoBehaviour
+    public class PlayerController : MonoBehaviour, IMover
     {
         PlayerConfig cfg;
         public float Gravity => cfg != null ? cfg.gravity : 32f;

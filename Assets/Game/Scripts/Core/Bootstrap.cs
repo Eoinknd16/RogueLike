@@ -25,6 +25,7 @@ namespace Roguelike
         MapConfig ActiveMap => GameSession.Mode == GameMode.Campaign && config.campaign != null && config.campaign.map != null ? config.campaign.map : config.map;
 
         LookSwitcher looks;
+        Coop coop;
 
         // The map is slow to build, so it outlives the world and is reused on restart.
         MapInstance map;
@@ -50,6 +51,7 @@ namespace Roguelike
                 sound = gameObject.AddComponent<GameAudio>();
                 sound.Init(config.sound);
             }
+            if (menu != null) coop = Coop.Create(gameObject, config, materials, sound, menu.EnterFriends, menu.ThrownOut);
             BuildWorld();
             if (menu == null) SetCursorCaptured(true);
         }
@@ -110,6 +112,9 @@ namespace Roguelike
             if (campaign && !practice && resume == null && CampaignSite.Bed(config.campaign, here, GameSession.Campaign.Character) is { } bed)
                 playerGo.transform.SetPositionAndRotation(bed.at, Quaternion.Euler(0f, bed.yaw, 0f));
             if (resume != null) playerGo.transform.SetPositionAndRotation(resume.position, Quaternion.Euler(0f, resume.yaw, 0f));
+            // Beside the friend whose world it is.
+            if (campaign && !practice && GameSession.Arrive is { } beside) playerGo.transform.SetPositionAndRotation(beside.at, Quaternion.Euler(0f, beside.yaw, 0f));
+            GameSession.Arrive = null;
             var controller = playerGo.AddComponent<CharacterController>();
             controller.skinWidth = pc.capsuleRadius * 0.1f;
 
@@ -161,7 +166,8 @@ namespace Roguelike
             {
                 run.Sim.Waves = config.campaign.waves;
                 var motor = playerController.Motor;
-                run.Sim.PlayerEvading = () => motor.Invulnerable;
+                // With friends about nothing stops for an operation, so nothing bites during one either.
+                run.Sim.PlayerEvading = () => motor.Invulnerable || GameMenu.Current is GameMenu.Screen.Surgery or GameMenu.Screen.Intro;
                 // The range pays nothing: no research, no loot.
                 if (!practice) GameSession.Campaign.Bind(run.Sim, config.families);
                 run.Sim.UseCampaignRules(config.campaign.survivalHunger);
@@ -195,6 +201,7 @@ namespace Roguelike
                 menu.MakeSurgery = campaign && config.campaign.surgery != null
                     ? () => SurgeryStage.Build(config.campaign, run, materials, hero, world) : null;
             if (menu != null) menu.Site = site;
+            if (coop != null) coop.Bind(campaign && !practice ? run : null, world);
             if (menu != null) menu.Bind(run, playerHealth, follow, playerGo.transform, stage);
         }
 

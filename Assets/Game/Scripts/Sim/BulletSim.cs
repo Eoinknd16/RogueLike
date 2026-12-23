@@ -18,6 +18,9 @@ namespace Roguelike
         readonly float[] pierceKeep;
         readonly bool[] pastArmour;
         readonly List<int>[] wentThrough;   // made when a slot first needs one
+        /// <summary>Which way of drawing bullets this one's drawn. 0 is the player's own gun.</summary>
+        public readonly int[] Look;
+        readonly bool[] harmless;
         readonly SlotPool pool;
         readonly float arenaHalf;
         readonly List<int> hits = new();
@@ -29,6 +32,8 @@ namespace Roguelike
         public event System.Action<Vector3, int, bool> Hit;
         /// <summary>A bullet hit the ground or a rock, cliff or wall here (just before it went in).</summary>
         public event System.Action<Vector3> HitWall;
+        /// <summary>A friend's shot, which hurts nothing here, is over: where, and how it was drawn.</summary>
+        public event System.Action<Vector3, int> Spent;
 
         public BulletSim(int capacity, float arenaHalfExtent)
         {
@@ -46,6 +51,8 @@ namespace Roguelike
             pierceKeep = new float[capacity];
             pastArmour = new bool[capacity];
             wentThrough = new List<int>[capacity];
+            Look = new int[capacity];
+            harmless = new bool[capacity];
             pool = new SlotPool(capacity);
             arenaHalf = arenaHalfExtent;
         }
@@ -80,6 +87,20 @@ namespace Roguelike
             this.pastArmour[id] = pastArmour;
             if (pierce > 0) wentThrough[id] ??= new List<int>(8);
             wentThrough[id]?.Clear();
+            Look[id] = 0;
+            harmless[id] = false;
+        }
+
+        /// <summary>A friend's shot: it flies and stops like any other, but it's on their machine that it hurts.</summary>
+        public void FireForShow(Vector3 from, Vector3 velocity, float radius, float lifetime, int look)
+        {
+            int id = pool.Allocate();
+            if (id < 0) return;
+            (Position[id], Velocity[id], Radius[id], life[id]) = (from, velocity, radius, lifetime);
+            (damage[id], push[id], bounceRange[id], pierceKeep[id]) = (0f, 0f, 0f, 1f);
+            (bouncesLeft[id], pierceLeft[id], lastHit[id]) = (0, 0, -1);
+            (secondary[id], pastArmour[id], harmless[id], Look[id]) = (true, false, true, look);
+            wentThrough[id]?.Clear();
         }
 
         public void Clear() => pool.Clear();
@@ -101,7 +122,9 @@ namespace Roguelike
                 int steps = Mathf.Max(1, Mathf.CeilToInt(Velocity[id].magnitude * dt / LongestStep));
                 bool flying = true;
                 for (int s = 0; s < steps && flying; s++) flying = Step(id, dt / steps, horde);
-                if (!flying || life[id] <= 0f) pool.Release(id);
+                if (flying && life[id] > 0f) continue;
+                if (harmless[id]) Spent?.Invoke(Position[id], Look[id]);
+                pool.Release(id);
             }
         }
 
@@ -114,6 +137,7 @@ namespace Roguelike
             if (solid) HitWall?.Invoke(p - Velocity[id] * dt);
             if (solid || Mathf.Abs(p.x) > arenaHalf || Mathf.Abs(p.z) > arenaHalf) return false;
 
+            if (harmless[id]) return Touching(id, p, horde) < 0;
             while (Touching(id, p, horde) is var target && target >= 0)
             {
                 horde.Damage(target, damage[id], byPlayer: true, pastArmour: pastArmour[id]);

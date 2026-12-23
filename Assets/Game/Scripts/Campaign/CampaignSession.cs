@@ -27,8 +27,15 @@ namespace Roguelike.Campaign
         /// <summary>Level or points changed, so what they add up to has as well.</summary>
         public event Action StatsChanged;
 
-        CampaignSession(SaveStore saveStore, CampaignConfig config, CharacterRecord character, WorldRecord world)
+        /// <summary>In a friend's world: it's theirs, so only the character is saved here.</summary>
+        public bool Visiting { get; }
+        public SaveStore Store => store;
+        /// <summary>Something in the world changed here: its key and its state. For telling friends.</summary>
+        public event Action<string, int> FlagSet;
+
+        CampaignSession(SaveStore saveStore, CampaignConfig config, CharacterRecord character, WorldRecord world, bool visiting = false)
         {
+            Visiting = visiting;
             store = saveStore;
             cfg = config;
             Character = character;
@@ -40,6 +47,9 @@ namespace Roguelike.Campaign
 
         /// <summary>The time of day and the weather in this world. Null: it has neither.</summary>
         public SkyClock Sky { get; }
+
+        /// <summary>This character, in a world somebody else is hosting.</summary>
+        public CampaignSession Visit(WorldRecord theirs) => new(store, cfg, Character, theirs, visiting: true);
 
         /// <summary>Continues the most recent character and its world, or starts both fresh.</summary>
         public static CampaignSession LoadOrCreate(SaveStore store, CampaignConfig config)
@@ -612,7 +622,16 @@ namespace Roguelike.Campaign
         }
 
         /// <summary>Changes a world object's state, keyed "region/object".</summary>
-        public void SetFlag(string region, string objectId, int state) => World.Set(WorldKey.Of(region, objectId), state);
+        public void SetFlag(string region, string objectId, int state)
+        {
+            string key = WorldKey.Of(region, objectId);
+            bool changed = !World.TryGet(key, out var had) || had.state != state;
+            World.Set(key, state);
+            if (changed) FlagSet?.Invoke(key, state);
+        }
+
+        /// <summary>A friend changed something in this world.</summary>
+        public void HearFlag(string key, int state) => World.Set(key, state);
         public int GetFlag(string region, string objectId, int fallback = 0) => World.Get(WorldKey.Of(region, objectId), fallback);
 
         /// <summary>Counts play time and autosaves.</summary>
@@ -620,7 +639,7 @@ namespace Roguelike.Campaign
         {
             Character.playSeconds += dt;
             // It stays night until Pip's in the gun.
-            Sky?.Tick(dt, held: Character.opening != OpeningStep.Joined);
+            Sky?.Tick(dt, held: !Visiting && Character.opening != OpeningStep.Joined);
             sinceSave += dt;
             if (cfg.autosaveSeconds > 0f && sinceSave >= cfg.autosaveSeconds) Save();
         }
@@ -629,7 +648,7 @@ namespace Roguelike.Campaign
         {
             sinceSave = 0f;
             store.Save(Character);
-            store.Save(World);
+            if (!Visiting) store.Save(World);
         }
     }
 }

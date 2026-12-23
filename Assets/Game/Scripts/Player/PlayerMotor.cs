@@ -287,6 +287,21 @@ namespace Roguelike
         public void Pull(Vector3 velocity) => pull = velocity;
         Vector3? pull;
 
+        /// <summary>
+        /// Somebody else's, going by what's heard from them: no rules, only what it's doing, so the same animation works.
+        /// </summary>
+        public void Follow(Vector3 velocity, bool airborne, MoveState state)
+        {
+            bool jumped = airborne && !Airborne && velocity.y > 1f, dashed = state == MoveState.Dash && State != state, slid = state == MoveState.Slide && State != state;
+            Planar = new Vector3(velocity.x, 0f, velocity.z);
+            Vertical = airborne ? velocity.y : 0f;
+            timeSinceGrounded = airborne ? cfg.coyoteTime + 1f : 0f;
+            (Grounded, State) = (!airborne, state);
+            if (jumped) Jumped?.Invoke();
+            if (dashed) Dashed?.Invoke();
+            if (slid) Slid?.Invoke();
+        }
+
         /// <summary>Stops dead, for being moved somewhere else.</summary>
         public void Halt()
         {

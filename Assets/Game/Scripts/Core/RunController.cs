@@ -297,8 +297,11 @@ namespace Roguelike
         // The squid's ink: a cloud of it thrown out along the blast, and drops that fall.
         void OnInk(Vector3 from, Vector3 dir)
         {
-            var jet = GunInUse.jet;
-            if (jet == null) return;
+            if (GunInUse.jet != null) Ink(GunInUse.jet, from, dir);
+        }
+
+        void Ink(JetConfig jet, Vector3 from, Vector3 dir)
+        {
             int cloud = fxRenderer.SoftIndex(jet.ink), drops = fxRenderer.LiquidIndex(jet.drops);
             float Next() => (float)fxRng.NextDouble();
             for (int i = 0; i < jet.puffs * 2; i++)
@@ -671,6 +674,13 @@ namespace Roguelike
         void UpdateSlowMo()
         {
             if (slowMoLeft <= 0f || GameMenu.Frozen) return;   // a menu owns the time scale while it's up
+            if (Coop.Together)
+            {
+                // Everybody shares the one clock.
+                slowMoLeft = 0f;
+                Time.timeScale = 1f;
+                return;
+            }
             slowMoLeft -= Time.unscaledDeltaTime;
             float total = Mathf.Max(1e-3f, feel.unlockSlowMoSeconds);
             Time.timeScale = slowMoLeft <= 0f ? 1f : Mathf.Lerp(1f, feel.unlockSlowMo, Mathf.Clamp01(slowMoLeft / total * 2f));

@@ -13,7 +13,7 @@ namespace Roguelike
     /// </summary>
     public partial class GameMenu : MonoBehaviour
     {
-        public enum Screen { Intro, Main, Playing, Paused, Settings, RunOver, Surgery, Campaign, Heroes, Character, Map, Controls, Chapter, Notes }
+        public enum Screen { Intro, Main, Playing, Paused, Settings, RunOver, Surgery, Campaign, Heroes, Character, Map, Controls, Chapter, Notes, Friends }
 
         /// <summary>True while a menu freezes the run (intro, main menu, pause, settings over either).</summary>
         public static bool Frozen { get; private set; }
@@ -125,7 +125,7 @@ namespace Roguelike
 
         public void ShowMainMenu() => Show(Screen.Main);
 
-        bool OnMainMenu => screen == Screen.Main || screen == Screen.Campaign || screen == Screen.Heroes || (screen == Screen.Settings && settingsReturn == Screen.Main);
+        bool OnMainMenu => screen == Screen.Main || screen == Screen.Campaign || screen == Screen.Heroes || (screen == Screen.Settings && settingsReturn == Screen.Main) || (screen == Screen.Friends && friendsReturn == Screen.Campaign);
         bool StageUp => (screen == Screen.Intro && afterCutscene == null) || OnMainMenu;
         /// <summary>Set while the cutscene plays in the middle of a game: what happens when it ends.</summary>
         Action afterCutscene;
@@ -145,10 +145,8 @@ namespace Roguelike
             pendingPress = -1;
             draggingSlider = false;
             bool menuUp = s != Screen.Playing;
-            bool frozen = s == Screen.Intro || s == Screen.Main || s == Screen.Campaign || s == Screen.Heroes || s == Screen.Paused || s == Screen.Surgery || s == Screen.Character || s == Screen.Map || s == Screen.Controls || s == Screen.Chapter || s == Screen.Notes || (s == Screen.Settings && settingsReturn != Screen.RunOver);
-            Frozen = frozen;
+            Freeze(StopsTime);
             HideHud = menuUp;
-            Time.timeScale = frozen ? 0f : 1f;
             if (follow != null) follow.enabled = !StageUp && s != Screen.Surgery;
 
             if (stage != null)
@@ -172,6 +170,17 @@ namespace Roguelike
             SetCursor(!menuUp);
             if (s == Screen.Intro) Cursor.visible = false;
             BuildItems();
+        }
+
+        // Not with friends about: it's their time too.
+        bool StopsTime => (screen == Screen.Intro || screen == Screen.Main || screen == Screen.Campaign || screen == Screen.Heroes || screen == Screen.Paused || screen == Screen.Surgery
+            || screen == Screen.Character || screen == Screen.Map || screen == Screen.Controls || screen == Screen.Chapter || screen == Screen.Notes || screen == Screen.Friends
+            || (screen == Screen.Settings && settingsReturn != Screen.RunOver)) && (StageUp || !Coop.Together);
+
+        void Freeze(bool on)
+        {
+            Frozen = on;
+            Time.timeScale = on ? 0f : 1f;
         }
 
         void IntroDone()
@@ -207,6 +216,7 @@ namespace Roguelike
                     break;
                 case Screen.Campaign:
                     Button("Continue", EnterCampaign);
+                    if (CanPlayTogether) Button("Join a friend", () => OpenFriends(Screen.Campaign));
                     Button("New campaign", () => Show(Screen.Heroes));
                     Button("Back", LeaveHeroes);
                     break;
@@ -223,15 +233,16 @@ namespace Roguelike
                     if (HasMap) Button("Map", OpenMap);
                     if (HasCharacterScreen) Button(CharacterLabel(), () => OpenCharacter(Screen.Paused));
                     if (HasNotes) Button("Field notes", () => OpenNotes(Screen.Paused));
+                    if (CanPlayTogether && GameSession.Mode == GameMode.Campaign && !GameSession.InPractice) Button(FriendsLabel(), () => OpenFriends(Screen.Paused));
                     Button(GameSession.Mode == GameMode.Campaign ? "Back to the last table" : "Restart run", () => { screen = Screen.Playing; restart(); });
                     Button("Controls", () => OpenControls(Screen.Paused));
                     Button("Settings", () => OpenSettings(Screen.Paused));
-                    Button("Main menu", () => { GameSession.EndPractice(resume: false); screen = Screen.Main; restart(); });
+                    Button("Main menu", GoToMainMenu);
                     Button("Quit to desktop", Quit);
                     break;
                 case Screen.RunOver:
                     Button(GameSession.Mode == GameMode.Campaign ? "Wake up" : "Try again", () => { screen = Screen.Playing; restart(); });
-                    Button("Main menu", () => { GameSession.EndPractice(resume: false); screen = Screen.Main; restart(); });
+                    Button("Main menu", GoToMainMenu);
                     Button("Quit to desktop", Quit);
                     break;
                 case Screen.Surgery:
@@ -251,6 +262,9 @@ namespace Roguelike
                     break;
                 case Screen.Notes:
                     BuildNoteItems();
+                    break;
+                case Screen.Friends:
+                    BuildFriendItems();
                     break;
                 case Screen.Settings:
                     Slider("Mouse sensitivity", () => GameSettings.MouseSensitivity, v => GameSettings.MouseSensitivity = v);
@@ -358,6 +372,14 @@ namespace Roguelike
                     break;
             }
 
+            if (screen != Screen.Playing && Frozen != StopsTime) Freeze(StopsTime);   // somebody came, or the last one went
+            if (screen == Screen.Friends)
+            {
+                // Friends come and go, and knocking ends, while this is up.
+                if (friendsShown != FriendsNow) { friendsShown = FriendsNow; Refresh(); }
+                if (TypeAddress()) return;
+                if (input.PausePressed || input.BackPressed) { Cue?.Invoke(GameAudio.UiCue.Back); LeaveFriends(); return; }
+            }
             if (screen == Screen.Map)
             {
                 if (input.MapKeyPressed || input.PausePressed || input.BackPressed) { Cue?.Invoke(GameAudio.UiCue.Back); Show(Screen.Playing); return; }
@@ -548,10 +570,15 @@ namespace Roguelike
             switch (screen)
             {
                 case Screen.Paused:
+                    if (items.Count > 9) y = ReferenceHeight * 0.13f;
                     y = Heading(x, y, w, "Paused", appear);
                     break;
                 case Screen.Settings:
                     y = Heading(x, y, w, "Settings", appear);
+                    break;
+                case Screen.Friends:
+                    y = Heading(x, ReferenceHeight * 0.12f, w, friendsReturn == Screen.Campaign ? "Join a friend" : "Play together", appear);
+                    y = DrawFriends(x, y, w);
                     break;
                 case Screen.RunOver:
                     y = DrawRunOver(x, y, w);

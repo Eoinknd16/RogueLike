@@ -131,6 +131,7 @@ namespace Roguelike
             debugTester = map.AddAction("DebugTester", InputActionType.Button, "<Keyboard>/home");
             debugLater = map.AddAction("DebugLater", InputActionType.Button, "<Keyboard>/end");
             debugWeather = map.AddAction("DebugWeather", InputActionType.Button, "<Keyboard>/delete");
+            debugRobot = map.AddAction("DebugRobot", InputActionType.Button, "<Keyboard>/b");
             debugTongue = map.AddAction("DebugGrantTongue", InputActionType.Button, "<Keyboard>/f3");
             debugBombSacs = map.AddAction("DebugGrantBombSacs", InputActionType.Button, "<Keyboard>/f4");
             debugCrabPlates = map.AddAction("DebugGrantCrabPlates", InputActionType.Button, "<Keyboard>/f5");
@@ -208,7 +209,9 @@ namespace Roguelike
         /// <summary>Flips to the next look style.</summary>
         public bool NextLookPressed => nextLook.WasPressedThisFrame();
         public bool DebugSpawnPressed => DebugKey(debugSpawn);
-        readonly InputAction debugNextStop, debugLastStop, debugTester, debugLater, debugWeather;
+        readonly InputAction debugNextStop, debugLastStop, debugTester, debugLater, debugWeather, debugRobot;
+        /// <summary>A robot to play co-op with.</summary>
+        public bool DebugRobotPressed => DebugKey(debugRobot);
         /// <summary>An hour later (campaign), or the next kind of weather.</summary>
         public bool DebugLaterPressed => DebugKey(debugLater);
         public bool DebugWeatherPressed => DebugKey(debugWeather);

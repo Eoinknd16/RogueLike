@@ -64,6 +64,15 @@ namespace Roguelike
             set { Load(); gore = value; PlayerPrefs.SetInt(GoreKey, value ? 1 : 0); PlayerPrefs.Save(); }
         }
 
+        const string AddressKey = "coop.lastAddress";
+
+        /// <summary>Whose game was joined last. Empty: nobody's.</summary>
+        public static string LastAddress
+        {
+            get => PlayerPrefs.GetString(AddressKey, "");
+            set { PlayerPrefs.SetString(AddressKey, value ?? ""); PlayerPrefs.Save(); }
+        }
+
         /// <summary>The name of the chosen look, or null if the player has never picked one.</summary>
         public static string Look
         {

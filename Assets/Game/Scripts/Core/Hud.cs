@@ -93,6 +93,7 @@ namespace Roguelike
             if (Event.current.type == EventType.Repaint) listHeight = y - listTop;
 
             if (site != null) DrawCampaignWorld(w, s);
+            if (site != null) DrawFriends(w);
             if (run.Sim.Toad is { Fighting: true } toad) DrawWardenBar(w, toad);
             else if (run.Sim.Brassback is { Fighting: true } brassback)
                 DrawFoeBar(w, brassback.Config.displayName, brassback.Health01, new Color(0.2f, 0.75f, 0.68f), brassback.Config.cracksAt, brassback.Cracked,

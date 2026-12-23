@@ -1,6 +1,6 @@
 # What's new, and how to try it
 
-Built overnight, 22 to 23 December 2026. Everything is committed and pushed. All 360 tests pass, unattended soak tests and a script mashing random keys gave no errors, and rebuilding the world a dozen times leaks nothing, but **no person has played any of this yet**, so treat every difficulty number as a first guess.
+Built overnight, 22 to 23 December 2026. Everything is committed and pushed. All 376 tests pass, unattended soak tests and a script mashing random keys gave no errors, and rebuilding the world a dozen times leaks nothing, but **no person has played any of this yet**, so treat every difficulty number as a first guess.
 
 **Restart Unity before anything else.** It's been open since the 21st, and after a night of my recompiling it's holding about 22 GB of memory.
 
@@ -22,6 +22,21 @@ The campaign now starts at night, in Midnight Carnival, and stays there until Pi
 4. The map (M) says what time it is.
 
 **To choose the day look:** open `Assets/Game/Data/Sky.asset` and drag any look from `Assets/Game/Data/Looks` onto *Day*. It's Saturday Cartoon for now. *Minutes Per Day* is there too.
+
+## Playing together (the first stage)
+
+Two to four of you in one world: you see each other run, fight, and what each other has had sewn on. **The creatures aren't shared yet.** Each of you still has your own, so a friend can look like they're shooting at nothing. That's the next thing I'm building.
+
+**On your own:** press Play, carry on with the campaign, and press **B**. A robot joins as a different character with a different gun. It does what you did a second ago and shoots whatever's close. B again sends it home. Look at how it moves and shoots, its name and health, the arrow when it's behind you, and the map (M).
+
+**With a second PC:** both need the same build of the game (File > Build Profiles > Build).
+
+1. On the first, pause and choose *Play with friends*, then *Open to friends*. Windows will ask about the firewall the first time: allow it. It shows an address.
+2. On the second, choose *Campaign*, then *Join a friend*, and type that address. It needs a character of its own first.
+
+If you're both on Radmin VPN the second address works from another house. Steam invites come later.
+
+With a friend there, nothing stops while you're in a menu.
 
 ## Bosses
 

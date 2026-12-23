@@ -352,6 +352,8 @@ namespace Roguelike
         public RoadConfig roads;
         [Tooltip("Day, night and the weather. Empty: the look the player chose, and nothing ever changes.")]
         public SkyConfig sky;
+        [Tooltip("Playing with friends. Empty: there's no such thing.")]
+        public CoopConfig coop;
         [Tooltip("A trial for each species, and the board of posters at the camp. Empty: neither.")]
         public HuntConfig hunts;
         public ChapterEnd chapter = new();

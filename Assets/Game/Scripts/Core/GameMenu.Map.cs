@@ -131,19 +131,28 @@ namespace Roguelike
             GUI.color = old;
 
             foreach (var m in mapMarks) DrawMark(m, On(m.at), view, appear);
-            // The player, pointing the way they're facing.
-            Vector3 me = player.position;
-            if (area.Contains(new Vector2(me.x, me.z)))
+            // Somebody, pointing the way they're facing.
+            void Somebody(Transform who, Color colour, float size)
             {
-                Vector2 at = On(me);
+                Vector3 p = who.position;
+                if (!area.Contains(new Vector2(p.x, p.z))) return;
+                Vector2 at = On(p);
                 var matrix = GUI.matrix;
                 // Facing +Z is down the screen, and +X is to its left.
-                Turn(player.eulerAngles.y - 180f, at + view.position);
-                float size = 34f + 3f * Mathf.Sin(Time.unscaledTime * 5f);
+                Turn(who.eulerAngles.y - 180f, at + view.position);
                 Tinted(new Rect(at.x - size * 0.5f - 3f, at.y - size * 0.62f - 3f, size + 6f, size * 1.24f + 6f), ArrowTexture(), new Color(0.12f, 0.05f, 0.1f, appear));
-                Tinted(new Rect(at.x - size * 0.5f, at.y - size * 0.62f, size, size * 1.24f), ArrowTexture(), new Color(0.2f, 0.95f, 0.95f, appear));
+                Tinted(new Rect(at.x - size * 0.5f, at.y - size * 0.62f, size, size * 1.24f), ArrowTexture(), WithAlpha(colour, appear));
                 GUI.matrix = matrix;
             }
+            if (Coop.Current != null)
+                foreach (var f in Coop.Current.Friends)
+                {
+                    if (f == null || !f.Here) continue;
+                    Somebody(f.transform, f.Colour, 30f);
+                    Vector2 at = On(f.transform.position);
+                    Shadowed(new Rect(at.x - 100f, at.y + 18f, 200f, 28f), f.Who.Look.name, mapLabel, WithAlpha(f.Colour, appear));
+                }
+            Somebody(player, new Color(0.2f, 0.95f, 0.95f), 34f + 3f * Mathf.Sin(Time.unscaledTime * 5f));
             GUI.EndClip();
 
             if (mapSite.SkyWords is { } words) Shadowed(new Rect(view.x + 18f, view.y + 12f, 700f, 40f), words, leadTitle, WithAlpha(cfg.cream, appear));
