@@ -15,6 +15,7 @@ Press Play, choose *Campaign*, and carry on or start a new one. North is the way
 - **Pack Thief:** let him hit you with the lunge once, with a part fitted. He should have it in his teeth, the HUD should say *stolen*, and it should fly back when you hurt him. Then dodge one: his drill sticks and the pack is wide open. You can also shoot the lump he makes under the sand.
 - **Mother Toad:** when she's dead, go to one of the eggs that didn't hatch and press E. Then look in the pen at the camp.
 - **Her prize is a grapple.** There are ten brass rings on posts up on the rocks. Look at one from below and press **G** (LB on a pad). There's a chest at the top of each. The nearest to try is the one over the bell, on the road from Trailhead to the Sun Gate.
+- **Then go to the Sun Gate.** The first of the five sockets is lit. Press E at it: that's the end of the chapter, with a page of what you did and what's left.
 
 ## On the roads
 
@@ -61,6 +62,8 @@ Each of the eight has a puzzle or a gun, and solving it opens a ladder to anothe
 - **F2** and **Shift+F2** flip through the ten looks. I still need your pick. Saturday Cartoon is the default until then.
 - **Pip before the surgery** is a real model now, from the cutscene. Start a new campaign to meet him.
 - Survival mode was checked and has none of this in it.
+
+- **Fixed:** the map's arrow, the hit marker and the shotgun's crosshair were in the wrong place on any screen that isn't 1080 pixels tall.
 
 ## Things I'd like you to judge
 

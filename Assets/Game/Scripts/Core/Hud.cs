@@ -361,7 +361,7 @@ namespace Roguelike
 
             var prevMatrix = GUI.matrix;
             var prevColor = GUI.color;
-            GUIUtility.RotateAroundPivot(45f, new Vector2(cx, cy));
+            GameMenu.Turn(45f, new Vector2(cx, cy));
             for (int pass = 0; pass < 2; pass++)
             {
                 float o = pass == 0 ? 1.5f : 0f;
@@ -386,7 +386,7 @@ namespace Roguelike
             // A shotgun's ticks sit on the edge of its cone and close in as it's squeezed.
             float spread = run.Sim.Gun.Spread;
             if (spread > 0f && Camera.main is { } cam)
-                gap = Mathf.Max(gap, Mathf.Tan(spread * Mathf.Deg2Rad) / Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad) * Screen.height * 0.5f);
+                gap = Mathf.Max(gap, Mathf.Tan(spread * Mathf.Deg2Rad) / Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad) * ReferenceHeight * 0.5f);
             if (spread > 0f) len = 16f;
             for (int pass = 0; pass < 2; pass++)
             {

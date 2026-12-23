@@ -22,7 +22,14 @@ namespace Roguelike
         const float MapNearest = 260f, MapFurthest = 1920f;
 
         /// <summary>The world's own things, for the map. Set with every new world.</summary>
-        public CampaignSite Site { set => mapSite = value; }
+        public CampaignSite Site
+        {
+            set
+            {
+                mapSite = value;
+                if (mapSite != null) mapSite.ChapterEnded += OpenChapter;
+            }
+        }
 
         bool HasMap => GameSession.Mode == GameMode.Campaign && !GameSession.InPractice && mapSite != null && campaignCfg != null && campaignCfg.mapPicture != null;
 
@@ -38,6 +45,11 @@ namespace Roguelike
         void BuildMapItems()
         {
             mapSite.Leads(mapLeads);
+            // What's finished goes to the end, in the order it was.
+            var over = mapLeads.FindAll(l => l.done);
+            mapLeads.RemoveAll(l => l.done);
+            mapLeads.AddRange(over);
+            leadsDown = leadsWanted = 0f;
             mapSite.Marks(mapMarks);
             for (int i = 0; i < mapLeads.Count; i++)
             {
@@ -64,7 +76,8 @@ namespace Roguelike
             if (mouse != null)
             {
                 float wheel = mouse.scroll.ReadValue().y;
-                if (Mathf.Abs(wheel) > 0.01f) mapWide = Mathf.Clamp(mapWide * (wheel > 0f ? 0.86f : 1.16f), MapNearest, MapFurthest);
+                if (overLeads && Mathf.Abs(wheel) > 0.01f) leadsWanted -= Mathf.Sign(wheel) * 120f;
+                else if (Mathf.Abs(wheel) > 0.01f) mapWide = Mathf.Clamp(mapWide * (wheel > 0f ? 0.86f : 1.16f), MapNearest, MapFurthest);
             }
             var pad = Gamepad.current;
             if (pad != null)
@@ -125,7 +138,7 @@ namespace Roguelike
                 Vector2 at = On(me);
                 var matrix = GUI.matrix;
                 // Facing +Z is down the screen, and +X is to its left.
-                GUIUtility.RotateAroundPivot(player.eulerAngles.y - 180f, at);
+                Turn(player.eulerAngles.y - 180f, at + view.position);
                 float size = 34f + 3f * Mathf.Sin(Time.unscaledTime * 5f);
                 Tinted(new Rect(at.x - size * 0.5f - 3f, at.y - size * 0.62f - 3f, size + 6f, size * 1.24f + 6f), ArrowTexture(), new Color(0.12f, 0.05f, 0.1f, appear));
                 Tinted(new Rect(at.x - size * 0.5f, at.y - size * 0.62f, size, size * 1.24f), ArrowTexture(), new Color(0.2f, 0.95f, 0.95f, appear));
@@ -146,6 +159,14 @@ namespace Roguelike
             }
         }
 
+        float leadsDown, leadsWanted;   // how far the list's been pushed up, and is going
+        int leadShown = -1;
+        bool overLeads;
+
+        float LeadTall(int i, float wide) => 44f + leadLine.CalcHeight(new GUIContent(LeadLine(mapLeads[i])), wide - 48f);
+        bool Marked(in Lead l) => mapSite.Waypoint is { } w && w.title == l.title;
+        string LeadLine(in Lead l) => Marked(l) ? "Marked. " + l.line : l.line;
+
         void DrawLeads(float x, float wide, float appear)
         {
             var size = panelTitle.CalcSize(new GUIContent("Leads"));
@@ -158,14 +179,44 @@ namespace Roguelike
             Vector2 mouse = e.mousePosition;
             bool moved = (mouse - lastMouse).sqrMagnitude > 0.5f;
             lastMouse = mouse;
+            // The list moves under a fixed Back, and keeps the chosen one in sight.
+            var list = new Rect(x - 20f, y, wide + 32f, ReferenceHeight - y - 92f);
+            overLeads = list.Contains(mouse);
+            float all = 0f;
+            for (int i = 0; i < mapLeads.Count; i++)
+            {
+                float t = LeadTall(i, wide);
+                if (i == selected && leadShown != selected)
+                {
+                    leadsWanted = Mathf.Clamp(leadsWanted, all + t + 30f - list.height, Mathf.Max(0f, all - 30f));
+                    leadShown = selected;
+                }
+                all += t + 6f;
+            }
+            if (selected >= mapLeads.Count) leadShown = selected;
+            leadsWanted = Mathf.Clamp(leadsWanted, 0f, Mathf.Max(0f, all - list.height));
+            if (e.type == EventType.Repaint) leadsDown = Mathf.Lerp(leadsDown, leadsWanted, 1f - Mathf.Exp(-16f * Time.unscaledDeltaTime));
+            void More(float at, bool up, float a)
+            {
+                if (a <= 0f) return;
+                var old = GUI.matrix;
+                if (up) Turn(180f, new Vector2(x + wide * 0.5f, at));
+                Tinted(new Rect(x + wide * 0.5f - 9f, at - 6f, 18f, 12f), TriangleTexture(), WithAlpha(cfg.gold, a * appear));
+                GUI.matrix = old;
+            }
+            // The triangle points up by itself.
+            More(list.y - 9f, false, Mathf.Clamp01(leadsDown / 20f));
+            More(list.yMax + 9f, true, Mathf.Clamp01((all - list.height - leadsDown) / 20f));
+            GUI.BeginClip(list, -list.position, Vector2.zero, false);
+            y -= leadsDown;
             for (int i = 0; i < items.Count; i++)
             {
                 bool lead = i < mapLeads.Count;
-                float tall = lead ? 44f + leadLine.CalcHeight(new GUIContent(mapLeads[i].line), wide - 48f) : 48f;
-                if (!lead) y += 12f;
+                float tall = lead ? LeadTall(i, wide) : 48f;
+                if (i == mapLeads.Count) { GUI.EndClip(); y = ReferenceHeight - 72f; }
                 var row = new Rect(x - 14f, y, wide + 20f, tall);
                 y += tall + 6f;
-                bool over = row.Contains(mouse);
+                bool over = row.Contains(mouse) && (!lead || overLeads);
                 if (over && moved && !mapDragging && e.type == EventType.Repaint) selected = i;
                 float sl = i < slide.Count ? slide[i] : (i == selected ? 1f : 0f);
                 if (sl > 0f)
@@ -176,11 +227,11 @@ namespace Roguelike
                 if (lead)
                 {
                     var l = mapLeads[i];
-                    bool chosen = mapSite.Waypoint is { } w && w.title == l.title;
+                    bool chosen = Marked(l);
                     float dim = l.done ? 0.5f : 1f;
                     Tinted(new Rect(row.x + 14f, row.y + 11f, 14f, 22f), diamondFill, WithAlpha(l.color, appear * dim));
                     Shadowed(new Rect(row.x + 42f, row.y + 3f, wide - 40f, 36f), l.title, leadTitle, WithAlpha(chosen ? cfg.gold : cfg.cream, appear * dim));
-                    Plain(new Rect(row.x + 42f, row.y + 35f, wide - 48f, tall), chosen ? "Marked. " + l.line : l.line, leadLine, WithAlpha(cfg.dimText, appear * dim));
+                    Plain(new Rect(row.x + 42f, row.y + 35f, wide - 48f, tall), LeadLine(l), leadLine, WithAlpha(cfg.dimText, appear * dim));
                 }
                 else Shadowed(new Rect(row.x + 42f, row.y + 4f, wide, tall), items[i].label, leadTitle, WithAlpha(cfg.cream, appear));
                 if (e.type == EventType.MouseDown && e.button == 0 && over) { selected = i; pendingPress = i; e.Use(); }
@@ -258,6 +309,13 @@ namespace Roguelike
                     break;
             }
         }
+
+        /// <summary>
+        /// Turns whatever's drawn next about a point, in this screen's own units and out of any clip. (Unity's own,
+        /// RotateAroundPivot, takes real pixels, so it's only right when the screen is as tall as the layout.)
+        /// </summary>
+        public static void Turn(float degrees, Vector2 about) =>
+            GUI.matrix *= Matrix4x4.TRS(about, Quaternion.Euler(0f, 0f, degrees), Vector3.one) * Matrix4x4.Translate(-about);
 
         static void Tinted(Rect r, Texture2D tex, Color c)
         {

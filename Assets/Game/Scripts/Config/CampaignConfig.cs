@@ -64,6 +64,22 @@ namespace Roguelike
         public string upText, downText;
     }
 
+    /// <summary>The page that ends a chapter, and what points to it and on from it.</summary>
+    [Serializable]
+    public class ChapterEnd
+    {
+        [Tooltip("Stable save ID. Empty: no ending.")]
+        public string id;
+        public string kicker, title;
+        [TextArea] public string line, next;
+        [Tooltip("At the lit socket.")]
+        public string prompt;
+        [Min(0.5f)] public float reach = 2.4f;
+        public SoundSet touched;
+        [Tooltip("The lead to it once the warden's dead, and the one that takes its place when it's been read.")]
+        public string leadTitle, leadLine, nextTitle, nextLine, nextMarker;
+    }
+
     /// <summary>What the camp shows for what you've done. Places are metres from its marker (x and z), and the way each faces in degrees.</summary>
     [Serializable]
     public class CampConfig
@@ -336,6 +352,7 @@ namespace Roguelike
         public RoadConfig roads;
         [Tooltip("A trial for each species, and the board of posters at the camp. Empty: neither.")]
         public HuntConfig hunts;
+        public ChapterEnd chapter = new();
         [Tooltip("Where the sockets stand: one lights for every warden beaten.")]
         public string socketMarker = "Sun Gate";
         public PrefabModel socket;

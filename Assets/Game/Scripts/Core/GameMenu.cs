@@ -13,7 +13,7 @@ namespace Roguelike
     /// </summary>
     public partial class GameMenu : MonoBehaviour
     {
-        public enum Screen { Intro, Main, Playing, Paused, Settings, RunOver, Surgery, Campaign, Heroes, Character, Map, Controls }
+        public enum Screen { Intro, Main, Playing, Paused, Settings, RunOver, Surgery, Campaign, Heroes, Character, Map, Controls, Chapter }
 
         /// <summary>True while a menu freezes the run (intro, main menu, pause, settings over either).</summary>
         public static bool Frozen { get; private set; }
@@ -145,7 +145,7 @@ namespace Roguelike
             pendingPress = -1;
             draggingSlider = false;
             bool menuUp = s != Screen.Playing;
-            bool frozen = s == Screen.Intro || s == Screen.Main || s == Screen.Campaign || s == Screen.Heroes || s == Screen.Paused || s == Screen.Surgery || s == Screen.Character || s == Screen.Map || s == Screen.Controls || (s == Screen.Settings && settingsReturn != Screen.RunOver);
+            bool frozen = s == Screen.Intro || s == Screen.Main || s == Screen.Campaign || s == Screen.Heroes || s == Screen.Paused || s == Screen.Surgery || s == Screen.Character || s == Screen.Map || s == Screen.Controls || s == Screen.Chapter || (s == Screen.Settings && settingsReturn != Screen.RunOver);
             Frozen = frozen;
             HideHud = menuUp;
             Time.timeScale = frozen ? 0f : 1f;
@@ -244,6 +244,9 @@ namespace Roguelike
                     break;
                 case Screen.Controls:
                     Button("Back", () => Show(controlsReturn));
+                    break;
+                case Screen.Chapter:
+                    BuildChapterItems();
                     break;
                 case Screen.Settings:
                     Slider("Mouse sensitivity", () => GameSettings.MouseSensitivity, v => GameSettings.MouseSensitivity = v);
@@ -362,6 +365,7 @@ namespace Roguelike
                 if (screen == Screen.Paused || screen == Screen.Settings || screen == Screen.Surgery) Cue?.Invoke(GameAudio.UiCue.Back);
                 if (screen == Screen.Surgery) { CancelSurgery(); return; }
                 if (screen == Screen.Controls) { Cue?.Invoke(GameAudio.UiCue.Back); Show(controlsReturn); return; }
+                if (screen == Screen.Chapter) { Cue?.Invoke(GameAudio.UiCue.Back); Show(Screen.Playing); return; }
                 if (screen == Screen.Paused) { Show(Screen.Playing); return; }
                 if (screen == Screen.Settings) { Show(settingsReturn); return; }
                 if (screen == Screen.Campaign) { Cue?.Invoke(GameAudio.UiCue.Back); LeaveHeroes(); return; }
@@ -545,6 +549,10 @@ namespace Roguelike
                 case Screen.Controls:
                     y = Heading(x, ReferenceHeight * 0.07f, w, "Controls", appear);
                     DrawControls(x, y, appear);
+                    DrawFade(w);
+                    return;
+                case Screen.Chapter:
+                    DrawChapter(x, w, appear);
                     DrawFade(w);
                     return;
             }

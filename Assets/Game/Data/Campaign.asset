@@ -537,6 +537,30 @@ MonoBehaviour:
   elites: {fileID: 11400000, guid: c7f44c355b48f99469c52488f3e01339, type: 2}
   roads: {fileID: 11400000, guid: ce509d29852070740a80f694932d2a49, type: 2}
   hunts: {fileID: 11400000, guid: e5d13176a14a1b845ba229c56c89e39f, type: 2}
+  chapter:
+    id: basin
+    kicker: The first hunt
+    title: Sunfall Basin
+    line: It's warm, and it beats. Pip won't look at it.
+    next: Four sockets to go. The next road runs east from Rib Flats, out on to the salt. That's as far as this goes for now.
+    prompt: Put your hand on it
+    reach: 2.4
+    touched:
+      clips:
+      - {fileID: 8300000, guid: 61af409736a67bd4095f6932e5d462d9, type: 3}
+      - {fileID: 8300000, guid: fd5f29a6ac36eaf4cad16e0bdd975d86, type: 3}
+      - {fileID: 8300000, guid: 7ee293211d42d164b994c7a22109ba57, type: 3}
+      volume: 0.9
+      pitchJitter: 0
+      pitch: 0.62
+      spatial: 1
+      minGap: 0.2
+      maxVoices: 2
+    leadTitle: Something's beating at the Sun Gate
+    leadLine: The first socket has lit up. Go and see
+    nextTitle: The next road
+    nextLine: East from Rib Flats, to the salt. There's nobody to hunt out there yet
+    nextMarker: Shade Exchange
   socketMarker: Sun Gate
   socket:
     prefab: {fileID: 3422764535430178715, guid: 86c4b42a0c47839468f3def0b8227edd, type: 3}

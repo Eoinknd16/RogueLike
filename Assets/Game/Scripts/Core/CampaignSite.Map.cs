@@ -103,6 +103,8 @@ namespace Roguelike
             }
             if (HuskAbout) leads.Add(new Lead { title = "Take your body back", line = "Pip has everything you'd fitted", at = HuskAt, color = cfg.husk.shot });
 
+            ChapterLead(leads);
+
             if (cfg.toad != null && run.Map != null && run.Map.TryMarker(cfg.toad.marker, out var crown))
             {
                 bool done = session.WardenBeaten(cfg.toad.id), known = session.HasReceipt("xp/place/" + cfg.toad.marker);

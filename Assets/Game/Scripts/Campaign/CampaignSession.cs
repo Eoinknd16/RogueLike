@@ -105,6 +105,7 @@ namespace Roguelike.Campaign
             eatenSeen = new int[families.Count];
             horde.Killed += (family, at, byPlayer) =>
             {
+                if (byPlayer) Character.kills++;
                 if (!byPlayer || horde.KillDriven) return;   // wardens and husks pay their own way
                 bool lucky = cfg.levels != null && luck.NextDouble() < Levels.Total(Character, AttributeEffect.ResearchLuck, cfg.levels);
                 int times = lucky ? 2 : 1;
@@ -124,7 +125,9 @@ namespace Roguelike.Campaign
                 if (family < 0 || family >= eatenSeen.Length) return;
                 int eaten = total - eatenSeen[family];
                 eatenSeen[family] = total;
-                if (eaten > 0) Gain(family, eaten * cfg.researchPerEat);
+                if (eaten <= 0) return;
+                Character.meals += eaten;
+                Gain(family, eaten * cfg.researchPerEat);
             };
         }
 
@@ -327,6 +330,7 @@ namespace Roguelike.Campaign
         public void Fall(UnityEngine.Vector3 at)
         {
             var c = Character;
+            c.deaths++;
             if (cfg.husk == null || c.opening != OpeningStep.Joined) return;
             if (c.husk.active) c.husk.losses++;
             else if (c.build.fitted.Count > 0 || !string.IsNullOrEmpty(c.build.pattern) && c.build.pattern != cfg.patterns[0].id)

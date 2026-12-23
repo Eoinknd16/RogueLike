@@ -55,6 +55,8 @@ namespace Roguelike.Campaign
         /// <summary>The poster they've taken off the board, from version 6 on, and how many they've brought in.</summary>
         public ContractRecord contract = new();
         public int contractsDone;
+        /// <summary>What it's come to, from version 6 on.</summary>
+        public int kills, meals, deaths;
 
         public int Research(string speciesId)
         {
