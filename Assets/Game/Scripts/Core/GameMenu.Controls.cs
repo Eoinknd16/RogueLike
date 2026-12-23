@@ -26,6 +26,7 @@ namespace Roguelike
             ("Take hold of a ring", "G", "LB"),
             ("Map and leads", "M", "D-pad left"),
             ("Character: spend points", "Tab", "D-pad up"),
+            ("Field notes", "J", "D-pad right"),
         };
 
         static readonly (string what, string keys, string pad)[] SurvivalControls =

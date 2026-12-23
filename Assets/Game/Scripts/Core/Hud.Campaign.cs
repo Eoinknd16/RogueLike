@@ -66,6 +66,7 @@ namespace Roguelike
             if (researched.Count > 0 && site.OpenTrial(researched[0]) is { } open) Tip("trial/" + CampaignSession.SpeciesOf(researched[0]), "!", $"{researched[0].displayName} trial: {CampaignSite.TrialText(open.hunt)}. Worth {campaign.hunts.pays} research");
             if (boss) Tip("dodge", "Alt", "Dodge. Nothing lands at the start of one");
             if (armedFor > 6f) Tip("map", "M", "The map, and what there is to do");
+            if (armedFor > 20f && researched.Count > 2 && campaign.hunts != null) Tip("notes", "J", "What you know about everything you've met");
             if (armedFor > 40f && player.Motor.Speed > 2f) Tip("sprint", "Shift", "Sprint. It costs stamina, and so does dodging");
         }
 

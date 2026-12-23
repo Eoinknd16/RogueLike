@@ -3,13 +3,15 @@ using UnityEngine;
 
 namespace Roguelike
 {
-    /// <summary>Prints a wanted poster: a picture of the creature and the words, in one ink on old paper.</summary>
+    /// <summary>Prints a wanted poster, or only the picture for somebody's notes: the creature, and the words, in one ink on old paper.</summary>
     public sealed class PosterPrinter
     {
-        const int Wide = 384, Tall = 544;
-        const float High = 5.44f;           // the sheet's height on the little stage it's photographed on
-        const float PictureAt = 0.5f;       // the middle of the picture on it
+        const int Wide = 384;
         static readonly Vector3 Stage = new(0f, -900f, 0f);
+
+        readonly int Tall;
+        readonly float High, PictureAt, Half;   // the sheet's height on the little stage it's photographed on, and the middle and half the height of the picture on it
+        readonly bool poster, stranger;
 
         readonly GameObject root;
         readonly Camera camera;
@@ -19,8 +21,22 @@ namespace Roguelike
 
         /// <summary>Sets the type. Print it a frame later, once the letters are there.</summary>
         public PosterPrinter(HuntConfig config, EnemyFamilyConfig family, string who, string crime, string reward, Font title, Font body, MaterialFactory mats, int number)
+            : this(config, family, mats, number, 544, 0.5f, 2.3f)
+        {
+            poster = true;
+            Words("WANTED", title, new Vector3(0f, 2.1f, 0f), 0.84f, 3.3f);
+            Words(who.ToUpperInvariant(), title, new Vector3(0f, -0.98f, 0f), 0.58f, 3.3f);
+            Words(Wrapped("for " + crime, 26), body, new Vector3(0f, -1.62f, 0f), 0.29f, 3.35f);
+            Words(reward, title, new Vector3(0f, -2.24f, 0f), 0.36f, 3.35f);
+        }
+
+        /// <summary>Only the picture, which can be printed at once. A stranger's all ink.</summary>
+        public PosterPrinter(HuntConfig config, EnemyFamilyConfig family, bool stranger, MaterialFactory mats) : this(config, family, mats, 9, Wide, 0f, 3.1f) => this.stranger = stranger;
+
+        PosterPrinter(HuntConfig config, EnemyFamilyConfig family, MaterialFactory mats, int number, int tall, float pictureAt, float pictureHigh)
         {
             cfg = config;
+            (Tall, High, PictureAt, Half) = (tall, tall * 0.01f, pictureAt, pictureHigh * 0.5f + 0.07f);
             root = new GameObject("Printing");
             Vector3 stage = Stage + Vector3.right * (number * 40f);
             root.transform.position = stage;
@@ -36,11 +52,6 @@ namespace Roguelike
             camera.clearFlags = CameraClearFlags.SolidColor;
             camera.backgroundColor = Color.white;
 
-            Words("WANTED", title, new Vector3(0f, 2.1f, 0f), 0.84f, 3.3f);
-            Words(who.ToUpperInvariant(), title, new Vector3(0f, -0.98f, 0f), 0.58f, 3.3f);
-            Words(Wrapped("for " + crime, 26), body, new Vector3(0f, -1.62f, 0f), 0.29f, 3.35f);
-            Words(reward, title, new Vector3(0f, -2.24f, 0f), 0.36f, 3.35f);
-
             if (family.rig == null) return;
             rig = new RigDrawer(family.rig, family.anim, family.movement == EnemyMovement.Hop, mats, 1);
             // Whatever shape it is, it fills the frame.
@@ -49,7 +60,7 @@ namespace Roguelike
             var shape = new Bounds(turn * box.center, Vector3.zero);
             for (int i = 0; i < 8; i++)
                 shape.Encapsulate(turn * (box.center + Vector3.Scale(box.extents, new Vector3((i & 1) * 2 - 1, (i & 2) - 1, (i & 4) / 2 - 1))));
-            float fit = Mathf.Min(3.2f / shape.size.x, 2.3f / shape.size.y);
+            float fit = Mathf.Min(3.2f / shape.size.x, pictureHigh / shape.size.y);
             at = Matrix4x4.TRS(stage + Vector3.up * PictureAt - shape.center * fit, turn, Vector3.one * fit);
         }
 
@@ -103,16 +114,22 @@ namespace Roguelike
 
             // One ink: dark where the picture's dark, in a few flat tones with a line round it, and some years on it.
             var dots = sheet.GetPixels32();
-            int from = Mathf.RoundToInt((PictureAt - 1.22f + High * 0.5f) / High * Tall), to = Mathf.RoundToInt((PictureAt + 1.22f + High * 0.5f) / High * Tall);
+            int from = Mathf.RoundToInt((PictureAt - Half + High * 0.5f) / High * Tall), to = Mathf.RoundToInt((PictureAt + Half + High * 0.5f) / High * Tall);
             var shade = new float[dots.Length];
-            float darkest = 1f, lightest = 0f;
+            var blank = new bool[dots.Length];
+            // A look can put its haze over an empty sky, so whatever's in the corner is what blank paper looks like.
+            var paper = dots[Wide * 2 + 2];
+            static float Light(Color32 c) => c.r * 0.35f + c.g * 0.5f + c.b * 0.15f;
+            float white = Mathf.Max(1f, Light(paper)), darkest = 1f, lightest = 0f;
             for (int i = 0; i < dots.Length; i++)
             {
-                shade[i] = (dots[i].r * 0.35f + dots[i].g * 0.5f + dots[i].b * 0.15f) / 255f;
-                if (i / Wide < from || i / Wide > to || shade[i] > 0.985f) continue;
+                var c = dots[i];
+                blank[i] = Mathf.Abs(c.r - paper.r) + Mathf.Abs(c.g - paper.g) + Mathf.Abs(c.b - paper.b) < 9;
+                shade[i] = blank[i] ? 1f : Mathf.Clamp01(Light(c) / white);
+                if (i / Wide < from || i / Wide > to || blank[i]) continue;
                 (darkest, lightest) = (Mathf.Min(darkest, shade[i]), Mathf.Max(lightest, shade[i]));
             }
-            bool Blank(int x, int y) => x < 0 || y < 0 || x >= Wide || y >= Tall || shade[y * Wide + x] > 0.985f;
+            bool Blank(int x, int y) => x < 0 || y < 0 || x >= Wide || y >= Tall || blank[y * Wide + x];
             for (int y = 0; y < Tall; y++)
                 for (int x = 0; x < Wide; x++)
                 {
@@ -121,11 +138,11 @@ namespace Roguelike
                     if (y >= from && y <= to && !Blank(x, y))
                     {
                         float light = Mathf.InverseLerp(darkest, lightest, shade[i]);
-                        ink = light > 0.72f ? 0.12f : light > 0.5f ? 0.34f : light > 0.27f ? 0.6f : 0.95f;
+                        ink = stranger ? 0.9f : light > 0.72f ? 0.12f : light > 0.5f ? 0.34f : light > 0.27f ? 0.6f : 0.95f;
                         if (Blank(x - 2, y) || Blank(x + 2, y) || Blank(x, y - 2) || Blank(x, y + 2)) ink = 1f;
                     }
                     int edge = Mathf.Min(Mathf.Min(x, Wide - 1 - x), Mathf.Min(y, Tall - 1 - y));
-                    if (edge is > 13 and < 18) ink = 0.85f;
+                    if (poster && edge is > 13 and < 18) ink = 0.85f;
                     float stain = Mathf.PerlinNoise(x * 0.011f, y * 0.011f + 7f) * 0.16f + Mathf.PerlinNoise(x * 0.09f + 3f, y * 0.09f) * 0.07f + Mathf.Clamp01(1f - edge / 26f) * 0.2f;
                     Color c = Color.Lerp(cfg.paper * (1f - stain), cfg.ink, ink * (0.86f + 0.14f * Mathf.PerlinNoise(x * 0.31f, y * 0.31f)));
                     dots[i] = c;

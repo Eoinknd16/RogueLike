@@ -17,6 +17,7 @@ MonoBehaviour:
   xp: 5
   species:
   - species: {fileID: 11400000, guid: 3691ef4e252046f78bf3abfe9befc632, type: 2}
+    note: Hops at you, then lunges with its mouth open. It can't do anything about it while it's in the air.
     title: Skeet
     text: Shoot {0} frogs out of the air
     rule: 0
@@ -28,6 +29,7 @@ MonoBehaviour:
     - sitting in the soup
     hatSunk: 0.12
   - species: {fileID: 11400000, guid: 7b22e9036df54ac59eef30c44a8f646a, type: 2}
+    note: Walks up to you and goes off. So does everything beside it. It doesn't seem to mind.
     title: Somebody else's problem
     text: Let one bomb take {0} others
     rule: 1
@@ -39,6 +41,7 @@ MonoBehaviour:
     - one loud remark
     hatSunk: 0.95
   - species: {fileID: 11400000, guid: 3218f2b6f563421c89ec87a90b2e69aa, type: 2}
+    note: Hard all over. It rears up before it pinches, and that's the time.
     title: Mind the claws
     text: Kill {0} crabs as they rear up
     rule: 2
@@ -50,6 +53,7 @@ MonoBehaviour:
     - pinching, generally
     hatSunk: 0.05
   - species: {fileID: 11400000, guid: 39f60a2f687e4de4ebfa7f45eaa6c3ab, type: 2}
+    note: Slow, round and worse up close. So don't be.
     title: Keep your distance
     text: Pop {0} from {1} m away
     rule: 3
@@ -61,6 +65,7 @@ MonoBehaviour:
     - taking up both seats
     hatSunk: 0.25
   - species: {fileID: 11400000, guid: 57f7a6d1d0aa21041afe194ec3f57f9e, type: 2}
+    note: Runs the last few metres. Don't be where it was going.
     title: Clean shoes
     text: '{0} beetles without being hurt'
     rule: 4
@@ -72,6 +77,7 @@ MonoBehaviour:
     - dribbling
     hatSunk: 0.2
   - species: {fileID: 11400000, guid: 4898d2663c1028b48b179905c67e53de, type: 2}
+    note: Goes round and round, then comes down all at once. It can't change its mind on the way.
     title: Incoming
     text: Shoot {0} birds as they dive
     rule: 5
@@ -83,6 +89,7 @@ MonoBehaviour:
     - an unasked-for haircut
     hatSunk: 0.2
   - species: {fileID: 11400000, guid: b4e9616082b70ba4c8be9c2a0d7fcc07, type: 2}
+    note: A frog you can't pat. Meet it in the air.
     title: Both feet
     text: Jump, and shoot {0} in mid-hop
     rule: 6
@@ -94,6 +101,7 @@ MonoBehaviour:
     - standing in a pot and saying nothing
     hatSunk: 0.35
   - species: {fileID: 11400000, guid: ed26d8b79d4ee8d43a8a8277ee95347b, type: 2}
+    note: The sand moves first. Then it's under your feet, then it isn't under anything.
     title: Early bird
     text: '{0} worms, just as they come up'
     rule: 7
@@ -105,6 +113,7 @@ MonoBehaviour:
     - coming up through a picnic
     hatSunk: 0.1
   - species: {fileID: 11400000, guid: c1f44e6cb8e33e6488c136cb09102341, type: 2}
+    note: Floats about in a crowd. Very little to them. Get the lot while they're together.
     title: Lights out
     text: Pop {0} jellyfish in {1} seconds
     rule: 8
@@ -116,6 +125,7 @@ MonoBehaviour:
     - floating at people
     hatSunk: 0.42
   - species: {fileID: 11400000, guid: 52cae8b3fae977c4ca6708fa84d65bad, type: 2}
+    note: Takes half of whatever you give it. You've got time. It hasn't got anything else.
     title: A quick word
     text: '{0} snails, within {1} m'
     rule: 9
@@ -127,6 +137,7 @@ MonoBehaviour:
     - slowness, with intent
     hatSunk: 0.12
   - species: {fileID: 11400000, guid: 6f986795ffd904949aa70f834e055693, type: 2}
+    note: If a rock looks pleased with itself, shoot it.
     title: That isn't a rock
     text: Shoot {0} before they move
     rule: 10
@@ -138,6 +149,7 @@ MonoBehaviour:
     - getting into a photograph
     hatSunk: 0.4
   - species: {fileID: 11400000, guid: 274fba8355c61044f81e7430e7b75a5e, type: 2}
+    note: Slow, and heavier than it looks. Step round it, then hit it.
     title: After you
     text: Dodge, then kill {0}
     rule: 11

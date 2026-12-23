@@ -13,7 +13,7 @@ namespace Roguelike
     /// </summary>
     public partial class GameMenu : MonoBehaviour
     {
-        public enum Screen { Intro, Main, Playing, Paused, Settings, RunOver, Surgery, Campaign, Heroes, Character, Map, Controls, Chapter }
+        public enum Screen { Intro, Main, Playing, Paused, Settings, RunOver, Surgery, Campaign, Heroes, Character, Map, Controls, Chapter, Notes }
 
         /// <summary>True while a menu freezes the run (intro, main menu, pause, settings over either).</summary>
         public static bool Frozen { get; private set; }
@@ -145,7 +145,7 @@ namespace Roguelike
             pendingPress = -1;
             draggingSlider = false;
             bool menuUp = s != Screen.Playing;
-            bool frozen = s == Screen.Intro || s == Screen.Main || s == Screen.Campaign || s == Screen.Heroes || s == Screen.Paused || s == Screen.Surgery || s == Screen.Character || s == Screen.Map || s == Screen.Controls || s == Screen.Chapter || (s == Screen.Settings && settingsReturn != Screen.RunOver);
+            bool frozen = s == Screen.Intro || s == Screen.Main || s == Screen.Campaign || s == Screen.Heroes || s == Screen.Paused || s == Screen.Surgery || s == Screen.Character || s == Screen.Map || s == Screen.Controls || s == Screen.Chapter || s == Screen.Notes || (s == Screen.Settings && settingsReturn != Screen.RunOver);
             Frozen = frozen;
             HideHud = menuUp;
             Time.timeScale = frozen ? 0f : 1f;
@@ -222,6 +222,7 @@ namespace Roguelike
                     Button("Resume", () => Show(Screen.Playing));
                     if (HasMap) Button("Map", OpenMap);
                     if (HasCharacterScreen) Button(CharacterLabel(), () => OpenCharacter(Screen.Paused));
+                    if (HasNotes) Button("Field notes", () => OpenNotes(Screen.Paused));
                     Button(GameSession.Mode == GameMode.Campaign ? "Back to the last table" : "Restart run", () => { screen = Screen.Playing; restart(); });
                     Button("Controls", () => OpenControls(Screen.Paused));
                     Button("Settings", () => OpenSettings(Screen.Paused));
@@ -247,6 +248,9 @@ namespace Roguelike
                     break;
                 case Screen.Chapter:
                     BuildChapterItems();
+                    break;
+                case Screen.Notes:
+                    BuildNoteItems();
                     break;
                 case Screen.Settings:
                     Slider("Mouse sensitivity", () => GameSettings.MouseSensitivity, v => GameSettings.MouseSensitivity = v);
@@ -338,6 +342,7 @@ namespace Roguelike
                 case Screen.Playing:
                     if (input.PausePressed && (health == null || !health.IsDead)) { Show(Screen.Paused); return; }
                     if (input.MapPressed && HasMap && (health == null || !health.IsDead)) { Cue?.Invoke(GameAudio.UiCue.Pause); OpenMap(); return; }
+                    if (input.NotesPressed && HasNotes && (health == null || !health.IsDead)) { Cue?.Invoke(GameAudio.UiCue.Pause); OpenNotes(Screen.Playing); return; }
                     if (input.CharacterPressed && HasCharacterScreen && (health == null || !health.IsDead)) { Cue?.Invoke(GameAudio.UiCue.Pause); OpenCharacter(Screen.Playing); return; }
                     // Clicking back into the window after alt-tab recaptures the mouse.
                     if (input.ClickPressed && Cursor.lockState != CursorLockMode.Locked) SetCursor(true);
@@ -359,6 +364,11 @@ namespace Roguelike
                 UpdateMap();
             }
             if (screen == Screen.Character && input.CharacterKeyPressed) { Cue?.Invoke(GameAudio.UiCue.Back); LeaveCharacter(); return; }
+            if (screen == Screen.Notes)
+            {
+                if (input.NotesKeyPressed || input.PausePressed || input.BackPressed) { Cue?.Invoke(GameAudio.UiCue.Back); Show(notesReturn); return; }
+                DrawAPicture();
+            }
             if (input.PausePressed || input.BackPressed)
             {
                 if (screen == Screen.Character) { Cue?.Invoke(GameAudio.UiCue.Back); LeaveCharacter(); return; }
@@ -553,6 +563,10 @@ namespace Roguelike
                     return;
                 case Screen.Chapter:
                     DrawChapter(x, w, appear);
+                    DrawFade(w);
+                    return;
+                case Screen.Notes:
+                    DrawNotes(x, w, appear);
                     DrawFade(w);
                     return;
             }

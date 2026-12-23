@@ -38,6 +38,8 @@ namespace Roguelike
     public class SpeciesHunt
     {
         public EnemyFamilyConfig species;
+        [Tooltip("What somebody who'd met a few would write down about it.")]
+        [TextArea] public string note;
         [Tooltip("What the trial's called, and what to do. {0} is how many.")]
         public string title, text;
         public TrialRule rule;

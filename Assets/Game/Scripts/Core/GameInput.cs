@@ -79,6 +79,10 @@ namespace Roguelike
             map_.AddBinding("<Keyboard>/m");
             map_.AddBinding("<Gamepad>/dpad/left");
 
+            notes = map.AddAction("Notes", InputActionType.Button);
+            notes.AddBinding("<Keyboard>/j");
+            notes.AddBinding("<Gamepad>/dpad/right");
+
             flask = map.AddAction("Flask", InputActionType.Button);
             flask.AddBinding("<Keyboard>/f");
             flask.AddBinding("<Gamepad>/dpad/down");
@@ -183,6 +187,11 @@ namespace Roguelike
         /// <summary>Opens the map (campaign). On the keyboard it closes it again too.</summary>
         public bool MapPressed => map_.WasPressedThisFrame();
         public bool MapKeyPressed => Keyboard.current != null && Keyboard.current.mKey.wasPressedThisFrame;
+        readonly InputAction notes;
+        /// <summary>Open the field notes (campaign).</summary>
+        public bool NotesPressed => !Blocked && notes.WasPressedThisFrame();
+        /// <summary>The same key while they're up. Only the key: the d-pad is walking down the list then.</summary>
+        public bool NotesKeyPressed => Keyboard.current != null && Keyboard.current.jKey.wasPressedThisFrame;
 
         // Menus and the cursor.
         public bool RestartPressed => restart.WasPressedThisFrame();

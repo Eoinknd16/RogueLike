@@ -58,6 +58,7 @@ namespace Roguelike.Tests
                 Assert.AreEqual(1, all.Count, family.displayName);
                 Assert.IsTrue(rules.Add(all[0].rule), "Two of the same: " + all[0].rule);
                 Assert.IsNotEmpty(all[0].title);
+                Assert.IsNotEmpty(all[0].note, family.displayName + " has nothing written about it");
                 StringAssert.DoesNotContain("{", string.Format(all[0].text, all[0].count, all[0].amount));
                 Assert.IsNotEmpty(all[0].crimes, family.displayName);
             }

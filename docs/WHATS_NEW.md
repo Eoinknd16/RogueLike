@@ -53,6 +53,8 @@ Two creatures have learned a trick. They're scattered about, so you'll run into 
 - **The board at the camp** has three wanted posters. Press E at one, and somebody in a hat is marked on the map. Bring them down and there are three new posters.
 - **Trials:** at 30 research a species gets one, shown under its name on the left. *Shoot 5 frogs out of the air* is the easiest to try. Each is worth ten kills.
 
+- **J opens your field notes:** every species, what it does, where it lives, what it teaches and its trial. The ones you haven't met are only an outline.
+
 ## The camp
 
 It keeps what you've done: a rack for every gun you've found, the toad's crown, the thief's pack, the Brassback's bath (E to get in), and the pen.
