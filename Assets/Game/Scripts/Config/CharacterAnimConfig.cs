@@ -150,6 +150,8 @@ namespace Roguelike
         [Tooltip("Free arm: how far it swings forward and back while running, and how far out from the side it hangs, degrees.")]
         public float freeArmSwing = 45f;
         public float freeArmSpread = 15f;
+        [Tooltip("With no gun yet, how far out from the sides both arms hang, standing and running, and how far in front standing, degrees. Enough to clear the widest coat.")]
+        public float emptyArmSpread = 30f, emptyArmRunSpread = 24f, emptyArmForward = 12f;
         [Tooltip("Free arm elbow bend, degrees, more while running.")]
         public float freeArmElbow = 20f;
         public float freeArmRunElbow = 60f;

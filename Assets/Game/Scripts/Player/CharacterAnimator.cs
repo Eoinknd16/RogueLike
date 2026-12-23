@@ -650,8 +650,12 @@ namespace Roguelike
             Vector3 fwd = body.Valid ? body.t.forward : BodyForward;
             float side = Mathf.Sign(Vector3.Dot(upper.t.position - bodyPos, right) + 1e-4f);
 
-            Vector3 down = Quaternion.AngleAxis(-side * cfg.freeArmSpread, fwd) * Vector3.down;
+            // With nothing to hold they hang clear of the coat, a little in front, and never quite still.
+            float idle = (1f - runWeight) * (1f - airBlend) * (1f - slideBlend) * (1f - dashBlend);
+            float spread = gunHeld() ? cfg.freeArmSpread : Mathf.Lerp(cfg.emptyArmRunSpread, cfg.emptyArmSpread + 2.5f * Mathf.Sin(time * 1.7f), idle);
+            Vector3 down = Quaternion.AngleAxis(side * spread, fwd) * Vector3.down;   // out, away from the body
             float swing = Mathf.Sin(phase * Mathf.PI * 2f) * cfg.freeArmSwing * runWeight * side;
+            if (!gunHeld()) swing += (cfg.emptyArmForward + 3f * Mathf.Sin(time * 1.1f + side)) * idle;
             swing += airBlend * -60f + dashBlend * 50f;   // flung up in the air, back on a dash
             Vector3 dir = Quaternion.AngleAxis(-swing, right) * down;
 
