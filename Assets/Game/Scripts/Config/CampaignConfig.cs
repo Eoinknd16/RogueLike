@@ -15,6 +15,42 @@ namespace Roguelike
         public bool body;
     }
 
+    /// <summary>What the camp shows for what you've done. Places are metres from its marker (x and z), and the way each faces in degrees.</summary>
+    [Serializable]
+    public class CampConfig
+    {
+        public string marker = "Trailhead";
+        [Tooltip("Every gun you've found hangs on it, but for the one in use.")]
+        public PrefabModel rack;
+        public Vector2 rackAt;
+        public float rackYaw;
+        [Min(0.1f)] public float rackGunScale = 1.15f;
+        [Tooltip("For the Mother Toad's crown.")]
+        public PrefabModel post;
+        public Vector2 postAt;
+        [Min(0.1f)] public float crownScale = 0.85f;
+        [Tooltip("For her eggs, if they're brought home: they hatch.")]
+        public PrefabModel pen;
+        public Vector2 penAt;
+        public float penYaw;
+        [Min(0.5f)] public float penRadius = 2.5f;
+        [Min(0.1f)] public float toadletScale = 0.62f;
+        [Tooltip("Seconds between one's hops, and how near you get before they'd rather be over there.")]
+        public Vector2 toadletRests = new(0.8f, 3.2f);
+        [Min(0)] public float toadletShy = 2.6f;
+        public SoundSet toadletCroak;
+        [Tooltip("The Brassback's, mended.")]
+        public Vector2 bathAt;
+        public float bathYaw;
+        [Min(0.1f)] public float bathScale = 1.45f;
+        public Color bathWater = new(0.35f, 0.85f, 0.9f);
+        public SoundSet splash;
+        [Tooltip("What was in the Pack Thief's pack.")]
+        public Vector2 packAt;
+        [Tooltip("Near enough to one of her eggs to pick them up, or to get in the bath.")]
+        [Min(0.5f)] public float reach = 2.8f;
+    }
+
     /// <summary>One of the metals and leathers every gun's made of, by its material's name, and its colour on a frame.</summary>
     [Serializable]
     public struct FramePaint
@@ -237,6 +273,7 @@ namespace Roguelike
         public BrassbackConfig brassback;
         [Tooltip("The one under the plaza. He only comes if somebody reaches for his bait. Empty: none.")]
         public PackThiefConfig thief;
+        public CampConfig camp = new();
         [Tooltip("What there is on the roads between districts. Empty: nothing.")]
         public RoadConfig roads;
         [Tooltip("Where the sockets stand: one lights for every warden beaten.")]

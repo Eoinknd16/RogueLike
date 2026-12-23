@@ -35,6 +35,7 @@ namespace Roguelike
                 if (run.Config.families[family] is { } frog) session.BeatWarden(t.id, t.displayName, CampaignSession.SpeciesOf(frog), t.research);
                 Announced?.Invoke(t.deadTitle, t.deadLine);
                 LightSockets();
+                EggsLeft();
             });
         }
 

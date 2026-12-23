@@ -162,7 +162,7 @@ Eoin's decisions on 2026-12-22:
   - **Numbers:** 3,000 health. A test bot took 140 to 200 s with a bare gun and 75 to 105 s with Bomb Sacs and tongue at rank II. Only 30% of a blast gets through to her, because blasts are made for crowds. Leaving the arena for 4 s puts her back to sleep, whole. **Not balanced by a person yet.**
   - **How it works:** the horde holds her body (`HordeSim.SpawnDriven`), so every gun and part can hit her, and nothing can carry, turn, stun or shove her. The next warden can use the same thing. `ToadView` draws her: the frog's rig in her own colours, posed in code. Models: *Roguelike > Build Mother Toad Models*.
   - **It pays once:** 480 XP, 50 frog research and a lit socket at the Sun Gate (`CampaignSession.BeatWarden`, world flags `warden/...`). Her crown stays in the arena.
-  - **Not built from the plan:** the arena's water level, the egg conveyor, the Brood Reel grapple, and choosing what happens to the eggs.
+  - **Not built from the plan:** the arena's water level, the egg conveyor and the Brood Reel grapple.
   - **Attack warnings are red and white dashes now,** for elders too, because salmon didn't show on orange sand.
 - **Dying, the husk, resting and the flask (2026-12-23).** `Data/Husk.asset` (`HuskConfig`) and `Campaign.asset` > Dying and resting.
   - **Dying:** if anything was fitted, Pip walks off in the player's body with the whole build (`CharacterRecord.husk`, save version 5) and the player wakes at the last table they used with a bare gun. Research, levels, guns and unlocks are kept. Parts and the gun he's wearing can't be fitted until they're back, but any others can. There's only ever one husk; dying again leaves him where he is.
@@ -192,6 +192,11 @@ Eoin's decisions on 2026-12-22:
   - **Numbers:** 2,500 health. A test bot took 125 to 295 s with a bare gun and 60 to 165 s with parts. **Not balanced by a person yet.**
   - **He pays once:** 240 XP, 50 sandworm research, the Scout frame (also still earned at 60 research) and the second pocket, a keepsake that makes the flask 60% quicker and hardly slows you down. In the plan it's a pocket for a second tool, but there are no tools.
   - `HostileShots.Lob` can throw *things* now: give it a number and draw them yourself.
+- **The camp keeps what you've done (2026-12-23),** from the plan's "Give the camp a physical record of decisions". `CampaignSite.Camp.cs`, numbers and places in `Campaign.asset` > Camp, models from *Roguelike > Build Camp Models*. It rebuilds itself within a second of anything changing.
+  - **A rack** with pegs for all eight guns: the ones you've found hang on it, but for the one in use.
+  - **The Mother Toad's crown** on a post, **the Pack Thief's pack** with everybody's things round it, and **the Brassback's tub** as a hot bath. Getting in heals you.
+  - **Her eggs:** any that hadn't hatched when she died stay in their nests, in later sessions too. E takes them home, and that many toadlets grow up in a pen at the camp (`ToadletPen`). The plan's choice was the nursery or Mara, and Mara isn't built.
+  - World flags `camp/eggs_left` and `camp/eggs_home`; the rest is worked out from what's already saved.
 - **Things on the roads (2026-12-23),** from the plan's "Sixteen routes with a purpose". `Data/Roads.asset` (`RoadConfig`): one entry each, then every number. Rules in `RoadSim.cs`, one small class each, looks in `RoadView`, models from *Roguelike > Build Road Models*, tests in `RoadTests`. Each pays 25 XP and a flask swig the first time, and shows a hint as you get near.
   - **The fallen bell** (Trailhead to Gate): hit it with anything and every creature within 24 m is stunned for 2.8 s. Works again after 6 s, for good.
   - **The bomb convoy** (Ribs to Bloom): eleven bombs marching nose to tail under three pods. Shoot a pod, or any bomb, and they go off down the line. Within 7 m they break ranks and come for you. They're back when you've been away.
