@@ -1,0 +1,137 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e99cfb451fe1fc41a8fc11eeb18c9c2, type: 3}
+  m_Name: Levels
+  m_EditorClassIdentifier: Roguelike.Game::Roguelike.LevelConfig
+  firstLevel: 100
+  eachMore: 20
+  maxLevel: 60
+  pointsPerLevel: 3
+  healthPerLevel: 2
+  freeRespecBelow: 15
+  fullPoints: 20
+  mostPoints: 60
+  attributes:
+  - id: vitality
+    displayName: Vitality
+    summary: Takes more to put you down.
+    gains:
+    - effect: 0
+      perPoint: 4
+      most: 0
+      text: +{0:0.#} health
+      percent: 0
+      whole: 0
+  - id: endurance
+    displayName: Endurance
+    summary: Run further, dodge more often.
+    gains:
+    - effect: 1
+      perPoint: 2
+      most: 0
+      text: +{0:0.#} stamina
+      percent: 0
+      whole: 0
+    - effect: 3
+      perPoint: 0.006
+      most: 0.25
+      text: Dodges cost {0:0.#}% less
+      percent: 1
+      whole: 0
+  - id: strength
+    displayName: Strength
+    summary: Heavy guns weigh less, and hits shove you less.
+    gains:
+    - effect: 4
+      perPoint: 0.015
+      most: 0.6
+      text: Heavy guns slow you {0:0.#}% less
+      percent: 1
+      whole: 0
+    - effect: 5
+      perPoint: 0.02
+      most: 0.8
+      text: Shoved {0:0.#}% less by hits
+      percent: 1
+      whole: 0
+  - id: agility
+    displayName: Agility
+    summary: Faster on your feet.
+    gains:
+    - effect: 2
+      perPoint: 0.005
+      most: 0.12
+      text: Sprint {0:0.#}% faster
+      percent: 1
+      whole: 0
+  - id: ingenuity
+    displayName: Ingenuity
+    summary: The mechanical half of the gun runs smoother.
+    gains:
+    - effect: 6
+      perPoint: 0.008
+      most: 0.35
+      text: Ready to fire {0:0.#}% sooner
+      percent: 1
+      whole: 0
+  - id: biology
+    displayName: Biology
+    summary: Room for more parts, on Pip and in you.
+    gains:
+    - effect: 7
+      perPoint: 1
+      most: 0
+      text: +{0:0.#} biomass
+      percent: 0
+      whole: 1
+    - effect: 8
+      perPoint: 0.5
+      most: 35
+      text: +{0:0.#} body stability
+      percent: 0
+      whole: 1
+  - id: fortune
+    displayName: Fortune
+    summary: Sometimes a body has more to teach.
+    gains:
+    - effect: 9
+      perPoint: 0.01
+      most: 0.5
+      text: '{0:0.#}% chance of double research'
+      percent: 1
+      whole: 0
+  - id: symbiosis
+    displayName: Symbiosis
+    summary: What feeds Pip feeds you.
+    gains:
+    - effect: 10
+      perPoint: 0.01
+      most: 0.35
+      text: Tongue ready {0:0.#}% sooner
+      percent: 1
+      whole: 0
+    - effect: 11
+      perPoint: 0.25
+      most: 0
+      text: +{0:0.##} health per meal
+      percent: 0
+      whole: 0
+  chassis: 100
+  foundPip: 200
+  joined: 300
+  place: 15
+  species: 10
+  elder: 25
+  gun: 40
+  specimen: 10
+  vault: 60
+  warden: 480

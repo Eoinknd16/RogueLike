@@ -13,7 +13,7 @@ namespace Roguelike
     /// </summary>
     public partial class GameMenu : MonoBehaviour
     {
-        public enum Screen { Intro, Main, Playing, Paused, Settings, RunOver, Surgery, Campaign, Heroes }
+        public enum Screen { Intro, Main, Playing, Paused, Settings, RunOver, Surgery, Campaign, Heroes, Character }
 
         /// <summary>True while a menu freezes the run (intro, main menu, pause, settings over either).</summary>
         public static bool Frozen { get; private set; }
@@ -86,6 +86,8 @@ namespace Roguelike
             public Action<int> cycle;
             public GraftMount mount;
             public GraftConfig graft;
+            // Character rows.
+            public AttributeDef attribute;
             public bool IsSlider => get != null && !toggle;
         }
 
@@ -143,7 +145,7 @@ namespace Roguelike
             pendingPress = -1;
             draggingSlider = false;
             bool menuUp = s != Screen.Playing;
-            bool frozen = s == Screen.Intro || s == Screen.Main || s == Screen.Campaign || s == Screen.Heroes || s == Screen.Paused || s == Screen.Surgery || (s == Screen.Settings && settingsReturn != Screen.RunOver);
+            bool frozen = s == Screen.Intro || s == Screen.Main || s == Screen.Campaign || s == Screen.Heroes || s == Screen.Paused || s == Screen.Surgery || s == Screen.Character || (s == Screen.Settings && settingsReturn != Screen.RunOver);
             Frozen = frozen;
             HideHud = menuUp;
             Time.timeScale = frozen ? 0f : 1f;
@@ -218,6 +220,7 @@ namespace Roguelike
                     break;
                 case Screen.Paused:
                     Button("Resume", () => Show(Screen.Playing));
+                    if (HasCharacterScreen) Button(CharacterLabel(), () => OpenCharacter(Screen.Paused));
                     Button("Restart run", () => { screen = Screen.Playing; restart(); });
                     Button("Settings", () => OpenSettings(Screen.Paused));
                     Button("Main menu", () => { GameSession.EndPractice(resume: false); screen = Screen.Main; restart(); });
@@ -230,6 +233,9 @@ namespace Roguelike
                     break;
                 case Screen.Surgery:
                     BuildSurgeryItems();
+                    break;
+                case Screen.Character:
+                    BuildCharacterItems();
                     break;
                 case Screen.Settings:
                     Slider("Mouse sensitivity", () => GameSettings.MouseSensitivity, v => GameSettings.MouseSensitivity = v);
@@ -320,6 +326,7 @@ namespace Roguelike
             {
                 case Screen.Playing:
                     if (input.PausePressed && (health == null || !health.IsDead)) { Show(Screen.Paused); return; }
+                    if (input.CharacterPressed && HasCharacterScreen && (health == null || !health.IsDead)) { Cue?.Invoke(GameAudio.UiCue.Pause); OpenCharacter(Screen.Playing); return; }
                     // Clicking back into the window after alt-tab recaptures the mouse.
                     if (input.ClickPressed && Cursor.lockState != CursorLockMode.Locked) SetCursor(true);
                     if (health != null && health.IsDead)
@@ -334,8 +341,10 @@ namespace Roguelike
                     break;
             }
 
+            if (screen == Screen.Character && input.CharacterKeyPressed) { Cue?.Invoke(GameAudio.UiCue.Back); LeaveCharacter(); return; }
             if (input.PausePressed || input.BackPressed)
             {
+                if (screen == Screen.Character) { Cue?.Invoke(GameAudio.UiCue.Back); LeaveCharacter(); return; }
                 if (screen == Screen.Paused || screen == Screen.Settings || screen == Screen.Surgery) Cue?.Invoke(GameAudio.UiCue.Back);
                 if (screen == Screen.Surgery) { CancelSurgery(); return; }
                 if (screen == Screen.Paused) { Show(Screen.Playing); return; }
@@ -493,6 +502,13 @@ namespace Roguelike
             GUI.DrawTextureWithTexCoords(new Rect((appear - 1f) * side, 0f, side, ReferenceHeight), panelTex, new Rect(1f, 0f, -1f, 1f));
             GUI.DrawTexture(new Rect(side * appear - 20f, ReferenceHeight * 0.5f - 28f, 34f, 56f), diamondTex);
             x += (appear - 1f) * 120f;
+            if (screen == Screen.Character)
+            {
+                DrawCharacter(x, w, appear);
+                Shadowed(new Rect(w - 760, ReferenceHeight - 64, 700, 40), "Spend a point: Enter / A.   Back: Tab / B", new GUIStyle(smallStyle) { alignment = TextAnchor.UpperRight }, cfg.dimText);
+                DrawFade(w);
+                return;
+            }
             switch (screen)
             {
                 case Screen.Paused:

@@ -48,6 +48,17 @@ namespace Roguelike
         public string hint;
     }
 
+    /// <summary>Somewhere worth finding: a marker in the map, and how close counts.</summary>
+    [Serializable]
+    public struct Place
+    {
+        [Tooltip("The map's marker, which is also its name on screen. Saved, so never change it once saves exist.")]
+        public string marker;
+        [Min(1)] public float radius;
+        [Tooltip("The line under its name when it's found.")]
+        public string line;
+    }
+
     /// <summary>A den that's always in the same place, so a new player can find a species.</summary>
     [Serializable]
     public struct StarterDen
@@ -153,6 +164,12 @@ namespace Roguelike
 
         [Header("Opening")]
         public CampaignOpening opening = new();
+
+        [Header("Levels")]
+        [Tooltip("The level curve, attributes and what pays XP. Empty: no levels.")]
+        public LevelConfig levels;
+        [Tooltip("Places on the map (its markers) that count as found when the player gets this close, metres.")]
+        public List<Place> places = new();
 
         [Header("Research (per species)")]
         public int researchPerKill = 1;

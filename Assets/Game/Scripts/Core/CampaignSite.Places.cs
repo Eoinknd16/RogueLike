@@ -1,0 +1,37 @@
+using System.Collections.Generic;
+using Roguelike.Campaign;
+using UnityEngine;
+
+namespace Roguelike
+{
+    /// <summary>Places on the map worth finding. Each is announced and pays once per character.</summary>
+    public partial class CampaignSite
+    {
+        readonly List<(Place place, Vector3 at)> unfound = new();
+
+        void InitPlaces()
+        {
+            session.StatsChanged += ApplyStats;
+            ApplyStats();
+            if (InRange || run.Map == null || cfg.levels == null) return;
+            foreach (var p in cfg.places)
+                if (!session.HasReceipt("xp/place/" + p.marker) && run.Map.TryMarker(p.marker, out var at)) unfound.Add((p, at));
+        }
+
+        void ApplyStats() => run.ApplyStats(CharacterStats.Of(session.Character, cfg.levels));
+
+        void LookAround(Vector3 feet)
+        {
+            for (int i = 0; i < unfound.Count; i++)
+            {
+                var (p, at) = unfound[i];
+                Vector3 d = at - feet;
+                if (new Vector2(d.x, d.z).sqrMagnitude > p.radius * p.radius || Mathf.Abs(d.y) > p.radius) continue;
+                unfound.RemoveAt(i);
+                Announced?.Invoke(p.marker, p.line);
+                session.Award("place/" + p.marker, cfg.levels.place, p.marker);
+                return;
+            }
+        }
+    }
+}

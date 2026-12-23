@@ -205,6 +205,62 @@ MonoBehaviour:
     pipSquash: 0.15
     pipBreath: 0.03
     pipBreathsPerSecond: 0.7
+  levels: {fileID: 11400000, guid: ff07d835b033280419c1ab8bebde4037, type: 2}
+  places:
+  - marker: Spore Hollow
+    radius: 38
+    line: The air is thick with blue spores
+  - marker: Rib Flats
+    radius: 38
+    line: Something very large died here, a long time ago
+  - marker: Springwell
+    radius: 36
+    line: You can hear water under the stones
+  - marker: Sun Gate
+    radius: 30
+    line: Five empty sockets, and a wheel that used to turn
+  - marker: Bloom Mesa
+    radius: 38
+    line: Everything here has thorns or is about to burst
+  - marker: High Aqueduct
+    radius: 36
+    line: It still carries water. Most of it
+  - marker: The Crown
+    radius: 34
+    line: Croaking, from under the seats
+  - marker: Glass Reach
+    radius: 38
+    line: Something flashes between the pillars
+  - marker: Root Clinic
+    radius: 36
+    line: Somebody was healed here, once
+  - marker: Shade Exchange
+    radius: 36
+    line: The only shade for a day's walk
+  - marker: Bell Quay
+    radius: 36
+    line: The tide went out and never came back
+  - marker: Kiln Nine
+    radius: 36
+    line: Still warm
+  - marker: The Wake
+    radius: 36
+    line: The bones are bigger here
+  - marker: Lantern Hospice
+    radius: 36
+    line: Every lamp is lit. Nobody lit them
+  - marker: Quiet Scar
+    radius: 36
+    line: Nothing sings here
+  - marker: Mirror Court
+    radius: 34
+    line: You see yourself, a moment late
+  - marker: Last Orchard
+    radius: 34
+    line: The fruit has eyes
+  - marker: Pilgrim Crossing
+    radius: 30
+    line: Many feet wore these steps down
   researchPerKill: 1
   researchPerEat: 2
   researchPerSpecimen: 10

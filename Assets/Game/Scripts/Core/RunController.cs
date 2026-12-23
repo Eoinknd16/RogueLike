@@ -64,6 +64,7 @@ namespace Roguelike
             player = playerController;
             cam = camera;
             isVisible = IsOnScreen;
+            baseHealth = health.Max;
 
             Sim = new RunSim(config, health, ground: ground, territories: territories);
             Fx = new FxSim(FxCapacity) { Ground = Horde.Ground };
@@ -347,11 +348,14 @@ namespace Roguelike
             bool drawing = b != null && Sim.Gun.Breath.Drawing;
             zoomLeft = drawing ? b.zoomStays : b == null ? 0f : zoomLeft - dt;
             var heavy = GunInUse.spin;
-            player.Motor.Pace = drawing ? b.pace : heavy != null ? Mathf.Lerp(1f, heavy.pace, Sim.Gun.Spin.Speed) : GunInUse.payload != null && aimFaceLeft > 0f ? GunInUse.payload.pace : 1f;
+            player.Motor.Pace = drawing ? b.pace : heavy != null ? Mathf.Lerp(1f, Eased(heavy.pace), Sim.Gun.Spin.Speed) : GunInUse.payload != null && aimFaceLeft > 0f ? Eased(GunInUse.payload.pace) : 1f;
             if (follow == null) return;
             follow.ZoomTo = zoomLeft > 0f ? b.zoom : 1f;
             if (b != null) follow.ZoomSharpness = b.zoomSharpness;
         }
+
+        // Strength carries part of a heavy gun's weight.
+        float Eased(float pace) => Mathf.Min(0.999f, Mathf.Lerp(pace, 1f, Sim.Stats.heavyPace));
 
         /// <summary>How far the view has narrowed for a steadied shot, 0 to 1.</summary>
         public float Zoomed => follow != null && GunInUse.breath != null ? Mathf.InverseLerp(1f, GunInUse.breath.zoom, follow.Zoom) : 0f;
@@ -397,6 +401,16 @@ namespace Roguelike
                 if (Sim.Body != null) Worn?.Show(Sim.Body.All);
             }
             finally { Quiet = false; }
+        }
+
+        float baseHealth;
+
+        /// <summary>Campaign: puts the character's level and attribute points on the run.</summary>
+        public void ApplyStats(Campaign.CharacterStats stats)
+        {
+            Sim.Stats = stats;
+            Sim.Health.Resize(baseHealth + stats.health);
+            player.Motor?.SetStats(stats.stamina, stats.sprintSpeed, stats.dodgeCost);
         }
 
         /// <summary>The creature parts showing on the player's body.</summary>

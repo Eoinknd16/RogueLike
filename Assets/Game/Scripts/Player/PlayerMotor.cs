@@ -86,7 +86,17 @@ namespace Roguelike
 
         /// <summary>Stamina now, and 0 to 1 of the pool. Always full when the config has no stamina.</summary>
         public float Stamina { get; private set; }
-        public float Stamina01 => cfg.staminaMax > 0f ? Stamina / cfg.staminaMax : 1f;
+        public float Stamina01 => cfg.staminaMax > 0f ? Stamina / StaminaMax : 1f;
+        float StaminaMax => cfg.staminaMax + staminaBonus;
+        float staminaBonus, sprintBonus, dodgeSaving;
+
+        /// <summary>What the character's attributes add: stamina, a share of sprint speed, and a share off a dodge's cost.</summary>
+        public void SetStats(float extraStamina, float fasterSprint, float cheaperDodge)
+        {
+            if (cfg.staminaMax > 0f) Stamina = Mathf.Clamp(Stamina + Mathf.Max(0f, extraStamina - staminaBonus), 0f, cfg.staminaMax + extraStamina);
+            (staminaBonus, sprintBonus, dodgeSaving) = (extraStamina, fasterSprint, cheaperDodge);
+        }
+        float DodgeCost => cfg.dodgeCost * (1f - Mathf.Clamp01(dodgeSaving));
         public bool UsesStamina => cfg.staminaMax > 0f;
         /// <summary>Held to this share of walking speed, with no sprinting (steadying a gun). 1: free.</summary>
         public float Pace { get; set; } = 1f;
@@ -123,7 +133,7 @@ namespace Roguelike
             if (cfg.staminaMax <= 0f) return;
             sinceSpent += dt;
             if (Sprinting && grounded) Spend(cfg.sprintDrain * dt);
-            else if (sinceSpent >= cfg.staminaRegenDelay) Stamina = Mathf.Min(cfg.staminaMax, Stamina + cfg.staminaRegen * dt);
+            else if (sinceSpent >= cfg.staminaRegenDelay) Stamina = Mathf.Min(StaminaMax, Stamina + cfg.staminaRegen * dt);
             if (Exhausted && Stamina >= Mathf.Min(cfg.sprintResume, cfg.staminaMax)) Exhausted = false;
             if (Exhausted) Sprinting = false;
         }
@@ -156,8 +166,8 @@ namespace Roguelike
             // Dash, also out of a slide. In the air, wings give extra dashes while it cools down.
             if (input.dashPressed && State != MoveState.Dash)
             {
-                if (DashReady) { if (Spend(cfg.dodgeCost)) StartDash(input.wishDir, facing); }
-                else if (!grounded && airDashesLeft > 0 && Spend(cfg.dodgeCost))
+                if (DashReady) { if (Spend(DodgeCost)) StartDash(input.wishDir, facing); }
+                else if (!grounded && airDashesLeft > 0 && Spend(DodgeCost))
                 {
                     airDashesLeft--;
                     float cool = dashCooldownLeft;
@@ -302,7 +312,7 @@ namespace Roguelike
 
         void UpdateRun(float dt, Vector3 wishDir, bool grounded)
         {
-            float runSpeed = Sprinting ? cfg.sprintSpeed : cfg.moveSpeed * Pace;
+            float runSpeed = Sprinting ? cfg.sprintSpeed * (1f + sprintBonus) : cfg.moveSpeed * Pace;
             bool steering = wishDir.sqrMagnitude > 0.01f;
             float speed = Speed;
 

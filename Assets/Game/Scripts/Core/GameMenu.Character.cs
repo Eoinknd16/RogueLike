@@ -1,0 +1,142 @@
+using Roguelike.Campaign;
+using UnityEngine;
+
+namespace Roguelike
+{
+    /// <summary>The character screen (campaign): the level, and what to put its points into. Each point is saved as it's spent.</summary>
+    public partial class GameMenu
+    {
+        Screen characterReturn = Screen.Playing;
+        string characterNote;
+
+        LevelConfig LevelCfg => campaignCfg != null ? campaignCfg.levels : null;
+        bool HasCharacterScreen => GameSession.Mode == GameMode.Campaign && Session != null && LevelCfg != null;
+
+        void OpenCharacter(Screen from)
+        {
+            characterReturn = from;
+            characterNote = null;
+            Show(Screen.Character);
+        }
+
+        void LeaveCharacter() => Show(characterReturn);
+
+        string CharacterLabel()
+        {
+            int free = Levels.PointsFree(Session.Character, LevelCfg);
+            return free > 0 ? $"Character   {Colour(free == 1 ? "1 point" : free + " points", cfg.gold)}" : "Character";
+        }
+
+        void BuildCharacterItems()
+        {
+            foreach (var a in LevelCfg.attributes)
+            {
+                var attribute = a;
+                items.Add(new Item { label = a.displayName, attribute = a, press = () => SpendOn(attribute), cycle = s => { if (s > 0) SpendOn(attribute); } });
+            }
+            if (Session.CanRespec) Button("Take every point back", TakePointsBack);
+            Button("Back", LeaveCharacter);
+        }
+
+        void SpendOn(AttributeDef attribute)
+        {
+            characterNote = null;
+            if (Session.SpendPoint(attribute.id)) { RefreshCharacter(); return; }
+            characterNote = Session.Character.Points(attribute.id) >= LevelCfg.mostPoints ? $"{attribute.displayName} is as high as it goes" : "No points left. Find somewhere new, or something new to kill";
+        }
+
+        void TakePointsBack()
+        {
+            var result = Session.Respec();
+            characterNote = result switch
+            {
+                SurgeryResult.OverBiomass => "Pip is carrying more than he could without them. Rip a part off him first",
+                SurgeryResult.OverStability => "Your body is holding more than it could without them. Rip a part out first",
+                _ => null,
+            };
+            RefreshCharacter();
+        }
+
+        // The rows change when the last point goes or comes back. Stay on the same one.
+        void RefreshCharacter()
+        {
+            int at = selected;
+            BuildItems();
+            selected = Mathf.Min(at, items.Count - 1);
+        }
+
+        void DrawCharacter(float x, float w, float appear)
+        {
+            var c = Session.Character;
+            var l = LevelCfg;
+            float y = Heading(x, ReferenceHeight * 0.07f, w, $"Level {c.level}", appear);
+            int free = Levels.PointsFree(c, l);
+
+            // How far to the next level.
+            var bar = new Rect(x + 4f, y - 16f, 420f, 8f);
+            Fill(bar, new Color(1f, 1f, 1f, 0.15f * appear));
+            Fill(new Rect(bar.x, bar.y, bar.width * Levels.Progress01(c.xp, l), bar.height), WithAlpha(cfg.gold, appear));
+            string xp = c.level >= l.maxLevel ? $"{c.xp} XP" : $"{c.xp - Levels.XpAt(c.level, l)} / {Levels.XpAt(c.level + 1, l) - Levels.XpAt(c.level, l)} XP";
+            Shadowed(new Rect(bar.xMax + 18f, bar.y - 13f, 300f, 36f), xp, smallStyle, WithAlpha(cfg.dimText, appear));
+            Shadowed(new Rect(x + 4f, y + 6f, 860f, 44f), free == 0 ? "No points to spend" : free == 1 ? "1 point to spend" : $"{free} points to spend", subStyle, WithAlpha(free > 0 ? cfg.gold : cfg.dimText, appear));
+            y += 58f;
+
+            const float rowH = 68f;
+            var e = Event.current;
+            Vector2 mouse = e.mousePosition;
+            bool mouseMoved = (mouse - lastMouse).sqrMagnitude > 0.5f;
+            lastMouse = mouse;
+            for (int i = 0; i < items.Count; i++)
+            {
+                var it = items[i];
+                float rowIn = Ease(Mathf.Clamp01(appear * 1.6f - i * 0.1f));
+                if (it.attribute == null && i > 0 && items[i - 1].attribute != null) y += 10f;
+                float h = it.attribute != null ? rowH : 52f;
+                var row = new Rect(x - 20f - (1f - rowIn) * 80f, y, 940f, h - 6f);
+                y += h;
+                bool over = row.Contains(mouse);
+                if (over && mouseMoved && e.type == EventType.Repaint) selected = i;
+                float sl = i < slide.Count ? slide[i] : (i == selected ? 1f : 0f);
+                if (sl > 0f)
+                {
+                    var old = GUI.color;
+                    GUI.color = new Color(cfg.gold.r, cfg.gold.g, cfg.gold.b, 0.32f * sl * rowIn);
+                    GUI.DrawTexture(row, FadeTexture(false));
+                    GUI.color = old;
+                    Fill(new Rect(row.x, row.y, 6f, row.height), WithAlpha(cfg.gold, sl * rowIn));
+                }
+                var ink = WithAlpha(Color.Lerp(WithAlpha(cfg.cream, 0.8f), cfg.cream, sl), rowIn);
+                float text = row.x + 28f + sl * cfg.selectSlide;
+                Shadowed(new Rect(text, row.y + (it.attribute != null ? 9f : 2f), it.attribute != null ? 260f : 700f, h), it.label, itemStyle, ink);
+                if (it.attribute != null)
+                {
+                    int points = c.Points(it.attribute.id);
+                    Shadowed(new Rect(row.x + 268f, row.y + 9f, 70f, h), points.ToString(), new GUIStyle(itemStyle) { alignment = TextAnchor.UpperRight }, WithAlpha(points > 0 ? cfg.gold : cfg.dimText, rowIn));
+                    // What it gives now, and with one more point under the cursor.
+                    bool more = free > 0 && i == selected && points < l.mostPoints;
+                    float gy = row.y + (it.attribute.gains.Count > 1 ? 1f : 15f);
+                    foreach (var g in it.attribute.gains)
+                    {
+                        string now = points > 0 ? Levels.Describe(g, points, l) : Levels.DescribeOne(g) + " a point", next = Levels.Describe(g, points + 1, l);
+                        var at = new Rect(row.x + 372f, gy, 560f, 34f);
+                        Shadowed(at, now, smallStyle, WithAlpha(points > 0 ? cfg.cream : cfg.dimText, rowIn * (points > 0 ? 1f : 0.8f)));
+                        if (more && points > 0 && next != now)
+                        {
+                            at.x += smallStyle.CalcSize(new GUIContent(now)).x + 16f;
+                            Shadowed(at, "then " + next, smallStyle, WithAlpha(cfg.gold, rowIn));
+                        }
+                        gy += 28f;
+                    }
+                }
+                if (e.type == EventType.MouseDown && e.button == 0 && over)
+                {
+                    selected = i;
+                    pendingPress = i;
+                    e.Use();
+                }
+            }
+            string about = characterNote ?? (selected >= 0 && selected < items.Count && items[selected].attribute != null ? items[selected].attribute.summary : "");
+            Shadowed(new Rect(x + 4f, y + 14f, 900f, 80f), about, subStyle, WithAlpha(characterNote != null ? BadColour : cfg.text, appear));
+        }
+    }
+}

@@ -26,6 +26,8 @@ namespace Roguelike
             foreach (var g in campaign.grafts)
                 if (g != null && g.species != null && !researched.Contains(g.species) && session.Character.Research(CampaignSession.SpeciesOf(g.species)) > 0) researched.Add(g.species);
             session.ResearchGained += OnResearch;
+            session.XpGained += OnXp;
+            session.LevelledUp += OnLevelUp;
             site.Announced += ShowBanner;
             site.EnteredRoom += room => ShowBanner(char.ToUpperInvariant(room[0]) + room[1..], "");
             if (site.InRange) ShowBanner("Practice range", "Nothing here counts. Press E (Y) to finish.");
@@ -33,7 +35,64 @@ namespace Roguelike
 
         void EndCampaign()
         {
-            if (session != null) session.ResearchGained -= OnResearch;
+            if (session == null) return;
+            session.ResearchGained -= OnResearch;
+            session.XpGained -= OnXp;
+            session.LevelledUp -= OnLevelUp;
+        }
+
+        const float XpSeconds = 4f;
+        string xpText;
+        int xpSum;
+        float xpUntil, shownXp = -1f;
+
+        // What just paid. Several at once add up.
+        void OnXp(int xp, string why)
+        {
+            bool more = Time.time < xpUntil - XpSeconds * 0.5f;
+            xpSum = more ? xpSum + xp : xp;
+            xpText = $"+{xpSum} XP   {why}";
+            xpUntil = Time.time + XpSeconds;
+        }
+
+        void OnLevelUp(int level)
+        {
+            int points = Levels.PointsFree(session.Character, campaign.levels);
+            ShowBanner($"Level {level}", points > 0 ? $"{points} point{(points == 1 ? "" : "s")} to spend. Press Tab (up on the pad)" : "");
+            Celebrate();
+        }
+
+        // A level is felt as well as read.
+        void Celebrate()
+        {
+            Vector3 feet = player.transform.position;
+            int color = run.FxColor(look.gold);
+            run.Fx.Spawn(feet + Vector3.up * 0.1f, 0.5f, 5f, 0.5f, color, 0.05f);
+            for (int i = 0; i < 26; i++)
+            {
+                float a = i * Mathf.PI * 2f / 26f;
+                run.Fx.SpawnShard(feet + new Vector3(Mathf.Cos(a), 0.2f, Mathf.Sin(a)) * 0.6f, new Vector3(Mathf.Cos(a) * 1.5f, 4f + 3f * Mathf.Repeat(i * 0.618f, 1f), Mathf.Sin(a) * 1.5f), 7f, 0.1f, 1f, color);
+            }
+        }
+
+        // Under the stamina: the level, how far to the next, and what just paid.
+        void DrawLevel(ref float y)
+        {
+            var levels = campaign.levels;
+            if (levels == null || session == null) return;
+            var c = session.Character;
+            float now = c.level + Levels.Progress01(c.xp, levels);
+            if (shownXp < 0f || shownXp > now) shownXp = now;
+            if (Event.current.type == EventType.Repaint) shownXp = Mathf.MoveTowards(shownXp, now, Time.deltaTime * Mathf.Max(0.35f, now - shownXp));
+            int points = Levels.PointsFree(c, levels);
+            Diamond(58f, y + 15f, 38f, look.goldDark);
+            Diamond(58f, y + 15f, 32f, look.panelBottom);
+            Write(new Rect(38f, y, 40f, 30f), Mathf.FloorToInt(shownXp).ToString(), number, look.gold);
+            Bar(new Rect(86f, y + 11f, 220f, 8f), Mathf.Repeat(shownXp, 1f), look.gold, Time.time < xpUntil ? 1f : 0.55f);
+            float left = xpUntil - Time.time;
+            if (left > 0f) WriteOutlined(new Rect(324f, y + 1f, 420f, 28f), xpText, small, Faded(look.gold, Mathf.Clamp01(left)));
+            else if (points > 0) WriteOutlined(new Rect(324f, y + 1f, 420f, 28f), $"{points} to spend (Tab)", small, Faded(look.cream, 0.8f));
+            y += 34f;
         }
 
         void ShowBanner(string text, string sub)

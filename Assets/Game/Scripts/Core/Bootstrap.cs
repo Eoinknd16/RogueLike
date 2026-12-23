@@ -165,6 +165,7 @@ namespace Roguelike
                 site = new GameObject("Campaign Site").AddComponent<CampaignSite>();
                 site.transform.SetParent(world, false);
                 site.Init(config.campaign, run, input, GameSession.Campaign, materials, () => { if (menu != null) menu.OpenSurgery(); }, practice);
+                if (resume != null) playerHealth.Restore(resume.health);   // now that the character's own health counts
             }
 
             var hud = new GameObject("HUD").AddComponent<Hud>();

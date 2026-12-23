@@ -104,6 +104,7 @@ namespace Roguelike
             mats = materials;
             openTable = openTableScreen;
             InRange = practice;
+            InitPlaces();
             crackColor = run.FxColor(cfg.crackedColor);
             if (practice)
             {
@@ -128,6 +129,7 @@ namespace Roguelike
         // OnDisable, not OnDestroy: a restart switches the old world off and builds the new one in the same frame.
         void OnDisable()
         {
+            if (session != null) session.StatsChanged -= ApplyStats;
             if (run != null && run.Sim != null)
             {
                 run.Horde.Exploded -= OnExploded;
@@ -323,6 +325,7 @@ namespace Roguelike
                 s.visual.gameObject.SetActive(false);
             }
 
+            LookAround(feet);
             if (KeepOnMap(feet) || UpdateOpening(feet) || TakeGun(feet) || UseDoors(feet)) return;
 
             Vector3 tableAt = TablePosition;

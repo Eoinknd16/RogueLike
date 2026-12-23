@@ -20,6 +20,12 @@ namespace Roguelike.Campaign
         public WorldRecord World { get; }
         /// <summary>Species ID and points, whenever research is earned.</summary>
         public event Action<string, int> ResearchGained;
+        /// <summary>XP and what it was for.</summary>
+        public event Action<int, string> XpGained;
+        /// <summary>The new level.</summary>
+        public event Action<int> LevelledUp;
+        /// <summary>Level or points changed, so what they add up to has as well.</summary>
+        public event Action StatsChanged;
 
         CampaignSession(SaveStore saveStore, CampaignConfig config, CharacterRecord character, WorldRecord world)
         {
@@ -71,6 +77,7 @@ namespace Roguelike.Campaign
             world ??= new WorldRecord { worldId = NewId(), ownerCharacterId = character.characterId };
 
             var session = new CampaignSession(store, config, character, world);
+            session.SettleXp();
             session.Save();
             return session;
         }
@@ -96,7 +103,16 @@ namespace Roguelike.Campaign
         {
             families = familyList;
             eatenSeen = new int[families.Count];
-            horde.Killed += (family, at, byPlayer) => { if (byPlayer) Gain(family, cfg.researchPerKill); };
+            horde.Killed += (family, at, byPlayer) =>
+            {
+                if (!byPlayer) return;
+                bool lucky = cfg.levels != null && luck.NextDouble() < Levels.Total(Character, AttributeEffect.ResearchLuck, cfg.levels);
+                Gain(family, cfg.researchPerKill * (lucky ? 2 : 1));
+                if (cfg.levels == null || family < 0 || family >= families.Count) return;
+                string species = SpeciesOf(families[family]), name = families[family].displayName;
+                Award("species/" + species, cfg.levels.species, "First " + name);
+                if (horde.KillElder >= 0) Award("elder/" + species, cfg.levels.elder, "First " + name + " elder");
+            };
             eating.Eaten += (family, total) =>
             {
                 if (family < 0 || family >= eatenSeen.Length) return;
@@ -104,6 +120,76 @@ namespace Roguelike.Campaign
                 eatenSeen[family] = total;
                 if (eaten > 0) Gain(family, eaten * cfg.researchPerEat);
             };
+        }
+
+        readonly Random luck = new();
+
+        /// <summary>Pays XP for something once per character, ever. False if it was already paid.</summary>
+        public bool Award(string key, int xp, string why) => Award(key, xp, why, quiet: false);
+
+        bool Award(string key, int xp, string why, bool quiet)
+        {
+            if (cfg.levels == null || xp <= 0) return false;
+            key = "xp/" + key;
+            if (HasReceipt(key)) return false;
+            Character.receipts.Add(key);
+            int before = Levels.LevelFor(Character.xp, cfg.levels);
+            Character.xp += xp;
+            Character.level = Levels.LevelFor(Character.xp, cfg.levels);
+            if (quiet) return true;
+            Save();
+            XpGained?.Invoke(xp, why);
+            if (Character.level > before)
+            {
+                LevelledUp?.Invoke(Character.level);
+                StatsChanged?.Invoke();
+            }
+            return true;
+        }
+
+        // Pays for what a character had already done before there were levels, or before something paid.
+        void SettleXp()
+        {
+            var l = cfg.levels;
+            if (l == null) return;
+            if (Character.opening >= OpeningStep.HasChassis) Award("opening/chassis", l.chassis, null, quiet: true);
+            if (Character.opening >= OpeningStep.FoundPip) Award("opening/pip", l.foundPip, null, quiet: true);
+            if (Character.opening >= OpeningStep.Joined) Award("opening/joined", l.joined, null, quiet: true);
+            foreach (var p in cfg.patterns) if (Character.unlocks.Contains(Surgery.PatternKey(p.id))) Award("gun/" + p.id, l.gun, null, quiet: true);
+            foreach (var r in Character.research) if (r.points > 0) Award("species/" + r.speciesId, l.species, null, quiet: true);
+            Character.level = Levels.LevelFor(Character.xp, l);
+        }
+
+        /// <summary>Puts one point into an attribute and saves. False with none left, or if it's full.</summary>
+        public bool SpendPoint(string attributeId)
+        {
+            var l = cfg.levels;
+            if (l == null || l.Attribute(attributeId) == null || Levels.PointsFree(Character, l) <= 0 || Character.Points(attributeId) >= l.mostPoints) return false;
+            var entry = Character.attributes.Find(a => a.id == attributeId);
+            if (entry == null) Character.attributes.Add(entry = new AttributeEntry { id = attributeId });
+            entry.points++;
+            Save();
+            StatsChanged?.Invoke();
+            return true;
+        }
+
+        public bool CanRespec => cfg.levels != null && Character.level < cfg.levels.freeRespecBelow && Character.attributes.Count > 0;
+
+        /// <summary>Takes every point back. Not while parts are fitted that only fit because of them.</summary>
+        public SurgeryResult Respec()
+        {
+            if (!CanRespec) return SurgeryResult.NoChange;
+            var had = Character.attributes;
+            Character.attributes = new List<AttributeEntry>();
+            var fits = Surgery.Validate(Character, Character.build, cfg, out _);
+            if (fits == SurgeryResult.OverBiomass || fits == SurgeryResult.OverStability)
+            {
+                Character.attributes = had;
+                return fits;
+            }
+            Save();
+            StatsChanged?.Invoke();
+            return SurgeryResult.Ok;
         }
 
         void Gain(int family, int points)
@@ -159,6 +245,12 @@ namespace Roguelike.Campaign
             try
             {
                 store.Save(Character);
+                if (cfg.levels != null)
+                {
+                    if (to == OpeningStep.HasChassis) Award("opening/chassis", cfg.levels.chassis, "A chassis");
+                    else if (to == OpeningStep.FoundPip) Award("opening/pip", cfg.levels.foundPip, "Found Pip");
+                    else if (to == OpeningStep.Joined) Award("opening/joined", cfg.levels.joined, "First surgery");
+                }
                 return true;
             }
             catch (Exception e) when (e is System.IO.IOException || e is UnauthorizedAccessException)
@@ -179,6 +271,7 @@ namespace Roguelike.Campaign
             Character.AddResearch(species, cfg.researchPerSpecimen);
             ResearchGained?.Invoke(species, cfg.researchPerSpecimen);
             Save();
+            if (cfg.levels != null) Award("specimen/" + key, cfg.levels.specimen, "Specimen");
             return true;
         }
 
@@ -191,6 +284,7 @@ namespace Roguelike.Campaign
             try
             {
                 store.Save(Character);
+                if (cfg.levels != null) Award("gun/" + id, cfg.levels.gun, cfg.Pattern(id)?.displayName ?? "A gun");
                 return true;
             }
             catch (Exception e) when (e is System.IO.IOException || e is UnauthorizedAccessException)

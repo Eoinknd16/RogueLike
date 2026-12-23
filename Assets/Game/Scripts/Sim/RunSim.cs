@@ -181,6 +181,19 @@ namespace Roguelike
             if (!keepHunger) Hunger = null;
         }
 
+        /// <summary>What the campaign character's level and points add to fighting. All zero in survival.</summary>
+        public Campaign.CharacterStats Stats
+        {
+            get => stats;
+            set
+            {
+                stats = value;
+                Gun.FireRateMultiplier = 1f + stats.fireRate;
+                Tongue.CooldownMultiplier = 1f - Mathf.Clamp(stats.tongueSpeed, 0f, 0.9f);
+            }
+        }
+        Campaign.CharacterStats stats;
+
         /// <summary>The player as the enemies see it, standing at <paramref name="feet"/>.</summary>
         public PlayerTarget PlayerAt(Vector3 feet) => new()
         {
@@ -285,7 +298,7 @@ namespace Roguelike
                     ? away * Config.horde.blastKnockback + Vector3.up * Config.horde.blastKnockbackLift
                     : away * Config.horde.biteKnockback;
             }
-            return total;
+            return total * (1f - Mathf.Clamp01(stats.steadiness));
         }
 
         /// <summary>Debug: spawns enemies right away around the player.</summary>
@@ -318,6 +331,7 @@ namespace Roguelike
             }
             Eating.Eat(family, worth);
             Hunger?.Eat(worth);
+            if (stats.mealHealing > 0f) Health.Heal(stats.mealHealing);
         }
 
         // The current hunger stage's bonuses and disobedience, handed to the gun and the tongue.

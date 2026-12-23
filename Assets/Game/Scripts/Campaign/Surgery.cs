@@ -67,6 +67,11 @@ namespace Roguelike.Campaign
             return total;
         }
 
+        /// <summary>How much fits: Pip's biomass on this frame, or the body's stability, with what the character's points add.</summary>
+        public static int Room(CharacterRecord c, string frameId, CampaignConfig cfg, bool body) =>
+            (body ? cfg.stability : cfg.Frame(frameId)?.biomass ?? 0)
+            + (c != null ? (int)Levels.Total(c, body ? AttributeEffect.Stability : AttributeEffect.Biomass, cfg.levels) : 0);
+
         /// <summary>Checks a whole build at once.</summary>
         /// <param name="problem">The mount at fault, or null.</param>
         public static SurgeryResult Validate(CharacterRecord c, BuildRecord build, CampaignConfig cfg, out string problem)
@@ -88,8 +93,8 @@ namespace Roguelike.Campaign
                 if (f.rank > OwnedRank(c, graft, cfg)) return SurgeryResult.NeedsResearch;
             }
             problem = null;
-            if (Load(build, cfg, body: false) > (frame?.biomass ?? 0)) return SurgeryResult.OverBiomass;
-            if (Load(build, cfg, body: true) > cfg.stability) return SurgeryResult.OverStability;
+            if (Load(build, cfg, body: false) > (frame == null ? 0 : Room(c, build.frame, cfg, body: false))) return SurgeryResult.OverBiomass;
+            if (Load(build, cfg, body: true) > Room(c, build.frame, cfg, body: true)) return SurgeryResult.OverStability;
             return SurgeryResult.Ok;
         }
 

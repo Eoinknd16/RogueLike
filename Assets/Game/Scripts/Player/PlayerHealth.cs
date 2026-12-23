@@ -24,6 +24,14 @@ namespace Roguelike
             Current = maxHealth;
         }
 
+        /// <summary>A new maximum. What it adds is health you have; what it takes away only shortens the bar.</summary>
+        public void Resize(float maxHealth)
+        {
+            if (maxHealth <= 0f || Mathf.Approximately(maxHealth, Max)) return;
+            if (!IsDead) Current = Mathf.Clamp(Current + Mathf.Max(0f, maxHealth - Max), 1f, maxHealth);
+            Max = maxHealth;
+        }
+
         /// <summary>Carries health over from another world build.</summary>
         public void Restore(float current) => Current = Mathf.Clamp(current, 1f, Max);
 

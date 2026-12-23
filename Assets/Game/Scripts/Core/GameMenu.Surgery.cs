@@ -142,14 +142,16 @@ namespace Roguelike
         }
 
         bool RoomLeft(BuildRecord b) =>
-            Surgery.Load(b, campaignCfg, false) <= (campaignCfg.Frame(b.frame)?.biomass ?? 0) && Surgery.Load(b, campaignCfg, true) <= campaignCfg.stability;
+            Surgery.Load(b, campaignCfg, false) <= Room(b, false) && Surgery.Load(b, campaignCfg, true) <= Room(b, true);
+
+        int Room(BuildRecord b, bool body) => Surgery.Room(Session?.Character, b.frame, campaignCfg, body);
 
         // Why a part can't go on now, or null.
         string WhyNot(GraftConfig graft)
         {
             int rank = Mathf.Max(1, BestRank(graft));
             draft = With(graft, rank);
-            if (Testing) return RoomLeft(draft) ? null : Explain(Surgery.Load(draft, campaignCfg, true) > campaignCfg.stability ? SurgeryResult.OverStability : SurgeryResult.OverBiomass);
+            if (Testing) return RoomLeft(draft) ? null : Explain(Surgery.Load(draft, campaignCfg, true) > Room(draft, true) ? SurgeryResult.OverStability : SurgeryResult.OverBiomass);
             var result = Surgery.Validate(Session.Character, draft, campaignCfg, out _);
             return result == SurgeryResult.Ok ? null : Explain(result);
         }
@@ -311,8 +313,8 @@ namespace Roguelike
             SurgeryResult.NoChange => "That's what is already fitted.",
             SurgeryResult.Stale => "The fitted build changed since you started. Leave and open the table again.",
             SurgeryResult.NeedsResearch => "Not enough research yet. " + FirstResearchGap(),
-            SurgeryResult.OverBiomass => $"Too much for Pip to carry: {Surgery.Load(draft, campaignCfg, false)} of {campaignCfg.Frame(draft.frame)?.biomass ?? 0} biomass. Rip something out first.",
-            SurgeryResult.OverStability => $"Too much for your body: {Surgery.Load(draft, campaignCfg, true)} of {campaignCfg.stability} stability. Rip something out first.",
+            SurgeryResult.OverBiomass => $"Too much for Pip to carry: {Surgery.Load(draft, campaignCfg, false)} of {Room(draft, false)} biomass. Rip something out first.",
+            SurgeryResult.OverStability => $"Too much for your body: {Surgery.Load(draft, campaignCfg, true)} of {Room(draft, true)} stability. Rip something out first.",
             SurgeryResult.UnknownGraft => "One of these parts isn't in this version of the game.",
             SurgeryResult.FrameLocked => "That frame isn't unlocked yet.",
             SurgeryResult.PatternLocked => "You haven't found that gun yet.",
@@ -493,7 +495,7 @@ namespace Roguelike
             Shadowed(new Rect(x, 90f, 1000, 40), sub, lineStyle, WithAlpha(cfg.dimText, appear));
             if (!Joining)
             {
-                int load = Surgery.Load(NowFitted, campaignCfg, body), room = body ? campaignCfg.stability : campaignCfg.Frame(NowFitted.frame)?.biomass ?? 0;
+                int load = Surgery.Load(NowFitted, campaignCfg, body), room = Room(NowFitted, body);
                 Shadowed(new Rect(x, 126f, 900, 40), body ? $"Body stability {load} / {room}" : $"Pip's biomass {load} / {room}", lineStyle, WithAlpha(load > room ? BadColour : cfg.text, appear));
             }
 
@@ -586,7 +588,7 @@ namespace Roguelike
         {
             var f = campaignCfg.Frame(NowFitted.frame);
             if (f == null) return;
-            string text = $"{f.summary}\n\nCarries {f.biomass} biomass.";
+            string text = $"{f.summary}\n\nCarries {Surgery.Room(Session?.Character, f.id, campaignCfg, false)} biomass.";
             float tall = noteStyle.CalcHeight(new GUIContent(text), DetailsWide);
             y = DetailsPanel(x, y, tall + 100f, f.displayName, appear);
             Plain(new Rect(x, y, DetailsWide, tall), text, noteStyle, WithAlpha(cfg.text, appear));

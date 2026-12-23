@@ -20,7 +20,7 @@ namespace Roguelike.Campaign
     [Serializable]
     public class CharacterRecord
     {
-        public const int CurrentVersion = 3;
+        public const int CurrentVersion = 4;
 
         public int schemaVersion = CurrentVersion;
         public string characterId;
@@ -30,6 +30,8 @@ namespace Roguelike.Campaign
         public OpeningStep opening;
         public int level = 1;
         public int xp;
+        /// <summary>Points put into attributes, from version 4 on. Changes only through CampaignSession.</summary>
+        public List<AttributeEntry> attributes = new();
         public List<ResearchEntry> research = new();
         public List<string> unlocks = new();
         public double playSeconds;
@@ -59,6 +61,12 @@ namespace Roguelike.Campaign
             }
         }
 
+        public int Points(string attributeId)
+        {
+            foreach (var a in attributes) if (a.id == attributeId) return a.points;
+            return 0;
+        }
+
         public void AddResearch(string speciesId, int points)
         {
             if (string.IsNullOrEmpty(speciesId) || points == 0) return;
@@ -66,6 +74,13 @@ namespace Roguelike.Campaign
                 if (r.speciesId == speciesId) { r.points += points; return; }
             research.Add(new ResearchEntry { speciesId = speciesId, points = points });
         }
+    }
+
+    [Serializable]
+    public class AttributeEntry
+    {
+        public string id;
+        public int points;
     }
 
     /// <summary>One fitted graft: which mount, which graft, at what rank.</summary>

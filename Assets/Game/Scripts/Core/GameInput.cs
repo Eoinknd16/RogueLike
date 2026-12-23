@@ -13,7 +13,7 @@ namespace Roguelike
         readonly InputActionMap map;
         readonly InputAction move, lookMouse, lookStick, fire, jump, dash, slide, restart, debugToggle, nextLook, click;
         readonly InputAction pause, navigate, submit, back;
-        readonly InputAction sprint, sprintToggle, dodge, shoulderSwap, interact;
+        readonly InputAction sprint, sprintToggle, dodge, shoulderSwap, interact, character;
         readonly InputAction debugLaps;
         readonly InputAction debugSpawn, debugTongue, debugBombSacs, debugCrabPlates, debugInvincible;
         readonly InputAction debugPuffer, debugShock, debugSpores, debugVenom, debugHunger;
@@ -70,6 +70,10 @@ namespace Roguelike
             interact = map.AddAction("Interact", InputActionType.Button);
             interact.AddBinding("<Keyboard>/e");
             interact.AddBinding("<Gamepad>/buttonNorth");
+
+            character = map.AddAction("Character", InputActionType.Button);
+            character.AddBinding("<Keyboard>/tab");
+            character.AddBinding("<Gamepad>/dpad/up");
 
             // Quick retry on the run-over screen.
             restart = map.AddAction("Restart", InputActionType.Button, "<Keyboard>/r");
@@ -151,6 +155,11 @@ namespace Roguelike
         public bool DodgePressed => !Blocked && dodge.WasPressedThisFrame();
         public bool ShoulderSwapPressed => !Blocked && shoulderSwap.WasPressedThisFrame();
         public bool InteractPressed => !Blocked && interact.WasPressedThisFrame();
+
+        /// <summary>Opens and closes the character screen. Never blocked: it has to close what it opened.</summary>
+        public bool CharacterPressed => character.WasPressedThisFrame();
+        /// <summary>The same on the keyboard only, since a pad's up also moves through a menu.</summary>
+        public bool CharacterKeyPressed => Keyboard.current != null && Keyboard.current.tabKey.wasPressedThisFrame;
 
         // Menus and the cursor.
         public bool RestartPressed => restart.WasPressedThisFrame();

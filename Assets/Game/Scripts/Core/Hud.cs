@@ -82,6 +82,7 @@ namespace Roguelike
 
             float y = 38f;
             DrawVitals(ref y);
+            if (site != null) DrawLevel(ref y);
             y += 14f;
             float listTop = y;
             // Shade behind the list, as tall as it was a moment ago, so it reads on bright sand.
