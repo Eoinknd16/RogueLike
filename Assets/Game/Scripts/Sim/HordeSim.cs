@@ -559,6 +559,9 @@ namespace Roguelike
             FuseLeft[id] = -1f;
         }
 
+        /// <summary>Host: something's gone off that friends should see and feel too. What it does here has been done.</summary>
+        public void Spread(Vector3 center, float radius, float hurts) => Boomed?.Invoke(center, radius, hurts, BlastIsSlam);
+
         /// <summary>
         /// A player blast: damages every enemy in the radius (allies are spared) and adds the position of
         /// each one it killed to <paramref name="killedAt"/> (when not null).

@@ -194,11 +194,219 @@ namespace Roguelike.Tests
             Assert.LessOrEqual(apart, slack, $"The two saw different fights.\nHost:  {string.Join(" ", a)}\nGuest: {string.Join(" ", b)}");
         }
 
+        // ---------- on the roads ----------
+
+        /// <summary>The same thing on a road, on both machines. Finishing it's passed on, the way the game does.</summary>
+        (T host, T guest) Road<T>(RoadKind kind) where T : RoadSim
+        {
+            var cfg_ = config.campaign.roads;
+            var real = cfg_.sights.First(s => s.kind == kind);
+            var here = new RoadDef { id = real.id, kind = kind, yaw = real.yaw, path = real.path.Select(p => p - real.at).ToList() };
+            var made = new List<T>();
+            foreach (var m in new[] { host, guest })
+            {
+                var road = (T)RoadSim.Make(cfg_, here, m.Horde, m.run.Shots, config.families, done: false);
+                m.run.Roads.Add(road);
+                if (road.Together) m.run.Share(16, road);
+                road.WasDone += () => { m.died++; m.session.Say("road/x", road.Otherwise ? 2 : 1); };
+                m.session.FlagHeard += (key, state) => road.DoneElsewhere(state == 2);
+                made.Add(road);
+            }
+            return (made[0], made[1]);
+        }
+
+        void SamePhases<T>(Func<T, object> phase, T a, T b, float seconds, int least, int slack, Action each = null)
+        {
+            var (x, y) = (new List<string>(), new List<string>());
+            Run(seconds, () =>
+            {
+                each?.Invoke();
+                foreach (var (road, list) in new[] { (a, x), (b, y) }) { string now = phase(road).ToString(); if (list.Count == 0 || list[^1] != now) list.Add(now); }
+            });
+            Assert.GreaterOrEqual(x.Count, least, "It hardly did anything: " + string.Join(" ", x));
+            Assert.LessOrEqual(Apart(x, y), slack, $"Host:  {string.Join(" ", x)}\nGuest: {string.Join(" ", y)}");
+        }
+
+        [Test]
+        public void ThePuffersTheSameOneAndTheGuestCanFinishIt()
+        {
+            Join();
+            var (a, b) = Road<PufferRoad>(RoadKind.Puffer);
+            (host.goes, guest.goes) = (Circling(9f), Circling(9f, 180f, -5f));
+            int popped = 0;
+            b.Popped += () => popped++;
+            SamePhases(r => r.Now, a, b, 25f, 5, 2);
+            Assert.AreEqual(1, Bodies(guest));
+            Until(() => host.died > 0, 40f, () => guest.Horde.Damage(Body(guest), 40f, byPlayer: true));
+            Run(1f);
+            Assert.AreEqual(1, host.died);
+            Assert.AreEqual(1, guest.died);
+            Assert.AreEqual(0, Bodies(guest));
+            Assert.AreEqual(PufferRoad.Phase.Gone, b.Now);
+            Assert.AreEqual(1, popped);
+        }
+
+        static int Bodies(Machine m)
+        {
+            int n = 0;
+            for (int k = 0; k < m.Horde.Count; k++) if (m.Horde.Driven[m.Horde.Live[k]]) n++;
+            return n;
+        }
+
+        [Test]
+        public void TheWormsTheSameWorm()
+        {
+            Join();
+            var (a, b) = Road<WormRoad>(RoadKind.Worm);
+            // Somebody walking about on the sand for him to feel.
+            guest.goes = () => b.At + b.Forward * (6f + 5f * Mathf.Sin((float)now * 0.7f)) + b.Side * (3f * Mathf.Cos((float)now * 0.9f));
+            float apart = 0f;
+            SamePhases(r => r.Now, a, b, 45f, 6, 4, () => apart = Mathf.Max(apart, a.Buried && b.Buried ? (a.Position - b.Position).magnitude : 0f));
+            Assert.Less(apart, 8f);
+            Assert.Greater(guest.hurt, 0f, "He came up under them");
+            Assert.AreEqual(0f, host.hurt);
+        }
+
+        [Test]
+        public void AGuestBreaksAMirrorForEverybody()
+        {
+            Join();
+            var (a, b) = Road<MirrorRoad>(RoadKind.Mirrors);
+            (host.goes, guest.goes) = (Circling(6f), Circling(6f, 180f, -5f));
+            Run(2f);
+            int all = a.Birds.Count;
+            Assert.AreEqual(all, b.Birds.Count);
+            for (int i = 0; i < config.campaign.roads.mirrorHits; i++) { guest.run.Strikes.At(b.Mirrors[1].middle, 0.3f); Run(0.4f); }
+            Assert.IsTrue(a.Mirrors[1].broken);
+            Assert.IsTrue(b.Mirrors[1].broken);
+            Assert.AreEqual(all - 1, a.Birds.Count);
+            Assert.AreEqual(all - 1, b.Birds.Count);
+            SamePhases(r => r.Now, a, b, 20f, 5, 2);
+            Vector3 there = a.Birds.Find(x => x.Real).at, here = b.Birds.Find(x => x.Real).at;
+            Assert.Less((there - here).magnitude, 4f, "The real one isn't the same one");
+            guest.Horde.Damage(Real(b, guest), 1e4f, byPlayer: true, pastArmour: true);
+            Run(1f);
+            Assert.AreEqual(1, host.died);
+            Assert.AreEqual(1, guest.died);
+            Assert.AreEqual(0, Bodies(guest));
+        }
+
+        static int Real(MirrorRoad road, Machine m) => road.Birds.Find(b => b.Real).id;
+
+        [Test]
+        public void AGuestSetsTheTwinsOnEachOther()
+        {
+            Join();
+            var (a, b) = Road<TwinsRoad>(RoadKind.Twins);
+            guest.feet = b.At + b.Forward * 9f;
+            host.feet = a.At - a.Forward * 9f;
+            Run(1f);
+            int spat = 0, spatHere = 0, splashed = 0;
+            a.Spat += _ => spat++;
+            b.Spat += _ => spatHere++;
+            b.Splashed += _ => splashed++;
+            guest.Horde.Damage(b.Pair[0].id, 5f, byPlayer: true, pastArmour: true);
+            Until(() => host.died > 0, 60f);
+            Run(1f);
+            Assert.AreEqual(1, host.died);
+            Assert.AreEqual(1, guest.died);
+            Assert.Greater(spat, 3);
+            Assert.AreEqual(spat, spatHere, 1);
+            Assert.AreEqual(spat, splashed, 1);
+            Assert.AreEqual(1, Bodies(guest));
+            Assert.AreEqual(1, Bodies(host));
+        }
+
+        [Test]
+        public void AGuestCrossesTheChoirForBoth()
+        {
+            Join();
+            var (a, b) = Road<ChoirRoad>(RoadKind.Choir);
+            float along = -14f;
+            // Straight through, over the top of whatever they're singing.
+            guest.goes = () => b.At + b.Forward * along + Vector3.up * 3f;
+            Run(1f);
+            Assert.AreEqual(b.Singers.Count, Bodies(guest));
+            Assert.Less(Mathf.Abs(Mathf.DeltaAngle(a.Beat01 * 360f, b.Beat01 * 360f)), 90f, "They're singing different tunes");
+            Until(() => along > 14f, 12f, () => along += 5f * Dt);
+            Run(1f);
+            Assert.IsTrue(a.Done);
+            Assert.IsTrue(b.Done);
+            Assert.AreEqual(1, guest.died);
+        }
+
+        [Test]
+        public void AGuestHasTheCoverOffHim()
+        {
+            Join();
+            var (a, b) = Road<PumpRoad>(RoadKind.Pump);
+            guest.goes = () => b.Position + b.Facing * 4f;
+            int lost = 0;
+            b.Disarmed += (_, _) => lost++;
+            Assert.IsTrue(Until(() => b.CanPull(guest.feet), 10f));
+            b.Pull(guest.feet);
+            Run(0.4f);
+            Assert.IsFalse(a.Shielded);
+            Assert.IsFalse(b.Shielded);
+            Assert.AreEqual(1, lost);
+            guest.goes = Circling(8f);
+            float apart = 0f;
+            SamePhases(r => r.Now, a, b, 20f, 4, 4, () => apart = Mathf.Max(apart, (a.Position - b.Position).magnitude));
+            Assert.Less(apart, 5f);
+            Until(() => host.died > 0, 40f, () => { if (Body(guest) >= 0) guest.Horde.Damage(Body(guest), 60f, byPlayer: true); });
+            Run(1f);
+            Assert.AreEqual(1, guest.died);
+            Assert.IsTrue(b.Running);
+        }
+
+        [Test]
+        public void AGuestShootsTheLatch()
+        {
+            Join();
+            var (a, b) = Road<BeltRoad>(RoadKind.Belt);
+            guest.feet = b.At + b.Forward * 9f;
+            Run(1f);
+            int broke = 0;
+            b.Broke += () => broke++;
+            Assert.IsTrue(Until(() => b.Up, 10f));
+            guest.run.Strikes.At(b.Latch, 0.2f);
+            Run(1f);
+            Assert.IsTrue(a.Done);
+            Assert.IsTrue(b.Done);
+            Assert.AreEqual(1, broke);
+        }
+
+        [Test]
+        public void TheBombsOnParadeAreTheHosts()
+        {
+            Join();
+            var (a, b) = Road<ConvoyRoad>(RoadKind.Convoy);
+            guest.feet = b.At + Vector3.Cross(Vector3.up, b.Forward) * 22f;
+            Run(2f);
+            int seen = 0;
+            for (int k = 0; k < guest.Horde.Count; k++) if (guest.Horde.IsEcho(guest.Horde.Live[k])) seen++;
+            Assert.AreEqual(config.campaign.roads.marcherCount, a.Marching);
+            Assert.AreEqual(guest.Horde.Count, seen, "The guest's made some of its own");
+            Assert.GreaterOrEqual(seen, a.Marching - 2);
+            Assert.AreEqual(a.Marching, b.Marching);
+            // As one goes under it.
+            Assert.IsTrue(Until(() => Under(a.Pods[1].ground), 60f));
+            guest.run.Strikes.At(b.Pods[1].at, 0.3f);
+            Run(4f);
+            Assert.Less(a.Marching, config.campaign.roads.marcherCount, "The guest's pod came down for nobody");
+        }
+
+        bool Under(Vector3 at)
+        {
+            for (int k = 0; k < host.Horde.Count; k++) if ((host.Horde.Position[host.Horde.Live[k]] - at).magnitude < 1.5f) return true;
+            return false;
+        }
+
         [Test]
         public void EverythingInAFightCanBeSent()
         {
-            var kinds = typeof(IShared).Assembly.GetTypes().Where(t => typeof(IShared).IsAssignableFrom(t) && !t.IsAbstract).ToList();
-            Assert.GreaterOrEqual(kinds.Count, 3);
+            var kinds = typeof(IShared).Assembly.GetTypes().Where(t => typeof(IShared).IsAssignableFrom(t) && !t.IsAbstract && !t.IsDefined(typeof(OwnAttribute), false)).ToList();
+            Assert.GreaterOrEqual(kinds.Count, 11);
             foreach (var k in kinds) Assert.DoesNotThrow(() => SimState.Check(k), k.Name);
         }
 

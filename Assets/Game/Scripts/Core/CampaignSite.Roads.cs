@@ -23,6 +23,7 @@ namespace Roguelike
             {
                 var sim = RoadSim.Make(roads, sight, run.Horde, run.Sim.Shots, run.Config.families, RoadDone(sight), session.GetFlag("road", sight.id) == 2);
                 run.Sim.Roads.Add(sim);
+                if (sim.Together) run.Sim.Share(16 + roads.sights.IndexOf(sight), sim);
                 var view = RoadView.Build(sim, roads, run, mats, transform);
                 sim.Sounded += (set, at, pitch) => PlaySound?.Invoke(set, at, pitch);
                 sim.WasDone += () =>

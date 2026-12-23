@@ -9,14 +9,8 @@ namespace Roguelike
     /// dodging's fair however far off the host is: each says only whether its own player was hit. What comes next, who
     /// it's after, and whether it wakes, gives up or dies, are the host's to say, and the rest follow.
     /// </summary>
-    public abstract class Fight : IShared
+    public abstract class Fight : SharedSim
     {
-        // Further behind the host than this isn't behind, it's lost. Seconds, and messages when it's ahead.
-        const float Lost = 0.6f;
-        const int LostAhead = 4;
-        // Further from where the host has it than this, and it's moved. Further than the second, it jumps. Metres.
-        const float Astray = 1.5f, Leap = 6f;
-
         protected readonly HordeSim horde;
         protected readonly Dice rng;
         protected readonly Vector3 home;
@@ -26,20 +20,15 @@ namespace Roguelike
         [Body] protected int id = -1;
         [Own] int generation;
         [Own] PlayerTarget me;
-        [Own] bool meAlive, heard;
-        [Own] float owed;
-        [Own] int early;
-        [Own] Vector3 slip;
+        [Own] bool meAlive;
         float max, awayFor;
-        int prey, nth, before;
-        bool ranOut;
 
         /// <summary>Seconds into the current move, and 0 to 1 through it.</summary>
         public float MoveTime { get; private set; }
         protected float Length { get; private set; }
         public float T => Length > 0f ? Mathf.Clamp01(MoveTime / Length) : 1f;
         /// <summary>Seconds left of the move.</summary>
-        public float Left => Mathf.Max(0f, Length - MoveTime);
+        public override float Left => Mathf.Max(0f, Length - MoveTime);
         public Vector3 Position { get; protected set; }
         public Vector3 Facing { get; protected set; } = Vector3.forward;
         public float Radius { get; }
@@ -51,8 +40,7 @@ namespace Roguelike
         public float HitFlash => Alive ? horde.HitFlash[id] : 0f;
         public readonly List<GroundWarning> Warnings = new();
 
-        /// <summary>The host runs this one, and it's only followed here.</summary>
-        protected bool Following => horde.Visiting;
+        protected override bool Following => horde.Visiting;
         /// <summary>The player at this machine: the only one who can be hurt here.</summary>
         protected ref readonly PlayerTarget Me => ref me;
         protected bool MeAlive => meAlive;
@@ -63,11 +51,10 @@ namespace Roguelike
         /// <summary>Hurt since it was last whole.</summary>
         protected bool Hurt => horde.Health[id] < max - 0.01f;
 
-        public event Action<int, int, Vector3, string> Tell;
-        public Queue<Action> Waiting { get; } = new();
-        public Vector3 Middle => home;
-        public bool Busy => Fighting;
-        public Headline Headline => new() { nth = nth, doing = Doing, before = before, ranOut = ranOut, at = Position };
+        public override Vector3 Middle => home;
+        public override bool Busy => Fighting;
+        protected override Vector3 Spot { get => Position; set => Position = value; }
+        protected override float Again(float dt) => Step(dt);
 
         protected Fight(HordeSim hordeSim, int familyIndex, float radius, float size, float wholeHealth, float leaves, Vector3 middle, int seed)
         {
@@ -80,35 +67,19 @@ namespace Roguelike
             home = Ground(middle);
         }
 
-        /// <summary>What it's doing, as a number.</summary>
-        protected abstract int Doing { get; }
         /// <summary>It hasn't noticed anybody.</summary>
         protected abstract bool Resting { get; }
         /// <summary>One step of the fight. Gives the damage done to the player here.</summary>
         protected abstract float Step(float dt);
-        /// <summary>The host's version is in: say out loud what's changed.</summary>
-        /// <param name="was">What it was doing here until now.</param>
-        /// <param name="anew">A move's begun that hadn't here.</param>
-        protected abstract void Caught(int was, bool anew);
-        /// <summary>A friend did something to it that isn't damage. Only on the host.</summary>
-        public abstract void Told(int slot, int what, int which, Vector3 way, string text);
 
         /// <summary>One step. Returns the damage it did to the player, which is also in the horde's list of hits.</summary>
         public float Tick(float dt, in PlayerTarget player, bool playerAlive)
         {
             (me, meAlive) = (player, playerAlive);
-            while (Waiting.Count > 0) Waiting.Dequeue()();
-            if (slip != Vector3.zero)
-            {
-                Vector3 by = slip * (1f - Mathf.Exp(-7f * dt));
-                slip = (slip - by).sqrMagnitude < 1e-4f ? Vector3.zero : slip - by;
-                Position -= by;
-            }
+            float owed = Hear(dt);
             // Somebody's come to help. It never gets easier because one of them's down.
             if (!Following && Fighting && health * horde.Tougher > max + 0.5f) Rouse();
-            float hurt = owed + Step(dt);
-            owed = 0f;
-            return hurt;
+            return owed + Step(dt);
         }
 
         protected Vector3 Ground(Vector3 p)
@@ -117,19 +88,13 @@ namespace Roguelike
             return p;
         }
 
-        protected static float Flat(Vector3 d) => new Vector2(d.x, d.z).magnitude;
-
-        /// <summary>Asks something of the host.</summary>
-        protected void Ask(int what, int which = 0, Vector3 way = default, string text = null) => Tell?.Invoke(what, which, way, text);
-
         /// <summary>Time goes by in this move.</summary>
         protected void Pass(float dt) => MoveTime += dt;
 
         /// <summary>Another move, for this long.</summary>
         protected void Next(float seconds)
         {
-            (before, ranOut) = (Doing, T >= 1f);
-            nth++;
+            Next(T >= 1f);
             (MoveTime, Length) = (0f, seconds);
         }
 
@@ -211,34 +176,10 @@ namespace Roguelike
 
         // ---------- following the host ----------
 
-        public void Lay(in Headline theirs, IReadOnlyList<float> shares, Action<bool> read)
+        protected override void Heal(IReadOnlyList<float> shares)
         {
             float share = shares.Count > 0 ? shares[0] : -1f;
-            heard &= !theirs.first;
-            // It ran its course there, so it does here, before anything else happens.
-            if (heard && theirs.ranOut && theirs.nth == nth + 1 && theirs.before == Doing && Left < Lost) owed += Step(Left + 1e-4f);
-            // This machine's a moment ahead. The host will be along.
-            if (heard && theirs.nth < nth && theirs.doing != Doing && early < LostAhead) { early++; Whole(share); return; }
-            early = 0;
-            bool anew = !heard || theirs.nth != nth || theirs.doing != Doing;
-            bool fresh = anew || Flat(theirs.at - Position) > Astray;
-            int was = Doing;
-            Vector3 had = Position;
-            read(fresh);
-            if (fresh)
-            {
-                slip = heard && Flat(Position - had) < Leap ? had - Position : Vector3.zero;
-                slip.y = 0f;
-                Position += slip;
-            }
-            heard = true;
             if (share >= 0f && !Alive) Restore();
-            Whole(share);
-            Caught(was, anew);
-        }
-
-        void Whole(float share)
-        {
             if (!Alive || share < 0f) return;
             horde.SpawnHealth[id] = max;
             horde.HeardHealth(id, Mathf.Max(0.001f, share) * max);

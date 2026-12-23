@@ -12,6 +12,9 @@ namespace Roguelike
         public bool alive;
         public Strikes strikes;
         public HordeSim horde;
+        /// <summary>Whoever it's after, and whether there's anybody to be after. Alone, that's the player here.</summary>
+        public PlayerTarget prey;
+        public bool hunted;
     }
 
     /// <summary>

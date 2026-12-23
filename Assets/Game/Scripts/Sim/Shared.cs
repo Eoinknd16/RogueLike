@@ -8,7 +8,7 @@ namespace Roguelike
     /// Part of something shared that each machine keeps for itself: whether this player's been hit by this swing, and the
     /// like. Everything else in it is the host's to say.
     /// </summary>
-    [AttributeUsage(AttributeTargets.Field | AttributeTargets.Property)]
+    [AttributeUsage(AttributeTargets.Field | AttributeTargets.Property | AttributeTargets.Class)]
     public sealed class OwnAttribute : Attribute { }
 
     /// <summary>Taken from the host when a move begins, and counted here from then on. Numbers with a fraction all are.</summary>

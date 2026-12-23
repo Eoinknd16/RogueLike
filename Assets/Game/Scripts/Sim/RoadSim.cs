@@ -8,12 +8,15 @@ namespace Roguelike
     /// One thing on a road, with no GameObjects. It wakes when the player's near, goes back to how it was when they've
     /// been gone a while, and pays the first time they get the better of it. Most stay useful, or dangerous, after that.
     /// </summary>
-    public abstract class RoadSim
+    public abstract class RoadSim : SharedSim
     {
+        static readonly Strikes Nothing = new();
+
         protected readonly RoadConfig cfg;
-        protected readonly System.Random rng;
+        protected readonly Dice rng;
         protected readonly HordeSim horde;
-        float awayFor;
+        [Own] float awayFor;
+        [Own] VaultStep last;
 
         public RoadDef Sight { get; }
         public Vector3 At { get; }
@@ -22,19 +25,33 @@ namespace Roguelike
         /// <summary>The player's near enough for it to matter.</summary>
         public bool Active { get; private set; }
         /// <summary>They've had the better of it, now or before.</summary>
-        public bool Done { get; private set; }
+        [Own] public bool Done { get; private set; }
         /// <summary>It ended the other way.</summary>
-        public bool Otherwise { get; private set; }
+        [Own] public bool Otherwise { get; private set; }
         public readonly List<GroundWarning> Warnings = new();
         public event Action WasDone;
         public event Action<SoundSet, Vector3, float> Sounded;
+
+        /// <summary>Friends meet the same one. Otherwise there's nothing in it to share, and each has their own.</summary>
+        public bool Together { get; }
+        protected sealed override bool Following => Together && horde.Visiting;
+        public override Vector3 Middle => At;
+        public override bool Busy => Active && !Done;
+        public override float Left => 0f;
+        /// <summary>What it's up to, as a number.</summary>
+        protected virtual int Stage => 0;
+        protected sealed override int Doing => Stage * 2 + (Active ? 1 : 0);
+        /// <summary>Its creatures, in the order they're found in it.</summary>
+        protected virtual int Bodies => 0;
+        protected virtual int Body(int i) => -1;
 
         protected RoadSim(RoadConfig config, RoadDef sight, HordeSim hordeSim, int seed)
         {
             cfg = config;
             Sight = sight;
             horde = hordeSim;
-            rng = new System.Random(seed);
+            rng = new Dice(seed);
+            Together = !GetType().IsDefined(typeof(OwnAttribute), false);
             At = Ground(sight.at);
             Forward = Quaternion.Euler(0f, sight.yaw, 0f) * Vector3.forward;
             Side = Quaternion.Euler(0f, sight.yaw, 0f) * Vector3.right;
@@ -71,7 +88,10 @@ namespace Roguelike
 
         protected void Play(SoundSet set, Vector3 at, float pitch = 1f) => Sounded?.Invoke(set, at, pitch);
 
-        protected void Finish(bool otherwise = false)
+        // In a friend's world it's for them to say.
+        protected void Finish(bool otherwise = false) { if (!Following) End(otherwise); }
+
+        void End(bool otherwise)
         {
             if (Done) return;
             (Done, Otherwise) = (true, otherwise);
@@ -84,30 +104,91 @@ namespace Roguelike
         {
             if (Done) return;
             bool on = Active;
-            if (on) Leave();
-            Finish(otherwise);
-            if (on) Arrive();
+            if (on && !Together) Leave();
+            End(otherwise);
+            if (on && !Together) Arrive();
         }
 
         /// <summary>One step. Returns the damage it did to the player, which is also in the horde's list of hits.</summary>
         public float Tick(in VaultStep s)
         {
             Warnings.Clear();
-            Vector3 d = s.player.position - At;
-            d.y = 0f;
-            bool near = s.alive && d.magnitude < cfg.wakeRange + Reach;
-            if (near)
+            last = s;
+            float owed = Hear(s.dt);
+            if (!Following)
             {
-                awayFor = 0f;
-                if (!Active) { Active = true; Arrive(); }
+                float range = cfg.wakeRange + Reach;
+                bool near = s.alive && Flat(s.player.position - At) < range;
+                if (Together) foreach (var q in horde.Quarries) near |= Flat(q.target.position - At) < range;
+                if (near)
+                {
+                    awayFor = 0f;
+                    if (!Active) Wake(true);
+                }
+                else if (Active && (awayFor += s.dt) > cfg.resetSeconds) Wake(false);
             }
-            else if (Active && (awayFor += s.dt) > cfg.resetSeconds)
-            {
-                Active = false;
-                Leave();
-            }
-            return Active ? Step(s) : 0f;
+            return owed + (Active ? Step(After(s)) : 0f);
         }
+
+        void Wake(bool on)
+        {
+            Active = on;
+            if (on) Arrive();
+            else Leave();
+        }
+
+        // Who it's after: whoever's nearest, and the same one until somebody's a good deal nearer.
+        VaultStep After(VaultStep s)
+        {
+            (s.prey, s.hunted) = (s.player, s.alive);
+            if (!Together || horde.Quarries.Count == 0) { prey = horde.MySlot; return s; }
+            if (!Following)
+            {
+                int near = horde.Whoever(At, s.player, s.alive, out var them);
+                if (near >= 0 && near != prey && (!horde.Someone(prey, s.player, s.alive, out var now) || Flat(them.position - At) < Flat(now.position - At) * 0.7f)) prey = near;
+            }
+            s.hunted = horde.Someone(prey, s.player, s.alive, out s.prey);
+            return s;
+        }
+
+        protected sealed override float Again(float dt)
+        {
+            if (!Active) return 0f;
+            var s = last;
+            (s.dt, s.strikes) = (dt, Nothing);
+            return Step(After(s));
+        }
+
+        protected override void Before(in Headline theirs)
+        {
+            bool on = (theirs.doing & 1) != 0;
+            if (on != Active) Wake(on);
+        }
+
+        protected override void Fall(IReadOnlyList<float> shares)
+        {
+            bool any = false;
+            for (int i = 0; i < Bodies && i < shares.Count && Active; i++)
+            {
+                int id = Body(i);
+                if (shares[i] >= 0f || id < 0 || !horde.IsAlive(id) || !horde.Driven[id]) continue;
+                horde.Kill(id, byPlayer: true);
+                any = true;
+            }
+            if (any) Again(1e-4f);
+        }
+
+        protected override void Heal(IReadOnlyList<float> shares)
+        {
+            for (int i = 0; i < Bodies && i < shares.Count; i++)
+            {
+                int id = Body(i);
+                if (id >= 0 && shares[i] >= 0f && horde.IsAlive(id) && horde.Driven[id]) horde.HeardHealth(id, Mathf.Max(0.001f, shares[i]) * horde.SpawnHealth[id]);
+            }
+        }
+
+        protected override void Caught(int was, bool anew) { }
+        public override void Told(int slot, int what, int which, Vector3 way, string text) { }
 
         /// <summary>How far it stretches from its middle.</summary>
         protected virtual float Reach => 0f;
@@ -141,16 +222,22 @@ namespace Roguelike
         {
             public Vector3 at, middle, facing;
             public int hits;
-            public float struck = 10f;
+            [Own] public float struck = 10f;
             public bool broken;
+            /// <summary>It's been seen to break here.</summary>
+            [Own] public bool gone;
         }
 
+        const int Knocks = 1;
         readonly int family;
-        readonly List<int> slots = new();
+        [Own] readonly List<int> slots = new();
         float length, turn;
-        bool struck;
+        [Own] bool struck;
+        // The real one. There's nothing to the rest.
+        [Body] int body = -1;
 
-        public readonly List<Bird> Birds = new();
+        /// <summary>Everybody's machine has the same ones, going by which mirrors are left and the dice.</summary>
+        [Own] public readonly List<Bird> Birds = new();
         public readonly List<Glass> Mirrors = new();
         public Phase Now { get; private set; } = Phase.Gone;
         public float Time { get; private set; }
@@ -159,6 +246,10 @@ namespace Roguelike
         public event Action<Glass> Cracked, Shattered;
         /// <summary>The real one's dead, here.</summary>
         public event Action<Vector3> Fell;
+        protected override int Stage => (int)Now;
+        public override float Left => Mathf.Max(0f, length - Time);
+        protected override int Bodies => 1;
+        protected override int Body(int i) => body;
 
         public MirrorRoad(RoadConfig c, RoadDef r, HordeSim h, int seed, int vainFamily) : base(c, r, h, seed)
         {
@@ -177,7 +268,7 @@ namespace Roguelike
         {
             if (Done || family < 0) { Now = Phase.Gone; return; }
             Clear();
-            foreach (var m in Mirrors) (m.broken, m.hits, m.struck) = (false, 0, 10f);
+            foreach (var m in Mirrors) (m.broken, m.gone, m.hits, m.struck) = (false, false, 0, 10f);
             for (int i = -1; i < Mirrors.Count; i++)
             {
                 var b = new Bird { mirror = i, slot = i + 1 };
@@ -185,6 +276,7 @@ namespace Roguelike
                 b.id = horde.SpawnDriven(family, b.at, cfg.vainScale, cfg.vainHealth);
                 if (b.id < 0) continue;
                 b.generation = horde.Generation[b.id];
+                if (b.Real) body = b.id;
                 horde.Softness[b.id] = b.Real ? 1f : 0f;
                 Birds.Add(b);
             }
@@ -204,8 +296,41 @@ namespace Roguelike
 
         void Go(Phase phase, float seconds)
         {
+            Next(T >= 1f);
             (Now, Time, length, struck) = (phase, 0f, seconds, false);
             foreach (var b in Birds) b.from = b.at;
+        }
+
+        protected override void Caught(int was, bool anew)
+        {
+            foreach (var m in Mirrors) if (m.broken && !m.gone) Shatter(m);
+            if (!anew) return;
+            struck = false;
+            foreach (var b in Birds) b.from = b.at;
+            if (Now == Phase.Rearing && was != Doing) Play(cfg.vainCalls, Birds.Count > 0 ? Birds[0].at : At);
+        }
+
+        public override void Told(int slot, int what, int which, Vector3 way, string text)
+        {
+            if (what == Knocks && Active && which >= 0 && which < Mirrors.Count && !Mirrors[which].broken) Strike(Mirrors[which]);
+        }
+
+        void Strike(Glass m)
+        {
+            m.struck = 0f;
+            m.hits++;
+            if (m.hits < cfg.mirrorHits) { Play(cfg.mirrorTinks, m.middle, 1f + 0.1f * m.hits); Cracked?.Invoke(m); return; }
+            Shatter(m);
+        }
+
+        void Shatter(Glass m)
+        {
+            m.broken = m.gone = true;
+            Play(cfg.mirrorBreaks, m.middle);
+            Shattered?.Invoke(m);
+            int which = Mirrors.IndexOf(m);
+            foreach (var b in Birds) if (b.mirror == which && Alive(b)) horde.Remove(b.id);
+            Birds.RemoveAll(b => b.mirror == which);
         }
 
         // Who's where on the circle next.
@@ -240,15 +365,11 @@ namespace Roguelike
             {
                 m.struck += s.dt;
                 if (m.broken || m.struck < 0.1f || !s.strikes.Touched(m.middle, cfg.mirrorRadius, out _)) continue;
+                if (!Following) { Strike(m); continue; }
                 m.struck = 0f;
-                m.hits++;
-                if (m.hits < cfg.mirrorHits) { Play(cfg.mirrorTinks, m.middle, 1f + 0.1f * m.hits); Cracked?.Invoke(m); continue; }
-                m.broken = true;
-                Play(cfg.mirrorBreaks, m.middle);
-                Shattered?.Invoke(m);
-                int which = Mirrors.IndexOf(m);
-                foreach (var b in Birds) if (b.mirror == which && Alive(b)) horde.Remove(b.id);
-                Birds.RemoveAll(b => b.mirror == which);
+                Play(cfg.mirrorTinks, m.middle, 1f + 0.1f * (m.hits + 1));
+                Cracked?.Invoke(m);
+                Ask(Knocks, Mirrors.IndexOf(m));
             }
             if (Now == Phase.Gone) return 0f;
 
@@ -257,7 +378,7 @@ namespace Roguelike
             {
                 Vector3 at = real != null ? real.at : At;
                 Clear();
-                Now = Phase.Gone;
+                Go(Phase.Gone, 0f);
                 Play(cfg.vainCalls, at, 0.6f);
                 Fell?.Invoke(at);
                 Finish();
@@ -277,7 +398,7 @@ namespace Roguelike
                     case Phase.Rearing: b.at = b.from + Vector3.up * (0.7f * Mathf.Sin(T * Mathf.PI * 0.5f)); break;
                     case Phase.Diving: b.at = Swoop(b, T); break;
                 }
-                Vector3 way = Now == Phase.Rearing ? s.player.position - b.at : b.at - was;
+                Vector3 way = Now == Phase.Rearing ? s.prey.position - b.at : b.at - was;
                 way.y = 0f;
                 if (way.sqrMagnitude > 1e-6f) b.facing = Vector3.RotateTowards(b.facing, way.normalized, 9f * s.dt, 0f).normalized;
                 b.through += s.dt;
@@ -293,10 +414,10 @@ namespace Roguelike
             switch (Now)
             {
                 case Phase.Circling:
-                    if (T >= 1f && s.alive && !horde.Peaceful && Flat(s.player.position, At) < cfg.vainMinds) { Target = s.player.position; Play(cfg.vainCalls, real.at); Go(Phase.Rearing, cfg.vainRears); }
+                    if (T >= 1f && !Following && s.hunted && !horde.Peaceful && Flat(s.prey.position, At) < cfg.vainMinds) { Target = s.prey.position; Play(cfg.vainCalls, real.at); Go(Phase.Rearing, cfg.vainRears); }
                     break;
                 case Phase.Rearing:
-                    if (T < cfg.vainFollows) Target = Ground(s.player.position);
+                    if (T < cfg.vainFollows) Target = Ground(s.prey.position);
                     Warnings.Add(new GroundWarning { at = Target, radius = cfg.vainReach + 0.5f, t = T });
                     if (T >= 1f) { Play(cfg.vainSwoops, Target); Go(Phase.Diving, cfg.vainDives); }
                     break;
@@ -322,6 +443,7 @@ namespace Roguelike
     /// A grate at each end of a gully full of spores, blowing hard enough to throw anybody over the lot. Shut them and the
     /// spores settle, but then it's a walk.
     /// </summary>
+    [Own]
     public sealed class PlumeRoad : RoadSim
     {
         readonly Vector3[] grates = new Vector3[2];
@@ -427,7 +549,22 @@ namespace Roguelike
         public Vector3 Latch { get; }
         public Vector3 Basket { get; }
         /// <summary>Somebody's had the eggs home.</summary>
-        public bool Emptied { get; set; }
+        [Own] public bool Emptied { get; set; }
+        const int Hits = 1;
+        [Own] bool seen = true;
+
+        public override void Told(int slot, int what, int which, Vector3 way, string text)
+        {
+            if (what == Hits && Active && !Done) Break();
+        }
+
+        void Break()
+        {
+            SinceBroken = 0f;
+            Play(cfg.latchGoes, Latch);
+            Broke?.Invoke();
+            Finish();
+        }
         /// <summary>A shot met the stamp instead.</summary>
         public event Action<Vector3> Clanged;
         public event Action Stamped, Broke;
@@ -441,7 +578,14 @@ namespace Roguelike
         protected override float Step(in VaultStep s)
         {
             SinceBroken += s.dt;
-            if (Done) return 0f;
+            if (Done)
+            {
+                // It went somewhere else, and this is the first that's been heard of it.
+                if (Following && !seen) { SinceBroken = 0f; Play(cfg.latchGoes, Latch); Broke?.Invoke(); }
+                seen = true;
+                return 0f;
+            }
+            seen = false;
             Beat += s.dt / cfg.stampSeconds;
             Travelled += cfg.beltPace * s.dt;
             if (Beat >= 1f)
@@ -457,15 +601,14 @@ namespace Roguelike
                 Clanged?.Invoke(Latch);
                 return 0f;
             }
-            SinceBroken = 0f;
-            Play(cfg.latchGoes, Latch);
-            Broke?.Invoke();
-            Finish();
+            if (Following) Ask(Hits);
+            else Break();
             return 0f;
         }
     }
 
     /// <summary>A bell off its post, with frogs sat round it. Anything that strikes it rings it, and whatever hears it stands there with its ears ringing.</summary>
+    [Own]
     public sealed class BellRoad : RoadSim
     {
         readonly int family;
@@ -530,11 +673,13 @@ namespace Roguelike
             public float falling = -1f, grown = 1f;
         }
 
+        const int Pops = 1;
         readonly int family;
-        readonly List<Vector3> way = new();
-        readonly List<float> along = new();
-        readonly List<Marcher> line = new();
-        readonly List<(Vector3 at, float left)> fuses = new();
+        [Own] readonly List<Vector3> way = new();
+        [Own] readonly List<float> along = new();
+        // The host's, which everybody sees like any other creature.
+        [Own] readonly List<Marcher> line = new();
+        [Own] readonly List<(Vector3 at, float left)> fuses = new();
         float gone, firstAt = -100f, clock;
         int together;
 
@@ -584,8 +729,20 @@ namespace Roguelike
             return Ground(at + Vector3.Cross(Vector3.up, facing) * cfg.marchSide);
         }
 
+        public override void Told(int slot, int what, int which, Vector3 at, string text)
+        {
+            if (what == Pops && Active && which >= 0 && which < Pods.Count && Pods[which].grown >= 1f && Pods[which].falling < 0f) Pop(Pods[which]);
+        }
+
+        void Pop(Pod p)
+        {
+            p.falling = 0f;
+            Play(cfg.podDrop, p.at);
+        }
+
         protected override void Arrive()
         {
+            if (Following) return;
             foreach (var m in line) if (Mine(m)) return;   // some are still about
             line.Clear();
             together = 0;
@@ -631,7 +788,7 @@ namespace Roguelike
                 horde.Lead(m.id, at, facing);
                 m.last = at;
                 line[i] = m;
-                seen |= s.alive && !horde.Peaceful && Flat(at, s.player.position) < cfg.marchNotices && Mathf.Abs(at.y - s.player.position.y) < 5f;
+                seen |= !horde.Peaceful && horde.Whoever(at, s.player, s.alive, out var near) >= 0 && Flat(at, near.position) < cfg.marchNotices && Mathf.Abs(at.y - near.position.y) < 5f;
             }
             if (seen)
             {
@@ -644,8 +801,11 @@ namespace Roguelike
                 }
                 Broke?.Invoke();
             }
-            Marching = 0;
-            foreach (var m in line) if (m.marching) Marching++;
+            if (!Following)
+            {
+                Marching = 0;
+                foreach (var m in line) if (m.marching) Marching++;
+            }
 
             foreach (var p in Pods)
             {
@@ -660,8 +820,8 @@ namespace Roguelike
                 }
                 p.grown = Mathf.Min(1f, p.grown + s.dt / Mathf.Max(0.1f, cfg.podGrows));
                 if (p.grown < 1f || !s.strikes.Touched(p.at, cfg.podRadius, out _)) continue;
-                p.falling = 0f;
-                Play(cfg.podDrop, p.at);
+                if (Following) Ask(Pops, Pods.IndexOf(p));
+                Pop(p);
             }
 
             for (int i = fuses.Count - 1; i >= 0; i--)
@@ -681,6 +841,9 @@ namespace Roguelike
 
         float Boom(Vector3 at, float radius, in PlayerTarget player)
         {
+            // The host's is the one that does anything, and it's told to everybody.
+            if (Following) { Burst?.Invoke(at, radius); return 0f; }
+            horde.Spread(at, radius, cfg.marchHurts);
             float hurts = horde.Explode(at, radius, cfg.marchDamage, cfg.marchHurts, byPlayer: true, player);
             Burst?.Invoke(at, radius);
             return hurts > 0f ? horde.HurtPlayer(-1, at, hurts, blast: true) : 0f;
@@ -688,6 +851,7 @@ namespace Roguelike
     }
 
     /// <summary>A row of mushrooms with a lot of give in them. Each throws whoever lands on it at the next.</summary>
+    [Own]
     public sealed class CapsRoad : RoadSim
     {
         // The first and last are only places to come down.
@@ -776,9 +940,11 @@ namespace Roguelike
     {
         public sealed class Twin
         {
-            public int id = -1, generation;
-            public Vector3 at, facing;
-            public float health, windup = -1f, whole, shocked = 10f, spat = 10f;
+            [Body] public int id = -1;
+            [Own] public int generation;
+            [Own] public Vector3 at, facing;
+            [Own] public float health, shocked = 10f, spat = 10f;
+            public float windup = -1f, whole;
             public int taken;
             /// <summary>0 to 1 through working one up, or 0.</summary>
             public float Winding => windup >= 0f && whole > 0f ? 1f - Mathf.Clamp01(windup / whole) : 0f;
@@ -792,7 +958,12 @@ namespace Roguelike
         Vector3 speed;
         int by;
         float wait;
-        bool stung;
+        [Own] bool stung;
+
+        protected override int Stage => Flying ? 2 : Pair[0].windup >= 0f || Pair[1].windup >= 0f ? 1 : 0;
+        public override float Left => Flying ? Flat(Pair[1 - by].at, Spit) / Mathf.Max(0.1f, cfg.twinSpitSpeed) : Mathf.Max(0f, Mathf.Max(Pair[0].windup, Pair[1].windup));
+        protected override int Bodies => 2;
+        protected override int Body(int i) => Pair[i].id;
 
         /// <summary>One of them spat, or was hit by the other's.</summary>
         public event Action<int> Spat, Splashed;
@@ -848,11 +1019,12 @@ namespace Roguelike
                 horde.Awake[t.id] = Angry;
                 horde.Softness[t.id] = (t.windup >= 0f || t.spat < 0.5f ? 1f : cfg.twinShut) / Mathf.Max(0.05f, cfg.twins.damageTakenMultiplier);
                 // Being shot at is all it takes to start it off.
-                if (horde.Health[t.id] < t.health - 0.01f && t.windup < 0f && !Flying && !Angry) { wait = 0f; Work(i); }
+                if (!Following && horde.Health[t.id] < t.health - 0.01f && t.windup < 0f && !Flying && !Angry) { wait = 0f; Work(i); }
                 t.health = horde.Health[t.id];
                 if (t.windup < 0f) continue;
                 Warnings.Add(new GroundWarning { at = t.at, along = t.facing, radius = cfg.twinSpitRadius + 0.35f, length = cfg.twinGap, t = t.Winding });
-                if ((t.windup -= s.dt) > 0f) continue;
+                if (t.windup - s.dt > 0f) { t.windup -= s.dt; continue; }
+                Next(ran: true);
                 t.windup = -1f;
                 t.spat = 0f;
                 Flying = true;
@@ -876,6 +1048,7 @@ namespace Roguelike
             }
             var other = Pair[1 - by];
             if (Vector3.Dot(other.at - Spit, speed) > 0f && Flat(other.at, Spit) > cfg.twins.radius * cfg.twinScale * 0.5f) return hurt;
+            Next(ran: true);
             Flying = false;
             if (!Alive(1 - by)) { wait = 1f; return hurt; }   // spat where somebody used to be
             other.shocked = 0f;
@@ -890,12 +1063,14 @@ namespace Roguelike
                 Finish();
                 return hurt;
             }
-            Work(1 - by);
+            Work(1 - by, again: true);
             return hurt;
         }
 
-        void Work(int i)
+        /// <param name="again">It's being hit by the other that's done it, so it's all one with that.</param>
+        void Work(int i, bool again = false)
         {
+            if (!again) Next(ran: false);
             var t = Pair[i];
             t.whole = Mathf.Max(cfg.twinShortest, cfg.twinWindup * Mathf.Pow(cfg.twinQuicker, Pair[0].taken + Pair[1].taken));
             t.windup = t.whole;
@@ -912,9 +1087,21 @@ namespace Roguelike
         public enum Phase { Roaming, Hunting, Rising, Up, Sinking, Gone }
 
         readonly int family;
-        int id = -1, generation;
+        [Body] int id = -1;
+        [Own] int generation;
         float length, wander;
         Vector3 roamTo;
+
+        protected override int Stage => (int)Now;
+        public override float Left => Mathf.Max(0f, length - Time);
+        protected override Vector3 Spot { get => Position; set => Position = value; }
+        protected override int Bodies => 1;
+        protected override int Body(int i) => id;
+
+        protected override void Caught(int was, bool anew)
+        {
+            if (anew && was != Doing && Now is Phase.Hunting or Phase.Rising) Play(cfg.wormRumble, Position, Now == Phase.Rising ? 1.5f : 1f);
+        }
 
         public Phase Now { get; private set; } = Phase.Roaming;
         public float Time { get; private set; }
@@ -922,7 +1109,7 @@ namespace Roguelike
         public Vector3 Position { get; private set; }
         public Vector3 Facing { get; private set; }
         public Vector3 Cart { get; }
-        public readonly List<Vector3> Slabs = new();
+        [Own] public readonly List<Vector3> Slabs = new();
         public bool Buried => Now is Phase.Roaming or Phase.Hunting or Phase.Rising;
         public bool Alive => id >= 0 && horde.IsAlive(id) && horde.Generation[id] == generation;
         public float HitFlash => Alive ? horde.HitFlash[id] : 0f;
@@ -969,7 +1156,11 @@ namespace Roguelike
             if (Alive) horde.Remove(id);
         }
 
-        void Go(Phase phase, float seconds) => (Now, Time, length) = (phase, 0f, seconds);
+        void Go(Phase phase, float seconds)
+        {
+            Next(length > 0f && Time >= length);
+            (Now, Time, length) = (phase, 0f, seconds);
+        }
 
         protected override float Step(in VaultStep s)
         {
@@ -985,11 +1176,11 @@ namespace Roguelike
                 return 0f;
             }
             Time += s.dt;
-            bool feels = s.alive && !horde.Peaceful && Feels(s.player.position);
+            bool feels = s.hunted && !horde.Peaceful && Feels(s.prey.position);
             switch (Now)
             {
                 case Phase.Roaming:
-                    if (feels && Time > cfg.wormRests) { Go(Phase.Hunting, 0f); Play(cfg.wormRumble, Position); break; }
+                    if (feels && !Following && Time > cfg.wormRests) { Go(Phase.Hunting, 0f); Play(cfg.wormRumble, Position); break; }
                     if ((wander -= s.dt) <= 0f || Flat(Position, roamTo) < 1f)
                     {
                         wander = 5f;
@@ -999,12 +1190,12 @@ namespace Roguelike
                     Dig(roamTo, cfg.wormSpeed * 0.45f, s.dt);
                     break;
                 case Phase.Hunting:
-                    if (!feels) { Go(Phase.Roaming, 0f); break; }
-                    Dig(s.player.position, cfg.wormSpeed, s.dt);
-                    if (Flat(Position, s.player.position) < cfg.wormFar) { Go(Phase.Rising, cfg.wormWindup); Play(cfg.wormRumble, Position, 1.5f); }
+                    if (!feels && !Following) { Go(Phase.Roaming, 0f); break; }
+                    Dig(s.prey.position, cfg.wormSpeed, s.dt);
+                    if (!Following && Flat(Position, s.prey.position) < cfg.wormFar) { Go(Phase.Rising, cfg.wormWindup); Play(cfg.wormRumble, Position, 1.5f); }
                     break;
                 case Phase.Rising:
-                    if (T < cfg.wormFollows && feels) Dig(s.player.position, cfg.wormSpeed, s.dt);
+                    if (T < cfg.wormFollows && feels) Dig(s.prey.position, cfg.wormSpeed, s.dt);
                     Warnings.Add(new GroundWarning { at = Position, radius = cfg.wormRadius, t = T });
                     if (T < 1f) break;
                     hurt += horde.SlamAt(Position, cfg.wormRadius, cfg.wormHurts, s.player);
@@ -1053,18 +1244,36 @@ namespace Roguelike
 
         public sealed class Singer
         {
-            public int id = -1, generation, lane;
-            public Vector3 at, facing;
+            [Body] public int id = -1;
+            [Own] public int generation, lane;
+            [Own] public Vector3 at, facing;
             /// <summary>Seconds since it last croaked.</summary>
-            public float sang = 10f;
-            public bool gone;
+            [Own] public float sang = 10f;
+            [Own] public bool gone;
         }
 
+        const int Crosses = 1;
         readonly int family;
-        readonly bool[] crossed = new bool[Lanes];
+        // Everybody has their own crossing to make.
+        [Own] readonly bool[] crossed = new bool[Lanes];
         float clock;
-        int beat = -1;
-        float from;
+        [Own] int beat = -1;
+        [Own] float from;
+
+        protected override int Bodies => Singers.Count;
+        protected override int Body(int i) => Singers[i].id;
+
+        public override void Told(int slot, int what, int which, Vector3 way, string text)
+        {
+            if (what == Crosses && Active && !Done) Clap();
+        }
+
+        void Clap()
+        {
+            Play(cfg.applause, At);
+            Applauded?.Invoke();
+            Finish();
+        }
 
         public readonly List<Singer> Singers = new();
         public Vector3 Lane(int i) => Ground(At + Forward * ((i - 1) * cfg.laneGap));
@@ -1159,9 +1368,8 @@ namespace Roguelike
             float side = Mathf.Sign(along);
             if (from != 0f && side != from && crossed[0] && crossed[1] && crossed[2])
             {
-                Play(cfg.applause, At);
-                Applauded?.Invoke();
-                Finish();
+                Clap();
+                if (Following) Ask(Crosses);
             }
             else if (from != side) Array.Clear(crossed, 0, Lanes);
             from = side;
@@ -1177,10 +1385,45 @@ namespace Roguelike
     {
         public enum Phase { Guarding, Bashing, Aiming, Ramming, Dazed, Gone }
 
+        const int Pulls = 1;
         readonly int family;
-        int id = -1, generation;
+        [Body] int id = -1;
+        [Own] int generation;
         float length, bashIn, ramIn, ran;
-        bool struck;
+        [Own] bool struck, bare;
+
+        protected override int Stage => (int)Now;
+        public override float Left => Mathf.Max(0f, length - Time);
+        protected override Vector3 Spot { get => Position; set => Position = value; }
+        protected override int Bodies => 1;
+        protected override int Body(int i) => id;
+
+        public override void Told(int slot, int what, int which, Vector3 way, string text)
+        {
+            if (what == Pulls && Alive && Shielded && Awake) Disarm(way);
+        }
+
+        protected override void Caught(int was, bool anew)
+        {
+            if (!Shielded && !bare) Lose(Position + Facing * 5f);
+            if (!anew) return;
+            struck = false;
+            if (Now == Phase.Aiming && was != Doing) Play(cfg.clang, Position, 0.7f);
+        }
+
+        void Disarm(Vector3 player)
+        {
+            Shielded = false;
+            Lose(player);
+            Go(Phase.Dazed, cfg.ramDazed * 0.6f);
+        }
+
+        void Lose(Vector3 player)
+        {
+            bare = true;
+            Play(cfg.pull, Position);
+            Disarmed?.Invoke(Position + Facing * Radius + Vector3.up * Radius, player);
+        }
 
         public Phase Now { get; private set; } = Phase.Guarding;
         public float Time { get; private set; }
@@ -1218,7 +1461,7 @@ namespace Roguelike
                 generation = id >= 0 ? horde.Generation[id] : 0;
             }
             else horde.Health[id] = cfg.plugHealth;
-            (Position, Facing, Shielded, Awake, bashIn, ramIn) = (At, Forward, true, false, 0f, 1f);
+            (Position, Facing, Shielded, Awake, bashIn, ramIn, bare) = (At, Forward, true, false, 0f, 1f, false);
             Go(Phase.Guarding, 0f);
         }
 
@@ -1227,7 +1470,11 @@ namespace Roguelike
             if (Alive) horde.Remove(id);
         }
 
-        void Go(Phase phase, float seconds) => (Now, Time, length, struck) = (phase, 0f, seconds, false);
+        void Go(Phase phase, float seconds)
+        {
+            Next(T >= 1f);
+            (Now, Time, length, struck) = (phase, 0f, seconds, false);
+        }
 
         bool Covered(Vector3 player)
         {
@@ -1242,10 +1489,8 @@ namespace Roguelike
         public void Pull(Vector3 player)
         {
             if (!CanPull(player)) return;
-            Shielded = false;
-            Play(cfg.pull, Position);
-            Disarmed?.Invoke(Position + Facing * Radius + Vector3.up * Radius, player);
-            Go(Phase.Dazed, cfg.ramDazed * 0.6f);
+            if (Following) Ask(Pulls, 0, player);
+            else Disarm(player);
         }
 
         protected override float Step(in VaultStep s)
@@ -1261,12 +1506,15 @@ namespace Roguelike
             }
             float dt = s.dt, hurt = 0f;
             Time += dt; bashIn -= dt; ramIn -= dt;
-            Vector3 to = s.player.position - Position;
-            to.y = 0f;
+            Vector3 to = s.prey.position - Position, me = s.player.position - Position;
+            to.y = me.y = 0f;
             float dist = to.magnitude;
             Vector3 toward = dist > 0.01f ? to / dist : Facing;
-            if (!Awake) Awake = s.alive && !horde.Peaceful && (dist < cfg.plugSees || horde.Health[id] < cfg.plugHealth - 0.01f);
-            else if (!s.alive || Flat(s.player.position, At) > cfg.plugLeaves) Awake = false;
+            if (!Following)
+            {
+                if (!Awake) Awake = s.hunted && !horde.Peaceful && (dist < cfg.plugSees || horde.Health[id] < cfg.plugHealth - 0.01f);
+                else if (!s.hunted || Flat(s.prey.position, At) > cfg.plugLeaves) Awake = false;
+            }
 
             float soft = Now == Phase.Dazed ? cfg.plugDazed : !Shielded ? cfg.plugBare : Covered(s.player.position) ? cfg.plugShield : cfg.plugBack;
             horde.Softness[id] = soft / Mathf.Max(0.05f, cfg.plug.damageTakenMultiplier);
@@ -1283,15 +1531,15 @@ namespace Roguelike
                         home.y = 0f;
                         if (home.magnitude > 0.3f) { Turn(home.normalized, dt, 1.5f); Walk(home.normalized * cfg.plugWalks, dt); }
                         else Turn(Forward, dt, 1f);
-                        horde.Health[id] = Mathf.Min(cfg.plugHealth, horde.Health[id] + cfg.plugHealth * 0.1f * dt);
+                        if (!Following) horde.Health[id] = Mathf.Min(cfg.plugHealth, horde.Health[id] + cfg.plugHealth * 0.1f * dt);
                         break;
                     }
                     Turn(toward, dt, Shielded ? 1f : 1.8f);
                     // Stays between them and the pump. Without the shield he just comes for them.
-                    Vector3 post = Shielded ? Vector3.ClampMagnitude(s.player.position - At, 5f) + At - Position : to;
+                    Vector3 post = Shielded ? Vector3.ClampMagnitude(s.prey.position - At, 5f) + At - Position : to;
                     post.y = 0f;
                     if (post.magnitude > 0.6f && (Shielded || dist > cfg.bashReach * 0.7f)) Walk(post.normalized * (cfg.plugWalks * (Shielded ? 1f : 1.9f)), dt);
-                    if (Vector3.Angle(Facing, toward) > 30f) break;
+                    if (Following || Vector3.Angle(Facing, toward) > 30f) break;
                     if (dist < cfg.bashReach && bashIn <= 0f) { Go(Phase.Bashing, cfg.bashWindup); break; }
                     if (Shielded && dist > cfg.ramFrom && ramIn <= 0f) { Go(Phase.Aiming, cfg.ramWindup); Play(cfg.clang, Position, 0.7f); }
                     break;
@@ -1330,7 +1578,7 @@ namespace Roguelike
                         break;
                     }
                     Position = Ground(Position + Facing * go);
-                    float along = Vector3.Dot(to, Facing), aside = Mathf.Abs(Vector3.Dot(to, Vector3.Cross(Vector3.up, Facing)));
+                    float along = Vector3.Dot(me, Facing), aside = Mathf.Abs(Vector3.Dot(me, Vector3.Cross(Vector3.up, Facing)));
                     if (!struck && s.alive && along > -Radius && along < Radius + s.player.radius && aside < cfg.ramWidth * 0.5f + s.player.radius)
                     {
                         struck = true;
@@ -1373,8 +1621,20 @@ namespace Roguelike
 
         readonly int family;
         readonly HostileShots shots;
-        int id = -1, generation, rings;
+        [Body] int id = -1;
+        [Own] int generation;
+        [AtStart] int rings;
         float length, gapIn, turn;
+
+        protected override int Stage => (int)Now;
+        public override float Left => Mathf.Max(0f, length - Time);
+        protected override int Bodies => 1;
+        protected override int Body(int i) => id;
+
+        protected override void Caught(int was, bool anew)
+        {
+            if (anew && was != Doing && Now == Phase.Filling) Play(cfg.inhale, At);
+        }
 
         public Phase Now { get; private set; } = Phase.Dozing;
         public float Time { get; private set; }
@@ -1407,7 +1667,11 @@ namespace Roguelike
             if (Alive) horde.Remove(id);
         }
 
-        void Go(Phase phase, float seconds) => (Now, Time, length) = (phase, 0f, seconds);
+        void Go(Phase phase, float seconds)
+        {
+            Next(T >= 1f);
+            (Now, Time, length) = (phase, 0f, seconds);
+        }
 
         protected override float Step(in VaultStep s)
         {
@@ -1423,11 +1687,11 @@ namespace Roguelike
             horde.Place(id, At, Forward);
             horde.Awake[id] = Now != Phase.Dozing;
             horde.Softness[id] = (Now == Phase.Flat ? cfg.pufferSoft : Now == Phase.Dozing ? 1f : cfg.pufferRound) / Mathf.Max(0.05f, cfg.puffer.damageTakenMultiplier);
-            float dist = Flat(s.player.position, At);
+            float dist = Flat(s.prey.position, At);
             switch (Now)
             {
                 case Phase.Dozing:
-                    if (!s.alive || horde.Peaceful || dist > cfg.pufferSees && horde.Health[id] >= cfg.pufferHealth - 0.01f) break;
+                    if (Following || !s.hunted || horde.Peaceful || dist > cfg.pufferSees && horde.Health[id] >= cfg.pufferHealth - 0.01f) break;
                     Go(Phase.Filling, cfg.pufferBreath);
                     Play(cfg.inhale, At);
                     break;
@@ -1459,8 +1723,8 @@ namespace Roguelike
                     Volleyed?.Invoke();
                     break;
                 case Phase.Flat:
-                    if (T < 1f) break;
-                    if (!s.alive || dist > cfg.pufferSees + 10f) Go(Phase.Dozing, 0f);
+                    if (T < 1f || Following) break;
+                    if (!s.hunted || dist > cfg.pufferSees + 10f) Go(Phase.Dozing, 0f);
                     else { Go(Phase.Filling, cfg.pufferBreath); Play(cfg.inhale, At); }
                     break;
             }

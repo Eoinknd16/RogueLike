@@ -54,7 +54,8 @@ namespace Roguelike
         /// <summary>What friends can be in together, and the number each goes by on every machine.</summary>
         public readonly List<(int key, IShared sim)> Shared = new();
 
-        void Share(int key, IShared sim)
+        /// <summary>Shares something, or stops. Roads are from 16 and rooms from 64, in the order they're listed.</summary>
+        public void Share(int key, IShared sim)
         {
             Shared.RemoveAll(s => s.key == key);
             if (sim != null) Shared.Add((key, sim));

@@ -16,7 +16,7 @@ namespace Roguelike.Net
     {
         const int MostInList = 250, MostText = 60;
 
-        enum Sort { Bool, Small, Int, Float, Vector, Text, Dice, List, Pick }
+        enum Sort { Bool, Small, Int, Float, Vector, Text, Dice, List, Pick, Numbers }
 
         sealed class Part
         {
@@ -50,8 +50,9 @@ namespace Roguelike.Net
                 if (f.IsDefined(typeof(BodyAttribute), false)) { shape.bodies.Add(f); continue; }
                 if (Marked<OwnAttribute>(f) || typeof(Delegate).IsAssignableFrom(f.FieldType) || typeof(UnityEngine.Object).IsAssignableFrom(f.FieldType)) continue;
                 var kind = f.FieldType;
-                bool list = kind.IsGenericType && kind.GetGenericTypeDefinition() == typeof(List<>);
-                if (list && kind.GetGenericArguments()[0] == typeof(GroundWarning)) continue;   // worked out again every step
+                bool list = kind.IsArray || kind.IsGenericType && kind.GetGenericTypeDefinition() == typeof(List<>);
+                var thing = !list ? null : kind.IsArray ? kind.GetElementType() : kind.GetGenericArguments()[0];
+                if (thing == typeof(GroundWarning)) continue;   // worked out again every step
                 // What's set once and for all is the same on both already.
                 if (f.IsInitOnly && !list && kind != typeof(Dice)) continue;
                 if (kind == typeof(bool)) Add(shape, f, Sort.Bool);
@@ -61,7 +62,8 @@ namespace Roguelike.Net
                 else if (kind == typeof(Vector3)) Add(shape, f, Sort.Vector);
                 else if (kind == typeof(string)) Add(shape, f, Sort.Text);
                 else if (kind == typeof(Dice)) Add(shape, f, Sort.Dice);
-                else if (list && kind.GetGenericArguments()[0] is { IsPrimitive: false } thing) shape.parts.Add(new Part { field = f, sort = Sort.List, thing = thing, of = Of(thing) });
+                else if (thing == typeof(int) || thing == typeof(float) || thing == typeof(bool)) shape.parts.Add(new Part { field = f, sort = Sort.Numbers, thing = thing });
+                else if (list && !thing.IsPrimitive) shape.parts.Add(new Part { field = f, sort = Sort.List, thing = thing, of = Of(thing) });
                 else if (fields.Find(l => l.FieldType == typeof(List<>).MakeGenericType(kind)) is { } from) shape.parts.Add(new Part { field = f, sort = Sort.Pick, from = from });
                 else throw new NotSupportedException($"{type.Name}.{f.Name} is a {kind.Name}, which can't be shared. Mark it [Own] if it needn't be.");
                 for (int i = had; i < shape.parts.Count; i++) shape.parts[i].atStart = Marked<AtStartAttribute>(f);
@@ -100,6 +102,12 @@ namespace Roguelike.Net
                     case Sort.Vector: p.Vector((Vector3)v); break;
                     case Sort.Text: p.Bool(v != null).Text((string)v, MostText); break;
                     case Sort.Dice: p.UInt((uint)DiceState.GetValue(v)); break;
+                    case Sort.Numbers:
+                        var numbers = (IList)v;
+                        int many = Mathf.Min(MostInList, numbers.Count);
+                        p.Byte(many);
+                        for (int i = 0; i < many; i++) p.Float(Convert.ToSingle(numbers[i]));
+                        break;
                     case Sort.Pick: p.Byte(v == null ? 255 : ((IList)part.from.GetValue(it)).IndexOf(v)); break;
                     case Sort.List:
                         var list = (IList)v;
@@ -134,9 +142,21 @@ namespace Roguelike.Net
                         var all = (IList)part.from.GetValue(it);
                         f.SetValue(it, which < all.Count ? all[which] : null);
                         break;
+                    case Sort.Numbers:
+                        var numbers = (IList)f.GetValue(it);
+                        int many = u.Byte();
+                        bool lay = part.thing == typeof(float) ? fresh : take;
+                        if (lay) Fit(numbers, many, part.thing);
+                        for (int i = 0; i < many; i++)
+                        {
+                            float each = u.Float();
+                            if (lay) numbers[i] = Convert.ChangeType(each, part.thing);
+                        }
+                        break;
                     case Sort.List:
                         var list = (IList)f.GetValue(it);
                         int n = u.Byte();
+                        if (list.IsFixedSize) Fit(list, n, part.thing);
                         while (list.Count > n) list.RemoveAt(list.Count - 1);
                         for (int i = 0; i < n; i++)
                         {
@@ -148,6 +168,15 @@ namespace Roguelike.Net
                         break;
                 }
             }
+        }
+
+        // As many as the host has. An array can't change, so it had better be the same.
+        static void Fit(IList list, int many, Type of)
+        {
+            if (list.Count == many) return;
+            if (list.IsFixedSize) throw new BadMessage("a different number of something");
+            while (list.Count > many) list.RemoveAt(list.Count - 1);
+            while (list.Count < many) list.Add(Activator.CreateInstance(of));
         }
 
         /// <summary>The numbers of the creatures in it, on this machine, always in the same order.</summary>
@@ -180,6 +209,11 @@ namespace Roguelike.Net
                         case Sort.Small: sum = sum * 31 + Convert.ToInt32(part.field.GetValue(it)); break;
                         case Sort.Int: sum = sum * 31 + (int)part.field.GetValue(it); break;
                         case Sort.Text: sum = sum * 31 + (part.field.GetValue(it) is string s ? s.Length + 7 : 0); break;
+                        case Sort.Numbers:
+                            var numbers = (IList)part.field.GetValue(it);
+                            sum = sum * 31 + numbers.Count;
+                            if (part.thing != typeof(float)) foreach (var each in numbers) sum = sum * 31 + Convert.ToInt32(each);
+                            break;
                         case Sort.List:
                             var list = (IList)part.field.GetValue(it);
                             sum = sum * 31 + list.Count;

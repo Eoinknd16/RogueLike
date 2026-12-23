@@ -157,7 +157,7 @@ namespace Roguelike.Net
             for (int k = 0; k < horde.Count; k++)
             {
                 int id = horde.Live[k];
-                if (horde.Driven[id] || horde.Led[id]) continue;   // a boss's body, or a parade: not shared yet
+                if (horde.Driven[id]) continue;   // part of a fight, which everybody's machine runs
                 Vector3 d = horde.Position[id] - at;
                 float sq = d.x * d.x + d.z * d.z;
                 if (sq > far || sq > near && (id + turn) % Mathf.Max(1, cfg.herdFarEvery) != 0) continue;

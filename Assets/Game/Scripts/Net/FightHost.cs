@@ -17,7 +17,7 @@ namespace Roguelike.Net
         readonly Dictionary<(CoopPlayer, int), Said> said = new();
         readonly Dictionary<int, int> sent = new(), moves = new();
         readonly List<int> bodies = new();
-        double due;
+        double due, slow;
 
         /// <param name="fights">What's shared, and the number each goes by, which has to be the same on every machine.</param>
         /// <param name="worldNumber">Different for each world built, so nobody mixes up the fights of two.</param>
@@ -38,14 +38,16 @@ namespace Roguelike.Net
         public void Tick(double now)
         {
             if (session.Others.Count == 0) return;
-            bool all = now >= due;
+            bool all = now >= due, quiet = now >= slow;
             if (all) due = now + 1.0 / Mathf.Max(1, cfg.herdsPerSecond);
+            if (quiet) slow = now + 0.4;
             foreach (var (key, sim) in shared)
             {
                 // Another move's told at once. The rest can wait until they're all looked over.
                 int nth = sim.Headline.nth;
                 bool moved = !moves.TryGetValue(key, out int had) || had != nth;
-                if (!all && !moved) continue;
+                // Most of them are miles from anybody, with nothing happening.
+                if (!moved && !(sim.Busy ? all : quiet)) continue;
                 moves[key] = nth;
                 int sum = SimState.Decided(sim);
                 Packer pack = null;
