@@ -79,6 +79,23 @@ MonoBehaviour:
     pipMarker: Way_1_Back
     pipOffset: {x: 3, y: 0, z: -4}
     reach: 2.5
+    pipLook:
+      body: {fileID: 7122122876837998842, guid: 36155087cdb039e48be08aeb41b40b15, type: 3}
+      hood: {fileID: 4951132410906827763, guid: 5db438f6bad905644846d301b965699f, type: 3}
+      eye: {fileID: 5112825741614029869, guid: 85c4e07579271b346b74c43c80c230ff, type: 3}
+      lid: {fileID: 2080609066232388799, guid: c5219a52792cb074aa213e438e2c96a3, type: 3}
+      armLeft: {fileID: 2325223939725961380, guid: dcda76ef9b309bf489a8de5d668cb669, type: 3}
+      armRight: {fileID: 83034222787833217, guid: 29dcad5d8e45bea4db16a2f59259d515, type: 3}
+      tail: {fileID: 6736697407977813410, guid: 189b898a78c7ff144b634f0e578f0fe4, type: 3}
+      seed: {fileID: 3465972002748675372, guid: e9333e757cf3b73438fc0ee88a4b7290, type: 3}
+      eyeAt: {x: 0, y: 0.6, z: 0.27}
+      armAt: {x: 0.2, y: 0.27, z: 0.3}
+      tailAt: {x: 0, y: 0.28, z: -0.43}
+      seedAt: {x: 0, y: 0.285, z: 0.535}
+      blinkEvery: {x: 1.6, y: 4.5}
+      blinkSeconds: 0.16
+      eyeTurn: 26
+    pipLookScale: 1
     pipParts:
     - name: Body
       shape: 0

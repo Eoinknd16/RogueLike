@@ -66,10 +66,7 @@ namespace Roguelike
         }
 
         // The metal of a gun, with nothing living in it.
-        void EmptyChassis(GunConfig gun, Transform root)
-        {
-            GunController.SpawnParts(gun, root, mats, gun.chassisModules.Contains);
-        }
+        void EmptyChassis(GunConfig gun, Transform root) => GunController.SpawnChassis(gun, root, mats);
 
         // True when a gun has the prompt.
         bool TakeGun(Vector3 feet)

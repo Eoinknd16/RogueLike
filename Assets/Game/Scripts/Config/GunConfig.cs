@@ -11,6 +11,14 @@ namespace Roguelike
         [Min(0)] public int totalLevels;
     }
 
+    /// <summary>A ball of space in a gun part's own mesh units that's empty when nothing lives in the gun.</summary>
+    [System.Serializable]
+    public struct BareGap
+    {
+        public Vector3 center;
+        [Min(0)] public float radius;
+    }
+
     /// <summary>The base gun. Mutations add to this later; they never replace it.</summary>
     [CreateAssetMenu(menuName = "Roguelike/Gun Config", fileName = "GunConfig")]
     public class GunConfig : ScriptableObject
@@ -106,6 +114,8 @@ namespace Roguelike
         public List<string> baseModules = new();
         [Tooltip("What's left when there's no creature in it (the campaign's opening), by short name.")]
         public List<string> chassisModules = new();
+        [Tooltip("Bits of those parts that only make sense with a creature in the way, like the iron ball behind Pip's eye. Anything wholly inside one of these goes when the chassis is empty.")]
+        public List<BareGap> bareGaps = new();
         [Tooltip("Parts that only change the look, shown as Pip's mutation levels add up.")]
         public List<GrowthModule> growthModules = new();
         [Tooltip("The grip is part of the model, so Pip grows around the hand instead of sliding away from it.")]

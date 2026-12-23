@@ -458,16 +458,16 @@ MonoBehaviour:
     scale: {x: 0.5, y: 0.05, z: 0.5}
     color: {r: 0.3, g: 0.29, b: 0.34, a: 1}
     rotation: {x: 0, y: 0, z: 0}
-  ambient: {r: 0.16, g: 0.13, b: 0.2, a: 1}
+  ambient: {r: 0.22, g: 0.18, b: 0.27, a: 1}
   lampAt: {x: 0.3, y: 2.9, z: -0.9}
   lampColor: {r: 1, g: 0.86, b: 0.62, a: 1}
   lampIntensity: 5
   lampRange: 7
   lampSwing: 7
   lampSwingRate: 0.23
-  fillAt: {x: -2, y: 1.6, z: -1.8}
-  fillColor: {r: 0.35, g: 0.5, b: 0.9, a: 1}
-  fillIntensity: 1.8
+  fillAt: {x: -1.6, y: 1.1, z: -2.2}
+  fillColor: {r: 0.62, g: 0.6, b: 0.85, a: 1}
+  fillIntensity: 3.4
   driedStains:
   - at: {x: 0.12, y: 0.864, z: -0.08}
     facing: {x: 0, y: 1, z: 0}

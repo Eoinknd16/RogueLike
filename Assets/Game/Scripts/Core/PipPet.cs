@@ -29,14 +29,18 @@ namespace Roguelike
             pet.ground = map;
             pet.body = new GameObject("Body").transform;
             pet.body.SetParent(pet.transform, false);
-            pet.body.localScale = Vector3.one * config.pipScale;
-            foreach (var part in config.pipParts)
+            pet.size = config.pipLook.IsSet ? config.pipLookScale : config.pipScale;
+            pet.body.localScale = Vector3.one * pet.size;
+            if (config.pipLook.IsSet) pet.pip = LoosePip.Build(config.pipLook, mats, pet.body);
+            else foreach (var part in config.pipParts)
             {
                 var t = mats.Primitive(part.shape, part.color, pet.body, part.name, keepCollider: false).transform;
                 t.localPosition = part.offset;
                 t.localRotation = Quaternion.Euler(part.rotation);
                 t.localScale = part.scale;
             }
+            pet.GroundY(at);
+            pet.lean = pet.slope;
             pet.Face(1f);
             return pet;
         }
@@ -61,14 +65,25 @@ namespace Roguelike
                 if (t >= 1f) { hop = -1f; rest = cfg.pipRestSeconds; }
             }
             Face(1f - Mathf.Exp(-cfg.pipTurnSharpness * dt));
+            // Sits square to the slope, so no foot hangs in the air.
+            lean = Vector3.Slerp(lean, hop >= 0f ? Vector3.up : slope, 1f - Mathf.Exp(-cfg.pipTurnSharpness * dt));
+            body.rotation = Quaternion.FromToRotation(Vector3.up, lean) * transform.rotation;
 
             // Squashes on landing and stretches in the air; breathes while it sits.
             float air = hop >= 0f ? Mathf.Sin(Mathf.Clamp01(hop / cfg.pipHopSeconds) * Mathf.PI) : 0f;
             float breath = Mathf.Sin(Time.time * cfg.pipBreathsPerSecond * Mathf.PI * 2f) * cfg.pipBreath * (1f - air);
             float land = hop < 0f && rest > 0f ? rest / Mathf.Max(0.01f, cfg.pipRestSeconds) * cfg.pipSquash : 0f;
             float tall = 1f + air * cfg.pipSquash + breath - land;
-            body.localScale = new Vector3(2f - tall, tall, 2f - tall) * cfg.pipScale;
+            body.localScale = new Vector3(2f - tall, tall, 2f - tall) * size;
+            if (pip == null) return;
+            // Up at whoever it is, and very glad once he's coming along.
+            float near = (leader.position - transform.position).magnitude;
+            pip.LookAt = near < 14f ? leader.position + Vector3.up * 1.4f : null;
+            pip.Pleased = Mathf.MoveTowards(pip.Pleased, Following ? 0.85f : near < 5f ? 0.55f : 0f, dt * 1.5f);
         }
+        LoosePip pip;
+        float size = 1f;
+        Vector3 slope = Vector3.up, lean = Vector3.up;   // the ground's normal under him, and how much of it he's taken up
 
         void StartHop(Vector3 gap)
         {
@@ -95,7 +110,7 @@ namespace Roguelike
             Vector3 top = new(at.x, Mathf.Max(at.y, leader.position.y) + 1.5f, at.z);
             float best = float.NegativeInfinity;
             foreach (var hit in Physics.RaycastAll(top, Vector3.down, 12f, ~0, QueryTriggerInteraction.Ignore))
-                if (!hit.collider.transform.IsChildOf(leader)) best = Mathf.Max(best, hit.point.y);
+                if (!hit.collider.transform.IsChildOf(leader) && hit.point.y > best) (best, slope) = (hit.point.y, hit.normal);
             return float.IsNegativeInfinity(best) ? leader.position.y : best;
         }
 

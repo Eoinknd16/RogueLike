@@ -135,8 +135,9 @@ namespace Roguelike.EditorTools
             public void Tri(int m, Vector3 a, Vector3 b, Vector3 c)
             {
                 Vector3 n = Vector3.Cross(b - a, c - a);
-                if (n.sqrMagnitude < 1e-12f) return;
-                n.Normalize();
+                float size = Mathf.Sqrt((float)((double)n.x * n.x + (double)n.y * n.y + (double)n.z * n.z));
+                if (size < 1e-10f) return;
+                n /= size;   // not Normalize: it gives up on anything this thin and leaves a zero, which draws as a white-hot dot
                 int k = verts.Count;
                 verts.Add(a); verts.Add(b); verts.Add(c);
                 normals.Add(n); normals.Add(n); normals.Add(n);

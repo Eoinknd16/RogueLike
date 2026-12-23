@@ -824,6 +824,7 @@ namespace Roguelike
             Vector3 jolt = Random.insideUnitSphere * shake;
             cam.transform.SetPositionAndRotation(from + jolt, Quaternion.LookRotation(look - from) * Quaternion.Euler(jolt * 40f));
             cam.fieldOfView = cfg.fieldOfView;
+            Dread(cam);
             if (GameSettings.Gore) goreRenderer?.Render();
         }
     }

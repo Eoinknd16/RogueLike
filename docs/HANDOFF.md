@@ -62,7 +62,8 @@ Eoin's decisions on 2026-12-22:
   - **Steps:** `OpeningStep` on the character record (Start, HasChassis, FoundPip, Joined), changed only by `CampaignSession.AdvanceOpening`, in order, saved each time. Characters from before this count as Joined.
   - **Placing:** `Campaign.asset` > Opening. The chassis is 16 m ahead of `Trailhead`; Pip waits by the Nursery door (`Way_1_Back`), about 140 m away.
   - **Creatures stay calm until Pip is in the gun** (`HordeSim.Peaceful`), then hunt as normal. It keeps an unarmed player safe and fits the story: what they object to is the surgery.
-  - **Pip as a creature** is a stand-in made of shapes in data (`pipParts`), copied from the cutscene. Swap in a real model when there is one.
+  - **Pip as a creature** is a real model sculpted from the cutscene (`PartModelBuilder.Pip.cs`, menu *Roguelike > Build Loose Pip Models*). `LoosePip` moves him: he breathes, blinks, watches you, fidgets with his seed, wags when he's pleased, and shakes when he's on the table. Set in `opening.pipLook`; the old shapes (`pipParts`) only show if that's empty.
+  - **An empty chassis leaves things out** (`GunConfig.bareGaps`): two guns have an iron ball behind Pip's eye that looked like a stray part with nobody in there.
 - **Characters:** a new campaign starts with a choice of six (`Campaign.asset` > Heroes). They all play the same for now; Eoin wants each to play differently later. The choice is saved as `heroId`. Survival always uses the scavenger.
 - **Campaign menu:** Continue (the most recent character) or New campaign. Older characters stay on disk, but there's no list to pick them from yet.
 - **Cutscene:** Pip_Splice plays when Pip is joined to the chassis, not at launch (`MenuConfig` > *Intro At Launch*). The step is saved before it plays, so skipping or quitting can't lose it.
@@ -133,7 +134,7 @@ Eoin's decisions on 2026-12-22:
   - **Lakes:** the water is only a sheet, so `waterMaterials` and `wadeDepth` put a floor 0.35 m under it. Everyone wades instead of walking unseen along the bottom.
   - **Hero:** running backwards no longer crushes them, the body leans the way it moves, scarves, wings and antennae move, boots stand on slopes (`PlantFeet`), the arms hang when there's no gun, and big guns are held further out.
   - **Menus and HUD:** settings, pause and death use the main menu's panel, and the HUD (`Hud.Look.cs`) has the same fonts, gold and purple.
-  - **Still stand-ins:** Pip as a loose creature (Eoin: a real model eventually), the frames all look alike.
+  - **Still stand-ins:** the frames all look alike.
 - **Body parts show on the hero (2026-12-22, Eoin asked).** All twelve, on all six heroes, in play, at the table, in your hand and on the cards. Each is made from its creature, set in raw flesh and stapled, and rides the hero's bones.
   - **Data:** *Worn* on each `GraftConfig`: model, bone, both sides or one, where it's aimed and the way it's pressed until it touches the body, the raw edge's width, growth per rank and its motion.
   - **Code:** `HeroFit` measures the places once per hero and part on a copy at rest, so one set of numbers fits every hero. `WornParts` puts them on and moves them (a heart beats, tentacles sway, quills and crab plates jump when they do their job).

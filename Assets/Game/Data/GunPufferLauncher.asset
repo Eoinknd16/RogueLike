@@ -103,7 +103,7 @@ MonoBehaviour:
   - Muzzle_Mesh
   chassisModules:
   - Chassis_Mesh
-  - Muzzle_Mesh
+  bareGaps: []
   growthModules: []
   gripInModel: 1
   sockets:

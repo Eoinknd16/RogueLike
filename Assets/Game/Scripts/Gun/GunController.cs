@@ -1008,6 +1008,59 @@ namespace Roguelike
                 }
         }
 
+        // Every mesh with its gaps cut, by the whole one, and the other way round.
+        static readonly Dictionary<Mesh, Mesh> cut = new(), whole = new();
+
+        // Swaps a part for the same part without what only shows when there's nobody in the gun, or back.
+        static void Bare(GunConfig gun, Renderer r, bool empty)
+        {
+            if (r == null || gun.bareGaps.Count == 0) return;
+            var skin = r as SkinnedMeshRenderer;
+            var filter = skin != null ? null : r.GetComponent<MeshFilter>();
+            var mesh = skin != null ? skin.sharedMesh : filter != null ? filter.sharedMesh : null;
+            if (mesh == null || whole.ContainsKey(mesh) == empty) return;
+            Mesh now;
+            if (!empty) now = whole[mesh];
+            else if (!cut.TryGetValue(mesh, out now) || now == null)
+            {
+                now = Cut(mesh, gun.bareGaps);
+                cut[mesh] = now;
+                whole[now] = mesh;
+            }
+            if (skin != null) skin.sharedMesh = now; else filter.sharedMesh = now;
+        }
+
+        static Mesh Cut(Mesh from, List<BareGap> gaps)
+        {
+            var mesh = Instantiate(from);
+            mesh.name = from.name + " (empty)";
+            var at = from.vertices;
+            var inside = new bool[at.Length];
+            for (int i = 0; i < at.Length; i++)
+                foreach (var g in gaps) inside[i] |= (at[i] - g.center).sqrMagnitude < g.radius * g.radius;
+            var kept = new List<int>();
+            for (int s = 0; s < from.subMeshCount; s++)
+            {
+                var tris = from.GetTriangles(s);
+                kept.Clear();
+                for (int i = 0; i < tris.Length; i += 3)
+                {
+                    if (inside[tris[i]] && inside[tris[i + 1]] && inside[tris[i + 2]]) continue;
+                    kept.Add(tris[i]); kept.Add(tris[i + 1]); kept.Add(tris[i + 2]);
+                }
+                mesh.SetTriangles(kept, s);
+            }
+            return mesh;
+        }
+
+        /// <summary>The metal of a gun with nothing living in it.</summary>
+        public static GameObject SpawnChassis(GunConfig gun, Transform parent, MaterialFactory mats)
+        {
+            var model = SpawnParts(gun, parent, mats, gun.chassisModules.Contains);
+            if (model != null) foreach (var r in model.GetComponentsInChildren<Renderer>(false)) Bare(gun, r, true);
+            return model;
+        }
+
         /// <summary>A gun's model on its own, with only the parts asked for (by short name), for things that aren't a working gun.</summary>
         public static GameObject SpawnParts(GunConfig gun, Transform parent, MaterialFactory mats, System.Predicate<string> shown)
         {
@@ -1220,7 +1273,12 @@ namespace Roguelike
                     if (FindModule(mp.bodyModule) is { } hidden) hidden.SetActive(false);
             foreach (var part in optionalModules) part.SetActive(false);
             foreach (var part in cfg.baseModules)
-                if (FindModule(part) is { } own) own.SetActive(assembly == Assembly.Complete || cfg.chassisModules.Contains(part));
+                if (FindModule(part) is { } own)
+                {
+                    bool kept = cfg.chassisModules.Contains(part);
+                    own.SetActive(assembly == Assembly.Complete || kept);
+                    if (kept) Bare(cfg, own.GetComponent<Renderer>(), assembly != Assembly.Complete);
+                }
             int total = 0;
             for (int m = 0; m < mutations.Count; m++) total += mutations.Level(m);
             foreach (var g in cfg.growthModules)

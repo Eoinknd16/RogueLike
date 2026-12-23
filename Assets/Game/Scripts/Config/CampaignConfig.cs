@@ -113,6 +113,10 @@ namespace Roguelike
         [Min(0)] public float reach = 2.5f;
 
         [Header("Pip as a creature")]
+        [Tooltip("His model. Without it, the shapes below stand in.")]
+        public LoosePipLook pipLook = new();
+        [Tooltip("His height in the world and on the table, times the model's own 0.9 metres.")]
+        [Min(0.01f)] public float pipLookScale = 1f;
         [Tooltip("Placeholder shapes until there's a model, facing +Z with the feet at zero.")]
         public List<PartDef> pipParts = new();
         [Min(0.01f)] public float pipScale = 1f;

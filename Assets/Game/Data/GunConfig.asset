@@ -96,6 +96,9 @@ MonoBehaviour:
   - Jaw_Mesh
   chassisModules:
   - Chassis_Mesh
+  bareGaps:
+  - center: {x: 0, y: 0.00174, z: 0.00379}
+    radius: 0.00135
   growthModules:
   - module: Hood_Mesh
     totalLevels: 2

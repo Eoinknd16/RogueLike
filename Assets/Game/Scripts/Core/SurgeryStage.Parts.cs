@@ -187,6 +187,17 @@ namespace Roguelike
             if (modules.Count > 0) GunController.SpawnParts(gun, parent, mats, modules.Contains);
         }
 
+        /// <summary>Pip before the first operation. Null after it, or with stand-in shapes.</summary>
+        LoosePip whole;
+
+        // He watches whoever's holding the knife, and the closer it gets the less he likes it.
+        void Dread(Camera cam)
+        {
+            if (whole == null) return;
+            whole.LookAt = cam.transform.position;
+            whole.Fear = Mathf.MoveTowards(whole.Fear, held == loosePip && held != null ? 1f : 0.45f, Time.unscaledDeltaTime * 1.4f);
+        }
+
         // Pip before the first operation, whole and looking at you.
         Loose MakePip()
         {
@@ -195,7 +206,13 @@ namespace Roguelike
             root.SetParent(transform, false);
             var pieces = new GameObject("Pieces").transform;
             pieces.SetParent(root, false);
-            foreach (var part in campaign.opening.pipParts) Shape(part, pieces);
+            if (campaign.opening.pipLook.IsSet)
+            {
+                whole = LoosePip.Build(campaign.opening.pipLook, mats, pieces);
+                whole.HasSeed = false;   // it's what he's lost first
+                pieces.localScale = Vector3.one * campaign.opening.pipLookScale;
+            }
+            else foreach (var part in campaign.opening.pipParts) Shape(part, pieces);
             pieces.localPosition = Vector3.down * 0.3f;
             root.localScale = Vector3.one * size;
             return new Loose { root = root, size = size, home = pip.BodyCenter };
