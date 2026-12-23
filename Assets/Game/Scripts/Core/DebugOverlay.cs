@@ -101,10 +101,10 @@ namespace Roguelike
             var stops = site.Stops();
             if (stops.Count == 0) return;
             stop = ((stop + step) % stops.Count + stops.Count) % stops.Count;
-            var (at, yaw) = stops[stop].where();
+            var (at, yaw, pitch) = stops[stop].where();
             run.Player.Warp(at + Vector3.up * 0.1f, yaw);
             var follow = FindAnyObjectByType<ThirdPersonCamera>();
-            if (follow != null) follow.Warp(yaw);
+            if (follow != null) follow.Warp(yaw, pitch);
             stopName = $"{stops[stop].name}   {stop + 1} / {stops.Count}";
             stopUntil = Time.time + 4f;
         }

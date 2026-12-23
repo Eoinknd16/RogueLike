@@ -54,10 +54,11 @@ namespace Roguelike
         }
 
         /// <summary>The target was moved somewhere else: cut there, don't fly.</summary>
-        public void Warp(float yaw)
+        /// <param name="pitch">Up is negative. Null: the usual.</param>
+        public void Warp(float yaw, float? pitch = null)
         {
             Yaw = Mathf.Repeat(yaw, 360f);
-            Pitch = cfg.pitch;
+            Pitch = Mathf.Clamp(pitch ?? cfg.pitch, cfg.minPitch, cfg.maxPitch);
             smoothedPivot = lastTargetPos = target.position;
             targetVelocity = Vector3.zero;
             Zoom = ZoomTo = 1f;

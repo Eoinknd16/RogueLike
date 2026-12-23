@@ -8,9 +8,9 @@ namespace Roguelike
     public partial class CampaignSite
     {
         /// <summary>A name, and how to get there. Worked out only when it's gone to.</summary>
-        public List<(string name, Func<(Vector3 at, float yaw)> where)> Stops()
+        public List<(string name, Func<(Vector3 at, float yaw, float pitch)> where)> Stops()
         {
-            var stops = new List<(string, Func<(Vector3, float)>)>();
+            var stops = new List<(string, Func<(Vector3, float, float)>)>();
             void Add(string name, Vector3 at, float back, Vector3 from) => stops.Add((name, () => Facing(at, back, from)));
             if (board != null) Add("The wanted board", board.position, 3.2f, board.forward);
             if (hasCamp && cfg.camp != null) Add("The camp's keeps", InCamp(cfg.camp.rackAt), 7f, Vector3.back);
@@ -20,7 +20,7 @@ namespace Roguelike
                 else Add("Road: " + r.Sight.id, r.At, r.Sight.kind is RoadKind.Bell or RoadKind.Belt ? 9f : 17f, r.Sight.kind is RoadKind.Mirrors or RoadKind.Choir ? -r.Forward * (r.Sight.kind == RoadKind.Mirrors ? -1f : 1f) : r.Forward);
             if (pool != null) Add("The sluice wheel", pool.Wheel, 2.4f, Quaternion.Euler(0f, cfg.toad.sluiceYaw, 0f) * Vector3.forward);
             if (toad != null) Add(cfg.toad.displayName, toad.Position, 30f, Vector3.forward);
-            if (brassback != null) Add(cfg.brassback.displayName, brassback.Position, 24f, -brassback.Position);
+            if (brassback != null) Add(cfg.brassback.displayName, brassback.Position, 17f, new Vector3(-0.4f, 0f, 1f));
             if (thief != null) Add(cfg.thief.displayName, thief.Bait, 5f, -thief.Bait);
             if (flames.Count > 0) Add("The first socket", flames[0].parent.position, 3f, -flames[0].parent.forward);
             foreach (var d in doors) if (!d.def.locked) Add("Door: " + d.def.displayName, d.front, 0.5f, d.back - d.front);
@@ -29,7 +29,7 @@ namespace Roguelike
         }
 
         // This far back from something with a clear view of it, as near as can be to the side asked for.
-        (Vector3, float) Facing(Vector3 at, float back, Vector3 from)
+        (Vector3, float, float) Facing(Vector3 at, float back, Vector3 from)
         {
             from.y = 0f;
             from = from.sqrMagnitude > 0.01f ? from.normalized : Vector3.forward;
@@ -44,11 +44,11 @@ namespace Roguelike
                 best = p;
                 break;
             }
-            return (best, Mathf.Atan2(at.x - best.x, at.z - best.z) * Mathf.Rad2Deg);
+            return (best, Mathf.Atan2(at.x - best.x, at.z - best.z) * Mathf.Rad2Deg, 7f);
         }
 
         // Somewhere below a ring it can be reached from.
-        (Vector3, float) Under(Ledge l)
+        (Vector3, float, float) Under(Ledge l)
         {
             float reach = cfg.grapple.reach - 3f;
             Vector3 best = OnGround(l.ring);
@@ -59,11 +59,13 @@ namespace Roguelike
                     float turn = a * Mathf.PI / 36f;
                     Vector3 p = OnGround(l.ring + new Vector3(Mathf.Cos(turn), 0f, Mathf.Sin(turn)) * k);
                     if (ground != null && !ground.Walkable(p) || p.y > l.ring.y - 6f) continue;
-                    float far = (l.ring - p).magnitude, miss = Mathf.Abs(far - 23f);
+                    // From further off there's less looking straight up.
+                    float far = (l.ring - p).magnitude, miss = Mathf.Abs(far - (reach - 2f));
                     if (far > reach || miss >= off || !Clear(p + Vector3.up * 1.2f, l.ring)) continue;
                     (best, off) = (p, miss);
                 }
-            return (best, Mathf.Atan2(l.ring.x - best.x, l.ring.z - best.z) * Mathf.Rad2Deg);
+            Vector3 to = l.ring - best - Vector3.up * 2.4f;
+            return (best, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg, -Mathf.Atan2(to.y, new Vector2(to.x, to.z).magnitude) * Mathf.Rad2Deg);
         }
     }
 }
