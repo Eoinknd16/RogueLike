@@ -96,6 +96,31 @@ namespace Roguelike
         [Tooltip("Seconds the noise stuns her, if it catches her getting ready for something.")]
         [Min(0)] public float bellStun = 3f;
 
+        [Header("High water: once the pump's running, a wheel at the way in fills her arena")]
+        [Tooltip("How deep, how far out the kerb is, and how long it takes to fill.")]
+        [Min(0)] public float waterDepth = 0.34f, poolRadius = 45f, fillSeconds = 5f;
+        [Tooltip("How fast anybody goes in it, as a share.")]
+        [Range(0.3f, 1)] public float wade = 0.86f;
+        [Tooltip("Share of her crouch she still follows the player for, now her shadow shows on the water. It's 0.8 when it's dry.")]
+        [Range(0, 1)] public float floodFollows = 0.45f;
+        [Tooltip("Every landing sends a wave out: how fast, how far, how high feet have to be to miss it, and what it does.")]
+        [Min(0)] public float waveSpeed = 12f, waveReach = 27f, waveHeight = 0.7f, waveDamage = 12f;
+        [Tooltip("Rafts to stand on or behind. Her tongue sticks fast in one, and she breaks it getting loose.")]
+        [Min(0)] public int rafts = 3;
+        [Min(1)] public float raftRing = 13.5f;
+        [Min(0.1f)] public float raftRadius = 1.9f, raftHeight = 0.95f;
+        [Min(0)] public float raftStuck = 3.6f, raftBack = 14f;
+        public PrefabModel raft, kerb, sluice, sluiceWheel;
+        [Tooltip("Where the wheel stands, from the middle of the arena (x and z), and the way it faces.")]
+        public Vector2 sluiceAt = new(9f, 57f);
+        public float sluiceYaw;
+        [Tooltip("The hub of the wheel on it.")]
+        public Vector3 wheelAt = new(0f, 1.35f, 0.45f);
+        [Min(0.5f)] public float sluiceReach = 2.6f;
+        public Material water;
+        public string sluiceDry, sluiceIn, sluiceOut, sluiceBusy, floodTitle, floodLine, drainTitle, drainLine;
+        public SoundSet gush, wash, raftBreaks;
+
         [Header("What it pays (once)")]
         [Min(0)] public int research = 50;
         [Tooltip("Banner when she's dead.")]

@@ -108,7 +108,7 @@ namespace Roguelike
             if (cfg.toad != null && run.Map != null && run.Map.TryMarker(cfg.toad.marker, out var crown))
             {
                 bool done = session.WardenBeaten(cfg.toad.id), known = session.HasReceipt("xp/place/" + cfg.toad.marker);
-                leads.Add(new Lead { title = done || known ? cfg.toad.displayName : "Croaking, to the north", line = done ? "Dead. Her socket is lit" : known ? "Asleep in the Crown, with her eggs round her" : "Past the Sun Gate, under the old seats", done = done, at = crown, color = new Color(0.72f, 0.45f, 1f) });
+                leads.Add(new Lead { title = done || known ? cfg.toad.displayName : "Croaking, to the north", line = done ? "Dead. Her socket is lit" : known ? pool != null && !pool.Full && PumpRuns ? "Asleep in the Crown. There's water behind the wheel at the way in" : "Asleep in the Crown, with her eggs round her" : "Past the Sun Gate, under the old seats", done = done, at = crown, color = new Color(0.72f, 0.45f, 1f) });
             }
             if (cfg.brassback != null && run.Map != null && run.Map.TryMarker(cfg.brassback.marker, out var spring))
             {

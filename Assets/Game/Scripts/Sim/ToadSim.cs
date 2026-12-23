@@ -30,6 +30,25 @@ namespace Roguelike
         {
             public Vector3 at;
             public bool shaking, hatched;
+            /// <summary>Somebody had it away before she'd counted.</summary>
+            public bool gone;
+        }
+
+        /// <summary>Something to stand on or behind, when there's water in.</summary>
+        public sealed class Raft
+        {
+            public Vector3 at;
+            /// <summary>Seconds until there's another. 0: it's afloat.</summary>
+            public float broken;
+            public bool Afloat => broken <= 0f;
+        }
+
+        /// <summary>What a landing does to the water: it goes out once.</summary>
+        public sealed class Wave
+        {
+            public Vector3 at;
+            public float radius;
+            public bool past;
         }
 
         public sealed class Bell
@@ -76,7 +95,18 @@ namespace Roguelike
         public readonly List<Egg> Eggs = new();
         public readonly List<Bell> Bells = new();
         public readonly List<GroundWarning> Warnings = new();
-        public int EggsLeft { get { int n = 0; foreach (var e in Eggs) if (!e.hatched) n++; return n; } }
+        public int EggsLeft { get { int n = 0; foreach (var e in Eggs) if (!e.hatched && !e.gone) n++; return n; } }
+        /// <summary>There's water in her arena.</summary>
+        public bool Flooded { get; private set; }
+        public readonly List<Raft> Rafts = new();
+        public readonly List<Wave> Waves = new();
+        /// <summary>How far out the tongue's stuck, and seconds left of the move.</summary>
+        public float TongueReach { get; private set; }
+        public float Left => Mathf.Max(0f, moveLength - MoveTime);
+        /// <summary>The raft her tongue's stuck in, or null.</summary>
+        public Raft Held { get; private set; }
+        public event Action<Raft> Smashed;
+        public event Action<Wave> Splashed;
 
         public event Action Woke, Died, GaveUp;
         public event Action<ToadMove> Began;
@@ -98,7 +128,31 @@ namespace Roguelike
                 Vector3 foot = Around(i, config.bells, config.bellRing, 0.25f);
                 Bells.Add(new Bell { foot = foot, middle = foot + Vector3.up * config.bellHeight });
             }
+            for (int i = 0; i < config.rafts; i++) Rafts.Add(new Raft { at = Around(i, config.rafts, config.raftRing, 0.75f) });
             Settle();
+        }
+
+        /// <summary>Lets the water in or out. Not with her awake.</summary>
+        public bool Flood(bool on)
+        {
+            if (Fighting) return false;
+            Flooded = on;
+            Waves.Clear();
+            foreach (var r in Rafts) r.broken = 0f;
+            return true;
+        }
+
+        /// <summary>This many of her eggs are somewhere else.</summary>
+        public void TakeEggs(int many)
+        {
+            // Every third one round, so there's never a bare side.
+            for (int i = 0; i < Eggs.Count && many > 0; i++)
+            {
+                var e = Eggs[i * 3 % Eggs.Count];
+                if (e.gone || e.hatched) continue;
+                (e.gone, e.shaking) = (true, false);
+                many--;
+            }
         }
 
         Vector3 Ground(Vector3 p)
@@ -120,6 +174,8 @@ namespace Roguelike
         {
             ClearBrood(byPlayer: false);
             foreach (var e in Eggs) e.shaking = e.hatched = false;
+            foreach (var r in Rafts) r.broken = 0f;
+            Waves.Clear();
             if (!Alive)
             {
                 id = horde.SpawnDriven(family, home, Config.scale, Config.health);
@@ -147,6 +203,7 @@ namespace Roguelike
             MoveTime = 0f;
             moveLength = length;
             struck = false;
+            Held = null;
             Began?.Invoke(move);
         }
 
@@ -221,12 +278,19 @@ namespace Roguelike
                     Warnings.Add(new GroundWarning { at = Position, along = TongueWay, radius = Config.lashWidth * 0.5f, length = Config.lashRange, t = T });
                     if (T >= 1f)
                     {
-                        hurtNow += Lash(player);
-                        Sounded?.Invoke(Config.lash, Position + TongueWay * (Config.lashRange * 0.5f));
-                        Begin(ToadMove.LashStuck, Config.stuckSeconds * (SecondHalf ? 0.8f : 1f));
+                        var raft = Flooded ? InTheWay() : null;
+                        TongueReach = raft != null ? Along(raft.at) : Config.lashRange;
+                        hurtNow += Lash(player, raft);
+                        Sounded?.Invoke(Config.lash, Position + TongueWay * (TongueReach * 0.5f));
+                        Begin(ToadMove.LashStuck, (raft != null ? Config.raftStuck : Config.stuckSeconds) * (SecondHalf ? 0.8f : 1f));
+                        Held = raft;
                     }
                     break;
                 case ToadMove.LashStuck:
+                    if (T < 1f) break;
+                    if (Held != null) Smash(Held);
+                    Watch();
+                    break;
                 case ToadMove.Winded:
                 case ToadMove.Stunned:
                     if (T >= 1f) Watch();
@@ -247,7 +311,7 @@ namespace Roguelike
                     if (T >= 1f) Watch();
                     break;
                 case ToadMove.Crouching:
-                    if (T < 0.8f) { Turn(toward, dt, 1.2f); LandAt = Reach(player.position); }
+                    if (T < (Flooded ? Config.floodFollows : 0.8f)) { Turn(toward, dt, 1.2f); LandAt = Reach(player.position); }
                     Warnings.Add(new GroundWarning { at = LandAt, radius = Config.landRadius, t = T * 0.45f });
                     if (T >= 1f)
                     {
@@ -270,6 +334,7 @@ namespace Roguelike
                     break;
             }
 
+            hurtNow += Water(player, playerAlive, dt);
             // Walking into her hurts.
             bumpIn -= dt;
             if (playerAlive && bumpIn <= 0f && Move is not (ToadMove.Leaping or ToadMove.Waking) && dist < Radius + player.radius + 0.12f && player.position.y < Position.y + Radius * 1.6f)
@@ -277,8 +342,56 @@ namespace Roguelike
                 bumpIn = Config.bumpEvery;
                 hurtNow += horde.HurtPlayer(id, Position, Config.bumpDamage, blast: true);
             }
+            // Drawn on top of the water, not under it.
+            if (Flooded) for (int i = 0; i < Warnings.Count; i++) { var w = Warnings[i]; w.at.y += Config.waterDepth; Warnings[i] = w; }
             Put();
             return hurtNow;
+        }
+
+        // The waves go out, and broken rafts come back.
+        float Water(in PlayerTarget player, bool playerAlive, float dt)
+        {
+            if (!Flooded) return 0f;
+            foreach (var r in Rafts) r.broken = Mathf.Max(0f, r.broken - dt);
+            float hurt = 0f, off = Mathf.Max(0f, player.position.y - Ground(player.position).y);
+            for (int i = Waves.Count - 1; i >= 0; i--)
+            {
+                var w = Waves[i];
+                w.radius += Config.waveSpeed * dt;
+                Vector3 to = player.position - w.at;
+                to.y = 0f;
+                if (!w.past && w.radius >= to.magnitude - player.radius)
+                {
+                    w.past = true;
+                    if (playerAlive && off < Config.waveHeight) hurt += horde.HurtPlayer(id, w.at, Config.waveDamage, blast: true);
+                }
+                if (w.radius > Config.waveReach) Waves.RemoveAt(i);
+            }
+            return hurt;
+        }
+
+        void Smash(Raft raft)
+        {
+            if (!raft.Afloat) return;
+            raft.broken = Config.raftBack;
+            Sounded?.Invoke(Config.raftBreaks, raft.at);
+            Smashed?.Invoke(raft);
+        }
+
+        float Along(Vector3 p) => Vector3.Dot(p - Position, TongueWay);
+        float Aside(Vector3 p) => Mathf.Abs(Vector3.Dot(p - Position, Vector3.Cross(Vector3.up, TongueWay)));
+
+        // The first raft her tongue would meet.
+        Raft InTheWay()
+        {
+            Raft first = null;
+            foreach (var r in Rafts)
+            {
+                float along = Along(r.at);
+                if (!r.Afloat || along < Radius + 0.5f || along > Config.lashRange + Config.raftRadius || Aside(r.at) > Config.lashWidth * 0.5f + Config.raftRadius * 0.7f) continue;
+                if (first == null || along < Along(first.at)) first = r;
+            }
+            return first;
         }
 
         // The later leaps of three come quicker.
@@ -350,6 +463,15 @@ namespace Roguelike
             Position = LandAt;
             float hurt = horde.SlamAt(LandAt, Config.landRadius, Config.landDamage, player);
             Sounded?.Invoke(Config.land, LandAt);
+            if (Flooded)
+            {
+                // Nobody's hit by both.
+                var wave = new Wave { at = LandAt, radius = Config.landRadius * 0.7f, past = hurt > 0f };
+                Waves.Add(wave);
+                Sounded?.Invoke(Config.wash, LandAt);
+                Splashed?.Invoke(wave);
+                foreach (var r in Rafts) if (new Vector2(r.at.x - LandAt.x, r.at.z - LandAt.z).magnitude < Config.landRadius * 0.8f) Smash(r);
+            }
             leapsLeft--;
             if (leapsLeft > 0) Begin(ToadMove.Landed, 0.22f);
             else if (wild) Begin(ToadMove.Winded, Config.windedSeconds);
@@ -373,11 +495,12 @@ namespace Roguelike
             return Ground(p);
         }
 
-        float Lash(in PlayerTarget player)
+        // It stops at a raft, so behind one is safe. On one isn't.
+        float Lash(in PlayerTarget player, Raft raft)
         {
             Vector3 to = player.position - Position;
-            float along = Vector3.Dot(to, TongueWay), aside = Mathf.Abs(Vector3.Dot(to, Vector3.Cross(Vector3.up, TongueWay)));
-            bool hit = along > 0f && along < Config.lashRange + player.radius && aside < Config.lashWidth * 0.5f + player.radius && to.y < Radius;
+            float along = Along(player.position), aside = Aside(player.position), far = raft != null ? TongueReach + Config.raftRadius : Config.lashRange + player.radius;
+            bool hit = along > 0f && along < far && aside < Config.lashWidth * 0.5f + player.radius && to.y < Radius;
             return hit ? horde.HurtPlayer(id, player.position - TongueWay, Config.lashDamage, blast: true) : 0f;
         }
 
@@ -413,7 +536,7 @@ namespace Roguelike
             for (int i = 0; i < Eggs.Count && left > 0; i++)
             {
                 var e = Eggs[(start + i * 3) % Eggs.Count];
-                if (e.hatched || e.shaking) continue;
+                if (e.hatched || e.shaking || e.gone) continue;
                 e.shaking = true;
                 left--;
             }

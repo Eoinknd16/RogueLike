@@ -65,6 +65,92 @@ MonoBehaviour:
   bellRadius: 0.95
   bellCooldown: 16
   bellStun: 3
+  waterDepth: 0.34
+  poolRadius: 49
+  fillSeconds: 5
+  wade: 0.8
+  floodFollows: 0.7
+  waveSpeed: 12
+  waveReach: 27
+  waveHeight: 0.7
+  waveDamage: 16
+  rafts: 3
+  raftRing: 13.5
+  raftRadius: 1.9
+  raftHeight: 0.95
+  raftStuck: 3.6
+  raftBack: 14
+  raft:
+    prefab: {fileID: 580635520143277299, guid: 74693708c0e18684d9e8ad1bd9b1a252, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  kerb:
+    prefab: {fileID: 625626158921888614, guid: c1b0f31efa1b8294fbb9b62dee2c524e, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  sluice:
+    prefab: {fileID: 4489505275406818885, guid: 4f2a732007363cf47ae5e3abba05f1e9, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  sluiceWheel:
+    prefab: {fileID: 1539037796178090799, guid: 6d8576e1984853f4f835447e6d87910f, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  sluiceAt: {x: 6.8, y: 65.5}
+  sluiceYaw: 0
+  wheelAt: {x: 0, y: 1.35, z: 0.42}
+  sluiceReach: 3
+  water: {fileID: 2100000, guid: 43a65eb5485025243b5f88231484d956, type: 2}
+  sluiceDry: A sluice, and nothing in it. Something ought to be pumping
+  sluiceIn: Let the water in
+  sluiceOut: Let the water out
+  sluiceBusy: Not with her awake
+  floodTitle: High water
+  floodLine: Her tongue sticks fast in a raft. Every landing makes a wave
+  drainTitle: Low water
+  drainLine: Dry sand, and nothing to hide behind
+  gush:
+    clips:
+    - {fileID: 8300000, guid: ef45a50bc3904a74c8995b5cc7a43a20, type: 3}
+    - {fileID: 8300000, guid: e1f5e25a42b5c5a4a9d5e8ac98658e8a, type: 3}
+    volume: 0.9
+    pitchJitter: 0.06
+    pitch: 1
+    spatial: 1
+    minGap: 0.04
+    maxVoices: 3
+  wash:
+    clips:
+    - {fileID: 8300000, guid: ae887a7e925ecf44882a137aa160c29d, type: 3}
+    - {fileID: 8300000, guid: 439a54ceeb99a9d4d9cff1cb24c37ad5, type: 3}
+    - {fileID: 8300000, guid: 8edd58b2b74b48c42b3c126b37df16cc, type: 3}
+    - {fileID: 8300000, guid: 7636b6b96af69aa4fb35188169dbaaa5, type: 3}
+    volume: 1
+    pitchJitter: 0.06
+    pitch: 0.6
+    spatial: 1
+    minGap: 0.04
+    maxVoices: 3
+  raftBreaks:
+    clips:
+    - {fileID: 8300000, guid: 45829fceb22dba04ba496c15c57771a4, type: 3}
+    - {fileID: 8300000, guid: b8e14284fd99e774db6102b4d30737b1, type: 3}
+    - {fileID: 8300000, guid: 9c08151a349304d46befd893726f0116, type: 3}
+    - {fileID: 8300000, guid: 096b732db48d7af43a941578842d7b7b, type: 3}
+    volume: 1
+    pitchJitter: 0.06
+    pitch: 0.7
+    spatial: 1
+    minGap: 0.04
+    maxVoices: 3
   research: 50
   deadTitle: The Mother Toad is dead
   deadLine: At the Sun Gate, the first of five sockets lights up

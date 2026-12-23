@@ -25,7 +25,7 @@ namespace Roguelike.Tests
 
         T Make<T>() where T : RoadSim
         {
-            var kind = typeof(T) == typeof(BellRoad) ? RoadKind.Bell : typeof(T) == typeof(ConvoyRoad) ? RoadKind.Convoy : typeof(T) == typeof(CapsRoad) ? RoadKind.Caps : typeof(T) == typeof(TwinsRoad) ? RoadKind.Twins : typeof(T) == typeof(PumpRoad) ? RoadKind.Pump : typeof(T) == typeof(ChoirRoad) ? RoadKind.Choir : typeof(T) == typeof(WormRoad) ? RoadKind.Worm : RoadKind.Puffer;
+            var kind = typeof(T) == typeof(BellRoad) ? RoadKind.Bell : typeof(T) == typeof(ConvoyRoad) ? RoadKind.Convoy : typeof(T) == typeof(CapsRoad) ? RoadKind.Caps : typeof(T) == typeof(TwinsRoad) ? RoadKind.Twins : typeof(T) == typeof(PumpRoad) ? RoadKind.Pump : typeof(T) == typeof(ChoirRoad) ? RoadKind.Choir : typeof(T) == typeof(WormRoad) ? RoadKind.Worm : typeof(T) == typeof(BeltRoad) ? RoadKind.Belt : RoadKind.Puffer;
             // The same sight round the middle of the test arena.
             var real = cfg.sights.First(s => s.kind == kind);
             var here = new RoadDef { id = real.id, kind = kind, yaw = real.yaw, path = real.path.Select(p => p - real.at).ToList() };
@@ -68,6 +68,30 @@ namespace Roguelike.Tests
             run.Strikes.At(bell.Middle, 0.3f);
             Step(at);
             Assert.AreEqual(1, rings, "Still humming");
+        }
+
+        [Test]
+        public void TheLatchOnlyGoesWhileTheStampsUp()
+        {
+            var belt = Make<BeltRoad>();
+            Vector3 at = belt.At + belt.Forward * 10f;
+            int clangs = 0;
+            belt.Clanged += _ => clangs++;
+            Step(at);
+            while (belt.Up || belt.Beat > cfg.stampUp.x * 0.5f) Step(at);
+            run.Strikes.At(belt.Latch, 0.3f);
+            Step(at);
+            Assert.AreEqual(1, clangs);
+            Assert.IsFalse(belt.Done);
+            while (!belt.Up) Step(at);
+            // The usual way: a shot from the road.
+            Vector3 from = at + Vector3.up * 1.5f, way = (belt.Latch - from).normalized;
+            run.Bullets.Fire(from, way * 90f, 1f, 0.1f, 1f);
+            Step(at, 0.3f);
+            Assert.IsTrue(belt.Done);
+            float gone = belt.Travelled;
+            Step(at, 1f);
+            Assert.AreEqual(gone, belt.Travelled, "It stops for good");
         }
 
         [Test]

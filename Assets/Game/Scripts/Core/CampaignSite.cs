@@ -131,6 +131,7 @@ namespace Roguelike
             InitRoads();
             InitElites();
             InitCamp();
+            InitCrown();
             InitHunts();
             InitGrapple();
             OpenShortcuts();
@@ -348,9 +349,10 @@ namespace Roguelike
             LookAhead(feet);
             LookForElites(feet);
             TickHunts();
+            Wade(feet);
             Grapple(feet);
             Explore(feet);
-            if (RipPipOff(feet) || UseVaults(feet) || LookInPack(feet) || UseRoads(feet) || UseShortcuts(feet) || OpenChests(feet) || UseSocket(feet) || UseBoard(feet) || UseCamp(feet)) return;
+            if (RipPipOff(feet) || UseVaults(feet) || LookInPack(feet) || UseRoads(feet) || UseShortcuts(feet) || OpenChests(feet) || UseSluice(feet) || UseSocket(feet) || UseBoard(feet) || UseCamp(feet)) return;
             if (KeepOnMap(feet) || UpdateOpening(feet) || TakeGun(feet) || UseDoors(feet)) return;
 
             Vector3 tableAt = TablePosition;

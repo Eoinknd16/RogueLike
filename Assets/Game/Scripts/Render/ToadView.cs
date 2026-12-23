@@ -257,9 +257,9 @@ namespace Roguelike
                     full = 0.85f + 0.15f * Mathf.Sin(time * 16f);
                     pose.windup = 0.75f;
                     Vector3 from = Mouth;
-                    float reach = Mathf.Clamp01(sim.MoveTime / 0.08f) * Mathf.Clamp01((cfg.stuckSeconds * 0.8f - sim.MoveTime) / 0.25f + (1f - t) * 6f);
-                    Vector3 end = sim.Position + sim.TongueWay * cfg.lashRange;
-                    end.y = Floor(end) + 0.2f;
+                    float reach = Mathf.Clamp01(sim.MoveTime / 0.08f) * Mathf.Clamp01(sim.Left / 0.25f);
+                    Vector3 end = sim.Position + sim.TongueWay * sim.TongueReach;
+                    end.y = Floor(end) + (sim.Held != null ? cfg.raftHeight * 0.75f : 0.2f);
                     if (reach > 0.02f) tongue.Add(from, Vector3.Lerp(from, end, reach), time);
                     break;
                 }
@@ -396,7 +396,8 @@ namespace Roguelike
 
         void Rock(EggView e, float time)
         {
-            if (e.gone != e.egg.hatched) { e.gone = e.egg.hatched; e.shell.gameObject.SetActive(!e.gone); }
+            bool gone = e.egg.hatched || e.egg.gone;
+            if (e.gone != gone) { e.gone = gone; e.shell.gameObject.SetActive(!gone); }
             if (e.gone) return;
             // Quiet ones shift now and then. A called one can't sit still.
             float wild = e.egg.shaking ? 1f : 0f, own = e.yaw * 0.37f;

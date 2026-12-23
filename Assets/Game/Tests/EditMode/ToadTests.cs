@@ -164,6 +164,81 @@ namespace Roguelike.Tests
             Assert.AreEqual(cfg.eggs, toad.EggsLeft);
         }
 
+        // Somewhere she'll lash at with a raft between them.
+        Vector3 Behind(ToadSim.Raft raft) => raft.at.normalized * (raft.at.magnitude + cfg.raftRadius + 1.6f);
+
+        [Test]
+        public void HerTongueSticksInARaftAndBreaksIt()
+        {
+            Assert.IsTrue(toad.Flood(true));
+            var raft = toad.Rafts[0];
+            Vector3 at = Behind(raft);
+            Assert.IsTrue(Until(ToadMove.LashWindup, at));
+            while (toad.Move == ToadMove.LashWindup) { run.Health.Heal(200f); run.Tick(Dt, at, at, null); }
+            Assert.AreSame(raft, toad.Held);
+            Assert.AreEqual(0f, run.Horde.PlayerHits.Count, "Nothing gets past the raft");
+            Assert.Greater(toad.Left, cfg.stuckSeconds);
+            Assert.IsTrue(toad.Open);
+            Assert.IsFalse(toad.Flood(false), "Not with her awake");
+            Step(at, cfg.raftStuck + 0.1f);
+            Assert.IsFalse(raft.Afloat);
+            Step(new Vector3(0f, 0f, cfg.leaveRange + 20f), 1f);
+            Step(at, cfg.raftBack);
+            Assert.IsTrue(raft.Afloat, "There's always another");
+        }
+
+        [Test]
+        public void ARaftIsNoGoodToSomebodyStoodOnIt()
+        {
+            toad.Flood(true);
+            Vector3 at = toad.Rafts[0].at + Vector3.up * cfg.raftHeight;
+            Assert.IsTrue(Until(ToadMove.LashWindup, at));
+            bool hit = false;
+            while (toad.Move == ToadMove.LashWindup) { run.Health.Heal(200f); run.Tick(Dt, at, at, null); hit |= run.Horde.PlayerHits.Count > 0; }
+            Assert.IsTrue(hit);
+        }
+
+        [Test]
+        public void ALandingMakesAWaveAndAJumpClearsIt()
+        {
+            foreach (bool jump in new[] { true, false })
+            {
+                SetUp();
+                toad.Flood(true);
+                var at = new Vector3(0f, 0f, 14f);
+                Assert.IsTrue(Until(ToadMove.Leaping, at));
+                // Well out of the way of her, but not of the water.
+                at = toad.LandAt + (toad.LandAt.z > 0f ? Vector3.back : Vector3.forward) * (cfg.landRadius + 6f);
+                while (toad.Waves.Count == 0) run.Tick(Dt, at, at, null);
+                run.Health.Heal(500f);
+                float health = run.Health.Current;
+                if (jump) at += Vector3.up * (cfg.waveHeight + 0.1f);
+                for (int i = 0; i < 50; i++) run.Tick(Dt, at, at, null);
+                Assert.AreEqual(jump ? 0f : cfg.waveDamage, health - run.Health.Current, 0.01f);
+            }
+        }
+
+        [Test]
+        public void NothingWashesAboutWithTheWaterOut()
+        {
+            var at = new Vector3(0f, 0f, 14f);
+            Assert.IsTrue(Until(ToadMove.Landed, at));
+            Assert.AreEqual(0, toad.Waves.Count);
+            Assert.IsTrue(Until(ToadMove.LashStuck, Behind(toad.Rafts[0])));
+            Assert.IsNull(toad.Held);
+        }
+
+        [Test]
+        public void EggsTakenBeforehandNeverHatch()
+        {
+            toad.TakeEggs(3);
+            Assert.AreEqual(cfg.eggs - 3, toad.EggsLeft);
+            Assert.IsTrue(Until(ToadMove.Watching, new Vector3(0f, 0f, 12f)));
+            Step(new Vector3(0f, 0f, cfg.leaveRange + 10f), cfg.forgetSeconds + 5f);
+            Assert.AreEqual(ToadMove.Asleep, toad.Move);
+            Assert.AreEqual(cfg.eggs - 3, toad.EggsLeft, "Not even when she's slept on it");
+        }
+
         [Test]
         public void SheDiesOnceAndTakesHerBroodWithHer()
         {

@@ -52,6 +52,7 @@ namespace Roguelike
                 RoadKind.Pump => new PumpRoad(cfg, sight, horde, seed, Index(cfg.plug)),
                 RoadKind.Choir => new ChoirRoad(cfg, sight, horde, seed, Index(cfg.singers)),
                 RoadKind.Worm => new WormRoad(cfg, sight, horde, seed, Index(cfg.worm)),
+                RoadKind.Belt => new BeltRoad(cfg, sight, horde, seed),
                 _ => new PufferRoad(cfg, sight, horde, seed, Index(cfg.puffer), shots),
             };
             (sim.Done, sim.Otherwise) = (done, otherwise);
@@ -103,6 +104,59 @@ namespace Roguelike
         protected abstract float Step(in VaultStep s);
 
         protected static float Flat(Vector3 a, Vector3 b) => new Vector2(a.x - b.x, a.z - b.z).magnitude;
+    }
+
+    /// <summary>
+    /// Eggs going by on a belt, each stamped on the way to somewhere they're wanted. The latch that holds the belt is behind
+    /// the stamp, so there's only a shot at it while the stamp's up.
+    /// </summary>
+    public sealed class BeltRoad : RoadSim
+    {
+        /// <summary>0 to 1 from one stamp to the next: it lands at 0.</summary>
+        public float Beat { get; private set; }
+        public bool Up => Beat >= cfg.stampUp.x && Beat <= cfg.stampUp.y;
+        /// <summary>How far the belt's gone, metres, and seconds since the latch did.</summary>
+        public float Travelled { get; private set; }
+        public float SinceBroken { get; private set; } = 100f;
+        public Vector3 Latch { get; }
+        public Vector3 Basket { get; }
+        /// <summary>Somebody's had the eggs home.</summary>
+        public bool Emptied { get; set; }
+        /// <summary>A shot met the stamp instead.</summary>
+        public event Action<Vector3> Clanged;
+        public event Action Stamped, Broke;
+
+        public BeltRoad(RoadConfig c, RoadDef r, HordeSim h, int seed) : base(c, r, h, seed)
+        {
+            Latch = At + Side * c.latchAt.x + Vector3.up * c.latchAt.y + Forward * c.latchAt.z;
+            Basket = Ground(At + Side * c.basketAt.x + Forward * c.basketAt.y);
+        }
+
+        protected override float Step(in VaultStep s)
+        {
+            SinceBroken += s.dt;
+            if (Done) return 0f;
+            Beat += s.dt / cfg.stampSeconds;
+            Travelled += cfg.beltPace * s.dt;
+            if (Beat >= 1f)
+            {
+                Beat -= 1f;
+                Play(cfg.stampLands, At + Vector3.up * cfg.beltHeight, 0.92f + 0.16f * (float)rng.NextDouble());
+                Stamped?.Invoke();
+            }
+            if (!s.strikes.Touched(Latch, cfg.latchRadius, out _)) return 0f;
+            if (!Up)
+            {
+                Play(cfg.stampClangs, Latch);
+                Clanged?.Invoke(Latch);
+                return 0f;
+            }
+            SinceBroken = 0f;
+            Play(cfg.latchGoes, Latch);
+            Broke?.Invoke();
+            Finish();
+            return 0f;
+        }
     }
 
     /// <summary>A bell off its post, with frogs sat round it. Anything that strikes it rings it, and whatever hears it stands there with its ears ringing.</summary>

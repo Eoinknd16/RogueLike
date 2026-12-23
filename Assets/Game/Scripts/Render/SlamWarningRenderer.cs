@@ -42,10 +42,13 @@ namespace Roguelike
                 foreach (var w in more)
                 {
                     float flash = 1f + 0.35f * w.t * Mathf.Sin(time * 38f);
+                    // Asked for a little off the ground (on water): it's all that far off it.
+                    lift = horde.Ground != null ? Mathf.Clamp(w.at.y - horde.Ground.Height(w.at), 0f, 1f) : 0f;
                     if (w.length > 0f) { Strip(w, 0.2f * flash, time); continue; }
                     Ring(w.at, w.radius, 0.24f * flash, time * 0.5f);
                     Ring(w.at, w.radius * Mathf.Lerp(0.15f, 1f, w.t * w.t), 0.12f, -time * 0.8f);
                 }
+            lift = 0f;
             int[] live = horde.Live;
             for (int k = 0; k < horde.Count; k++)
             {
@@ -93,13 +96,15 @@ namespace Roguelike
             }
         }
 
+        float lift;
+
         // A point on the ground. Across an edge it stays level with the middle instead.
         Vector3 On(Vector3 from, Vector3 off)
         {
             Vector3 p = from + off;
             if (horde.Ground == null) return p;
             float y = horde.Ground.Height(p);
-            p.y = Mathf.Abs(y - from.y) < 1.5f ? y : from.y;
+            p.y = Mathf.Abs(y - from.y) < 1.5f ? y + lift : from.y;
             return p;
         }
     }

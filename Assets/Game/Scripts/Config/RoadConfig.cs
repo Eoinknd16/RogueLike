@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Roguelike
 {
-    public enum RoadKind { Bell, Convoy, Caps, Twins, Puffer, Pump, Choir, Worm }
+    public enum RoadKind { Bell, Convoy, Caps, Twins, Puffer, Pump, Choir, Worm, Belt }
 
     /// <summary>One thing to meet on a road between districts.</summary>
     [Serializable]
@@ -68,6 +68,27 @@ namespace Roguelike
         [Tooltip("Pods hang this high over the way. Shot, they drop and burst.")]
         [Min(0)] public float podHeight = 5.2f, podRadius = 0.75f, podFall = 0.4f, podBlast = 4.2f, podGrows = 25f;
         [Range(0, 6)] public int pods = 3;
+
+        [Header("The sorting belt")]
+        public PrefabModel belt;
+        public PrefabModel beltStamp, beltLatch, beltBasket, beltSlat;
+        public List<PrefabModel> beltEggs = new();
+        [Tooltip("How long and high it is, how fast it goes and how far apart the eggs are, metres.")]
+        [Min(0.1f)] public float beltLength = 8f, beltHeight = 1.05f, beltPace = 0.8f, beltGap = 1.36f;
+        [Tooltip("Seconds from one stamp to the next, and the share of that it's up for (from, to).")]
+        [Min(0.2f)] public float stampSeconds = 1.7f;
+        public Vector2 stampUp = new(0.38f, 0.93f);
+        [Tooltip("How high it lifts, metres.")]
+        [Min(0)] public float stampLift = 1.35f;
+        [Tooltip("The latch, behind the stamp: across, up and towards the road from the middle of the belt. Hit within Radius of it while the stamp's up.")]
+        public Vector3 latchAt = new(0f, 2.55f, -0.2f);
+        [Min(0.05f)] public float latchRadius = 0.5f;
+        [Tooltip("How many eggs it costs her, and where they roll to (across, and towards the road).")]
+        [Min(0)] public int beltTakes = 3;
+        public Vector2 basketAt = new(1.9f, 2.3f);
+        [Min(0.5f)] public float basketReach = 2.2f;
+        public string basketPrompt, basketTitle, basketLine;
+        public SoundSet stampLands, stampClangs, latchGoes, eggLands;
 
         [Header("Spring caps")]
         public PrefabModel cap;

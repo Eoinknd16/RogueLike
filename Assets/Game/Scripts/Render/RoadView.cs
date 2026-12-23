@@ -33,6 +33,7 @@ namespace Roguelike
                 case PumpRoad pump: view.Pump(pump); break;
                 case ChoirRoad choir: view.Choir(choir); break;
                 case WormRoad worm: view.Worm(worm); break;
+                case BeltRoad belt: view.Belt(belt); break;
             }
             return view;
         }
@@ -70,6 +71,89 @@ namespace Roguelike
                 run.Fx.SpawnShard(at, way * (speed * (0.4f + 0.7f * UnityEngine.Random.value)), 15f, size * (0.6f + UnityEngine.Random.value), 0.9f, color);
             }
         }
+
+        // ---------- the belt ----------
+
+        void Belt(BeltRoad belt)
+        {
+            var turn = Quaternion.LookRotation(belt.Forward);
+            Vector3 On(float x, float y, float z) => belt.At + belt.Side * x + Vector3.up * y + belt.Forward * z;
+            Model(cfg.belt, belt.At, turn);
+            var solid = new GameObject("Solid").AddComponent<BoxCollider>();
+            solid.transform.SetParent(transform, false);
+            solid.transform.SetPositionAndRotation(belt.At, turn);
+            (solid.center, solid.size) = (new Vector3(0f, cfg.beltHeight * 0.5f, 0f), new Vector3(cfg.beltLength + 1.6f, cfg.beltHeight, 1.3f));
+            var stamp = Model(cfg.beltStamp, On(0f, cfg.beltHeight, 0f), turn);
+            var latch = Model(cfg.beltLatch, belt.Latch, turn);
+            Model(cfg.beltBasket, belt.Basket, turn);
+
+            float half = cfg.beltLength * 0.5f;
+            var slats = new List<Transform>();
+            const float slat = 0.5f;
+            int slatCount = Mathf.RoundToInt(cfg.beltLength / slat);
+            for (int i = 0; i < slatCount; i++) slats.Add(Model(cfg.beltSlat, belt.At, turn));
+
+            var eggs = new List<Transform>();
+            int onIt = Mathf.Max(1, Mathf.RoundToInt(cfg.beltLength / cfg.beltGap));
+            for (int i = 0; i < onIt && cfg.beltEggs.Count > 0; i++) eggs.Add(Model(cfg.beltEggs[i % cfg.beltEggs.Count], belt.At, turn, 0.62f));
+            var fell = new List<(Transform egg, Vector3 from, float wait)>();
+            float X(int i) => Mathf.Repeat(belt.Travelled + i * cfg.beltLength / onIt, cfg.beltLength) - half;
+            Vector3 Nest(int i) => belt.Basket + Quaternion.Euler(0f, i * 120f + 40f, 0f) * Vector3.forward * 0.3f + Vector3.up * (0.28f + 0.05f * i);
+
+            // The ones nearest the end of the belt go in the basket.
+            void Roll(bool now)
+            {
+                var order = new List<int>();
+                for (int i = 0; i < eggs.Count; i++) order.Add(i);
+                order.Sort((a, b) => Mathf.Abs(X(a) - cfg.basketAt.x).CompareTo(Mathf.Abs(X(b) - cfg.basketAt.x)));
+                for (int k = 0; k < cfg.beltTakes && k < order.Count; k++)
+                    fell.Add((eggs[order[k]], On(X(order[k]), cfg.beltHeight + 0.06f, 0f), now ? 0.35f + 0.45f * k : -10f));
+            }
+            var landed = new bool[Mathf.Max(1, cfg.beltTakes)];
+            float ring = 0f;
+            belt.Stamped += () => Spray(On(0f, cfg.beltHeight + 0.1f, 0.4f), 4, 2.6f, dust, 0.12f);
+            belt.Clanged += at => { ring = 1f; Spray(at + belt.Forward * 0.5f, 5, 4f, gold, 0.07f); };
+            belt.Broke += () => { Roll(true); Spray(belt.Latch, 16, 6f, gold, 0.12f); run.SlowTime(0.25f); };
+            if (belt.Done) { Roll(false); for (int k = 0; k < landed.Length; k++) landed[k] = true; }
+
+            draw = () =>
+            {
+                float t = belt.Beat, dt = Time.deltaTime;
+                // Up slowly, then down all at once.
+                float up = belt.Done ? 1f : t < 0.2f ? 0f : t < cfg.stampUp.x ? Mathf.SmoothStep(0f, 1f, (t - 0.2f) / (cfg.stampUp.x - 0.2f)) : t < cfg.stampUp.y ? 1f : 1f - Mathf.Pow((t - cfg.stampUp.y) / (1f - cfg.stampUp.y), 2f);
+                ring = Mathf.MoveTowards(ring, 0f, dt * 2.5f);
+                stamp.SetPositionAndRotation(On(0.04f * ring * Mathf.Sin(Time.time * 70f), cfg.beltHeight + up * cfg.stampLift, 0f), turn * Quaternion.Euler(0f, 0f, 3f * ring * Mathf.Sin(Time.time * 60f)));
+                float open = Mathf.Clamp01(belt.SinceBroken * 4f);
+                latch.SetPositionAndRotation(belt.Latch, turn * Quaternion.Euler(0f, 0f, belt.Done ? -150f * open + 14f * Mathf.Exp(-belt.SinceBroken * 2f) * Mathf.Sin(belt.SinceBroken * 13f) : 4f * Mathf.Sin(Time.time * 9f)));
+                for (int i = 0; i < slats.Count; i++)
+                    slats[i].position = On(Mathf.Repeat(belt.Travelled + i * slat, cfg.beltLength) - half, cfg.beltHeight, 0f);
+                for (int i = 0; i < eggs.Count; i++)
+                {
+                    if (fell.Exists(f => f.egg == eggs[i])) continue;
+                    float x = X(i), flat = !belt.Done && Mathf.Abs(x) < 0.42f && t < 0.24f ? 0.5f : 1f, spring = !belt.Done && x > 0f && x < 1f ? 0.16f * Mathf.Exp(-x * 4f) * Mathf.Sin(x * 26f) : 0f;
+                    eggs[i].SetPositionAndRotation(On(x, cfg.beltHeight + 0.06f, 0f), turn * Quaternion.Euler(0f, i * 70f, 5f * Mathf.Sin(Time.time * 5f + i)));
+                    float s = 0.62f;
+                    eggs[i].localScale = new Vector3(s * (1.5f - 0.5f * flat - spring), s * (flat + spring), s * (1.5f - 0.5f * flat - spring));
+                }
+                for (int k = 0; k < fell.Count; k++)
+                {
+                    var (egg, from, wait) = fell[k];
+                    if (egg.gameObject.activeSelf == belt.Emptied) egg.gameObject.SetActive(!belt.Emptied);
+                    float u = Mathf.Clamp01((belt.SinceBroken - wait) / 0.75f);
+                    Vector3 to = Nest(k), p = Vector3.Lerp(from, to, u);
+                    p.y = Mathf.Lerp(from.y, to.y, u) + Mathf.Sin(u * Mathf.PI) * 0.9f;
+                    egg.SetPositionAndRotation(p, turn * Quaternion.Euler(0f, k * 120f, (1f - u) * -400f + 12f * (k - 1)));
+                    egg.localScale = Vector3.one * 0.62f;
+                    if (u < 1f || landed[k]) continue;
+                    landed[k] = true;
+                    Spray(to, 5, 2.4f, run.FxColor(new Color(0.95f, 0.8f, 0.4f)), 0.1f);
+                    EggLanded?.Invoke(to, k);
+                }
+            };
+        }
+
+        /// <summary>An egg landed in the basket: here, and which.</summary>
+        public event Action<Vector3, int> EggLanded;
 
         // ---------- the bell ----------
 

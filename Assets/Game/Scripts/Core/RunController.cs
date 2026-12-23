@@ -371,6 +371,7 @@ namespace Roguelike
             var heavy = GunInUse.spin;
             player.Motor.Pace = drawing ? b.pace : heavy != null ? Mathf.Lerp(1f, Eased(heavy.pace), Sim.Gun.Spin.Speed) : GunInUse.payload != null && aimFaceLeft > 0f ? Eased(GunInUse.payload.pace) : 1f;
             if (Burden < 1f) player.Motor.Pace = Mathf.Min(player.Motor.Pace, Burden);
+            player.Motor.Pace *= WadePace;
             if (Flask != null)
             {
                 Flask.Tick(dt);
@@ -595,6 +596,8 @@ namespace Roguelike
 
         /// <summary>Share of walking speed while drinking from it.</summary>
         public float FlaskPace { get; set; } = 1f;
+        /// <summary>Speed through whatever they're standing in.</summary>
+        public float WadePace { get; set; } = 1f;
 
         /// <summary>A few drops of blood from somewhere. Looks only.</summary>
         public void Drip(Vector3 at, int drops)

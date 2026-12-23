@@ -9,7 +9,7 @@ namespace Roguelike
     /// </summary>
     public partial class CampaignSite
     {
-        const string CampRegion = "camp", LeftFlag = "eggs_left", HomeFlag = "eggs_home";
+        const string CampRegion = "camp", LeftFlag = "eggs_left", HomeFlag = "eggs_home", BasketFlag = "basket";
         const int LeftInNests = 24;   // metres out from the Crown's middle that nests stand, as she laid them
 
         Vector3 campAt;
@@ -66,7 +66,7 @@ namespace Roguelike
                 foreach (Transform nest in orphans) if (Near(feet, nest.position, reach)) return true;
                 return false;
             }
-            if (toad != null && !toad.Alive) foreach (var e in toad.Eggs) if (!e.hatched && Near(feet, e.at, reach)) return true;
+            if (toad != null && !toad.Alive) foreach (var e in toad.Eggs) if (!e.hatched && !e.gone && Near(feet, e.at, reach)) return true;
             return false;
         }
 
@@ -92,8 +92,11 @@ namespace Roguelike
             k = k * 31 + (WardenBeaten && cfg.toad != null ? 1 : 0);
             k = k * 31 + (cfg.brassback != null && session.HuntDone(cfg.brassback.id) ? 1 : 0);
             k = k * 31 + (cfg.thief != null && session.HuntDone(cfg.thief.id) ? 1 : 0);
-            return k * 31 + session.GetFlag(CampRegion, HomeFlag) * session.GetFlag(CampRegion, LeftFlag);
+            return k * 31 + Brood;
         }
+
+        // Out of her nests, and off the belt.
+        int Brood => (session.GetFlag(CampRegion, HomeFlag) != 0 ? session.GetFlag(CampRegion, LeftFlag) : 0) + session.GetFlag(CampRegion, BasketFlag);
 
         Vector3 InCamp(Vector2 p) => OnGround(campAt + new Vector3(p.x, 0f, p.y));
 
@@ -121,7 +124,7 @@ namespace Roguelike
                 mats.Convert(model);
                 crown.localScale = Vector3.one * c.crownScale;
             }
-            int brood = session.GetFlag(CampRegion, HomeFlag) != 0 ? session.GetFlag(CampRegion, LeftFlag) : 0;
+            int brood = Brood;
             if (cfg.toad != null && brood > 0 && c.pen.IsSet)
             {
                 Vector3 at = InCamp(c.penAt);

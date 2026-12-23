@@ -12,6 +12,9 @@ Press Play, choose *Campaign*, and carry on or start a new one. North is the way
 | **The Brassback** | Springwell, west of the Sun Gate | Walk up to his bath |
 | **The Pack Thief** | At the foot of the Sun Gate's north steps | Press E at the pack lying in the sand |
 
+- **Change the Mother Toad's arena first.** Two things outside its south arch:
+  - **A belt with numbered eggs on it.** Shoot the red target behind the stamp while the stamp's up. She has three fewer eggs, and you can take them home.
+  - **A red wheel.** It's dry until you get the pump going at the High Aqueduct (north-west). Then E floods the arena. Stand behind a raft when her tongue comes, and jump the waves. Try the fight both ways and tell me which is better.
 - **Pack Thief:** let him hit you with the lunge once, with a part fitted. He should have it in his teeth, the HUD should say *stolen*, and it should fly back when you hurt him. Then dodge one: his drill sticks and the pack is wide open. You can also shoot the lump he makes under the sand.
 - **Mother Toad:** when she's dead, go to one of the eggs that didn't hatch and press E. Then look in the pen at the camp.
 - **Her prize is a grapple.** There are ten brass rings on posts up on the rocks. Look at one from below and press **G** (LB on a pad). There's a chest at the top of each. The nearest to try is the one over the bell, on the road from Trailhead to the Sun Gate.

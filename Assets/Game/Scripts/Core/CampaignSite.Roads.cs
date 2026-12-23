@@ -20,7 +20,7 @@ namespace Roguelike
             {
                 var sim = RoadSim.Make(roads, sight, run.Horde, run.Sim.Shots, run.Config.families, RoadDone(sight), session.GetFlag("road", sight.id) == 2);
                 run.Sim.Roads.Add(sim);
-                RoadView.Build(sim, roads, run, mats, transform);
+                var view = RoadView.Build(sim, roads, run, mats, transform);
                 sim.Sounded += (set, at, pitch) => PlaySound?.Invoke(set, at, pitch);
                 sim.WasDone += () =>
                 {
@@ -40,6 +40,16 @@ namespace Roguelike
                 if (sight.kind is RoadKind.Puffer) StandWheels(roads, sim);
                 if (sim is WormRoad worm) LaySlabs(roads, worm);
                 if (sim is PumpRoad pump) Block(pump.Pump, 0.9f, 0.9f, pump.Pump.y + 2.4f);
+                if (sim is BeltRoad belt)
+                {
+                    bool along = Mathf.Abs(belt.Side.x) > Mathf.Abs(belt.Side.z);
+                    float wide = roads.beltLength * 0.5f + 0.8f;
+                    Block(belt.At, along ? wide : 0.6f, along ? 0.6f : wide, belt.At.y + roads.beltHeight);
+                    belt.Emptied = session.GetFlag(CampRegion, BasketFlag) != 0;
+                    if (belt.Done) toad?.TakeEggs(roads.beltTakes);
+                    belt.WasDone += () => toad?.TakeEggs(roads.beltTakes);
+                    view.EggLanded += (at, k) => PlaySound?.Invoke(roads.eggLands, at, 1f + 0.12f * k);
+                }
             }
         }
 
@@ -102,6 +112,17 @@ namespace Roguelike
         {
             foreach (var r in run.Sim.Roads)
             {
+                if (r is BeltRoad { Done: true, Emptied: false } belt && belt.SinceBroken > 2f && Near(feet, belt.Basket, cfg.roads.basketReach))
+                {
+                    Prompt = cfg.roads.basketPrompt;
+                    if (!input.InteractPressed) return true;
+                    belt.Emptied = true;
+                    session.SetFlag(CampRegion, BasketFlag, cfg.roads.beltTakes);
+                    session.Save();
+                    run.Gun.Gulp(1.2f, 0.4f, true);
+                    Announced?.Invoke(cfg.roads.basketTitle, cfg.roads.basketLine);
+                    return true;
+                }
                 if (r is not PumpRoad pump || !pump.Active) continue;
                 if (pump.Running)
                 {
@@ -133,7 +154,7 @@ namespace Roguelike
         {
             if (cfg.roads == null) return;
             foreach (var s in cfg.roads.sights)
-                if (s.kind is RoadKind.Twins or RoadKind.Puffer or RoadKind.Convoy or RoadKind.Pump or RoadKind.Choir or RoadKind.Worm) sim.Territory.KeepClear.Add((new Vector3(s.at.x, 0f, s.at.y), s.kind is RoadKind.Convoy or RoadKind.Worm ? 28f : 18f));
+                if (s.kind is RoadKind.Twins or RoadKind.Puffer or RoadKind.Convoy or RoadKind.Pump or RoadKind.Choir or RoadKind.Worm or RoadKind.Belt) sim.Territory.KeepClear.Add((new Vector3(s.at.x, 0f, s.at.y), s.kind is RoadKind.Convoy or RoadKind.Worm ? 28f : 18f));
         }
     }
 }
