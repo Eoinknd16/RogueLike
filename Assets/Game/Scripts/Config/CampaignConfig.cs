@@ -350,6 +350,8 @@ namespace Roguelike
         public EliteConfig elites;
         [Tooltip("What there is on the roads between districts. Empty: nothing.")]
         public RoadConfig roads;
+        [Tooltip("Day, night and the weather. Empty: the look the player chose, and nothing ever changes.")]
+        public SkyConfig sky;
         [Tooltip("A trial for each species, and the board of posters at the camp. Empty: neither.")]
         public HuntConfig hunts;
         public ChapterEnd chapter = new();

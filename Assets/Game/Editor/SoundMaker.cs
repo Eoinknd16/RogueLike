@@ -38,6 +38,7 @@ namespace Roguelike.EditorTools
             Takes("Wood", 4, (r, i) => Wood(r, 0.3, 190.0 + 30.0 * i));
             Takes("Spit", 4, (r, i) => Spit(r, 0.32));
             Takes("Splat", 4, (r, i) => Splat(r, 0.45));
+            Weather();
             AssetDatabase.Refresh();
             foreach (var guid in AssetDatabase.FindAssets("t:AudioClip", new[] { Out.TrimEnd('/') }))
             {
@@ -46,6 +47,23 @@ namespace Roguelike.EditorTools
                 importer.SaveAndReimport();
             }
             Debug.Log("Sounds made in " + Out);
+        }
+
+        // On its own too, so the rest don't have to be made again.
+        [MenuItem("Roguelike/Make Weather Sounds")]
+        static void MakeWeather()
+        {
+            Weather();
+            AssetDatabase.Refresh();
+        }
+
+        static void Weather()
+        {
+            Directory.CreateDirectory(Out);
+            Takes("Rain", 1, (r, i) => Rain(r, 9.0));
+            Takes("Wind", 1, (r, i) => Wind(r, 12.0));
+            Takes("Crickets", 1, (r, i) => Crickets(r, 12.0));
+            Takes("Thunder", 3, (r, i) => Thunder(r, 4.2 + 0.4 * i));
         }
 
         static void Takes(string name, int takes, Func<System.Random, int, double[]> make)
@@ -77,6 +95,85 @@ namespace Roguelike.EditorTools
             }
             Add(x, Band(Noise(r, 0.05), 1800, 7000), 1.6, t => Math.Exp(-t * 130));   // the clapper
             return Finish(x, 0.0005, 0.25);
+        }
+
+        const double Seam = 1.2;   // what's kept over the end of a loop, to fade into its start
+
+        // Rain on sand: a soft hiss, a lower patter under it, and a drop now and then that's landed on something.
+        static double[] Rain(System.Random r, double seconds)
+        {
+            double whole = seconds + Seam;
+            var x = New(whole);
+            Add(x, Band(Noise(r, whole), 1500, 9000), 0.5, t => 1);
+            Add(x, Band(Noise(r, whole), 250, 1100), 0.75, t => 0.85 + 0.15 * Math.Sin(Tau * t / seconds * 3));
+            for (int n = 0; n < seconds * 85; n++)
+            {
+                double at = whole * r.NextDouble(), f = 1400 + 3600 * r.NextDouble(), fade = 160 + 260 * r.NextDouble(), a = 0.05 + 0.3 * Math.Pow(r.NextDouble(), 4);
+                Grain(x, at, 0.03, t => a * Math.Sin(Tau * f * t) * Math.Exp(-t * fade));
+            }
+            return Looped(x, seconds, 0.6);
+        }
+
+        // Wind through rocks: noise with a voice that wanders, swelling and dropping but never quite stopping.
+        static double[] Wind(System.Random r, double seconds)
+        {
+            double whole = seconds + Seam;
+            double Gust(double t) => 0.5 + 0.28 * Math.Sin(Tau * t / seconds * 2 + 0.7) + 0.22 * Math.Sin(Tau * t / seconds * 5 + 2.1);
+            var x = New(whole);
+            Add(x, Band(Noise(r, whole), 70, 380), 2.6, t => 0.45 + 0.55 * Gust(t));
+            Add(x, Band(Noise(r, whole), 420, 900), 1.1, t => Math.Pow(Gust(t), 2));
+            Add(x, Band(Noise(r, whole), 1100, 1900), 0.55, t => Math.Pow(Gust(t), 4));
+            Add(x, Band(Noise(r, whole), 2500, 8000), 0.16, t => Math.Pow(Gust(t + 0.4), 3));   // sand
+            return Looped(x, seconds, 0.75);
+        }
+
+        // Three of them that can't agree on the time, and something further off.
+        static double[] Crickets(System.Random r, double seconds)
+        {
+            var x = New(seconds);
+            foreach (var (pitch, every, pulses, loud, late) in new[] { (4300.0, 1.0, 4, 0.5, 0.1), (3850.0, 1.5, 3, 0.32, 0.55), (4700.0, 0.75, 2, 0.16, 0.3), (3300.0, 3.0, 9, 0.1, 1.2) })
+                for (double at = late; at < seconds - 0.4; at += every)
+                {
+                    // Now and then one of them forgets.
+                    if (r.NextDouble() < 0.18) continue;
+                    double f = pitch * (1 + 0.006 * (r.NextDouble() - 0.5)), a = loud * (0.75 + 0.25 * r.NextDouble());
+                    for (int p = 0; p < pulses; p++)
+                        Grain(x, at + p * 0.034, 0.026, t => a * Hump(t / 0.026) * (Math.Sin(Tau * f * t) + 0.25 * Math.Sin(Tau * f * 2.01 * t)));
+                }
+            Add(x, Band(Noise(r, seconds), 2800, 5200), 0.02, t => 1);
+            return Looped(x, seconds, 0.5);
+        }
+
+        // It breaks, breaks again, and rolls away round the canyon.
+        static double[] Thunder(System.Random r, double seconds)
+        {
+            var x = New(seconds);
+            for (int n = 0; n < 5; n++)
+            {
+                double at = n == 0 ? 0.0 : 0.08 + 0.5 * r.NextDouble(), a = n == 0 ? 1.5 : 0.35 + 0.7 * r.NextDouble();
+                Add(x, Band(Noise(r, seconds), 180, 3600), a, t => t < at ? 0 : Math.Exp(-(t - at) * 13) * (1 - Math.Exp(-(t - at) * 900)));
+            }
+            double lump = 2.1 + r.NextDouble(), lump2 = 3.4 + r.NextDouble();
+            Add(x, Band(Noise(r, seconds), 28, 120), 5.5, t => Smooth(t / 0.12) * Math.Exp(-t * 0.95) * (0.6 + 0.4 * Math.Sin(Tau * lump * t) * Math.Sin(Tau * lump2 * t)));
+            Add(x, Band(Noise(r, seconds), 120, 420), 1.6, t => Smooth(t / 0.1) * Math.Exp(-t * 1.7) * (0.55 + 0.45 * Math.Sin(Tau * lump2 * t + 1)));
+            return Finish(x, 0.001, 0.9);
+        }
+
+        // The end runs into the start: what's left over is faded across it.
+        static double[] Looped(double[] x, double seconds, double loud)
+        {
+            int n = (int)(seconds * Rate), over = x.Length - n;
+            var y = new double[n];
+            double mean = 0, most = 1e-9;
+            for (int i = 0; i < n; i++)
+            {
+                double k = over > 0 && i < over ? (double)i / over : 1;
+                y[i] = k >= 1 ? x[i] : x[i] * Math.Sqrt(k) + x[n + i] * Math.Sqrt(1 - k);
+                mean += y[i] / n;
+            }
+            for (int i = 0; i < n; i++) { y[i] -= mean; most = Math.Max(most, Math.Abs(y[i])); }
+            for (int i = 0; i < n; i++) y[i] = Math.Tanh(y[i] / most * 1.2) / Math.Tanh(1.2) * loud;
+            return y;
         }
 
         // Plate metal, struck: lots of partials nowhere near each other, gone quickly.

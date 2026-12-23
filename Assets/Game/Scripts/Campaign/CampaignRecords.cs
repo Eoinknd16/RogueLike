@@ -177,13 +177,15 @@ namespace Roguelike.Campaign
     [Serializable]
     public class WorldRecord
     {
-        public const int CurrentVersion = 1;
+        public const int CurrentVersion = 2;
 
         public int schemaVersion = CurrentVersion;
         public string worldId;
         public string ownerCharacterId;
         public int phase;
         public List<WorldFlag> flags = new();
+        /// <summary>The time of day and the weather, from version 2 on. Changes only through SkyClock.</summary>
+        public SkyRecord sky = new();
 
         public bool TryGet(string key, out WorldFlag flag)
         {
@@ -209,6 +211,20 @@ namespace Roguelike.Campaign
         }
 
         public int Get(string key, int fallback = 0) => TryGet(key, out var f) ? f.state : fallback;
+    }
+
+    /// <summary>What time it is in a world, and what the weather's doing.</summary>
+    [Serializable]
+    public class SkyRecord
+    {
+        /// <summary>False in a world from before there was a sky, or a new one: it starts at the beginning.</summary>
+        public bool started;
+        /// <summary>0 to 24, and midnights passed.</summary>
+        public float hour;
+        public int day;
+        /// <summary>The weather's ID, and seconds left of it, and of nothing rough being allowed.</summary>
+        public string weather = "";
+        public float weatherLeft, calm;
     }
 
     /// <summary>A changed thing in the world, keyed "region/object" (e.g. "basin/dry_lock_open").</summary>

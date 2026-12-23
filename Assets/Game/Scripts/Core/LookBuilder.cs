@@ -92,6 +92,13 @@ namespace Roguelike
             Shader.SetGlobalColor(HeightFogColorId, style != null ? style.haze : look.heightFogColor);
         }
 
+        /// <summary>Moves the sun (or the moon) in the sky.</summary>
+        public static void PointSky(MaterialFactory mats, Vector3 toSun)
+        {
+            var sky = mats.Sky();
+            if (sky != null) sky.SetVector(SunDirId, toSun);
+        }
+
         /// <summary>Turns the outlines off again, so they don't linger in the editor after play.</summary>
         public static void ClearGlobals()
         {

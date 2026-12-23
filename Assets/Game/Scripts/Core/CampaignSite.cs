@@ -130,6 +130,7 @@ namespace Roguelike
             InitThief();
             InitRoads();
             InitElites();
+            InitSky();
             InitCamp();
             InitCrown();
             InitHunts();

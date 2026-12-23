@@ -36,8 +36,8 @@ MonoBehaviour:
   turnRollPerAccel: 0.5
   maxTurnRoll: 16
   stepSway: 6
-  breathRate: 1.6
-  breathSquash: 0.025
+  breathRate: 0.4
+  breathSquash: 0.012
   idleSway: 3
   airThigh: 50
   airShin: 85
@@ -51,6 +51,13 @@ MonoBehaviour:
   slideLeadThigh: 75
   slideTuckThigh: 20
   slideTuckShin: 100
+  footL: Foot_L
+  footR: Foot_R
+  footTilt: 35
+  footPlant: 1
+  footReach: 0.4
+  footFollow: 16
+  soleAhead: 0.06
   springStiffness: 170
   springDamping: 11
   maxSquash: 0.3

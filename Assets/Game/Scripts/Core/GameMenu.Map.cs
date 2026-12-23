@@ -146,6 +146,7 @@ namespace Roguelike
             }
             GUI.EndClip();
 
+            if (mapSite.SkyWords is { } words) Shadowed(new Rect(view.x + 18f, view.y + 12f, 700f, 40f), words, leadTitle, WithAlpha(cfg.cream, appear));
             // North, in the corner.
             Shadowed(new Rect(view.xMax - 74f, view.y + 12f, 60f, 40f), "N", new GUIStyle(leadTitle) { alignment = TextAnchor.MiddleCenter }, WithAlpha(cfg.cream, appear));
             Tinted(new Rect(view.xMax - 54f, view.y + 50f, 20f, 18f), TriangleTexture(), WithAlpha(cfg.gold, appear));

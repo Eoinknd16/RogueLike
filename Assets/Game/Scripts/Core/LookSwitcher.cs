@@ -35,6 +35,12 @@ namespace Roguelike
         bool airWaiting, indoors;
         float nameUntil;
         GUIStyle title, line;
+        SkyClock clock;
+        LookMixer mixer;
+        LookStyle held;
+        bool flipped;       // F2 has one up in place of the sky's
+        float mixIn, sunYaw, flashed;
+        Quaternion sunWas = Quaternion.identity;
 
         // The map's own light and air.
         struct Before
@@ -46,7 +52,52 @@ namespace Roguelike
 
         /// <summary>The style in use, or null for the map's own look.</summary>
         public LookStyle Style { get; private set; }
-        public string StyleName => Style != null ? Style.displayName : "Original";
+        public string StyleName => Sky ? "Day and night" : Style != null ? Style.displayName : "Original";
+        /// <summary>The look's following the time of day and the weather.</summary>
+        public bool Sky => clock != null && !flipped && held == null;
+        /// <summary>Extra brightness for a moment: lightning.</summary>
+        public float Flash { get; set; }
+
+        /// <summary>From now on the look goes with this clock, or with nothing (null): then it's the player's own choice again.</summary>
+        public void Follow(SkyClock sky)
+        {
+            bool same = sky == clock;
+            clock = sky;
+            if (same && clock == null) return;
+            (flipped, held, Flash) = (false, null, 0f);
+            Style = clock != null ? Mixed() : Chosen();
+            Apply();
+        }
+
+        /// <summary>For a cutscene: this look and no other until it's let go of (null). The sky goes on behind it, and nothing's saved.</summary>
+        public void Hold(LookStyle style)
+        {
+            if (held == style) return;
+            held = style;
+            Style = held != null ? held : clock != null && !flipped ? Mixed() : Chosen();
+            Apply();
+        }
+
+        /// <summary>One of the project's looks by name, for a cutscene.</summary>
+        public LookStyle Find(string displayName) => styles.Find(l => l.displayName == displayName);
+
+        LookStyle Chosen()
+        {
+            string saved = GameSettings.Look;
+            return saved == null ? styles.Count > 0 ? styles[0] : null : Find(saved);
+        }
+
+        // Whatever it is between, with the weather on top.
+        LookStyle Mixed()
+        {
+            mixer ??= new LookMixer();
+            var (from, to, t) = clock.Looks();
+            var s = mixer.Mix(from, to, t);
+            float night = clock.Night01, turned = clock.Turned;
+            if (clock.Before != clock.Weather) LookMixer.Lay(s, clock.Before, 1f - turned, night);
+            LookMixer.Lay(s, clock.Weather, turned, night);
+            return s;
+        }
 
         public static LookSwitcher Create(GameObject on, GameConfig config, MaterialFactory materials, GameInput gameInput)
         {
@@ -56,8 +107,7 @@ namespace Roguelike
             s.menu = config.menu;
             s.input = gameInput;
             Current = s;
-            string saved = GameSettings.Look;
-            s.Style = saved == null ? s.styles.Count > 0 ? s.styles[0] : null : s.styles.Find(l => l.displayName == saved);
+            s.Style = s.Chosen();
             return s;
         }
 
@@ -73,6 +123,12 @@ namespace Roguelike
                 ambientSky = RenderSettings.ambientSkyColor, ambientSides = RenderSettings.ambientEquatorColor, ambientGround = RenderSettings.ambientGroundColor,
                 fog = RenderSettings.fogColor, fogDensity = RenderSettings.fogDensity, fogOn = RenderSettings.fog,
             };
+            if (sun != null)
+            {
+                sunWas = sun.transform.rotation;
+                Vector3 way = sun.transform.forward;
+                sunYaw = Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg;
+            }
             Apply();
         }
 
@@ -80,15 +136,22 @@ namespace Roguelike
         public void Step(int by)
         {
             if (styles.Count == 0) return;
-            int at = Style == null ? styles.Count : styles.IndexOf(Style), n = styles.Count + 1;
+            // With a sky, that's the last of them: every look, the map's own, then day and night again.
+            int at = Sky ? styles.Count + 1 : Style == null ? styles.Count : styles.IndexOf(Style), n = styles.Count + (clock != null ? 2 : 1);
             at = ((at + by) % n + n) % n;
-            Show(at < styles.Count ? styles[at] : null);
+            if (at <= styles.Count) { Show(at < styles.Count ? styles[at] : null); return; }
+            flipped = false;
+            Style = Mixed();
+            Apply();
+            nameUntil = Time.unscaledTime + NameSeconds;
         }
 
         public void Show(LookStyle style)
         {
             Style = style;
-            GameSettings.Look = StyleName;
+            // Over a sky it's only for a look: next time it's day and night again.
+            if (clock != null) flipped = true;
+            else GameSettings.Look = StyleName;
             Apply();
             nameUntil = Time.unscaledTime + NameSeconds;
         }
@@ -97,8 +160,16 @@ namespace Roguelike
         {
             if (Style != null && indoors != Indoors) Lamps(Style);
             if (input != null && input.NextLookPressed) Step(Keyboard.current != null && Keyboard.current.shiftKey.isPressed ? -1 : 1);
-            if (Style != null && Style.flicker > 0f && profile != null && profile.TryGet<ColorAdjustments>(out var light))
-                light.postExposure.Override(Style.exposure + Style.flicker * (Mathf.PerlinNoise(Mathf.Floor(Time.unscaledTime * 14f) * 0.37f, 3f) * 2f - 1f));
+            if (Sky && !GameMenu.Frozen && (mixIn -= Time.unscaledDeltaTime) <= 0f)
+            {
+                // Often while it's changing, now and then while only the sun moves.
+                mixIn = clock.Twilight || clock.Turning ? 0.08f : 0.5f;
+                Style = Mixed();
+                Apply();
+            }
+            if (Style != null && (Style.flicker > 0f || Flash > 0f || flashed > 0f) && profile != null && profile.TryGet<ColorAdjustments>(out var light))
+                light.postExposure.Override(Style.exposure + Flash + (Style.flicker > 0f ? Style.flicker * (Mathf.PerlinNoise(Mathf.Floor(Time.unscaledTime * 14f) * 0.37f, 3f) * 2f - 1f) : 0f));
+            flashed = Flash;
             // The operating room has its own light and puts the world's back when you leave. Wait for that.
             if (airWaiting && GameMenu.Current != GameMenu.Screen.Surgery) Air();
         }
@@ -163,6 +234,15 @@ namespace Roguelike
             RenderSettings.fogColor = s != null ? s.air : before.fog;
             RenderSettings.fogDensity = s != null ? s.airDensity : before.fogDensity;
             LookBuilder.SetSky(look, map, s, mats);
+            if (sun == null) return;
+            if (Sky)
+            {
+                var (round, high, light) = clock.Sun();
+                sun.transform.rotation = Quaternion.Euler(high, sunYaw + round, 0f);
+                sun.intensity *= light;
+            }
+            else sun.transform.rotation = sunWas;
+            LookBuilder.PointSky(mats, -sun.transform.forward);
         }
 
         // Its own volume above the map's, so the map's is never changed.
@@ -215,6 +295,7 @@ namespace Roguelike
             Shader.SetGlobalFloat(OnId, 0f);
             Shader.SetGlobalVector(MonoId, Vector4.zero);
             if (profile != null) Destroy(profile);
+            mixer?.Dispose();
             if (Current == this) Current = null;
         }
 
@@ -239,9 +320,9 @@ namespace Roguelike
             GUI.color = new Color(0.07f, 0.04f, 0.1f, 0.62f * a);
             GUI.DrawTexture(new Rect(w * 0.5f - 620f, 800f, 1240f, 122f), Texture2D.whiteTexture);
             GUI.color = Color.white;
-            int at = Style == null ? styles.Count + 1 : styles.IndexOf(Style) + 1;
+            int of = styles.Count + (clock != null ? 2 : 1), at = Sky ? of : Style == null ? styles.Count + 1 : styles.IndexOf(Style) + 1;
             Text(new Rect(0f, 798f, w, 70f), StyleName, title, menu != null ? menu.gold : Color.yellow);
-            Text(new Rect(w * 0.5f - 600f, 872f, 1200f, 60f), $"{(Style != null ? Style.summary : "The map's own look.")}   {at} of {styles.Count + 1}, F2 for the next, Shift+F2 back", line, menu != null ? menu.cream : Color.white);
+            Text(new Rect(w * 0.5f - 600f, 872f, 1200f, 60f), $"{(Sky ? clock.Words + "." : Style != null ? Style.summary : "The map's own look.")}   {at} of {of}, F2 for the next, Shift+F2 back", line, menu != null ? menu.cream : Color.white);
         }
     }
 }

@@ -1,0 +1,200 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6772a14ee8c1942498fb22966d50fbcd, type: 3}
+  m_Name: Sky
+  m_EditorClassIdentifier: Roguelike.Game::Roguelike.SkyConfig
+  night: {fileID: 11400000, guid: 65af9f4aba53f594d9f479fb473253d6, type: 2}
+  day: {fileID: 11400000, guid: 12a2656b570fefa4c989216b3e457872, type: 2}
+  dawn: {fileID: 11400000, guid: 8b8b02da462a2564ba1b4ee4de0357f0, type: 2}
+  dusk: {fileID: 11400000, guid: dd6a56d2df1c7b542be69d8ac70a0565, type: 2}
+  minutesPerDay: 40
+  dawnHours: {x: 5, y: 7}
+  duskHours: {x: 18.5, y: 20.5}
+  startHour: 22.5
+  heldAt: 2.5
+  sunHeight: {x: 20, y: 52}
+  moonHeight: {x: 26, y: 46}
+  sweep: 110
+  dimHours: 0.35
+  dimTo: 0.3
+  weathers:
+  - id: clear
+    displayName: Clear
+    dayWeight: 5
+    nightWeight: 5
+    minutes: {x: 4, y: 8}
+    rough: 0
+    sun: 1
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    nightTint: {r: 0, g: 0, b: 0, a: 1}
+    tinted: 0
+    airTimes: 1
+    hazeTimes: 1
+    hazeMost: 0
+    clouds: -1
+    cloudsTinted: 0
+    hidesStars: 0
+    saturation: 0
+    exposure: 0
+    falling: 0
+    amount: 0
+    wind: 1.5
+    lightning: {x: 0, y: 0}
+    loop: {fileID: 0}
+    loopVolume: 0.5
+  - id: cloudy
+    displayName: Cloudy
+    dayWeight: 3
+    nightWeight: 2
+    minutes: {x: 3, y: 6}
+    rough: 0
+    sun: 0.72
+    tint: {r: 0.7882353, g: 0.8117647, b: 0.9019608, a: 1}
+    nightTint: {r: 0.22745098, g: 0.16470589, b: 0.4, a: 1}
+    tinted: 0.22
+    airTimes: 1.25
+    hazeTimes: 1
+    hazeMost: 0
+    clouds: 0.72
+    cloudsTinted: 0.25
+    hidesStars: 0.75
+    saturation: -4
+    exposure: 0
+    falling: 0
+    amount: 0
+    wind: 2.5
+    lightning: {x: 0, y: 0}
+    loop: {fileID: 0}
+    loopVolume: 0.5
+  - id: mist
+    displayName: Mist
+    dayWeight: 0.8
+    nightWeight: 2.2
+    minutes: {x: 3, y: 5}
+    rough: 0
+    sun: 0.7
+    tint: {r: 0.8627451, g: 0.9019608, b: 0.93333334, a: 1}
+    nightTint: {r: 0.3529412, g: 0.2901961, b: 0.5882353, a: 1}
+    tinted: 0.5
+    airTimes: 2.6
+    hazeTimes: 3.2
+    hazeMost: 0.72
+    clouds: 0.4
+    cloudsTinted: 0.4
+    hidesStars: 0.6
+    saturation: -8
+    exposure: 0
+    falling: 0
+    amount: 0
+    wind: 0.5
+    lightning: {x: 0, y: 0}
+    loop: {fileID: 0}
+    loopVolume: 0.5
+  - id: rain
+    displayName: Rain
+    dayWeight: 1.8
+    nightWeight: 2
+    minutes: {x: 3, y: 6}
+    rough: 1
+    sun: 0.42
+    tint: {r: 0.56078434, g: 0.627451, b: 0.76862746, a: 1}
+    nightTint: {r: 0.16862746, g: 0.14117648, b: 0.34509805, a: 1}
+    tinted: 0.55
+    airTimes: 1.9
+    hazeTimes: 1.5
+    hazeMost: 0.45
+    clouds: 0.92
+    cloudsTinted: 0.7
+    hidesStars: 1
+    saturation: -8
+    exposure: 0.04
+    falling: 1
+    amount: 0.65
+    wind: 4
+    lightning: {x: 0, y: 0}
+    loop: {fileID: 8300000, guid: ae519fa9fb950ec4cbe263e57e10674b, type: 3}
+    loopVolume: 0.45
+  - id: storm
+    displayName: Thunderstorm
+    dayWeight: 1
+    nightWeight: 1.4
+    minutes: {x: 2.5, y: 4.5}
+    rough: 1
+    sun: 0.26
+    tint: {r: 0.43137255, g: 0.45490196, b: 0.6509804, a: 1}
+    nightTint: {r: 0.13725491, g: 0.101960786, b: 0.29803923, a: 1}
+    tinted: 0.7
+    airTimes: 2.2
+    hazeTimes: 1.8
+    hazeMost: 0.5
+    clouds: 1
+    cloudsTinted: 0.85
+    hidesStars: 1
+    saturation: -6
+    exposure: 0.06
+    falling: 1
+    amount: 1
+    wind: 9
+    lightning: {x: 5, y: 14}
+    loop: {fileID: 8300000, guid: ae519fa9fb950ec4cbe263e57e10674b, type: 3}
+    loopVolume: 0.7
+  - id: dust
+    displayName: Sandstorm
+    dayWeight: 1.6
+    nightWeight: 0.7
+    minutes: {x: 2.5, y: 4.5}
+    rough: 1
+    sun: 0.5
+    tint: {r: 0.9411765, g: 0.64705884, b: 0.32156864, a: 1}
+    nightTint: {r: 0.41568628, g: 0.24313726, b: 0.49411765, a: 1}
+    tinted: 0.75
+    airTimes: 4.2
+    hazeTimes: 3
+    hazeMost: 0.6
+    clouds: 0.5
+    cloudsTinted: 0.7
+    hidesStars: 1
+    saturation: 4
+    exposure: 0
+    falling: 2
+    amount: 1
+    wind: 15
+    lightning: {x: 0, y: 0}
+    loop: {fileID: 8300000, guid: 474b2fc5c57894d49b457defe3ef8eec, type: 3}
+    loopVolume: 0.75
+  calmMinutes: 8
+  turnSeconds: 22
+  rainStreaks: 900
+  dustStreaks: 180
+  rainLength: {x: 0.9, y: 1.9}
+  rainThick: 0.022
+  rainSplashes: 170
+  rainAtNight: 1.7
+  rain: {r: 0.86, g: 0.94, b: 1, a: 0.62}
+  dust: {r: 1, g: 0.72, b: 0.4, a: 0.3}
+  nightDust: {r: 0.62, g: 0.42, b: 0.8, a: 0.3}
+  flash: 1.1
+  thunderAfter: {x: 0.5, y: 2.4}
+  bolt: {r: 0.86, g: 0.9, b: 1, a: 1}
+  thunder:
+    clips:
+    - {fileID: 8300000, guid: 66975aa6d5c9ec647ac14779d7abb3df, type: 3}
+    - {fileID: 8300000, guid: 270eb4f7dc2f22342b2fb8f2ff4a420a, type: 3}
+    - {fileID: 8300000, guid: 3d78e35ff1c0b524d8bf1fb44f4d8621, type: 3}
+    volume: 1
+    pitchJitter: 0.08
+    pitch: 1
+    spatial: 0
+    minGap: 0.2
+    maxVoices: 2
+  nightLoop: {fileID: 8300000, guid: d1eec11168dba214a91340f84a3f9a0d, type: 3}
+  nightVolume: 0.35

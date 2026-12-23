@@ -1,6 +1,6 @@
 # What's new, and how to try it
 
-Built overnight, 22 to 23 December 2026. Everything is committed and pushed. All 350 tests pass, unattended soak tests and a script mashing random keys gave no errors, and rebuilding the world a dozen times leaks nothing, but **no person has played any of this yet**, so treat every difficulty number as a first guess.
+Built overnight, 22 to 23 December 2026. Everything is committed and pushed. All 360 tests pass, unattended soak tests and a script mashing random keys gave no errors, and rebuilding the world a dozen times leaks nothing, but **no person has played any of this yet**, so treat every difficulty number as a first guess.
 
 **Restart Unity before anything else.** It's been open since the 21st, and after a night of my recompiling it's holding about 22 GB of memory.
 
@@ -11,6 +11,17 @@ Built overnight, 22 to 23 December 2026. Everything is committed and pushed. All
 3. Press **Page Down** to jump to the next thing to try, all 36 of them in turn, and **Page Up** for the one before. **F6** makes you invincible.
 
 These keys only work in the editor and development builds. To find things properly instead: north is the way you face when you start, M opens the map, and *Leads* on it can mark the way to most of these.
+
+## Day, night and weather
+
+The campaign now starts at night, in Midnight Carnival, and stays there until Pip's in the gun. After that the sun comes up: a whole day takes 40 minutes.
+
+1. Press Play, choose *Campaign*, and carry on.
+2. Press **End** to jump an hour ahead. Keep pressing for dawn, day, dusk and night again.
+3. Press **Delete** for the next weather: cloudy, mist, rain, thunderstorm, sandstorm, clear. Each takes about 20 seconds to roll in.
+4. The map (M) says what time it is.
+
+**To choose the day look:** open `Assets/Game/Data/Sky.asset` and drag any look from `Assets/Game/Data/Looks` onto *Day*. It's Saturday Cartoon for now. *Minutes Per Day* is there too.
 
 ## Bosses
 

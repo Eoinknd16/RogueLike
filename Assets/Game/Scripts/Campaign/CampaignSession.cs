@@ -33,7 +33,13 @@ namespace Roguelike.Campaign
             cfg = config;
             Character = character;
             World = world;
+            world.schemaVersion = Math.Max(world.schemaVersion, WorldRecord.CurrentVersion);
+            world.sky ??= new SkyRecord();
+            if (config != null && config.sky != null) Sky = new SkyClock(config.sky, world.sky, Environment.TickCount);
         }
+
+        /// <summary>The time of day and the weather in this world. Null: it has neither.</summary>
+        public SkyClock Sky { get; }
 
         /// <summary>Continues the most recent character and its world, or starts both fresh.</summary>
         public static CampaignSession LoadOrCreate(SaveStore store, CampaignConfig config)
@@ -613,6 +619,8 @@ namespace Roguelike.Campaign
         public void Tick(float dt)
         {
             Character.playSeconds += dt;
+            // It stays night until Pip's in the gun.
+            Sky?.Tick(dt, held: Character.opening != OpeningStep.Joined);
             sinceSave += dt;
             if (cfg.autosaveSeconds > 0f && sinceSave >= cfg.autosaveSeconds) Save();
         }

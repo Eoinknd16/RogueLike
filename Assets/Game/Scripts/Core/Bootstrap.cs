@@ -104,6 +104,8 @@ namespace Roguelike
             var resume = campaign && !practice ? GameSession.Resume : null;
             GameSession.Resume = null;
             if (campaign) GameSession.Campaign ??= CampaignSession.LoadOrCreate(SaveStore.Default(config.campaign.saveFolder), config.campaign);
+            // The campaign has a time of day. Survival has whichever look the player chose.
+            looks.Follow(campaign ? GameSession.Campaign.Sky : null);
             // Back to the last table they rested at.
             if (campaign && !practice && resume == null && CampaignSite.Bed(config.campaign, here, GameSession.Campaign.Character) is { } bed)
                 playerGo.transform.SetPositionAndRotation(bed.at, Quaternion.Euler(0f, bed.yaw, 0f));
