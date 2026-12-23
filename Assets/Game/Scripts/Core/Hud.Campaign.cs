@@ -261,8 +261,9 @@ namespace Roguelike
         {
             if (site.Prompt != null)
             {
-                float y = site.InRange ? ReferenceHeight - 90f : ReferenceHeight * 0.66f;
-                float wide = promptStyle.CalcSize(new GUIContent(site.Prompt)).x + (site.PromptBlocked ? 0f : 50f), x = (w - wide) * 0.5f;
+                // Beside them, never across their back: they stand left of the middle.
+                float y = site.InRange ? ReferenceHeight - 90f : ReferenceHeight * 0.735f;
+                float wide = promptStyle.CalcSize(new GUIContent(site.Prompt)).x + (site.PromptBlocked ? 0f : 50f), x = site.InRange ? (w - wide) * 0.5f : Mathf.Max((w - wide) * 0.5f, w * 0.5f - 10f);
                 Pointed(new Rect(x - 40f, y - 8f, wide + 80f, 52f), Faded(look.panelBottom, 0.72f));
                 if (!site.PromptBlocked) x = Key(x, y, "E", 1f);
                 Write(new Rect(x, y, wide + 20f, 36f), site.Prompt, promptStyle, site.PromptBlocked ? new Color(1f, 0.55f, 0.46f) : look.cream);

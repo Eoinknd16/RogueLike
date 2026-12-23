@@ -38,7 +38,7 @@ MonoBehaviour:
   pastel: 0.38
   drained: 0
   drainedTo: {r: 1, g: 1, b: 1, a: 1}
-  lamps: 2.4
+  lamps: 1.75
   eyeGlow: 1.7
   indoors: 0.12
   dots: 0
@@ -97,7 +97,7 @@ MonoBehaviour:
   pinkness: 0
   toneShadows: {r: 0.5, g: 0.5, b: 0.5, a: 1}
   toneHighlights: {r: 0.5, g: 0.5, b: 0.5, a: 1}
-  bloom: 1.7
+  bloom: 1.4
   bloomFrom: 0.8
   bloomSpread: 0.7
   vignette: 0.26

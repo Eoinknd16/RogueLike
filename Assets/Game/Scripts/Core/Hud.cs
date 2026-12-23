@@ -38,6 +38,7 @@ namespace Roguelike
 
         void OnDamaged(float taken)
         {
+            Scratched(taken);
             if (run.Config.feel != null) hurtUntil = Time.time + run.Config.feel.hurtFlashDuration;
         }
 
@@ -66,6 +67,7 @@ namespace Roguelike
             if (run != null && run.Mutations != null) run.Mutations.LevelChanged -= OnLevelChanged;
             if (health != null) health.Damaged -= OnDamaged;
             DropLook();
+            DropThreatArt();
             EndCampaign();
         }
 
@@ -121,6 +123,7 @@ namespace Roguelike
             if (Cursor.lockState != CursorLockMode.Locked && !health.IsDead && !GameMenu.Frozen)
                 GUI.Label(new Rect(24, ReferenceHeight - 52, 900, 32), "Click the game view to capture the mouse.", label);
 
+            if (!health.IsDead) DrawThreats(w);
             if (run.ShowCrosshair)
             {
                 DrawCrosshair(w * 0.5f, ReferenceHeight * 0.5f, run.GunInput.aimEnemy >= 0);

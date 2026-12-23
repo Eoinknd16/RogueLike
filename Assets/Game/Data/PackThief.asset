@@ -22,7 +22,7 @@ MonoBehaviour:
   splitRig: {fileID: 11400000, guid: 601c5196360230e47b9ce06aec265a4d, type: 2}
   scale: 4
   drawScale: 5.2
-  health: 2500
+  health: 4200
   hide: 0.9
   pack: 2.1
   blasts: 0.35
@@ -35,40 +35,40 @@ MonoBehaviour:
   turnSpeed: 170
   pause: {x: 0.75, y: 0.45}
   turns: 2
-  tunnelSpeed: 9.5
+  tunnelSpeed: 11
   underSeconds: {x: 1.1, y: 1.9}
   diveSeconds: 0.45
-  riseWindup: 0.95
-  riseFollows: 0.62
+  riseWindup: 0.85
+  riseFollows: 0.74
   riseRadius: 3.6
-  riseDamage: 24
+  riseDamage: 30
   swallowWindup: 0.9
-  swallowDamage: 14
-  pokeSeconds: 2.6
+  swallowDamage: 18
+  pokeSeconds: 2.1
   pokeRadius: 1.5
   pokedSeconds: 2
   snatchReach: 9.5
   snatchWidth: 2.6
   snatchWindup: 0.7
-  snatchDamage: 12
+  snatchDamage: 16
   snatchFollows: 0.8
   snatchLeads: 0.3
   stuckSeconds: 3
   coughAt: 0.05
   throwWindup: 0.6
-  throws: 7
+  throws: 9
   throwGap: 0.17
   throwStray: 3.2
   throwBurst: 1.9
-  throwDamage: 13
+  throwDamage: 16
   ploughWindup: 0.75
   ploughSpeed: 26
   ploughLength: 27
   ploughWidth: 3
-  ploughDamage: 22
-  ploughEvery: 15
+  ploughDamage: 28
+  ploughEvery: 11
   ploughs: 3
-  dazedSeconds: 3
+  dazedSeconds: 2.5
   rises: 3
   xp: 80
   research: 50

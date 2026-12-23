@@ -311,7 +311,8 @@ MonoBehaviour:
   mostAtOnce: 4
   spreads: 42
   spreadBetween: {x: 4.5, y: 16}
-  restPace: 0.2
+  keepsOff: 2.4
+  restPace: 0.5
   rise: 0.35
   nearHealth: 0.8
   nearDamage: 0.8

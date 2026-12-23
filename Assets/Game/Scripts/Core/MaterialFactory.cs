@@ -79,6 +79,22 @@ namespace Roguelike
             return glowCache[color] = Vital(mat);   // shots and warnings have to be seen in every look
         }
 
+        readonly Dictionary<Color, Material> furniture = new();
+
+        /// <summary>The same as Get, for things that stand about: without the edge light that picks out people and creatures.</summary>
+        public Material Furniture(Color color)
+        {
+            if (furniture.TryGetValue(color, out var mat)) return mat;
+            mat = Get(color);
+            if (mat.HasProperty(RimStrengthId))
+            {
+                mat = new Material(mat) { name = mat.name + " (furniture)" };
+                mat.SetFloat(RimStrengthId, look != null ? look.sceneryRimStrength : 0f);
+                extra.Add(mat);
+            }
+            return furniture[color] = mat;
+        }
+
         /// <summary>The same as Get, with a wet or polished highlight. Its own material, so the plain colour stays plain.</summary>
         public Material Shiny(Color color, float strength, float size)
         {

@@ -64,6 +64,8 @@ namespace Roguelike
         [Tooltip("A pack spreads out as it comes: up to this many degrees off the straight way, from this far, closing in by this near.")]
         [Range(0, 80)] public float spreads = 42f;
         public Vector2 spreadBetween = new(4.5f, 16f);
+        [Tooltip("Whoever isn't attacking keeps this far off, metres past touching, and circles. So there's a ring round you and not a heap on you.")]
+        [Min(0)] public float keepsOff = 2.4f;
         [Tooltip("Share of its speed while it gets its breath back, and how high it comes off the ground as it springs, metres.")]
         [Range(0, 1)] public float restPace = 0.2f;
         [Min(0)] public float rise = 0.35f;

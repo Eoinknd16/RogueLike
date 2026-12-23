@@ -925,7 +925,8 @@ namespace Roguelike
                     dir = Vector3.zero;
                 }
 
-                // Steering.
+                // Steering. An elder doesn't spring, but it comes after you as fast as any of them.
+                var quick = Awake[id] ? spring ?? QuickAs(id) : null;
                 Vector3 desired;
                 if (fam.movement == EnemyMovement.Hop)
                 {
@@ -942,19 +943,19 @@ namespace Roguelike
                     }
                     else
                     {
-                        desired = Facing[id] * ((spring != null && Awake[id] ? spring.hopSpeed : fam.hopSpeed) * pace * held);
+                        desired = Facing[id] * ((quick != null ? quick.hopSpeed : fam.hopSpeed) * pace * held);
                         HopTime[id] += dt;
                         if (HopTime[id] >= fam.hopDuration)
                         {
                             HopTime[id] = -1f;
                             float jitter = 1f + (NextRandom() * 2f - 1f) * cfg.hopIntervalJitter;
-                            RestTime[id] = (spring != null && Awake[id] ? spring.hopRest : fam.hopInterval) * jitter;
+                            RestTime[id] = (quick != null ? quick.hopRest : fam.hopInterval) * jitter;
                         }
                     }
                 }
                 else
                 {
-                    float speed = (spring != null && Awake[id] ? spring.speed : fam.moveSpeed) * pace * held
+                    float speed = (quick != null ? quick.speed : fam.moveSpeed) * pace * held
                         * (FuseLeft[id] >= 0f ? spring is { fusePace: > 0f } ? spring.fusePace : fam.fuseMoveMultiplier : 1f);
                     charging[id] = Awake[id] && fam.chargeRange > 0f && dist <= fam.chargeRange;
                     if (charging[id]) speed *= fam.chargeSpeedMultiplier;

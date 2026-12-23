@@ -166,6 +166,7 @@ namespace Roguelike
         GameObject Spawn(PartDef part, Transform parent)
         {
             var go = mats.Primitive(part.shape, part.color, parent, part.name);
+            go.GetComponent<Renderer>().sharedMaterial = mats.Furniture(part.color);
             go.transform.localPosition = part.offset;
             go.transform.localRotation = Quaternion.Euler(part.rotation);
             go.transform.localScale = part.scale;

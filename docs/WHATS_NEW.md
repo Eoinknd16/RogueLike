@@ -1,8 +1,17 @@
 # What's new, and how to try it
 
-Built overnight, 22 to 23 December 2026. Everything is committed and pushed. All 415 tests pass, unattended soak tests and a script mashing random keys gave no errors, and rebuilding the world a dozen times leaks nothing, but **no person has played any of this yet**, so treat every difficulty number as a first guess.
+Built overnight, 22 to 23 December 2026. Everything is committed and pushed. All 423 tests pass, unattended soak tests and a script mashing random keys gave no errors, and rebuilding the world a dozen times leaks nothing, but **no person has played any of this yet**, so treat every difficulty number as a first guess.
 
 **Restart Unity before anything else.** It's been open since the 21st, and after a night of my recompiling it's holding about 22 GB of memory.
+
+## Your first real playtest
+
+1. **Restart Unity**, open the project and press Play.
+2. Choose *Campaign*, then *New campaign*. Your old save stays on disk, but *Continue* picks whichever character was played last, so copy the save folder first if you want it back easily: `%USERPROFILE%\AppData\LocalLow` > the game's folder > `campaign`.
+3. Play it straight for half an hour. No debug keys. Find the chassis, find Pip, do the surgery, then hunt what's near the camp until you can fit a part.
+4. Write down three things as they happen: **where you died and whether you saw it coming**, **anywhere you didn't know what to do**, and **anything that looked or sounded wrong**.
+
+After that, use the rest of this page to jump to particular things.
 
 ## The quick way round
 
@@ -11,6 +20,28 @@ Built overnight, 22 to 23 December 2026. Everything is committed and pushed. All
 3. Press **Page Down** to jump to the next thing to try, all 36 of them in turn, and **Page Up** for the one before. **F6** makes you invincible.
 
 These keys only work in the editor and development builds. To find things properly instead: north is the way you face when you start, M opens the map, and *Leads* on it can mark the way to most of these.
+
+## It's hard now
+
+I measured it, and nothing in any den could hurt you as long as you kept moving. So creatures attack differently in the campaign now:
+
+- **They rear up, then they leap at where you're going.** Backing away in a straight line gets you caught. Step sideways or dodge as they let go.
+- **Puffers fire a fan of spines** and **acid beetles lob** at a ring on the ground.
+- **Packs are bigger** and come round your sides. Four at most attack at once. The rest circle.
+- **Shooting slows you down,** so it's damage or distance. Sprinting gets you away.
+- **They're tougher the further you get from the start,** and all three bosses take longer and hit harder.
+
+What to expect, going by a bot that plays like an average person: one den costs you 20 to 60% of your health, and waking two at once kills you about one time in four. **Tell me if that's too much or too little.** It's all in one file, `Assets/Game/Data/Threat.asset`: *Packs*, *Most At Once*, and *Near* and *Far* health and damage move it the most. The full table is in `docs/DIFFICULTY_REPORT.md`.
+
+Claw marks round the crosshair show where a hit came from, and a faint tick warns of something behind you.
+
+## Also polished
+
+- **Lamps along the roads at night:** jars of fireflies. Follow them and you'll get somewhere.
+- **With your back to a wall** you see past your gun instead of through a ghost of yourself.
+- **Jumping on the run is a proper leap.**
+- **Glowing things don't burn out at night,** and pufferfish have eyes again.
+- **The hero breathes slower,** and prompts sit beside them instead of across their back.
 
 ## Day, night and weather
 
@@ -114,6 +145,6 @@ Each of the eight has a puzzle or a gun, and solving it opens a ladder to anothe
 
 ## Things I'd like you to judge
 
-1. Difficulty of the three bosses. A test bot takes one to three minutes with parts fitted and two to five with a bare gun.
+1. Difficulty, of the dens first and then the three bosses. A test bot takes about two minutes a boss with parts fitted and four with a bare gun.
 2. Whether the roads are too busy. Any of them can be removed from the list in `Data/Roads.asset`.
 3. The sounds. I made 62 new ones from scratch (a bell, springs, water, a raspberry) and **can't hear them**, so please tell me which are bad. The rest are existing clips at other pitches.

@@ -53,6 +53,13 @@ namespace Roguelike
         [Header("Hurt flash")]
         public Color hurtFlashColor = new(0.9f, 0.05f, 0.05f, 0.35f);
         [Min(0.01f)] public float hurtFlashDuration = 0.25f;
+        [Tooltip("Claw marks round the crosshair, on the side a hit came from: how long they last, and how far out, in 1080p pixels.")]
+        [Min(0.05f)] public float scratchSeconds = 1.3f;
+        [Min(0)] public float scratchRing = 150f;
+        public Color scratchColor = new(1f, 0.16f, 0.12f, 0.95f);
+        [Tooltip("A faint tick for anything about to spring, or go off, that you can't see, from this close (campaign). Metres. 0: none.")]
+        [Min(0)] public float tickWithin = 11f;
+        public Color tickColor = new(1f, 0.78f, 0.3f, 0.9f);
 
         [Header("Dash")]
         [Tooltip("Field of view added the moment a dash starts, degrees.")]

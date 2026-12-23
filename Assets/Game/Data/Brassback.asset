@@ -19,7 +19,7 @@ MonoBehaviour:
   family: {fileID: 11400000, guid: 3218f2b6f563421c89ec87a90b2e69aa, type: 2}
   rig: {fileID: 11400000, guid: 24d6efd64f45b2d4ca509ee02a233c82, type: 2}
   scale: 4
-  health: 2700
+  health: 4600
   tub: 0.1
   crackedTub: 0.55
   guarded: 0.22
@@ -41,30 +41,30 @@ MonoBehaviour:
   slamReach: 9.5
   slamAhead: 4.8
   slamRadius: 4.7
-  slamWindup: 0.7
-  slamDamage: 26
+  slamWindup: 0.62
+  slamDamage: 30
   slamStuck: 1.3
   chargeWindup: 0.95
-  chargeFollows: 0.8
+  chargeFollows: 0.86
   chargeSpeed: 25
   chargeLength: 40
   chargeWidth: 4.2
-  chargeDamage: 30
-  chargeEvery: 7.5
-  flippedSeconds: 4.2
-  bubbleEvery: 6.5
-  bubbles: 9
+  chargeDamage: 34
+  chargeEvery: 6
+  flippedSeconds: 3.6
+  bubbleEvery: 5
+  bubbles: 11
   bubbleGap: 0.17
   bubbleStray: 3.4
   bubbleBurst: 2.2
-  bubbleDamage: 13
+  bubbleDamage: 15
   bubble: {r: 0.6, g: 0.95, b: 1, a: 1}
   spinWindup: 0.9
   spinSeconds: 3.4
   spinSpeed: 10
-  spinDamage: 17
-  spinEvery: 11
-  dizzySeconds: 2.8
+  spinDamage: 20
+  spinEvery: 9
+  dizzySeconds: 2.4
   xp: 80
   research: 50
   frame: ironjaw

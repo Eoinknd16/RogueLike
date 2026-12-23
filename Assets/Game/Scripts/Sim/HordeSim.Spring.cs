@@ -47,6 +47,8 @@ namespace Roguelike
 
         ThreatConfig.Spring SpringOf(int id) => threat == null || Elder[id] >= 0 || Driven[id] ? null : springOf[Family[id]];
 
+        ThreatConfig.Spring QuickAs(int id) => threat == null || Driven[id] ? null : springOf[Family[id]];
+
         /// <summary>Seconds one rears up for before it strikes, for posing it.</summary>
         public float WindupOf(int id) => SpringOf(id) is { damage: > 0f } s ? spitting[id] ? s.spitWindup : s.windup : families[Family[id]].attackWindup;
         /// <summary>Seconds since it last struck out at anybody. Large: not lately.</summary>
@@ -140,10 +142,21 @@ namespace Roguelike
                 }
                 return 0f;
             }
+            Vector3 off = p - player.position;
+            off.y = 0f;
+            float gap = off.magnitude - Radius(id) - player.radius;
             if (breath[id] > 0f)
             {
+                // Off them again, to get its breath back.
                 breath[id] -= dt;
+                if (gap < threat.keepsOff && off.sqrMagnitude > 1e-3f) dir = off.normalized;
                 return threat.restPace;
+            }
+            if (Awake[id] && gap < threat.keepsOff + 1f && off.sqrMagnitude > 1e-3f)
+            {
+                Vector3 away = off.normalized, round = Vector3.Cross(Vector3.up, away) * (id % 2 == 0 ? 1f : -1f);
+                dir = (round + away * Mathf.Clamp(threat.keepsOff - gap, -0.6f, 1.2f)).normalized;
+                return 0.55f;
             }
             // Not one behind another: some come round one side and some the other.
             float far = (player.position - p).magnitude, out01 = Mathf.InverseLerp(threat.spreadBetween.x, threat.spreadBetween.y, far);
