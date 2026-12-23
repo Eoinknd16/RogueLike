@@ -344,13 +344,13 @@ MonoBehaviour:
     bathWater: {r: 0.35, g: 0.85, b: 0.9, a: 1}
     splash:
       clips:
-      - {fileID: 8300000, guid: c5e41681f211e294fb7c35a8988f725c, type: 3}
-      - {fileID: 8300000, guid: b725f019861c9e34594eb6019b5851d0, type: 3}
-      - {fileID: 8300000, guid: eb90bf9aa89152b408df124d1d25a944, type: 3}
-      - {fileID: 8300000, guid: cb2c009d03c5df34b82497e89ccaba0e, type: 3}
+      - {fileID: 8300000, guid: ae887a7e925ecf44882a137aa160c29d, type: 3}
+      - {fileID: 8300000, guid: 439a54ceeb99a9d4d9cff1cb24c37ad5, type: 3}
+      - {fileID: 8300000, guid: 8edd58b2b74b48c42b3c126b37df16cc, type: 3}
+      - {fileID: 8300000, guid: 7636b6b96af69aa4fb35188169dbaaa5, type: 3}
       volume: 1
       pitchJitter: 0.12
-      pitch: 0.8
+      pitch: 1
       spatial: 1
       minGap: 0.05
       maxVoices: 3

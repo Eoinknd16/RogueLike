@@ -211,6 +211,7 @@ MonoBehaviour:
   wormSand: {x: 26, y: 9}
   wormSpeed: 7.6
   wormFar: 1.8
+  wormFollows: 0.25
   wormWindup: 0.7
   wormRadius: 2.6
   wormHurts: 18
@@ -332,13 +333,12 @@ MonoBehaviour:
   fillReach: 3.4
   ring:
     clips:
-    - {fileID: 8300000, guid: 299da12b57f82ec4e98b258fc31de99d, type: 3}
-    - {fileID: 8300000, guid: 96389e75003a8314ab0d244fc4f45e88, type: 3}
-    - {fileID: 8300000, guid: caa6d7f08c715084c830f1e0cd9e60f3, type: 3}
-    - {fileID: 8300000, guid: 9be1781544a503f4bbf1068a9c65b8d4, type: 3}
+    - {fileID: 8300000, guid: 61af409736a67bd4095f6932e5d462d9, type: 3}
+    - {fileID: 8300000, guid: fd5f29a6ac36eaf4cad16e0bdd975d86, type: 3}
+    - {fileID: 8300000, guid: 7ee293211d42d164b994c7a22109ba57, type: 3}
     volume: 1
     pitchJitter: 0.05
-    pitch: 0.42
+    pitch: 1
     spatial: 0
     minGap: 0.05
     maxVoices: 4
@@ -354,85 +354,82 @@ MonoBehaviour:
     maxVoices: 4
   podDrop:
     clips:
-    - {fileID: 8300000, guid: 4dcbc6bcce85c19448acfcf5a8a0adc9, type: 3}
-    - {fileID: 8300000, guid: 583b16fbb9fb76549abc9678e37a3b19, type: 3}
-    - {fileID: 8300000, guid: 7b34214417ce5494e927bc005755ac83, type: 3}
-    - {fileID: 8300000, guid: 26f5384c04a545a4887fadc9625f0fb5, type: 3}
-    volume: 0.9
+    - {fileID: 8300000, guid: 733a50e9bec96714798c9a15aac1db21, type: 3}
+    - {fileID: 8300000, guid: 56bb09970382ed246b1f2b63fa749b9b, type: 3}
+    - {fileID: 8300000, guid: 0a483ab67481b5347a6a12b5c3e7f35e, type: 3}
+    volume: 0.7
     pitchJitter: 0.05
-    pitch: 0.5
+    pitch: 0.7
     spatial: 1
     minGap: 0.05
     maxVoices: 4
   bounce:
     clips:
-    - {fileID: 8300000, guid: 31a28e6648296e74f9ec4b37f1b35faa, type: 3}
-    - {fileID: 8300000, guid: 8ea055954d47ba44485eb831432be337, type: 3}
-    - {fileID: 8300000, guid: 463e08753408ba74084f24512b608c96, type: 3}
-    - {fileID: 8300000, guid: 70798dd01ee472a48a1a959b85939563, type: 3}
-    volume: 1
+    - {fileID: 8300000, guid: 728f99825e4c884459829c876fb645a4, type: 3}
+    - {fileID: 8300000, guid: 5d66c9bcd16658545b38f12426698341, type: 3}
+    - {fileID: 8300000, guid: 3f16df6ab58920a418478fac4b748b05, type: 3}
+    - {fileID: 8300000, guid: 0c28bd17c478cc049b5bc1b7483ce2a5, type: 3}
+    volume: 0.9
     pitchJitter: 0.05
-    pitch: 0.55
+    pitch: 1
     spatial: 0
     minGap: 0.05
     maxVoices: 4
   spit:
     clips:
-    - {fileID: 8300000, guid: 00ecfe4fe352b4141a7d2076c579eb10, type: 3}
-    - {fileID: 8300000, guid: 758b1ba7af589ee41a473bbfcd83d65d, type: 3}
-    - {fileID: 8300000, guid: 332a6ffd01e943945a4fde25adc47552, type: 3}
-    - {fileID: 8300000, guid: 62b064df794b78e4f8e8ae5304c7d41d, type: 3}
-    volume: 1
+    - {fileID: 8300000, guid: 79c9d5acd83cdb04b9885287c22d85b3, type: 3}
+    - {fileID: 8300000, guid: a939c33153e372d4bbefa4f639844815, type: 3}
+    - {fileID: 8300000, guid: a280991f71721404baf03200a5abf061, type: 3}
+    - {fileID: 8300000, guid: 4ed80a31e41fcfa43ab11408b683ae6e, type: 3}
+    volume: 0.9
     pitchJitter: 0.05
-    pitch: 0.6
+    pitch: 0.85
     spatial: 1
     minGap: 0.05
     maxVoices: 4
   spitHit:
     clips:
-    - {fileID: 8300000, guid: c5e41681f211e294fb7c35a8988f725c, type: 3}
-    - {fileID: 8300000, guid: b725f019861c9e34594eb6019b5851d0, type: 3}
-    - {fileID: 8300000, guid: eb90bf9aa89152b408df124d1d25a944, type: 3}
-    - {fileID: 8300000, guid: cb2c009d03c5df34b82497e89ccaba0e, type: 3}
-    volume: 1
+    - {fileID: 8300000, guid: 3bc377c465c823748afc45089cb13a68, type: 3}
+    - {fileID: 8300000, guid: fc81beed4ca13be4bb1f36f0ed604ede, type: 3}
+    - {fileID: 8300000, guid: 2329e1cbcbe5e4143a33edf9f9904ff0, type: 3}
+    - {fileID: 8300000, guid: 76baad15d4b12154d97ad60c8666fcd5, type: 3}
+    volume: 0.9
     pitchJitter: 0.05
-    pitch: 0.6
+    pitch: 0.85
     spatial: 1
     minGap: 0.05
     maxVoices: 4
   inhale:
     clips:
-    - {fileID: 8300000, guid: a3214979f95e2fd41b0555cf76c60eba, type: 3}
-    - {fileID: 8300000, guid: 202d8dbff5aa08d42810b53d2b41bbca, type: 3}
-    - {fileID: 8300000, guid: 575bedaa26d93bb4699bc3b8848377f0, type: 3}
-    - {fileID: 8300000, guid: 46c2392794a990e498982436eae7d37d, type: 3}
-    volume: 1
+    - {fileID: 8300000, guid: 15b51b35c909af0499ad2c6017e77a9e, type: 3}
+    - {fileID: 8300000, guid: 88959b2a087c5e0458ab5fc8f87c459c, type: 3}
+    - {fileID: 8300000, guid: 294bae63e19a4d248abc125f2095025f, type: 3}
+    volume: 0.9
     pitchJitter: 0.05
-    pitch: 0.55
+    pitch: 0.85
     spatial: 0
     minGap: 0.05
     maxVoices: 4
   volley:
     clips:
-    - {fileID: 8300000, guid: b4371c6711adeb14186ac4b78d362e78, type: 3}
-    - {fileID: 8300000, guid: dc671cd3850ae1f48a7eb4c63fce6068, type: 3}
-    - {fileID: 8300000, guid: 4388c63e0ddd23442a1891a6449b241f, type: 3}
-    - {fileID: 8300000, guid: a4ef6cbe19756f64f83d603be379c7b9, type: 3}
+    - {fileID: 8300000, guid: 6b4b27b44442cc34488f0b65175eb15b, type: 3}
+    - {fileID: 8300000, guid: 29360d2e3ab2ac6488162526cc9647e1, type: 3}
+    - {fileID: 8300000, guid: 06203e79be4a41640beceff0fb3e3d1d, type: 3}
+    - {fileID: 8300000, guid: b6f465c28150cb2488bbb2d368b2b9a2, type: 3}
     volume: 1
     pitchJitter: 0.05
-    pitch: 0.65
+    pitch: 0.8
     spatial: 0
     minGap: 0.05
     maxVoices: 4
   sigh:
     clips:
-    - {fileID: 8300000, guid: e03f9bdc05fe71648bc046813e980b97, type: 3}
-    - {fileID: 8300000, guid: 630797135941faa4fb9c87ba485b5401, type: 3}
-    - {fileID: 8300000, guid: e37b2ef06ce667249857a2ea3d12b51a, type: 3}
-    - {fileID: 8300000, guid: 4a6dabca7d8f11b478b0654f15cb1502, type: 3}
-    volume: 0.8
+    - {fileID: 8300000, guid: f0c70d73fb81ecb458dee19c3d8695dd, type: 3}
+    - {fileID: 8300000, guid: 3b2a5e410167ca945ad53be3472ad147, type: 3}
+    - {fileID: 8300000, guid: bce7d51a89ea6f244ba84fbe5dbd4325, type: 3}
+    volume: 0.9
     pitchJitter: 0.05
-    pitch: 0.5
+    pitch: 0.85
     spatial: 1
     minGap: 0.05
     maxVoices: 4
@@ -450,25 +447,25 @@ MonoBehaviour:
     maxVoices: 4
   clang:
     clips:
-    - {fileID: 8300000, guid: 299da12b57f82ec4e98b258fc31de99d, type: 3}
-    - {fileID: 8300000, guid: 96389e75003a8314ab0d244fc4f45e88, type: 3}
-    - {fileID: 8300000, guid: caa6d7f08c715084c830f1e0cd9e60f3, type: 3}
-    - {fileID: 8300000, guid: 9be1781544a503f4bbf1068a9c65b8d4, type: 3}
-    volume: 0.8
+    - {fileID: 8300000, guid: b56a50ec20f4ab849a03f8c221d6fa3e, type: 3}
+    - {fileID: 8300000, guid: 6f1cc9be3e1e7bc48a091dcbcfe30ca0, type: 3}
+    - {fileID: 8300000, guid: 4fdf95d5ea76a1f4fb4183fe27d1d8ae, type: 3}
+    - {fileID: 8300000, guid: bdb26c8bda7d52145a4cebee812bc6c9, type: 3}
+    volume: 0.7
     pitchJitter: 0.05
-    pitch: 0.8
+    pitch: 1.1
     spatial: 1
     minGap: 0.05
     maxVoices: 4
   bash:
     clips:
-    - {fileID: 8300000, guid: 299da12b57f82ec4e98b258fc31de99d, type: 3}
-    - {fileID: 8300000, guid: 96389e75003a8314ab0d244fc4f45e88, type: 3}
-    - {fileID: 8300000, guid: caa6d7f08c715084c830f1e0cd9e60f3, type: 3}
-    - {fileID: 8300000, guid: 9be1781544a503f4bbf1068a9c65b8d4, type: 3}
-    volume: 1
+    - {fileID: 8300000, guid: b56a50ec20f4ab849a03f8c221d6fa3e, type: 3}
+    - {fileID: 8300000, guid: 6f1cc9be3e1e7bc48a091dcbcfe30ca0, type: 3}
+    - {fileID: 8300000, guid: 4fdf95d5ea76a1f4fb4183fe27d1d8ae, type: 3}
+    - {fileID: 8300000, guid: bdb26c8bda7d52145a4cebee812bc6c9, type: 3}
+    volume: 0.9
     pitchJitter: 0.05
-    pitch: 0.45
+    pitch: 0.72
     spatial: 1
     minGap: 0.05
     maxVoices: 4
@@ -486,38 +483,34 @@ MonoBehaviour:
     maxVoices: 4
   crash:
     clips:
-    - {fileID: 8300000, guid: 299da12b57f82ec4e98b258fc31de99d, type: 3}
-    - {fileID: 8300000, guid: 96389e75003a8314ab0d244fc4f45e88, type: 3}
-    - {fileID: 8300000, guid: caa6d7f08c715084c830f1e0cd9e60f3, type: 3}
-    - {fileID: 8300000, guid: 9be1781544a503f4bbf1068a9c65b8d4, type: 3}
+    - {fileID: 8300000, guid: b56a50ec20f4ab849a03f8c221d6fa3e, type: 3}
+    - {fileID: 8300000, guid: 6f1cc9be3e1e7bc48a091dcbcfe30ca0, type: 3}
+    - {fileID: 8300000, guid: 4fdf95d5ea76a1f4fb4183fe27d1d8ae, type: 3}
+    - {fileID: 8300000, guid: bdb26c8bda7d52145a4cebee812bc6c9, type: 3}
     volume: 1
     pitchJitter: 0.05
-    pitch: 0.32
+    pitch: 0.55
     spatial: 0
     minGap: 0.05
     maxVoices: 4
   pull:
     clips:
-    - {fileID: 8300000, guid: bd70956689fe77d40b989551f4a00076, type: 3}
-    - {fileID: 8300000, guid: af2b3cd8b6321b24a8e1bd7afc0416ec, type: 3}
-    - {fileID: 8300000, guid: 450af1d23ab396d468c81ad94b7194ef, type: 3}
-    - {fileID: 8300000, guid: 7121711d150d065428ec03b3371e584c, type: 3}
-    - {fileID: 8300000, guid: 7e00922a6a936d14caff9fb1d5f1e82d, type: 3}
+    - {fileID: 8300000, guid: 733a50e9bec96714798c9a15aac1db21, type: 3}
+    - {fileID: 8300000, guid: 56bb09970382ed246b1f2b63fa749b9b, type: 3}
+    - {fileID: 8300000, guid: 0a483ab67481b5347a6a12b5c3e7f35e, type: 3}
     volume: 1
     pitchJitter: 0.05
-    pitch: 0.7
+    pitch: 0.8
     spatial: 0
     minGap: 0.05
     maxVoices: 4
   gush:
     clips:
-    - {fileID: 8300000, guid: c5e41681f211e294fb7c35a8988f725c, type: 3}
-    - {fileID: 8300000, guid: b725f019861c9e34594eb6019b5851d0, type: 3}
-    - {fileID: 8300000, guid: eb90bf9aa89152b408df124d1d25a944, type: 3}
-    - {fileID: 8300000, guid: cb2c009d03c5df34b82497e89ccaba0e, type: 3}
-    volume: 1
+    - {fileID: 8300000, guid: ef45a50bc3904a74c8995b5cc7a43a20, type: 3}
+    - {fileID: 8300000, guid: e1f5e25a42b5c5a4a9d5e8ac98658e8a, type: 3}
+    volume: 0.9
     pitchJitter: 0.05
-    pitch: 0.5
+    pitch: 1
     spatial: 0
     minGap: 0.05
     maxVoices: 4
@@ -547,25 +540,25 @@ MonoBehaviour:
     maxVoices: 4
   wormRumble:
     clips:
-    - {fileID: 8300000, guid: a1b9ce19a9339ca4f8b45e004b63a8d6, type: 3}
-    - {fileID: 8300000, guid: 641e63a1e1fcd154f8067d186af47658, type: 3}
-    - {fileID: 8300000, guid: f654e1820a1dfec489be9efbf4a6c68b, type: 3}
-    - {fileID: 8300000, guid: b19c04c79d82ce14a9f5289d7aac27ce, type: 3}
+    - {fileID: 8300000, guid: 28459edfff951dc42acff75643d178fb, type: 3}
+    - {fileID: 8300000, guid: 991342a523561fc478efa8707b70f0ca, type: 3}
+    - {fileID: 8300000, guid: da4f73630d837a3469283a03949e40d6, type: 3}
+    - {fileID: 8300000, guid: 11b2e9e59f629274da6af65e948ab26c, type: 3}
     volume: 0.9
     pitchJitter: 0.05
-    pitch: 0.42
+    pitch: 1
     spatial: 1
     minGap: 0.05
     maxVoices: 4
   wormErupt:
     clips:
-    - {fileID: 8300000, guid: 044982996a2fae742b959ff3aeb70dbd, type: 3}
-    - {fileID: 8300000, guid: 804612fd5930e0647b157f5c8a86927e, type: 3}
-    - {fileID: 8300000, guid: f45f342dc2eea66438a90b8f129c3fda, type: 3}
-    - {fileID: 8300000, guid: 98b780a027995dc4aa28d42fd6a912ce, type: 3}
-    volume: 0.6
+    - {fileID: 8300000, guid: e8f793918d3dd0949a57f37f2ebbe3ed, type: 3}
+    - {fileID: 8300000, guid: b4a9dccfb3c329140a01f62015ca5fd4, type: 3}
+    - {fileID: 8300000, guid: 7d636ca007b8a4b4eb3f6b2996f75d75, type: 3}
+    - {fileID: 8300000, guid: b3592c4f87d9fd64fa1fd0ff5c3791eb, type: 3}
+    volume: 0.9
     pitchJitter: 0.05
-    pitch: 0.7
+    pitch: 1.05
     spatial: 1
     minGap: 0.05
     maxVoices: 4

@@ -53,4 +53,4 @@ Each of the eight has a puzzle or a gun, and solving it opens a ladder to anothe
 
 1. Difficulty of the three bosses. A test bot takes one to three minutes with parts fitted and two to five with a bare gun.
 2. Whether the roads are too busy. Any of them can be removed from the list in `Data/Roads.asset`.
-3. The sounds. Everything new uses existing clips at other pitches.
+3. The sounds. I made 62 new ones from scratch (a bell, springs, water, a raspberry) and **can't hear them**, so please tell me which are bad. The rest are existing clips at other pitches.

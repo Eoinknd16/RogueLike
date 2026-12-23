@@ -236,13 +236,12 @@ MonoBehaviour:
     maxVoices: 3
   bellSound:
     clips:
-    - {fileID: 8300000, guid: 299da12b57f82ec4e98b258fc31de99d, type: 3}
-    - {fileID: 8300000, guid: 96389e75003a8314ab0d244fc4f45e88, type: 3}
-    - {fileID: 8300000, guid: caa6d7f08c715084c830f1e0cd9e60f3, type: 3}
-    - {fileID: 8300000, guid: 9be1781544a503f4bbf1068a9c65b8d4, type: 3}
+    - {fileID: 8300000, guid: 61af409736a67bd4095f6932e5d462d9, type: 3}
+    - {fileID: 8300000, guid: fd5f29a6ac36eaf4cad16e0bdd975d86, type: 3}
+    - {fileID: 8300000, guid: 7ee293211d42d164b994c7a22109ba57, type: 3}
     volume: 1
     pitchJitter: 0.05
-    pitch: 0.42
+    pitch: 1.35
     spatial: 0
     minGap: 0.05
     maxVoices: 3

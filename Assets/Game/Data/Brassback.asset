@@ -98,13 +98,13 @@ MonoBehaviour:
     maxVoices: 3
   clang:
     clips:
-    - {fileID: 8300000, guid: 299da12b57f82ec4e98b258fc31de99d, type: 3}
-    - {fileID: 8300000, guid: 96389e75003a8314ab0d244fc4f45e88, type: 3}
-    - {fileID: 8300000, guid: caa6d7f08c715084c830f1e0cd9e60f3, type: 3}
-    - {fileID: 8300000, guid: 9be1781544a503f4bbf1068a9c65b8d4, type: 3}
-    volume: 0.8
+    - {fileID: 8300000, guid: b56a50ec20f4ab849a03f8c221d6fa3e, type: 3}
+    - {fileID: 8300000, guid: 6f1cc9be3e1e7bc48a091dcbcfe30ca0, type: 3}
+    - {fileID: 8300000, guid: 4fdf95d5ea76a1f4fb4183fe27d1d8ae, type: 3}
+    - {fileID: 8300000, guid: bdb26c8bda7d52145a4cebee812bc6c9, type: 3}
+    volume: 0.7
     pitchJitter: 0.05
-    pitch: 0.55
+    pitch: 1.2
     spatial: 1
     minGap: 0.06
     maxVoices: 3
@@ -146,25 +146,25 @@ MonoBehaviour:
     maxVoices: 3
   crash:
     clips:
-    - {fileID: 8300000, guid: 299da12b57f82ec4e98b258fc31de99d, type: 3}
-    - {fileID: 8300000, guid: 96389e75003a8314ab0d244fc4f45e88, type: 3}
-    - {fileID: 8300000, guid: caa6d7f08c715084c830f1e0cd9e60f3, type: 3}
-    - {fileID: 8300000, guid: 9be1781544a503f4bbf1068a9c65b8d4, type: 3}
+    - {fileID: 8300000, guid: b56a50ec20f4ab849a03f8c221d6fa3e, type: 3}
+    - {fileID: 8300000, guid: 6f1cc9be3e1e7bc48a091dcbcfe30ca0, type: 3}
+    - {fileID: 8300000, guid: 4fdf95d5ea76a1f4fb4183fe27d1d8ae, type: 3}
+    - {fileID: 8300000, guid: bdb26c8bda7d52145a4cebee812bc6c9, type: 3}
     volume: 1
     pitchJitter: 0.05
-    pitch: 0.32
+    pitch: 0.5
     spatial: 0
     minGap: 0.06
     maxVoices: 3
   crack:
     clips:
-    - {fileID: 8300000, guid: 299da12b57f82ec4e98b258fc31de99d, type: 3}
-    - {fileID: 8300000, guid: 96389e75003a8314ab0d244fc4f45e88, type: 3}
-    - {fileID: 8300000, guid: caa6d7f08c715084c830f1e0cd9e60f3, type: 3}
-    - {fileID: 8300000, guid: 9be1781544a503f4bbf1068a9c65b8d4, type: 3}
+    - {fileID: 8300000, guid: b56a50ec20f4ab849a03f8c221d6fa3e, type: 3}
+    - {fileID: 8300000, guid: 6f1cc9be3e1e7bc48a091dcbcfe30ca0, type: 3}
+    - {fileID: 8300000, guid: 4fdf95d5ea76a1f4fb4183fe27d1d8ae, type: 3}
+    - {fileID: 8300000, guid: bdb26c8bda7d52145a4cebee812bc6c9, type: 3}
     volume: 1
     pitchJitter: 0.05
-    pitch: 0.4
+    pitch: 0.62
     spatial: 0
     minGap: 0.06
     maxVoices: 3
