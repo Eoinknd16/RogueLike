@@ -827,16 +827,13 @@ namespace Roguelike
             pain = Mathf.MoveTowards(pain, 0f, dt / cfg.painSeconds);
             if (Fear > 0f) jawTarget += cfg.fearChatter * Fear * (0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 38f));
             jawTarget = Mathf.Max(jawTarget, pain * 1.3f);
-            jawVel += ((jawTarget - jaw) * cfg.jawStiffness - jawVel * cfg.jawDamping) * dt;
-            jaw += jawVel * dt;
+            Spring.Step(ref jaw, ref jawVel, jawTarget, cfg.jawStiffness, cfg.jawDamping, dt);
             // The jaws bite shut and bounce, rather than passing through each other.
             if (jaw < 0f) { jaw = 0f; jawVel = -jawVel * 0.3f; }
             else if (jaw > cfg.maxJaw) { jaw = cfg.maxJaw; jawVel = Mathf.Min(jawVel, 0f); }
 
-            punchVel += (-punch * cfg.recoilStiffness - punchVel * cfg.recoilDamping) * dt;
-            punch += punchVel * dt;
-            tiltVel += (-tilt * cfg.tiltStiffness - tiltVel * cfg.tiltDamping) * dt;
-            tilt += tiltVel * dt;
+            Spring.Step(ref punch, ref punchVel, 0f, cfg.recoilStiffness, cfg.recoilDamping, dt);
+            Spring.Step(ref tilt, ref tiltVel, 0f, cfg.tiltStiffness, cfg.tiltDamping, dt);
             squint = Mathf.MoveTowards(squint, 0f, dt / Mathf.Max(0.05f, cfg.swallowChomps * cfg.chompInterval + 0.15f));
             eyeGrow = Mathf.MoveTowards(eyeGrow, tongueOut ? cfg.eyeWide : 1f, dt * 6f);
 
@@ -1204,8 +1201,7 @@ namespace Roguelike
             {
                 if (dt > 0f)
                 {
-                    p.popVel += ((1f - p.pop) * k - p.popVel * d) * dt;
-                    p.pop += p.popVel * dt;
+                    Spring.Step(ref p.pop, ref p.popVel, 1f, k, d, dt);
                 }
                 float s = Mathf.Max(0.001f, p.size * p.pop);
                 if (p.jiggle == null || p.jiggle.Length != p.targets.Length)

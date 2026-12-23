@@ -320,6 +320,10 @@ namespace Roguelike
         [Min(0)] public int flaskSwigs = 2;
         [Range(0, 1)] public float flaskHeals = 0.45f;
         [Min(0.05f)] public float flaskSeconds = 1f;
+        [Tooltip("Seconds it takes to go dark on the way through a door, and to be able to see again on the other side.")]
+        [Min(0.02f)] public float doorDarkens = 0.18f, doorLightens = 0.4f;
+        [Tooltip("Seconds something they've picked up takes to get into the bag.")]
+        [Min(0.02f)] public float takeSeconds = 0.34f;
         [Tooltip("Share of walking speed while drinking.")]
         [Range(0.1f, 1)] public float flaskPace = 0.55f;
 

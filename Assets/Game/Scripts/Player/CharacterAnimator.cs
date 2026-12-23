@@ -223,12 +223,12 @@ namespace Roguelike
 
             // Squash and stretch spring, with dash stretch and breathing as its rest target.
             float target = cfg.dashStretch * dashBlend + Mathf.Sin(time * cfg.breathRate * Mathf.PI * 2f) * cfg.breathSquash * (1f - speed01);
-            squashVel += (-(squash - target) * cfg.springStiffness - squashVel * cfg.springDamping) * dt;
-            squash = Mathf.Clamp(squash + squashVel * dt, -cfg.maxSquash, cfg.maxSquash);
+            Spring.Step(ref squash, ref squashVel, target, cfg.springStiffness, cfg.springDamping, dt);
+            if (Mathf.Abs(squash) > cfg.maxSquash) (squash, squashVel) = (Mathf.Sign(squash) * cfg.maxSquash, squashVel * 0.5f);
 
             Topple(dt);
-            joltVel += (-jolt * cfg.joltStiffness - joltVel * cfg.joltDamping) * dt;
-            jolt = Mathf.Clamp(jolt + joltVel * dt, -cfg.joltMost, cfg.joltMost);
+            Spring.Step(ref jolt, ref joltVel, 0f, cfg.joltStiffness, cfg.joltDamping, dt);
+            jolt = Mathf.Clamp(jolt, -cfg.joltMost, cfg.joltMost);
             PoseModel(runWeight, step, speed);
             PoseLegs(runWeight, speed01);
             PlantFeet(dt);
@@ -599,8 +599,7 @@ namespace Roguelike
             // Carried in front of the twisted torso, riding the body's bob and squash, swinging back on a spring.
             Quaternion torso = Quaternion.AngleAxis(hipRel + twist, Vector3.up) * Quaternion.LookRotation(Forward, Vector3.up);
             Vector3 lagTarget = Vector3.ClampMagnitude(-smoothAccel * cfg.gunLagPerAccel, cfg.maxGunLag);
-            gunLagVel += ((lagTarget - gunLag) * cfg.gunSpringStiffness - gunLagVel * cfg.gunSpringDamping) * dt;
-            gunLag += gunLagVel * dt;
+            Spring.Step(ref gunLag, ref gunLagVel, lagTarget, cfg.gunSpringStiffness, cfg.gunSpringDamping, dt);
 
             float hop = Mathf.Pow(Mathf.Sin(step * Mathf.PI), 0.7f) * cfg.bobHeight * runWeight;
             Vector3 hold = Vector3.Scale(holdOffset, model.localScale.y > 0f ? new Vector3(1f, 1f + squash, 1f) : Vector3.one);

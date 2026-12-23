@@ -108,7 +108,7 @@ namespace Roguelike
         {
             if (v.sim.Room.specimen != null) session.CollectSpecimen(SpecimenKey(v), CampaignSession.SpeciesOf(v.sim.Room.specimen));
             if (k != null && session.TakeKeepsake(k.id)) Announced?.Invoke(char.ToUpperInvariant(k.displayName[0]) + k.displayName[1..], k.line);
-            Destroy(v.parcel.gameObject);
+            Pocket(v.parcel, v.sim.Room.light);
             v.parcel = null;
             run.Gun.Gulp(1.2f, 0.4f, true);
         }

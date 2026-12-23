@@ -99,7 +99,7 @@ namespace Roguelike
         public void WakeUp()
         {
             StopAllCoroutines();
-            GettingUp = false;
+            (GettingUp, going, Dark) = (false, false, 0f);
             if (BodyMotion != null) BodyMotion.GunTaken = null;
             if (run.Worn != null) run.Worn.gameObject.SetActive(true);
             run.Gun.gameObject.SetActive(true);

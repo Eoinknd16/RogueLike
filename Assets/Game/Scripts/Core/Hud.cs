@@ -134,7 +134,8 @@ namespace Roguelike
                 DrawHeat(w * 0.5f, ReferenceHeight * 0.5f);
                 DrawReload(w * 0.5f, ReferenceHeight * 0.5f);
             }
-
+            // On the way through a door.
+            if (site != null && site.Dark > 0f) Fill(new Rect(0f, 0f, w, ReferenceHeight), new Color(0.03f, 0.01f, 0.05f, Mathf.SmoothStep(0f, 1f, site.Dark)));
         }
 
         // Survival: the time, and what each family has fed.

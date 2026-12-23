@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using Roguelike.Campaign;
 using UnityEngine;
@@ -339,6 +340,7 @@ namespace Roguelike
             PromptBlocked = false;
             if (GameMenu.Frozen || run.PlayerHealth.IsDead) return;
             Vector3 feet = run.Player.transform.position;
+            if (going) return;
 
             if (InRange)
             {
@@ -360,6 +362,7 @@ namespace Roguelike
                 s.floating.Rotate(0f, 22f * Time.deltaTime, 0f, Space.Self);
                 if ((s.visual.position - (feet + Vector3.up * 0.5f)).sqrMagnitude > cfg.specimenReach * cfg.specimenReach) continue;
                 if (session.CollectSpecimen(s.key, s.species)) run.Gun.Gulp(1.2f, 0.4f, true);
+                Pocket(s.visual, new Color(1f, 0.85f, 0.4f), keep: true);
                 s.visual.gameObject.SetActive(false);
             }
 
@@ -435,7 +438,36 @@ namespace Roguelike
             return false;
         }
 
+        /// <summary>How dark it is on the way through a door, 0 to 1.</summary>
+        public float Dark { get; private set; }
+        bool going;
+
+        // It goes dark, and they're there.
         void WarpTo(Vector3 at, Vector3 facing)
+        {
+            if (!going) StartCoroutine(Go(at, facing));
+        }
+
+        IEnumerator Go(Vector3 at, Vector3 facing)
+        {
+            going = true;
+            bool could = run.Player.ControlEnabled;
+            run.Player.ControlEnabled = false;
+            for (Dark = 0f; Dark < 1f; Dark += Time.deltaTime / cfg.doorDarkens) yield return null;
+            Dark = 1f;
+            // Something may have got them on the doorstep.
+            if (!run.PlayerHealth.IsDead)
+            {
+                Put(at, facing);
+                run.Player.ControlEnabled = could;
+            }
+            yield return null;
+            going = false;
+            for (; Dark > 0f; Dark -= Time.deltaTime / cfg.doorLightens) yield return null;
+            Dark = 0f;
+        }
+
+        void Put(Vector3 at, Vector3 facing)
         {
             if (Physics.Raycast(at + Vector3.up * 1.5f, Vector3.down, out var hit, 6f, ~0, QueryTriggerInteraction.Ignore)) at = hit.point;
             safeSpot = at;
