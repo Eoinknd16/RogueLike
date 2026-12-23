@@ -231,12 +231,14 @@ namespace Roguelike
 
         void Tell(PartyNews n)
         {
-            if (hosting && session != null)
-                foreach (var p in session.Others)
-                {
-                    PartyTalk.Write(session.Word(HerdWord.PartyNews), n);
-                    session.Post(p, sure: true);
-                }
+            if (hosting && session != null && session.Others.Count > 0)
+            {
+                // How it stands goes first, or they'd hear of things that hadn't happened yet.
+                Sim.Write(session.Word(HerdWord.Party));
+                foreach (var p in session.Others) session.Post(p, sure: true);
+                PartyTalk.Write(session.Word(HerdWord.PartyNews), n);
+                foreach (var p in session.Others) session.Post(p, sure: true);
+            }
             Show(n);
         }
 
@@ -334,6 +336,7 @@ namespace Roguelike
 
         void Over(in PartyNews n, bool me, string who)
         {
+            if (Sim.Game != PartyGame.LastCamp && n.who < 0) { Headline?.Invoke("Nobody wins!", "Dead level", Cream); return; }
             if (Sim.Game != PartyGame.LastCamp) { Headline?.Invoke(me ? "You win!" : $"{who} wins!", null, me ? Gold : ColourOf(Mathf.Max(0, n.who))); return; }
             int players = Sim.Seats.Count, nights = Mathf.Max(0, n.what);
             NewBest = nights > GameSettings.BestNight(players);

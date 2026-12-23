@@ -1136,7 +1136,7 @@ namespace Roguelike
                 Vector3 c = p + Vector3.up * r;
                 foreach (int other in stateScratch)
                 {
-                    if (other == id || !Hostile(other)) continue;
+                    if (other == id || !Hostile(other) || Rivals.TryGetValue(other, out int whose) && whose == thrownBy[id]) continue;   // not on whoever threw it
                     float reach = r + Radius(other);
                     if ((Center(other) - c).sqrMagnitude <= reach * reach) { landed = true; break; }
                 }
@@ -1190,7 +1190,7 @@ namespace Roguelike
             float bestSq = float.MaxValue;
             foreach (int id in stateScratch)
             {
-                if (id == self || !Hostile(id)) continue;
+                if (id == self || !Hostile(id) || Rivals.TryGetValue(id, out int whose) && whose == charmedBy[self]) continue;   // it's on that one's side
                 float sq = (Position[id] - p).sqrMagnitude;
                 if (sq < bestSq) { bestSq = sq; best = id; }
             }

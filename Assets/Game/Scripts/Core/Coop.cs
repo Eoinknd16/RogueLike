@@ -100,6 +100,7 @@ namespace Roguelike
         public bool Open(bool everywhere = true)
         {
             if (session != null || GameSession.Campaign == null) return false;
+            forParty = false;
             var link = NetcodeLink.Host(cfg, everywhere);
             if (link == null) { Tell($"Couldn't open the game. Something else is using port {cfg.port}."); return false; }
             Addresses = NetcodeLink.Addresses();
@@ -170,7 +171,12 @@ namespace Roguelike
         bool Knock(string address)
         {
             var link = NetcodeLink.Join(cfg, address);
-            if (link == null) { Tell("That isn't a code. It's sixteen letters and numbers, like ABCD-EFGH-JKLM-NPQR."); return false; }
+            if (link == null)
+            {
+                forParty = false;
+                Tell("That isn't a code. It's sixteen letters and numbers, like ABCD-EFGH-JKLM-NPQR.");
+                return false;
+            }
             Begin(link, Me());
             Tell("Knocking...");
             return true;
@@ -199,13 +205,14 @@ namespace Roguelike
         {
             ranInBackground = Application.runInBackground;
             Application.runInBackground = true;   // the others don't stop when you look away
-            session = new CoopSession(link, cfg, me, Version) { Greeting = Greet, Sky = () => GameSession.Campaign?.World.sky };
+            // Whoever's campaign is open meanwhile, a party game has nothing to do with it.
+            session = new CoopSession(link, cfg, me, Version) { Greeting = Greet, Sky = () => forParty ? null : GameSession.Campaign?.World.sky };
             session.Welcomed += OnWelcomed;
             session.Arrived += p => { Tell($"{p.Look.name} is here"); Show(p); };
             session.Left += p => { Tell($"{p.Look.name} has gone"); Drop(p); };
             session.LookChanged += p => View(p)?.Dress();
-            session.SkyHeard += sky => GameSession.Campaign?.Sky?.Adopt(sky);
-            session.FlagHeard += (key, state) => GameSession.Campaign?.HearFlag(key, state);
+            session.SkyHeard += sky => { if (!forParty) GameSession.Campaign?.Sky?.Adopt(sky); };
+            session.FlagHeard += (key, state) => { if (!forParty) GameSession.Campaign?.HearFlag(key, state); };
             session.Ended += OnEnded;
             ShareHerd();
         }
@@ -237,7 +244,7 @@ namespace Roguelike
         public void Leave()
         {
             way = null;
-            if (session == null) return;
+            if (session == null) { forParty = false; return; }
             bool visiting = !session.Hosting && session.In && !forParty;
             Stop();
             if (visiting) GoHome();
@@ -514,6 +521,7 @@ namespace Roguelike
             if (robot != null) { Leave(); return "The robot's gone home"; }
             if (session != null) return "Not while real people are here";
             if (run == null || GameSession.Campaign == null || GameSession.InPractice) return null;
+            forParty = false;
             pretend = MemoryLink.Host(cfg.robotLag, cfg.robotUneven, cfg.robotLoss);
             Begin(pretend, Me());
             robots++;

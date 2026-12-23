@@ -61,10 +61,11 @@ namespace Roguelike
         Vector2 lastMouse;
 
         // A screen is drawn in two passes a frame, and rows are only picked in the second. The first mustn't use the movement up.
-        bool MouseMoved(Vector2 mouse)
+        bool MouseMoved(Vector2 mouse) => Moved(Event.current.type, mouse, ref lastMouse);
+        public static bool Moved(EventType pass, Vector2 mouse, ref Vector2 last)
         {
-            if (Event.current.type != EventType.Repaint || (mouse - lastMouse).sqrMagnitude <= 0.5f) return false;
-            lastMouse = mouse;
+            if (pass != EventType.Repaint || (mouse - last).sqrMagnitude <= 0.5f) return false;
+            last = mouse;
             return true;
         }
 
@@ -367,7 +368,7 @@ namespace Roguelike
             switch (screen)
             {
                 case Screen.Playing:
-                    if (input.PausePressed && (health == null || !health.IsDead || health.Down)) { Show(Screen.Paused); return; }
+                    if (input.PausePressed && (health == null || !health.IsDead || health.Down || InParty)) { Show(Screen.Paused); return; }
                     if (input.MapPressed && HasMap && (health == null || !health.IsDead)) { Cue?.Invoke(GameAudio.UiCue.Pause); OpenMap(); return; }
                     if (input.NotesPressed && HasNotes && (health == null || !health.IsDead)) { Cue?.Invoke(GameAudio.UiCue.Pause); OpenNotes(Screen.Playing); return; }
                     if (input.CharacterPressed && HasCharacterScreen && (health == null || !health.IsDead)) { Cue?.Invoke(GameAudio.UiCue.Pause); OpenCharacter(Screen.Playing); return; }

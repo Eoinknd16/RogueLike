@@ -83,6 +83,7 @@ namespace Roguelike
         public void ThrownOut(string why)
         {
             friendsReturn = InParty ? Screen.Party : Screen.Campaign;
+            shownHero = null;   // the world's built again, with its own
             if (InParty) (GameSession.Mode, GameSession.Party) = (GameMode.Survival, null);
             screen = Screen.Friends;
             restart();

@@ -173,6 +173,8 @@ namespace Roguelike
                 foreach (var s in Sim.Seats) if (s.slot != 0 && session.Player(s.slot) == null) gone.Add(s.slot);
                 foreach (int slot in gone) Sim.Go(slot);
             }
+            // Their machine's stopped, or their line's gone. It'll be a while before that's certain.
+            if (Sim.Holder > 0 && session?.Player(Sim.Holder) is { Track: { Any: true } track } && Time.realtimeSinceStartupAsDouble - track.HeardAt > cfg.quietFor) Sim.Lost(Sim.Holder);
             Sim.Tick(dt, WhereIs);
             near.Clear();
             foreach (var s in Sim.Seats) if (s.alive && WhereIs(s.slot) is { } at) near.Add(at);
@@ -212,7 +214,7 @@ namespace Roguelike
         {
             Vector3 at = run.Player.transform.position;
             run.Gush(at + Vector3.up * 0.9f, 1.5f);
-            Want(new PartyTalk.Want { what = PartyWant.Fell, whom = lastBy >= 0 && Time.time - lastByAt < cfg.creditFor ? lastBy : -1, v = at });
+            Want(new PartyTalk.Want { what = PartyWant.Fell, whom = lastBy >= 0 && Time.time - lastByAt < cfg.creditFor ? lastBy : -1, life = life & 0xffff, v = at });
         }
 
         // The gun and the parts the rules say they have.
@@ -393,6 +395,7 @@ namespace Roguelike
         {
             Prompt = null;
             (Progress, PromptBlocked) = (0f, false);
+            if (hosting && Sim.Phase is PartyPhase.Lobby or PartyPhase.Over && hosting && GameMenu.Current == GameMenu.Screen.Playing && run.Player.Input is { BeginPressed: true }) Sim.Begin();
             bool ripping = false;
             if (health.IsDead || !Sim.Live || GameMenu.Current != GameMenu.Screen.Playing || run.Player.Input is not { } hands || Seat is not { } seat) { ripFor = 0f; return; }
             Vector3 me = run.Player.transform.position;
@@ -445,7 +448,6 @@ namespace Roguelike
                 Want(new PartyTalk.Want { what = PartyWant.Pick, whom = card });
                 if (!hosting) seat.chose = card;   // it's as good as done
             }
-            if (hosting && Sim.Phase is PartyPhase.Lobby or PartyPhase.Over && hands.BeginPressed && hosting) Sim.Begin();
         }
 
         // Nobody leaves until it's over.
@@ -477,7 +479,7 @@ namespace Roguelike
             {
                 case PartyWant.Grab: Sim.Grab(slot, w.v); break;
                 case PartyWant.Drop: Sim.Drop(slot); break;
-                case PartyWant.Fell: Sim.Fell(slot, w.whom, w.v); break;
+                case PartyWant.Fell: Sim.Fell(slot, w.whom, w.v, w.life); break;
                 case PartyWant.Rip: Sim.Rip(slot, w.whom); break;
                 case PartyWant.Pick: Sim.Choose(slot, w.whom); break;
                 case PartyWant.Hit or PartyWant.Dive: Hurt(slot, w); break;

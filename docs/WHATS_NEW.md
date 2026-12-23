@@ -1,6 +1,6 @@
 # What's new, and how to try it
 
-Built on 22 and 23 December 2026. Everything is committed and pushed, and all 488 tests pass, but **no person has played any of this yet**, so treat every difficulty number as a first guess.
+Built on 22 and 23 December 2026. Everything is committed and pushed, and all 493 tests pass, but **no person has played any of this yet**, so treat every difficulty number as a first guess.
 
 ## Your first real playtest
 

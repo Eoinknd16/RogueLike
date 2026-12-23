@@ -114,6 +114,7 @@ namespace Roguelike
                 // The port's taken. It says so on the way back.
                 (GameSession.Mode, GameSession.Party) = (GameMode.Survival, null);
                 friendsReturn = Screen.Party;
+                shownHero = null;
                 screen = Screen.Friends;
                 restart();
                 return;

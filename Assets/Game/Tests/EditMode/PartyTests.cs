@@ -169,6 +169,68 @@ namespace Roguelike.Tests
         }
 
         [Test]
+        public void ThereHasToBeSomethingWorthRipping()
+        {
+            var sim = Started(PartyGame.OrganGrinder, 2);
+            string flank = "bomb_sacs", other = "razor_wings";
+            Assert.AreEqual(game.campaign.Graft(flank).mount, game.campaign.Graft(other).mount);
+            sim.Seat(0).build.Set(game.campaign.Graft(flank).mount, flank, 1);
+            sim.Seat(1).build.Set(game.campaign.Graft(other).mount, other, 1);
+            sim.Fell(1, 0, Vector3.zero);
+            Assert.AreEqual(-1, sim.Fancy(sim.Seat(0), sim.Seat(1)));
+            Assert.IsFalse(sim.Rip(0, 1));
+            Assert.AreEqual(1, sim.Seat(1).Parts, "It isn't thrown away");
+            sim.Seat(1).build.Set(game.campaign.Graft(other).mount, other, 2);
+            Assert.IsTrue(sim.Rip(0, 1), "A better one is worth having");
+            Assert.AreEqual(other, sim.Seat(0).build.fitted[0].graftId);
+        }
+
+        [Test]
+        public void DeadLevelIsNobodysWin()
+        {
+            var sim = Started(PartyGame.HotPip, 2);
+            Run(sim, cfg.pipMatch + 1f);
+            Assert.AreEqual((PartyPhase.Over, -1), (sim.Phase, sim.Winner));
+            sim = Started(PartyGame.OrganGrinder, 3);
+            sim.Fell(0, -1, Vector3.zero);
+            sim.Fell(1, 2, Vector3.zero);
+            Run(sim, cfg.organMatch + 1f);
+            Assert.AreEqual(2, sim.Winner, "They killed somebody, and nobody killed them");
+        }
+
+        [Test]
+        public void ADeathThatsHeardOfLateDoesntCountAgainstTheNextLife()
+        {
+            var sim = Started(PartyGame.OrganGrinder, 2);
+            int life = sim.Seat(1).life;
+            sim.Fell(1, 0, Vector3.zero, life);
+            Assert.IsFalse(sim.Seat(1).alive);
+            Run(sim, cfg.organBack + 0.1f);
+            sim.Fell(1, 0, Vector3.zero, life);
+            Assert.IsTrue(sim.Seat(1).alive);
+
+            // Just as the sun comes up.
+            sim = Started(PartyGame.LastCamp, 2);
+            sim.Dawn();
+            sim.Fell(1, -1, Vector3.zero, sim.Seat(1).life);
+            Assert.IsTrue(sim.Seat(1).alive);
+        }
+
+        [Test]
+        public void WhatAFriendTurnsDoesntTurnOnThem()
+        {
+            var horde = Horde();
+            int id = horde.Spawn(0, new Vector3(0f, 0f, 10f)), theirs = horde.SpawnRival(1, 0, new Vector3(0f, 0f, 11.5f), cfg.bodyRadius), other = horde.SpawnRival(2, 0, new Vector3(0f, 0f, 16f), cfg.bodyRadius);
+            horde.Attacker = 1;
+            horde.Charm(id, 6f, 5f, false);
+            horde.Attacker = 0;
+            var me = new PlayerTarget { radius = 0.4f, height = 1.8f, position = Vector3.back * 40f };
+            for (int i = 0; i < 250; i++) horde.Tick(0.02f, me);
+            Assert.IsTrue(horde.RivalHits.ContainsKey((1, 2)), "It goes for somebody else");
+            Assert.IsTrue(horde.IsAlive(theirs) && horde.IsAlive(other));
+        }
+
+        [Test]
         public void AMonsterHasToLiveToWinAndPaysIfItDoesnt()
         {
             var sim = Started(PartyGame.OrganGrinder);

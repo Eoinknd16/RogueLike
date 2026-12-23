@@ -159,7 +159,7 @@ namespace Roguelike
         {
             var s = Seat(slot);
             if (s == null) return;
-            if (Holder == slot) Loosen(s.at);
+            Lost(slot);
             seats.Remove(s);
             Changed = true;
             if (Game == PartyGame.LastCamp && Phase == PartyPhase.Playing) AnybodyLeft();
@@ -310,10 +310,13 @@ namespace Roguelike
 
         /// <summary>Somebody's dead, and whose doing they say it was (-1: a creature's, or their own).</summary>
         /// <param name="at">Where they are.</param>
-        public void Fell(int slot, int by, Vector3 at)
+        /// <param name="life">Which of their lives it was, or -1. If they've been put back since, it's old news.</param>
+        public void Fell(int slot, int by, Vector3 at, int life = -1)
         {
             var s = Seat(slot);
-            if (s == null || !s.alive) return;
+            if (s == null || !s.alive || life >= 0 && life != (s.life & 0xffff)) return;
+            // They went just as the sun came up.
+            if (Game == PartyGame.LastCamp && Phase == PartyPhase.Rest) { Put(s); return; }
             var killer = by == slot ? null : Seat(by);
             s.alive = false;
             s.at = at;
@@ -328,8 +331,7 @@ namespace Roguelike
                 s.monster = -1f;
                 Tell(PartyWord.MonsterFell, killer?.slot ?? -1, slot);
                 // It costs them one whatever happens, or they'd only have to try again.
-                if (killer != null) Take(killer, s);
-                else if (s.Parts > 0) { s.build.fitted.RemoveAt(rng.Next(s.Parts)); s.worn++; }
+                if ((killer == null || !Take(killer, s)) && s.Parts > 0) { s.build.fitted.RemoveAt(rng.Next(s.Parts)); s.worn++; }
             }
             if (Game == PartyGame.LastCamp && Phase == PartyPhase.Playing) AnybodyLeft();
         }
@@ -377,15 +379,27 @@ namespace Roguelike
             bool was = LastBit;
             Left -= dt;
             if (LastBit && !was) Tell(PartyWord.LastBit);
-            if (Left <= 0f) Win(Best(s => s.held));
+            if (Left <= 0f) Win(seats.Exists(s => s.held > 0f) ? Best(s => s.held) : -1);
         }
 
+        // Whoever's done best. Level, it's whoever's died least, then whoever's killed most. Still level, nobody has: -1.
         int Best(Func<PartySeat, float> by)
         {
             PartySeat best = null;
-            foreach (var s in seats) if (best == null || by(s) > by(best)) best = s;
-            return best?.slot ?? -1;
+            bool level = false;
+            foreach (var s in seats)
+            {
+                int c = best == null ? 1 : by(s).CompareTo(by(best));
+                if (c == 0) c = best.deaths.CompareTo(s.deaths);
+                if (c == 0) c = (s.kills, s.fed).CompareTo((best.kills, best.fed));
+                if (c > 0) (best, level) = (s, false);
+                else if (c == 0) level = true;
+            }
+            return best == null || level && seats.Count > 1 ? -1 : best.slot;
         }
+
+        /// <summary>Host: they've gone, or gone quiet. They can't sit on him.</summary>
+        public void Lost(int slot) { if (Holder == slot) Loosen(Seat(slot)?.at ?? middle); }
 
         /// <summary>Somebody's got hold of him, or says so. True if they have.</summary>
         public bool Grab(int slot, Vector3 at)
@@ -498,13 +512,13 @@ namespace Roguelike
             pipGrew++;
             PipNeeds = cfg.pipGrowsOn + Mathf.FloorToInt(pipGrew * cfg.pipGrowsMore);
             int part = cfg.pipGunEvery > 0 && pipGrew % cfg.pipGunEvery == 0 ? -1 : PartFor(PipBuild, species, true);
+            foreach (var s in seats) s.worn++;
             if (part >= 0)
             {
                 Fit(PipBuild, part);
                 Tell(PartyWord.Grew, Holder, -1, part);
             }
             else if (NewGun(PipBuild) is >= 0 and var gun) Tell(PartyWord.Grew, Holder, -1, PartyNews.GunsFrom + gun);
-            foreach (var s in seats) s.worn++;
         }
 
         /// <summary>A part for somebody made of this: off that species if it can be, and somewhere there's nothing yet. -1: there's nothing left.</summary>
@@ -593,48 +607,46 @@ namespace Roguelike
         /// <summary>Rips something off somebody who's lying there. True if there was anything.</summary>
         public bool Rip(int slot, int from)
         {
-            if (Game != PartyGame.OrganGrinder || !Live || Seat(slot) is not { alive: true } s || Seat(from) is not { alive: false } dead || s.ripAgain > 0f || dead.Parts == 0) return false;
+            if (Game != PartyGame.OrganGrinder || !Live || Seat(slot) is not { alive: true } s || Seat(from) is not { alive: false } dead || s.ripAgain > 0f || !Take(s, dead)) return false;
             s.ripAgain = cfg.ripSeconds * 0.6f;
-            Take(s, dead);
             return true;
         }
 
-        // The best of what they've got, for whoever's taking it, and how much good it'd do them.
-        (int at, int score) BestOf(PartySeat s, PartySeat from)
+        // The best of what they've got, for whoever's taking it. -1: none of it's any better than what they have.
+        int BestOf(PartySeat s, PartySeat from)
         {
-            int best = -1, bestScore = -1;
+            int best = -1, bestScore = 0;
             for (int i = 0; i < from.Parts; i++)
             {
                 var f = from.build.fitted[i];
                 int part = parts.grafts.FindIndex(g => g != null && g.id == f.graftId);
                 if (part < 0) continue;
                 var had = s.build.Get(f.mount);
-                int score = had == null ? 10 + f.rank : f.rank > had.rank ? 5 : had.graftId == f.graftId ? 3 : 0;
+                int score = had == null ? 10 + f.rank : f.rank > had.rank ? 5 : had.graftId == f.graftId && had.rank < parts.grafts[part].MaxRank ? 3 : 0;
                 if (score > bestScore) (best, bestScore) = (i, score);
             }
-            return (best, bestScore);
+            return best;
         }
 
-        /// <summary>The part they'd get off somebody, by its number. -1: there's nothing.</summary>
-        public int Fancy(PartySeat s, PartySeat from) => BestOf(s, from) is { at: >= 0 } b ? parts.grafts.FindIndex(g => g != null && g.id == from.build.fitted[b.at].graftId) : -1;
+        /// <summary>The part they'd get off somebody, by its number. -1: there's nothing they'd want.</summary>
+        public int Fancy(PartySeat s, PartySeat from) => BestOf(s, from) is >= 0 and var b ? parts.grafts.FindIndex(g => g != null && g.id == from.build.fitted[b].graftId) : -1;
 
-        void Take(PartySeat s, PartySeat from)
+        // False if there was nothing they'd want.
+        bool Take(PartySeat s, PartySeat from)
         {
-            var (best, bestScore) = BestOf(s, from);
-            if (best < 0) return;
+            int best = BestOf(s, from);
+            if (best < 0) return false;
             var taken = from.build.fitted[best];
             from.build.fitted.RemoveAt(best);
             from.worn++;
             s.rips++;
             int which = parts.grafts.FindIndex(g => g != null && g.id == taken.graftId), before = s.Parts;
-            if (bestScore > 0)
-            {
-                var had = s.build.Get(taken.mount);
-                Fit(s.build, which, had != null && had.graftId == taken.graftId && had.rank >= taken.rank ? had.rank + 1 : taken.rank);
-                s.worn++;
-            }
+            var had = s.build.Get(taken.mount);
+            Fit(s.build, which, had != null && had.graftId == taken.graftId && had.rank >= taken.rank ? had.rank + 1 : taken.rank);
+            s.worn++;
             Tell(PartyWord.Ripped, s.slot, from.slot, which);
             Outgrown(s, before);
+            return true;
         }
 
         // ---------- Last Camp ----------

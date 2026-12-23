@@ -30,7 +30,11 @@ namespace Roguelike.Net
         float floored, flooredAgain, diving, diveIn, thinkIn, shootIn, askIn, ripFor, stuck, dodgeFor, cardIn = -1f, down, helped, circle = 1f, safe;
         Vector3 diveWay, goal;
         int prey = -1, foe = -1;   // a creature, or a player's slot
-        double lastAt;
+        double lastAt, byAt;
+
+        // What creatures have spat, on its way.
+        struct Spit { public Vector3 at, way; public float left, damage, size, burst; }
+        readonly List<Spit> spits = new();
 
         PartySim Sim => site.Sim;
         PartySeat Seat => Sim.Seat(session.Me);
@@ -69,6 +73,13 @@ namespace Roguelike.Net
                     float radius = u.Float(), hurts = u.Float();
                     if (hurts > 0f && Flat(where - at).magnitude < radius + 0.4f) Hurt(-1, hurts);
                     break;
+                case HerdWord.Spat:
+                    var s = new Spit { at = u.Vector(), way = u.Vector(), left = u.Float(), damage = u.Float(), size = u.Float(), burst = u.Float() };
+                    // A lobbed one's second place is where it lands.
+                    if (s.burst > 0f) s.at = s.way;
+                    else s.left = 2.2f;
+                    if (spits.Count < 64) spits.Add(s);
+                    break;
                 case HerdWord.PartyHurts:
                     int by = u.Byte();
                     var hit = PartyTalk.ReadWant(u);
@@ -78,22 +89,46 @@ namespace Roguelike.Net
                     velocity = Flat(hit.v).normalized * cfg.diveThrows;
                     lift = cfg.diveLifts;
                     if (armed) Hurt(by, cfg.diveHurts);
-                    else lastBy = by;
+                    else (lastBy, byAt) = (by, lastAt);
                     break;
             }
         }
 
-        void Hurt(int by, float damage)
+        void Fly(float dt)
+        {
+            for (int i = spits.Count - 1; i >= 0; i--)
+            {
+                var s = spits[i];
+                s.left -= dt;
+                bool hit;
+                if (s.burst > 0f) hit = s.left <= 0f && Flat(s.at - at).magnitude < s.burst + 0.4f;
+                else
+                {
+                    s.at += s.way * dt;
+                    hit = Flat(s.at - at).magnitude < s.size + 0.4f && s.at.y > at.y - 0.2f && s.at.y < at.y + 1.9f;
+                }
+                spits[i] = s;
+                if (hit) Hurt(-1, s.damage);
+                if (hit || s.left <= 0f) spits.RemoveAt(i);
+            }
+        }
+
+        /// <param name="slowly">A bit at a time: nothing to jump out of the way of.</param>
+        void Hurt(int by, float damage, bool slowly = false)
         {
             if (dead || safe > 0f || !Sim.Live || damage <= 0f) return;
-            if (by >= 0) lastBy = by;
+            if (by >= 0) (lastBy, byAt) = (by, lastAt);
             health -= damage / Mathf.Max(1f, run.PlayerHealth.Max);
-            if (health > 0f) { if (Next() < 0.5f) (dodgeFor, dodge) = (0.35f, Quaternion.Euler(0f, Next() < 0.5f ? 90f : -90f, 0f) * Flat(velocity).normalized); return; }
+            if (health > 0f)
+            {
+                if (!slowly && dodgeFor <= 0f && Next() < 0.5f) (dodgeFor, dodge) = (0.35f, Quaternion.Euler(0f, Next() < 0.5f ? 90f : -90f, 0f) * Flat(velocity).normalized);
+                return;
+            }
             (dead, health) = (true, 0f);
             velocity = Vector3.zero;
             // Its friends might get it up.
             if (Sim.Helping) { (down, helped) = (coop.downSeconds, 0f); return; }
-            Want(new PartyTalk.Want { what = PartyWant.Fell, whom = lastBy, v = at });
+            Want(new PartyTalk.Want { what = PartyWant.Fell, whom = lastBy >= 0 && lastAt - byAt < cfg.creditFor ? lastBy : -1, life = life & 0xffff, v = at });
         }
 
         void Want(in PartyTalk.Want w)
@@ -122,7 +157,8 @@ namespace Roguelike.Net
             bool arm = Sim.Armed(session.Me);
             if (arm != armed || worn != seat.worn) { (armed, worn) = (arm, seat.worn); session.Wear(Look()); }
             safe = Mathf.Max(0f, safe - dt);
-            if (Sim.Holder == session.Me && Sim.Burns > 0f) Hurt(-1, Sim.Burns * dt);
+            if (Sim.Holder == session.Me && Sim.Burns > 0f) Hurt(-1, Sim.Burns * dt, slowly: true);
+            Fly(dt);
             floored = Mathf.Max(0f, floored - dt);
             flooredAgain = Mathf.Max(0f, flooredAgain - dt);
             (diveIn, askIn, shootIn, dodgeFor) = (diveIn - dt, askIn - dt, shootIn - dt, dodgeFor - dt);
@@ -150,7 +186,7 @@ namespace Roguelike.Net
             if (helped >= 1f) { (dead, health, down, safe) = (false, coop.helpedHealth, 0f, coop.helpedSafe); return; }
             if (down > 0f && standing) return;
             down = 0f;
-            Want(new PartyTalk.Want { what = PartyWant.Fell, whom = -1, v = at });
+            Want(new PartyTalk.Want { what = PartyWant.Fell, whom = -1, life = life & 0xffff, v = at });
         }
 
         // ---------- deciding ----------
