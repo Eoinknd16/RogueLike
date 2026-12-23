@@ -123,8 +123,7 @@ namespace Roguelike
             bool anyChoice = false;
             var e = Event.current;
             Vector2 mouse = e.mousePosition;
-            bool mouseMoved = (mouse - lastMouse).sqrMagnitude > 0.5f;
-            lastMouse = mouse;
+            bool mouseMoved = MouseMoved(mouse);
             for (int i = 0; i < items.Count; i++)
             {
                 var it = items[i];

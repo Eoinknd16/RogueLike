@@ -44,8 +44,7 @@ namespace Roguelike
             int ranks = campaignCfg.researchForRank.Length;
             var e = Event.current;
             Vector2 mouse = e.mousePosition;
-            bool mouseMoved = (mouse - lastMouse).sqrMagnitude > 0.5f;
-            lastMouse = mouse;
+            bool mouseMoved = MouseMoved(mouse);
             var count = new GUIStyle(smallStyle) { alignment = TextAnchor.UpperRight };
             for (int i = 0; i < items.Count; i++)
             {

@@ -59,6 +59,15 @@ namespace Roguelike
         float heldFor, repeatIn;
 
         Vector2 lastMouse;
+
+        // A screen is drawn in two passes a frame, and rows are only picked in the second. The first mustn't use the movement up.
+        bool MouseMoved(Vector2 mouse)
+        {
+            if (Event.current.type != EventType.Repaint || (mouse - lastMouse).sqrMagnitude <= 0.5f) return false;
+            lastMouse = mouse;
+            return true;
+        }
+
         int pendingPress = -1;   // a click, run in Update rather than mid-draw, since it can rebuild the world
         bool draggingSlider;
 
@@ -671,8 +680,7 @@ namespace Roguelike
             // Buttons, centred; the selected one sits on a gold banner.
             var e = Event.current;
             Vector2 mouse = e.mousePosition;
-            bool mouseMoved = (mouse - lastMouse).sqrMagnitude > 0.5f;
-            lastMouse = mouse;
+            bool mouseMoved = MouseMoved(mouse);
             for (int i = 0; i < items.Count; i++)
             {
                 float rowIn = Ease(Mathf.Clamp01(appear * 1.6f - i * 0.15f));
@@ -973,8 +981,7 @@ namespace Roguelike
         {
             var e = Event.current;
             Vector2 mouse = e.mousePosition;
-            bool mouseMoved = (mouse - lastMouse).sqrMagnitude > 0.5f;
-            lastMouse = mouse;
+            bool mouseMoved = MouseMoved(mouse);
             float rowW = 860f;
 
             for (int i = 0; i < items.Count; i++)

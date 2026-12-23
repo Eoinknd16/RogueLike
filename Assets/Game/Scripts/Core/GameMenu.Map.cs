@@ -187,8 +187,7 @@ namespace Roguelike
             y += 22f;
             var e = Event.current;
             Vector2 mouse = e.mousePosition;
-            bool moved = (mouse - lastMouse).sqrMagnitude > 0.5f;
-            lastMouse = mouse;
+            bool moved = MouseMoved(mouse);
             // The list moves under a fixed Back, and keeps the chosen one in sight.
             var list = new Rect(x - 20f, y, wide + 32f, ReferenceHeight - y - 92f);
             overLeads = list.Contains(mouse);
