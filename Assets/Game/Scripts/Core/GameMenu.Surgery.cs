@@ -216,7 +216,7 @@ namespace Roguelike
                 if (lost) Note("Whatever had no mount on this frame came off with the old one.", false);
                 return;
             }
-            if (locked != null) Note($"{locked.displayName} unlocks at {locked.unlockResearch} research over all species. You have {Session.Character.TotalResearch}.", true);
+            if (locked != null) Note($"{locked.displayName} unlocks at {locked.unlockResearch} research over all species{(campaignCfg.brassback != null && campaignCfg.brassback.frame == locked.id ? ", or it can be won from something at Springwell" : "")}. You have {Session.Character.TotalResearch}.", true);
         }
 
         void CyclePattern(int sign)
@@ -604,7 +604,7 @@ namespace Roguelike
         {
             var f = campaignCfg.Frame(NowFitted.frame);
             if (f == null) return;
-            string text = $"{f.summary}\n\nCarries {Surgery.Room(Session?.Character, f.id, campaignCfg, false)} biomass.";
+            string text = $"{f.summary}\n\n{(string.IsNullOrEmpty(f.ruleText) ? "" : f.ruleText + "\n\n")}Carries {Surgery.Room(Session?.Character, f.id, campaignCfg, false)} biomass.";
             float tall = noteStyle.CalcHeight(new GUIContent(text), DetailsWide);
             y = DetailsPanel(x, y, tall + 100f, f.displayName, appear);
             Plain(new Rect(x, y, DetailsWide, tall), text, noteStyle, WithAlpha(cfg.text, appear));

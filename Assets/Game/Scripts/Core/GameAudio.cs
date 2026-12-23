@@ -167,6 +167,8 @@ namespace Roguelike
             run.Bullets.HitWall += at => Play(cfg.wallHit, at);
             horde.Killed += (family, at, byPlayer) => Play(cfg.enemyDeath, at);
             horde.Exploded += (at, radius) => Play(cfg.explosion, at);
+            sim.Frame.LuckyShot += () => Play(cfg.spineBurst);
+            sim.Frame.Snapped += at => Play(cfg.bite, at);
             if (sim.Toad != null) sim.Toad.Sounded += (set, at) => Play(set, at);
             if (sim.Brassback != null)
             {

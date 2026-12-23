@@ -51,6 +51,10 @@ namespace Roguelike
         public HostileShots Shots { get; set; }
         /// <summary>The puzzles in the rooms behind the doors (campaign).</summary>
         public List<VaultSim> Vaults { get; } = new();
+        /// <summary>The rule of the frame Pip is in (campaign).</summary>
+        public FrameSim Frame { get; }
+        /// <summary>The player is sprinting. The live game sets it.</summary>
+        public bool Sprinting { get; set; }
         /// <summary>Where the player's shots have been since the last step.</summary>
         public Strikes Strikes { get; } = new();
         Vector3 recoil;
@@ -131,6 +135,7 @@ namespace Roguelike
 
             Gun = new GunSim(config.gun, Horde, Bullets);
             SporeFeed = new SporeFeedSim(Horde, Bullets);
+            Frame = new FrameSim(Horde);
             // A part in the gland changes what comes out of the feed: venom poisons it, spikes burst out of its
             // clouds. Bomb Sacs go off where a cloud opens, and a Spore Cap's spores can turn what's inside.
             SporeFeed.Touched += id => Venom?.OnHit(id, Mutations.Level(config.venomSacs));
@@ -148,6 +153,8 @@ namespace Roguelike
                 if (Gun.Config.jet != null) recoil += Jet.Blast(Gun.Config.jet, lastMuzzle, Gun.AimPoint, Gun.DamageMultiplier);
             };
             // Parts work with these the way they do with bullets, once for each creature or each burst.
+            Gun.Fired += Frame.Fired;
+            SporeFeed.Thrown += Frame.Fired;
             Payloads.Caught += id => Venom?.OnHit(id, Mutations.Level(config.venomSacs));
             Payloads.Burst += (at, radius) => PartsGoOff(at);
             // Bells, fans and the like don't care which gun it was.
@@ -281,7 +288,9 @@ namespace Roguelike
             if (Body != null)
             {
                 Gun.AssistAngle = Body.AimAssist;
-                Gun.DamageMultiplier = Body.ShotDamage;
+                Frame.Tick(dt, alive, Sprinting, muzzle);
+                Gun.DamageMultiplier = Body.ShotDamage * Frame.Damage;
+                Gun.FireRateMultiplier = (1f + stats.fireRate) * Frame.FireRate;
             }
             Gun.Tick(dt, alive, playerFeet, muzzle, gunInput ?? GunInput.None);
             SporeFeed.Tick(dt, Gun.Config.spores, alive && (gunInput ?? GunInput.None).trigger, muzzle, Gun.AimPoint, Gun.DamageMultiplier,

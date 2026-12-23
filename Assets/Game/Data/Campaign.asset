@@ -371,6 +371,13 @@ MonoBehaviour:
     - flank
     - internal
     unlockResearch: 0
+    rule: 1
+    ruleText: 'Every eighth shot is a lucky one: double damage.'
+    ruleAmount: 2
+    ruleEvery: 8
+    ruleSeconds: 2
+    ruleReach: 2.4
+    ruleStun: 1.3
   - id: scout
     displayName: Scout
     summary: A long frame with a tail mount. More room, nothing inside.
@@ -381,6 +388,13 @@ MonoBehaviour:
     - flank
     - tail
     unlockResearch: 60
+    rule: 2
+    ruleText: 'Quick draw: fires 35% faster for 2.5 seconds after a sprint.'
+    ruleAmount: 1.35
+    ruleEvery: 8
+    ruleSeconds: 2.5
+    ruleReach: 2.4
+    ruleStun: 1.3
   - id: ironjaw
     displayName: Ironjaw
     summary: Heavy plate. The only one that takes a shell and a belly, but it gives up the flank.
@@ -392,6 +406,13 @@ MonoBehaviour:
     - belly
     - internal
     unlockResearch: 120
+    rule: 3
+    ruleText: 'Pip snaps at whatever gets too close: 16 damage and a stun, every 3 seconds.'
+    ruleAmount: 16
+    ruleEvery: 8
+    ruleSeconds: 3
+    ruleReach: 2.6
+    ruleStun: 1.4
   patterns:
   - id: living_gun
     displayName: Living Gun

@@ -106,6 +106,25 @@ namespace Roguelike
             gun.ApplyMutations(Mutations);  // Hides module meshes that aren't unlocked yet.
 
             tongueRenderer = new TongueRenderer(config.tongue, mats, 8);
+            Sim.Frame.LuckyShot += () =>
+            {
+                int gold = fxRenderer.ColorIndex(new Color(1f, 0.82f, 0.3f));
+                Fx.Spawn(gun.MuzzlePosition, 0.2f, 1.1f, 0.18f, gold);
+                for (int i = 0; i < 7; i++) Fx.SpawnShard(gun.MuzzlePosition, Random.onUnitSphere * 3f + gun.transform.forward * 4f, 8f, 0.07f, 0.45f, gold);
+                follow?.AddShake(0.12f);
+            };
+            Sim.Frame.Drew += () =>
+            {
+                Fx.Spawn(gun.MuzzlePosition, 0.3f, 1.4f, 0.25f, fxRenderer.ColorIndex(new Color(0.5f, 0.95f, 1f)));
+                gun.Startle();
+            };
+            Sim.Frame.Snapped += at =>
+            {
+                Fx.Spawn(at, 0.4f, 2f, 0.2f, fxRenderer.ColorIndex(new Color(1f, 0.93f, 0.8f)));
+                gun.Gulp(1.35f, 0.3f, true);
+                follow?.AddShake(0.18f);
+                if (GameSettings.Gore) gore?.Spray(at, Vector3.up, 8, 3f, 0.6f);
+            };
 
             Horde.Killed += OnEnemyKilled;
             if (config.territory != null)
@@ -410,6 +429,7 @@ namespace Roguelike
             try
             {
                 UseGun(campaign.Pattern(build.pattern)?.gun ?? config.gun);
+                Sim.Frame.Use(campaign.Frame(build.frame));
                 foreach (var id in Campaign.Surgery.Apply(build, Sim, campaign))
                     Debug.LogWarning($"The save has a graft this version doesn't know: {id}. It's kept in the save but not fitted.");
                 ApplyWings();
@@ -742,6 +762,7 @@ namespace Roguelike
                 Sim.Body.State = new BodyState { facing = facing.normalized, speed = player.Motor.Speed, airborne = player.Motor.Airborne, firing = GunInput.trigger };
                 player.Motor.JumpScale = Sim.Body.JumpScale(player.GroundSlope);
             }
+            Sim.Sprinting = player.Motor.Sprinting;
             Sim.Tick(dt, player.transform.position, gun.MuzzlePosition, isVisible, GunInput);
 
             gun.UpdateAim(dt);

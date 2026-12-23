@@ -28,6 +28,19 @@ namespace Roguelike
         public List<string> mounts = new();
         [Tooltip("Total research over every species that unlocks it. A stand-in until frames are found in the world.")]
         [Min(0)] public int unlockResearch;
+        [Tooltip("What it does besides carrying parts.")]
+        public FrameRule rule;
+        [Tooltip("In words, for the table.")]
+        public string ruleText;
+        [Tooltip("Lucky seed: its damage multiplier. Quick draw: the fire rate multiplier. Snap: the bite's damage.")]
+        [Min(0)] public float ruleAmount = 1f;
+        [Tooltip("Lucky seed: one shot in this many.")]
+        [Min(1)] public int ruleEvery = 8;
+        [Tooltip("Quick draw: how long it lasts. Snap: how long between bites.")]
+        [Min(0)] public float ruleSeconds = 2f;
+        [Tooltip("Snap: how close to Pip's mouth, metres, and seconds stunned.")]
+        [Min(0)] public float ruleReach = 2.4f;
+        [Min(0)] public float ruleStun = 1.3f;
     }
 
     /// <summary>A gun Pip can be put in: how it looks and fires, and where it's found.</summary>
