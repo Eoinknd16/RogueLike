@@ -34,6 +34,19 @@ namespace Roguelike
                 var attribute = a;
                 items.Add(new Item { label = a.displayName, attribute = a, press = () => SpendOn(attribute), cycle = s => { if (s > 0) SpendOn(attribute); } });
             }
+            // The ones with enough points offer something else as well.
+            foreach (var a in LevelCfg.attributes)
+            {
+                if (a.choices.Count == 0 || Session.Character.Points(a.id) < LevelCfg.choiceAt) continue;
+                var attribute = a;
+                var made = Levels.Choice(Session.Character, a, LevelCfg);
+                items.Add(new Item
+                {
+                    label = $"{a.displayName}: {made?.displayName ?? "choose one"}",
+                    value = () => made != null ? made.line : string.Join(", or ", attribute.choices.ConvertAll(c => c.displayName)),
+                    press = () => ChooseNext(attribute, 1), cycle = s => ChooseNext(attribute, s),
+                });
+            }
             if (Session.CanRespec) Button("Take every point back", TakePointsBack);
             Button("Back", LeaveCharacter);
         }
@@ -43,6 +56,23 @@ namespace Roguelike
             characterNote = null;
             if (Session.SpendPoint(attribute.id)) { RefreshCharacter(); return; }
             characterNote = Session.Character.Points(attribute.id) >= LevelCfg.mostPoints ? $"{attribute.displayName} is as high as it goes" : "No points left. Find somewhere new, or something new to kill";
+        }
+
+        void ChooseNext(AttributeDef a, int step)
+        {
+            characterNote = null;
+            var made = Levels.Choice(Session.Character, a, LevelCfg);
+            int at = made == null ? (step > 0 ? -1 : 0) : a.choices.IndexOf(made), n = a.choices.Count;
+            Session.Choose(a.id, a.choices[((at + step) % n + n) % n].id);
+            RefreshCharacter();
+        }
+
+        // What an attribute's for, and what it'll offer later.
+        string AboutAttribute(AttributeDef a)
+        {
+            int left = LevelCfg.choiceAt - Session.Character.Points(a.id);
+            if (a.choices.Count == 0 || left <= 0) return a.summary;
+            return $"{a.summary} {(left == LevelCfg.choiceAt ? $"At {left} points" : left == 1 ? "One more point" : $"In {left} more points")}, a choice: {string.Join(" or ", a.choices.ConvertAll(c => c.displayName))}.";
         }
 
         void TakePointsBack()
@@ -81,7 +111,12 @@ namespace Roguelike
             Shadowed(new Rect(x + 4f, y + 6f, 860f, 44f), free == 0 ? "No points to spend" : free == 1 ? "1 point to spend" : $"{free} points to spend", subStyle, WithAlpha(free > 0 ? cfg.gold : cfg.dimText, appear));
             y += 58f;
 
-            const float rowH = 68f;
+            // Beside the panel: what the attributes with enough points offer, then what they've picked up along the way.
+            const float rowH = 68f, asideWide = 850f, column = 410f;
+            float kx = x + 1010f, ky = ReferenceHeight * 0.13f;
+            var wrapped = new GUIStyle(smallStyle) { wordWrap = true };
+            void Aside(string title) { Shadowed(new Rect(kx, ky, asideWide, 50f), title, itemStyle, WithAlpha(cfg.gold, appear)); ky += 54f; }
+            bool anyChoice = false;
             var e = Event.current;
             Vector2 mouse = e.mousePosition;
             bool mouseMoved = (mouse - lastMouse).sqrMagnitude > 0.5f;
@@ -90,10 +125,18 @@ namespace Roguelike
             {
                 var it = items[i];
                 float rowIn = Ease(Mathf.Clamp01(appear * 1.6f - i * 0.1f));
-                if (it.attribute == null && i > 0 && items[i - 1].attribute != null) y += 10f;
+                bool aside = it.value != null;
+                if (it.attribute == null && !aside && i > 0 && items[i - 1].attribute == null != (items[i - 1].value == null)) y += 10f;
                 float h = it.attribute != null ? rowH : 52f;
                 var row = new Rect(x - 20f - (1f - rowIn) * 80f, y, 940f, h - 6f);
-                y += h;
+                if (aside)
+                {
+                    if (!anyChoice) { Aside("Choices"); anyChoice = true; }
+                    h = 38f + wrapped.CalcHeight(new GUIContent(it.value()), asideWide) + 12f;
+                    row = new Rect(kx - 18f, ky, asideWide + 36f, h - 6f);
+                    ky += h;
+                }
+                else y += h;
                 bool over = row.Contains(mouse);
                 if (over && mouseMoved && e.type == EventType.Repaint) selected = i;
                 float sl = i < slide.Count ? slide[i] : (i == selected ? 1f : 0f);
@@ -106,8 +149,14 @@ namespace Roguelike
                     Fill(new Rect(row.x, row.y, 6f, row.height), WithAlpha(cfg.gold, sl * rowIn));
                 }
                 var ink = WithAlpha(Color.Lerp(WithAlpha(cfg.cream, 0.8f), cfg.cream, sl), rowIn);
+                if (aside)
+                {
+                    Shadowed(new Rect(kx + sl * 8f, row.y + 1f, asideWide, 38f), it.label, subStyle, ink);
+                    Shadowed(new Rect(kx + sl * 8f, row.y + 36f, asideWide, h - 44f), it.value(), wrapped, WithAlpha(cfg.dimText, appear));
+                }
                 float text = row.x + 28f + sl * cfg.selectSlide;
-                Shadowed(new Rect(text, row.y + (it.attribute != null ? 9f : 2f), it.attribute != null ? 260f : 700f, h), it.label, itemStyle, ink);
+                if (!aside) Shadowed(new Rect(text, row.y + (it.attribute != null ? 9f : 2f), it.attribute != null ? 260f : 700f, h), it.label, itemStyle, ink);
+
                 if (it.attribute != null)
                 {
                     int points = c.Points(it.attribute.id);
@@ -135,18 +184,22 @@ namespace Roguelike
                     e.Use();
                 }
             }
-            // What they've picked up along the way, beside the panel.
-            float kx = x + 1010f, ky = ReferenceHeight * 0.2f;
-            bool any = false;
+            if (anyChoice) ky += 22f;
+            bool any = false, right = false;
+            float tallest = 0f;
             foreach (var k in l.keepsakes)
             {
                 if (!Session.HasKeepsake(k.id)) continue;
-                if (!any) { Shadowed(new Rect(kx, ky, 600f, 50f), "Keepsakes", itemStyle, WithAlpha(cfg.gold, appear)); ky += 56f; any = true; }
-                Shadowed(new Rect(kx, ky, 620f, 36f), char.ToUpperInvariant(k.displayName[0]) + k.displayName[1..], subStyle, WithAlpha(cfg.cream, appear));
-                Shadowed(new Rect(kx, ky + 32f, 620f, 34f), k.line, smallStyle, WithAlpha(cfg.dimText, appear));
-                ky += 78f;
+                if (!any) { Aside("Keepsakes"); any = true; }
+                // Two to a row.
+                float lines = wrapped.CalcHeight(new GUIContent(k.line), column), at = kx + (right ? column + 30f : 0f);
+                Shadowed(new Rect(at, ky, column, 38f), char.ToUpperInvariant(k.displayName[0]) + k.displayName[1..], subStyle, WithAlpha(cfg.cream, appear));
+                Shadowed(new Rect(at, ky + 32f, column, lines + 4f), k.line, wrapped, WithAlpha(cfg.dimText, appear));
+                tallest = Mathf.Max(tallest, 40f + lines);
+                if (right) { ky += tallest; tallest = 0f; }
+                right = !right;
             }
-            string about = characterNote ?? (selected >= 0 && selected < items.Count && items[selected].attribute != null ? items[selected].attribute.summary : "");
+            string about = characterNote ?? (selected >= 0 && selected < items.Count && items[selected].attribute != null ? AboutAttribute(items[selected].attribute) : "");
             Shadowed(new Rect(x + 4f, y + 14f, 900f, 80f), about, subStyle, WithAlpha(characterNote != null ? BadColour : cfg.text, appear));
         }
     }

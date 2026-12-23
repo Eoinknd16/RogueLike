@@ -96,6 +96,12 @@ namespace Roguelike
             if (cfg.staminaMax > 0f) Stamina = Mathf.Clamp(Stamina + Mathf.Max(0f, extraStamina - staminaBonus), 0f, cfg.staminaMax + extraStamina);
             (staminaBonus, sprintBonus, dodgeSaving) = (extraStamina, fasterSprint, cheaperDodge);
         }
+        /// <summary>Choices at 20 points: jumps in mid-air on top of any wings, free seconds at the start of a sprint, how much harder a slide steers, and a dodge's opening times this.</summary>
+        public int AirSteps { get; set; }
+        public float FreeSprint { get; set; }
+        public float FreeSlide { get; set; }
+        public float DodgeOpening { get; set; } = 1f;
+        float sprintFor;
         float DodgeCost => cfg.dodgeCost * (1f - Mathf.Clamp01(dodgeSaving));
         public bool UsesStamina => cfg.staminaMax > 0f;
         /// <summary>Held to this share of walking speed, with no sprinting (steadying a gun). 1: free.</summary>
@@ -105,7 +111,7 @@ namespace Roguelike
         /// <summary>Ran out of stamina; sprint waits until it refills to the resume level.</summary>
         public bool Exhausted { get; private set; }
         /// <summary>In the opening of a dodge, when hits don't land.</summary>
-        public bool Invulnerable => State == MoveState.Dash && cfg.dodgeInvulnerable > 0f && cfg.dashDuration - dashTimeLeft < cfg.dodgeInvulnerable;
+        public bool Invulnerable => State == MoveState.Dash && cfg.dodgeInvulnerable > 0f && cfg.dashDuration - dashTimeLeft < cfg.dodgeInvulnerable * DodgeOpening;
         float sinceSpent = float.MaxValue;
 
         public PlayerMotor(PlayerConfig config)
@@ -132,7 +138,8 @@ namespace Roguelike
             Sprinting = wantSprint && Pace >= 1f && (cfg.staminaMax <= 0f || Stamina > 0f);
             if (cfg.staminaMax <= 0f) return;
             sinceSpent += dt;
-            if (Sprinting && grounded) Spend(cfg.sprintDrain * dt);
+            sprintFor = Sprinting ? sprintFor + dt : 0f;
+            if (Sprinting && grounded && sprintFor > FreeSprint) Spend(cfg.sprintDrain * dt);
             else if (sinceSpent >= cfg.staminaRegenDelay) Stamina = Mathf.Min(StaminaMax, Stamina + cfg.staminaRegen * dt);
             if (Exhausted && Stamina >= Mathf.Min(cfg.sprintResume, cfg.staminaMax)) Exhausted = false;
             if (Exhausted) Sprinting = false;
@@ -152,7 +159,7 @@ namespace Roguelike
             if (grounded)
             {
                 if (!wasGrounded && timeSinceGrounded > cfg.coyoteTime) Landed?.Invoke(-lastVertical);
-                airJumpsLeft = AirJumps;
+                airJumpsLeft = AirJumps + AirSteps;
                 airDashesLeft = AirDashes;
                 flightLeft = FlightSeconds;
             }
@@ -207,7 +214,7 @@ namespace Roguelike
             else if (input.jumpPressed && Airborne && airJumpsLeft > 0)
             {
                 airJumpsLeft--;
-                Vertical = Mathf.Sqrt(2f * cfg.gravity * Mathf.Max(0.1f, AirJumpHeight));
+                Vertical = Mathf.Sqrt(2f * cfg.gravity * Mathf.Max(AirSteps > 0 ? cfg.jumpHeight : 0.1f, AirJumpHeight));
                 timeSinceJumpPressed = float.MaxValue;
                 AirJumped?.Invoke();
             }
@@ -257,7 +264,7 @@ namespace Roguelike
             flungFor = 0f;
             State = MoveState.Run;
             timeSinceGrounded = float.MaxValue;   // no jumping out of it
-            airJumpsLeft = AirJumps;
+            airJumpsLeft = AirJumps + AirSteps;
             airDashesLeft = AirDashes;
             dashCooldownLeft = 0f;
         }
@@ -324,13 +331,13 @@ namespace Roguelike
         {
             slideTime += dt;
             if (wishDir.sqrMagnitude > 0.01f)
-                slideDir = Vector3.RotateTowards(slideDir, Flat(wishDir), cfg.slideSteerSpeed * Mathf.Deg2Rad * dt, 0f);
-            slideSpeed = Mathf.Max(0f, slideSpeed - cfg.slideFriction * dt);
+                slideDir = Vector3.RotateTowards(slideDir, Flat(wishDir), cfg.slideSteerSpeed * (1f + FreeSlide) * Mathf.Deg2Rad * dt, 0f);
+            slideSpeed = Mathf.Max(0f, slideSpeed - cfg.slideFriction / (1f + FreeSlide * 0.5f) * dt);
             Planar = slideDir * slideSpeed;
 
             // Ends when it runs out of speed or time, or slides off an edge. The speed carries on.
             bool offGround = timeSinceGrounded > cfg.coyoteTime;
-            if (slideSpeed <= cfg.slideEndSpeed || slideTime >= cfg.slideMaxTime || offGround)
+            if (slideSpeed <= cfg.slideEndSpeed || slideTime >= cfg.slideMaxTime * (1f + FreeSlide * 0.5f) || offGround)
                 State = MoveState.Run;
         }
 

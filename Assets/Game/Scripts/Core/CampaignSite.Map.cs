@@ -52,18 +52,20 @@ namespace Roguelike
         {
             marks.Clear();
             if (run.Map == null) return;
+            bool nose = run.Sim.Perks.Get(Perk.Nose) != null;   // smells what hasn't been seen
+            if (nose) foreach (var g in guns) marks.Add(new MapMark { at = g.at, label = "", kind = MapMarkKind.Unknown });
             foreach (var p in cfg.places)
             {
                 if (!run.Map.TryMarker(p.marker, out var at)) continue;
                 bool found = session.HasReceipt("xp/place/" + p.marker);
                 if (found || Explored(at)) marks.Add(new MapMark { at = at, label = found ? p.marker : "", kind = found ? MapMarkKind.Place : MapMarkKind.Unknown });
             }
-            foreach (var r in run.Sim.Roads) if (!r.Done && Explored(r.At)) marks.Add(new MapMark { at = r.At, label = "", kind = MapMarkKind.Unknown });
+            foreach (var r in run.Sim.Roads) if (!r.Done && (nose || Explored(r.At))) marks.Add(new MapMark { at = r.At, label = "", kind = MapMarkKind.Unknown });
             foreach (var r in run.Sim.Roads) if (r is PumpRoad { Running: true } p) marks.Add(new MapMark { at = p.Pump, label = "Water", kind = MapMarkKind.Place });
             foreach (var (at, _, _) in tables) if (Explored(at)) marks.Add(new MapMark { at = at, kind = MapMarkKind.Table });
             foreach (var d in doors)
             {
-                if (d.def.locked || !Explored(d.front)) continue;
+                if (d.def.locked || !nose && !Explored(d.front)) continue;
                 bool done = RoomDone(d);
                 marks.Add(new MapMark { at = d.front, label = done ? "" : Title(d.def.displayName), kind = MapMarkKind.Door, done = done });
             }

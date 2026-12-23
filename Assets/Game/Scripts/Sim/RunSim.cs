@@ -159,6 +159,9 @@ namespace Roguelike
             // Parts work with these the way they do with bullets, once for each creature or each burst.
             Gun.Fired += Frame.Fired;
             SporeFeed.Thrown += Frame.Fired;
+            Gun.Fired += Perks.Fired;
+            SporeFeed.Thrown += Perks.Fired;
+            Horde.Killed += (family, at, byPlayer) => { if (byPlayer && Perks.Get(Perk.KillReady) != null) Gun.Ready(); };
             Payloads.Caught += id => Venom?.OnHit(id, Mutations.Level(config.venomSacs));
             Payloads.Burst += (at, radius) => PartsGoOff(at);
             // Bells, fans and the like don't care which gun it was.
@@ -219,9 +222,14 @@ namespace Roguelike
                 stats = value;
                 Gun.FireRateMultiplier = 1f + stats.fireRate;
                 Tongue.CooldownMultiplier = 1f - Mathf.Clamp(stats.tongueSpeed, 0f, 0.9f);
+                Perks.Use(stats.perks);
+                Tongue.ReachMultiplier = 1f + Perks.Amount(Perk.LongTongue);
+                Horde.StatusTime = 1f + Perks.Amount(Perk.LongStatus);
             }
         }
         Campaign.CharacterStats stats;
+        /// <summary>The choices they've made at 20 points (campaign).</summary>
+        public PerkSim Perks { get; } = new();
 
         /// <summary>The player as the enemies see it, standing at <paramref name="feet"/>.</summary>
         public PlayerTarget PlayerAt(Vector3 feet) => new()
@@ -281,6 +289,8 @@ namespace Roguelike
             {
                 damage = Body.Defend(dt, damage, Horde.PlayerHits, playerFeet);
             }
+            Perks.Tick(dt, playerFeet);
+            damage = Perks.Defend(damage, Health);
             if (damage > 0f)
             {
                 if (alive) Body?.Hurt(Horde.PlayerHits, playerFeet);
@@ -295,7 +305,7 @@ namespace Roguelike
             {
                 Gun.AssistAngle = Body.AimAssist;
                 Frame.Tick(dt, alive, Sprinting, muzzle);
-                Gun.DamageMultiplier = Body.ShotDamage * Frame.Damage;
+                Gun.DamageMultiplier = Body.ShotDamage * Frame.Damage * Perks.Damage;
                 Gun.FireRateMultiplier = (1f + stats.fireRate) * Frame.FireRate;
             }
             Gun.Tick(dt, alive, playerFeet, muzzle, gunInput ?? GunInput.None);
@@ -319,7 +329,7 @@ namespace Roguelike
                 int tongue = alive ? Mutations.Level(Config.tongue) : 0;
                 float reach = alive ? Config.eating.slurpRadius + Config.eating.slurpRadiusPerTongueLevel * tongue + (Hunger != null ? Hunger.Stage.slurpBonus : 0f)
                     + (Jaws != null ? Jaws.SlurpBonus(Mutations.Level(Config.sandwormJaws)) : 0f) : 0f;
-                Morsels.Tick(dt, muzzle, reach);
+                Morsels.Tick(dt, muzzle, alive ? reach + Perks.Amount(Perk.LongArms) : reach);
             }
         }
 
@@ -332,6 +342,7 @@ namespace Roguelike
         {
             if (hits.Count == 0 || Health.IsDead) return Vector3.zero;
             if (Plates != null && Plates.KnockbackImmune(Mutations.Level(Config.stonePlates))) return Vector3.zero;
+            if (Perks.Steady) return Vector3.zero;
             Vector3 total = Vector3.zero;
             foreach (var hit in hits)
             {

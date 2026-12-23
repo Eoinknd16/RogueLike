@@ -48,6 +48,9 @@ namespace Roguelike
         /// <summary>The last shot was let go while the breath was held.</summary>
         public bool TimedShot { get; private set; }
 
+        /// <summary>No waiting for the next shot.</summary>
+        public void Ready() => cooldown = 0f;
+
         /// <summary>Swaps the gun. Aim and fire upgrades carry over.</summary>
         public void Use(GunConfig config)
         {

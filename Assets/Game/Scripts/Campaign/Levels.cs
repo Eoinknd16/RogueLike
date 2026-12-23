@@ -62,6 +62,21 @@ namespace Roguelike.Campaign
             return total;
         }
 
+        /// <summary>Which of an attribute's choices they've made, or null: none, or not enough points for one.</summary>
+        public static AttributeChoice Choice(CharacterRecord c, AttributeDef a, LevelConfig cfg)
+        {
+            if (c.Points(a.id) < cfg.choiceAt) return null;
+            foreach (var choice in a.choices) if (c.unlocks.Contains(CampaignSession.ChoiceKey(a.id, choice.id))) return choice;
+            return null;
+        }
+
+        public static System.Collections.Generic.List<AttributeChoice> Chosen(CharacterRecord c, LevelConfig cfg)
+        {
+            var all = new System.Collections.Generic.List<AttributeChoice>();
+            foreach (var a in cfg.attributes) if (Choice(c, a, cfg) is { } made) all.Add(made);
+            return all;
+        }
+
         /// <summary>What an attribute does at this many points, in words.</summary>
         public static string Describe(AttributeGain gain, int points, LevelConfig cfg) => Write(gain, Worth(gain, points, cfg));
 
@@ -76,6 +91,8 @@ namespace Roguelike.Campaign
     public struct CharacterStats
     {
         public float health, stamina, sprintSpeed, dodgeCost, heavyPace, steadiness, fireRate, tongueSpeed, mealHealing;
+        /// <summary>What they've chosen at 20 points.</summary>
+        public System.Collections.Generic.List<AttributeChoice> perks;
         public int flaskSwigs;
         public float flaskEase;
 
@@ -83,12 +100,15 @@ namespace Roguelike.Campaign
         {
             if (c == null || cfg == null) return default;
             float T(AttributeEffect e) => Levels.Total(c, e, cfg);
+            var perks = Levels.Chosen(c, cfg);
+            float Extra(Perk p) => perks.Find(x => x.perk == p)?.amount ?? 0f;
             return new CharacterStats
             {
+                perks = perks,
                 health = T(AttributeEffect.Health), stamina = T(AttributeEffect.Stamina), sprintSpeed = T(AttributeEffect.SprintSpeed),
-                dodgeCost = T(AttributeEffect.DodgeCost), heavyPace = T(AttributeEffect.HeavyPace), steadiness = T(AttributeEffect.Steadiness),
+                dodgeCost = T(AttributeEffect.DodgeCost), heavyPace = perks.Exists(x => x.perk == Perk.StrongWrist) ? 1f : T(AttributeEffect.HeavyPace), steadiness = T(AttributeEffect.Steadiness),
                 flaskSwigs = (int)T(AttributeEffect.FlaskSwigs), flaskEase = Mathf.Clamp01(T(AttributeEffect.FlaskEase)),
-                fireRate = T(AttributeEffect.FireRate), tongueSpeed = T(AttributeEffect.TongueSpeed), mealHealing = T(AttributeEffect.MealHealing),
+                fireRate = T(AttributeEffect.FireRate), tongueSpeed = T(AttributeEffect.TongueSpeed), mealHealing = T(AttributeEffect.MealHealing) + Extra(Perk.GoodMeal),
             };
         }
     }

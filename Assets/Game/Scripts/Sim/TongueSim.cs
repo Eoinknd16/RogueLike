@@ -24,6 +24,8 @@ namespace Roguelike
         readonly List<int> near = new();
         /// <summary>Scales the cooldown between lashes (Pip's hunger makes it lash more often).</summary>
         public float CooldownMultiplier { get; set; } = 1f;
+        /// <summary>How much further than usual it reaches. 1: as usual.</summary>
+        public float ReachMultiplier { get; set; } = 1f;
 
         public TongueSim(TongueMutationConfig config, HordeSim hordeSim)
         {
@@ -81,7 +83,7 @@ namespace Roguelike
             l.cooldown -= dt;
             if (l.cooldown > 0f) return;
 
-            int target = FindPrey(playerPos, MutationConfig.PerLevel(cfg.range, level));
+            int target = FindPrey(playerPos, MutationConfig.PerLevel(cfg.range, level) * ReachMultiplier);
             if (target < 0) return;
 
             if (cfg.lashSpeed <= 0f)
@@ -123,7 +125,7 @@ namespace Roguelike
         void Reach(Lash l, float dt, int level, float speed, Vector3 mouth, Vector3 playerPos)
         {
             int id = l.reaching;
-            float maxRange = MutationConfig.PerLevel(cfg.range, level);
+            float maxRange = MutationConfig.PerLevel(cfg.range, level) * ReachMultiplier;
             bool gone = !horde.IsAlive(id) || horde.Generation[id] != l.reachingGeneration || !horde.Hostile(id);
             if (gone || (horde.Position[id] - playerPos).sqrMagnitude > maxRange * maxRange * 2.25f)
             {

@@ -71,6 +71,8 @@ namespace Roguelike
         public string displayName;
         [TextArea] public string summary;
         public List<AttributeGain> gains = new();
+        [Tooltip("One of these, once it has enough points.")]
+        public List<AttributeChoice> choices = new();
     }
 
     /// <summary>
@@ -95,6 +97,8 @@ namespace Roguelike
         [Tooltip("This many points in one attribute count in full, the next as many for half, the next for a quarter.")]
         [Min(1)] public int fullPoints = 20;
         [Min(1)] public int mostPoints = 60;
+        [Tooltip("Points in an attribute before it offers a choice. It can be changed whenever they like.")]
+        [Min(1)] public int choiceAt = 20;
         public List<AttributeDef> attributes = new();
 
         [Header("Keepsakes")]

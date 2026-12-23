@@ -20,6 +20,7 @@ MonoBehaviour:
   freeRespecBelow: 15
   fullPoints: 20
   mostPoints: 60
+  choiceAt: 20
   attributes:
   - id: vitality
     displayName: Vitality
@@ -31,6 +32,21 @@ MonoBehaviour:
       text: +{0:0.#} health
       percent: 0
       whole: 0
+    choices:
+    - id: stubborn
+      displayName: Stubborn
+      line: Nearly dead, hits do 60% less for 3 seconds. Once a minute
+      perk: 1
+      amount: 0.6
+      seconds: 3
+      every: 60
+    - id: pickings
+      displayName: Rich pickings
+      line: An elder going down, or anything bigger, fills a flask swig
+      perk: 2
+      amount: 0
+      seconds: 0
+      every: 0
   - id: endurance
     displayName: Endurance
     summary: Run further, dodge more often.
@@ -47,6 +63,21 @@ MonoBehaviour:
       text: Dodges cost {0:0.#}% less
       percent: 1
       whole: 0
+    choices:
+    - id: air_step
+      displayName: Second thoughts
+      line: Jump once more in mid-air
+      perk: 3
+      amount: 1
+      seconds: 0
+      every: 0
+    - id: head_start
+      displayName: Head start
+      line: The first 1.5 seconds of a sprint are free
+      perk: 4
+      amount: 0
+      seconds: 1.5
+      every: 0
   - id: strength
     displayName: Strength
     summary: Heavy guns weigh less, and hits shove you less.
@@ -63,6 +94,21 @@ MonoBehaviour:
       text: Shoved {0:0.#}% less by hits
       percent: 1
       whole: 0
+    choices:
+    - id: braced
+      displayName: Braced
+      line: Standing or going slowly, hits don't shove you and hurt 15% less
+      perk: 5
+      amount: 0.15
+      seconds: 4
+      every: 0
+    - id: strong_wrist
+      displayName: Strong wrist
+      line: Heavy guns never slow you down
+      perk: 6
+      amount: 0
+      seconds: 0
+      every: 0
   - id: agility
     displayName: Agility
     summary: Faster on your feet.
@@ -73,6 +119,21 @@ MonoBehaviour:
       text: Sprint {0:0.#}% faster
       percent: 1
       whole: 0
+    choices:
+    - id: slippery
+      displayName: Slippery
+      line: Slides go further, and turn however you like
+      perk: 7
+      amount: 1.5
+      seconds: 0
+      every: 0
+    - id: slip_away
+      displayName: Slip away
+      line: The safe part of a dodge lasts half as long again
+      perk: 8
+      amount: 0.5
+      seconds: 0
+      every: 0
   - id: ingenuity
     displayName: Ingenuity
     summary: The mechanical half of the gun runs smoother.
@@ -83,6 +144,21 @@ MonoBehaviour:
       text: Ready to fire {0:0.#}% sooner
       percent: 1
       whole: 0
+    choices:
+    - id: chamber
+      displayName: One in the chamber
+      line: After 1.5 seconds without firing, the next shot does double
+      perk: 9
+      amount: 2
+      seconds: 1.5
+      every: 0
+    - id: quick_hands
+      displayName: Quick hands
+      line: A kill readies the gun at once
+      perk: 10
+      amount: 0
+      seconds: 0
+      every: 0
   - id: biology
     displayName: Biology
     summary: Room for more parts, on Pip and in you.
@@ -99,6 +175,21 @@ MonoBehaviour:
       text: +{0:0.#} body stability
       percent: 0
       whole: 1
+    choices:
+    - id: lingering
+      displayName: Lingering
+      line: Poison, stuns and slowness last 40% longer
+      perk: 11
+      amount: 0.4
+      seconds: 0
+      every: 0
+    - id: long_neck
+      displayName: Long neck
+      line: Pip eats what's dropped from 3 metres further away
+      perk: 12
+      amount: 3
+      seconds: 0
+      every: 0
   - id: fortune
     displayName: Fortune
     summary: Sometimes a body has more to teach.
@@ -109,6 +200,21 @@ MonoBehaviour:
       text: '{0:0.#}% chance of double research'
       percent: 1
       whole: 0
+    choices:
+    - id: nose
+      displayName: A nose for it
+      line: The map shows doors, guns and trouble before you've been near
+      perk: 13
+      amount: 0
+      seconds: 0
+      every: 0
+    - id: lesson
+      displayName: Lesson learned
+      line: One kill in ten teaches five times as much
+      perk: 14
+      amount: 5
+      seconds: 0
+      every: 10
   - id: symbiosis
     displayName: Symbiosis
     summary: What feeds Pip feeds you.
@@ -125,6 +231,21 @@ MonoBehaviour:
       text: +{0:0.##} health per meal
       percent: 0
       whole: 0
+    choices:
+    - id: long_tongue
+      displayName: Long tongue
+      line: Frog Tongue reaches 35% further
+      perk: 15
+      amount: 0.35
+      seconds: 0
+      every: 0
+    - id: good_meal
+      displayName: Good meal
+      line: 2 more health from everything Pip eats
+      perk: 16
+      amount: 2
+      seconds: 0
+      every: 0
   keepsakes:
   - id: filter_scarf
     displayName: the filter scarf

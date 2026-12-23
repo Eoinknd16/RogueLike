@@ -107,7 +107,13 @@ namespace Roguelike.Campaign
             {
                 if (!byPlayer || horde.KillDriven) return;   // wardens and husks pay their own way
                 bool lucky = cfg.levels != null && luck.NextDouble() < Levels.Total(Character, AttributeEffect.ResearchLuck, cfg.levels);
-                Gain(family, cfg.researchPerKill * (lucky ? 2 : 1));
+                int times = lucky ? 2 : 1;
+                if (cfg.levels != null && Levels.Chosen(Character, cfg.levels).Find(c => c.perk == Perk.Lesson) is { } lesson && ++taught >= lesson.every)
+                {
+                    taught = 0;
+                    times *= UnityEngine.Mathf.Max(1, UnityEngine.Mathf.RoundToInt(lesson.amount));
+                }
+                Gain(family, cfg.researchPerKill * times);
                 if (cfg.levels == null || family < 0 || family >= families.Count) return;
                 string species = SpeciesOf(families[family]), name = families[family].displayName;
                 Award("species/" + species, cfg.levels.species, "First " + name);
@@ -172,6 +178,22 @@ namespace Roguelike.Campaign
             StatsChanged?.Invoke();
             return true;
         }
+
+        public static string ChoiceKey(string attributeId, string choiceId) => $"choice/{attributeId}/{choiceId}";
+
+        /// <summary>Takes one of an attribute's choices, in place of the other. False without the points for it.</summary>
+        public bool Choose(string attributeId, string choiceId)
+        {
+            var a = cfg.levels != null ? cfg.levels.Attribute(attributeId) : null;
+            if (a == null || Character.Points(attributeId) < cfg.levels.choiceAt || !a.choices.Exists(c => c.id == choiceId)) return false;
+            foreach (var c in a.choices) Character.unlocks.Remove(ChoiceKey(attributeId, c.id));
+            Character.unlocks.Add(ChoiceKey(attributeId, choiceId));
+            Save();
+            StatsChanged?.Invoke();
+            return true;
+        }
+
+        int taught;   // kills since one taught them more than it should have
 
         public bool CanRespec => cfg.levels != null && Character.level < cfg.levels.freeRespecBelow && Character.attributes.Count > 0;
 

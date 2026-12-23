@@ -13,6 +13,11 @@ namespace Roguelike
         {
             session.StatsChanged += ApplyStats;
             ApplyStats();
+            run.Sim.Perks.Held += () => Announced?.Invoke("Not yet", "");
+            run.Horde.Killed += (family, at, byPlayer) =>
+            {
+                if (byPlayer && (run.Horde.KillElder >= 0 || run.Horde.KillDriven) && run.Sim.Perks.Get(Perk.Pickings) != null) run.Flask?.Regain();
+            };
             if (InRange || run.Map == null || cfg.levels == null) return;
             // Anywhere they'd found before there was a map to draw it on.
             foreach (var p in cfg.places)

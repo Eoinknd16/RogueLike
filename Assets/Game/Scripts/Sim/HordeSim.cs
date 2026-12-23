@@ -419,6 +419,7 @@ namespace Roguelike
         /// <summary>Poisons an enemy. A new dose refreshes the timer and keeps the stronger damage; it doesn't stack.</summary>
         public void Poison(int id, float damagePerSecond, float duration)
         {
+            duration *= StatusTime;
             if (!pool.IsLive(id) || damagePerSecond <= 0f || duration <= 0f) return;
             PoisonDps[id] = PoisonLeft[id] > 0f ? Mathf.Max(PoisonDps[id], damagePerSecond) : damagePerSecond;
             PoisonLeft[id] = Mathf.Max(PoisonLeft[id], duration);
@@ -442,9 +443,13 @@ namespace Roguelike
             Position[id] = to;
         }
 
+        /// <summary>How much longer than usual poison, stuns and slowness last. 1: as usual.</summary>
+        public float StatusTime { get; set; } = 1f;
+
         /// <summary>Stuns an enemy: it stands frozen and harmless. A new stun only ever lengthens it.</summary>
         public void Stun(int id, float seconds)
         {
+            seconds *= StatusTime;
             if (!pool.IsLive(id) || seconds <= 0f || Driven[id]) return;
             StunLeft[id] = Mathf.Max(StunLeft[id], seconds);
         }
@@ -452,6 +457,7 @@ namespace Roguelike
         /// <summary>Slows an enemy to a share of its speed for a while. The slowest of several counts.</summary>
         public void Slow(int id, float pace, float seconds)
         {
+            seconds *= StatusTime;
             if (!pool.IsLive(id) || seconds <= 0f || Driven[id]) return;
             slowPace[id] = slowLeft[id] > 0f ? Mathf.Min(slowPace[id], pace) : pace;
             slowLeft[id] = Mathf.Max(slowLeft[id], seconds);

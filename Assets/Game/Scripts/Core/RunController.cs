@@ -450,7 +450,13 @@ namespace Roguelike
         {
             Sim.Stats = stats;
             Sim.Health.Resize(baseHealth + stats.health);
-            player.Motor?.SetStats(stats.stamina, stats.sprintSpeed, stats.dodgeCost);
+            var motor = player.Motor;
+            if (motor == null) return;
+            motor.SetStats(stats.stamina, stats.sprintSpeed, stats.dodgeCost);
+            motor.AirSteps = Mathf.RoundToInt(Sim.Perks.Amount(Perk.AirStep));
+            motor.FreeSprint = Sim.Perks.Get(Perk.LightStart)?.seconds ?? 0f;
+            motor.FreeSlide = Sim.Perks.Amount(Perk.FreeSlide);
+            motor.DodgeOpening = 1f + Sim.Perks.Amount(Perk.LongDodge);
         }
 
         /// <summary>The creature parts showing on the player's body.</summary>
