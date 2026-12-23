@@ -75,11 +75,16 @@ namespace Roguelike
             int n = Orphans;
             session.SetFlag(CampRegion, HomeFlag, 1);
             session.Save();
+            ClearNests();
+            run.Gun.Gulp(1.2f, 0.4f, true);
+            Announced?.Invoke(n == 1 ? "One egg" : $"{n} eggs", "They'll need somewhere to live. There's room at the camp");
+        }
+
+        void ClearNests()
+        {
             if (orphans != null) Destroy(orphans.gameObject);
             orphans = null;
             if (toad != null) foreach (var e in toad.Eggs) e.hatched = true;
-            run.Gun.Gulp(1.2f, 0.4f, true);
-            Announced?.Invoke(n == 1 ? "One egg" : $"{n} eggs", "They'll need somewhere to live. There's room at the camp");
         }
 
         // ---------- what's on show ----------

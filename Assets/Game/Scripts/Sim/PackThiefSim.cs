@@ -12,33 +12,29 @@ namespace Roguelike
     /// and lunges to snatch a part off Pip: caught, you're without it until he's hurt enough to cough it up; missed, his
     /// drill sticks in the ground. Past half his health the pack splits, and he ploughs through on the surface as well.
     /// </summary>
-    public sealed class PackThiefSim
+    public sealed class PackThiefSim : Fight
     {
-        readonly HordeSim horde;
+        // What a friend can do to him that isn't damage, and how long he waits to hear whether he's got one of them.
+        const int Reaches = 1, Pokes = 2, Robbed = 3;
+        const float Listens = 0.22f;
+
         readonly HostileShots shots;
         readonly Strikes strikes;
-        readonly System.Random rng;
-        readonly int family;
-        readonly Vector3 home;
-        int id = -1, generation;
-        float length, restIn, snatchIn, ploughIn, underFor, awayFor, gapIn, bumpIn, poked, sincePoke, healthWhenStolen;
-        int turnsLeft, risesLeft, ploughsLeft, left;
-        bool struck, running, wentFar;
+        float restIn, snatchIn, ploughIn, underFor, gapIn, poked, healthWhenStolen;
+        [Own] float bumpIn, sincePoke, sinceRobbed = 10f;
+        int turnsLeft, risesLeft, ploughsLeft, lootOf, lastPrey;
+        [AtStart] int left;
+        [Own] bool struck, wasSplit;
+        bool running, wentFar;
+        [Own] string had;
         Vector3 lastSeen, theirWay;
 
         public PackThiefConfig Config { get; }
         public ThiefMove Move { get; private set; } = ThiefMove.Waiting;
-        public float MoveTime { get; private set; }
-        public float T => length > 0f ? Mathf.Clamp01(MoveTime / length) : 1f;
-        /// <summary>The hole he's in, or the lump over him.</summary>
-        public Vector3 Position { get; private set; }
-        public Vector3 Facing { get; private set; } = Vector3.forward;
+        protected override int Doing => (int)Move;
+        protected override bool Resting => Move == ThiefMove.Waiting;
         /// <summary>Which way he's ploughing, flat.</summary>
         public Vector3 Way { get; private set; } = Vector3.forward;
-        public float Radius => Config.family.radius * Config.scale;
-        public bool Alive => id >= 0 && horde.IsAlive(id) && horde.Generation[id] == generation;
-        public float Health01 => Alive ? Mathf.Clamp01(horde.Health[id] / Config.health) : 0f;
-        public bool Fighting => Alive && Move != ThiefMove.Waiting;
         public bool Split { get; private set; }
         /// <summary>Under the sand, where nothing reaches him.</summary>
         public bool Buried => Move is ThiefMove.Waiting or ThiefMove.Swallowing or ThiefMove.Under or ThiefMove.Rising or ThiefMove.Lining;
@@ -46,8 +42,8 @@ namespace Roguelike
         public bool Open => Move is ThiefMove.Stuck or ThiefMove.Dazed;
         /// <summary>What he's taken, by name. Null: nothing.</summary>
         public string Loot { get; private set; }
-        public float HitFlash => Alive ? horde.HitFlash[id] : 0f;
-        public readonly List<GroundWarning> Warnings = new();
+        /// <summary>It was the player here's.</summary>
+        public bool LootIsMine => Loot != null && lootOf == horde.MySlot;
 
         /// <summary>Takes something off the player and gives its name, or null if there's nothing to take.</summary>
         public Func<string> Take;
@@ -62,34 +58,20 @@ namespace Roguelike
         public event Action<SoundSet, Vector3> Sounded;
 
         public PackThiefSim(PackThiefConfig config, HordeSim hordeSim, HostileShots hostile, Strikes struckBy, int familyIndex, Vector3 middle, int seed = 5)
+            : base(hordeSim, familyIndex, config.family.radius * config.scale, config.scale, config.health, config.leaveRange, middle, seed)
         {
             Config = config;
-            horde = hordeSim;
             shots = hostile;
             strikes = struckBy;
-            family = familyIndex;
-            rng = new System.Random(seed);
-            home = Ground(middle);
             Settle();
         }
 
         /// <summary>Where the bait lies.</summary>
         public Vector3 Bait => home;
 
-        Vector3 Ground(Vector3 p)
-        {
-            p.y = horde.Ground != null ? horde.Ground.Height(p) : 0f;
-            return p;
-        }
-
         void Settle()
         {
-            if (!Alive)
-            {
-                id = horde.SpawnDriven(family, home, Config.scale, Config.health);
-                generation = id >= 0 ? horde.Generation[id] : 0;
-            }
-            else horde.Health[id] = Config.health;
+            Restore();
             LetGo();
             Position = home;
             Split = false;
@@ -100,11 +82,72 @@ namespace Roguelike
 
         void Begin(ThiefMove move, float seconds = 0f)
         {
+            Next(seconds);
             Move = move;
-            MoveTime = 0f;
-            length = seconds;
+            Announce();
+        }
+
+        void Announce()
+        {
             struck = false;
-            Began?.Invoke(move);
+            var set = Move switch
+            {
+                ThiefMove.Swallowing or ThiefMove.Under => Config.rumble,
+                ThiefMove.Rising or ThiefMove.Lining or ThiefMove.Aiming => Config.windup,
+                ThiefMove.Lunging => Config.lunge,
+                ThiefMove.Ploughing => Config.plough,
+                ThiefMove.Throwing => Config.throwing,
+                _ => null,
+            };
+            if (set != null) Sounded?.Invoke(set, Position);
+            if (Move == ThiefMove.Stuck) Sounded?.Invoke(Config.stuck, Position + Facing * Config.snatchReach);
+            Began?.Invoke(Move);
+        }
+
+        protected override void Caught(int was, bool anew)
+        {
+            // The host may not have heard yet that he's robbed the player here.
+            if (had != null && Loot == null && sinceRobbed < 1.2f) (Loot, lootOf) = (had, horde.MySlot);
+            if (had != null && !LootIsMine)
+            {
+                string gone = had;
+                had = null;
+                Sounded?.Invoke(Config.cough, Position);
+                Coughed?.Invoke(gone);
+            }
+            if (Split && !wasSplit)
+            {
+                Sounded?.Invoke(Config.split, Position);
+                PackSplit?.Invoke();
+            }
+            wasSplit = Split;
+            if (Move == ThiefMove.Dead) Drop();
+            if (!anew) return;
+            var before = (ThiefMove)was;
+            if (Move == ThiefMove.Dazed && before is ThiefMove.Under or ThiefMove.Rising)
+            {
+                Sounded?.Invoke(Config.erupt, Position);
+                Erupted?.Invoke(Position);
+            }
+            Announce();
+            if (Move == ThiefMove.Dead) { if (before != ThiefMove.Dead) Died?.Invoke(); }
+            else if (Move == ThiefMove.Waiting) { if (before != ThiefMove.Waiting) GaveUp?.Invoke(); }
+            else if (before == ThiefMove.Waiting) Woke?.Invoke();
+        }
+
+        public override void Told(int slot, int what, int which, Vector3 way, string text)
+        {
+            switch (what)
+            {
+                case Reaches: Reach(); break;
+                case Pokes: if (Move is ThiefMove.Under or ThiefMove.Rising) Poke(which * 0.01f); break;
+                case Robbed:
+                    if (Loot != null || !Alive || string.IsNullOrEmpty(text)) return;
+                    (Loot, lootOf, healthWhenStolen) = (text, slot, horde.Health[id]);
+                    // He'd thought he'd missed.
+                    if (Move is ThiefMove.Lunging or ThiefMove.Stuck) Dive();
+                    break;
+            }
         }
 
         void Put()
@@ -123,37 +166,42 @@ namespace Roguelike
         public void Reach()
         {
             if (Move != ThiefMove.Waiting || !Alive || horde.Peaceful) return;
-            Sounded?.Invoke(Config.rumble, home);
+            if (Following) { Ask(Reaches); return; }
+            Rouse();
+            Pick();
             Begin(ThiefMove.Swallowing, Config.swallowWindup);
             Woke?.Invoke();
         }
 
-        /// <summary>One step. Returns the damage he did to the player, which is also in the horde's list of hits.</summary>
-        public float Tick(float dt, in PlayerTarget player, bool playerAlive)
+        protected override float Step(float dt)
         {
             Warnings.Clear();
             if (Move == ThiefMove.Dead) return 0f;
-            if (!Alive) { LetGo(); Begin(ThiefMove.Dead); Died?.Invoke(); return 0f; }
-            MoveTime += dt;
+            if (!Alive)
+            {
+                if (Following) return 0f;
+                LetGo();
+                Begin(ThiefMove.Dead);
+                Died?.Invoke();
+                return 0f;
+            }
+            Pass(dt);
             if (Move == ThiefMove.Waiting) { Put(); return 0f; }
+            if (Deserted(dt, Config.forgetSeconds)) { Settle(); GaveUp?.Invoke(); return 0f; }
 
-            Vector3 off = player.position - home;
-            off.y = 0f;
-            awayFor = !playerAlive || off.magnitude > Config.leaveRange ? awayFor + dt : 0f;
-            if (awayFor > Config.forgetSeconds) { awayFor = 0f; Settle(); GaveUp?.Invoke(); return 0f; }
-
-            Vector3 to = player.position - Position;
+            Seek(out var prey);
+            Vector3 to = prey.position - Position;
             to.y = 0f;
             float dist = to.magnitude, hurt = 0f;
             Vector3 toward = dist > 0.01f ? to / dist : Facing;
-            Vector3 went = (player.position - lastSeen) / Mathf.Max(1e-4f, dt);
+            Vector3 went = lastPrey == Prey ? (prey.position - lastSeen) / Mathf.Max(1e-4f, dt) : Vector3.zero;
             went.y = 0f;
-            lastSeen = player.position;
+            (lastSeen, lastPrey) = (prey.position, Prey);
             theirWay = Vector3.Lerp(theirWay, Vector3.ClampMagnitude(went, 9f), 1f - Mathf.Exp(-4f * dt));
-            restIn -= dt; snatchIn -= dt; ploughIn -= dt; bumpIn -= dt; sincePoke += dt;
+            restIn -= dt; snatchIn -= dt; ploughIn -= dt; bumpIn -= dt; sincePoke += dt; sinceRobbed += dt;
 
-            if (Loot != null && horde.Health[id] < healthWhenStolen - Config.coughAt * Config.health) LetGo();
-            if (!Split && Health01 <= Config.splitsAt && !Buried)
+            if (Loot != null && !Following && horde.Health[id] < healthWhenStolen - Config.coughAt * horde.SpawnHealth[id]) LetGo();
+            if (!Split && !Following && Health01 <= Config.splitsAt && !Buried)
             {
                 Split = true;
                 ploughIn = 0f;
@@ -167,22 +215,22 @@ namespace Roguelike
                     Warnings.Add(new GroundWarning { at = home, radius = Config.riseRadius, t = T });
                     if (T < 1f) break;
                     turnsLeft = Config.turns;
-                    hurt += Erupt(home, Config.swallowDamage, player);
+                    hurt += Erupt(home, Config.swallowDamage, Me);
                     Sounded?.Invoke(Config.laugh, Position);
                     GetUp(1.1f);
                     break;
                 case ThiefMove.Under:
-                    Tunnel(player, dt);
+                    Tunnel(prey, dt);
                     if (Poked(dt)) break;
-                    Emerge(player, dist);
+                    Emerge(prey);
                     break;
                 case ThiefMove.Rising:
-                    if (!running && T < Config.riseFollows) Position = Under(Vector3.MoveTowards(Position, Within(player.position), Config.tunnelSpeed * 1.5f * dt));
+                    if (!running && T < Config.riseFollows) Position = Under(Vector3.MoveTowards(Position, Within(prey.position), Config.tunnelSpeed * 1.5f * dt));
                     Warnings.Add(new GroundWarning { at = Position, radius = Config.riseRadius, t = T });
                     if (T < 0.5f && Poked(dt)) break;
                     if (T < 1f) break;
                     Facing = toward;
-                    hurt += Erupt(Position, Config.riseDamage, player);
+                    hurt += Erupt(Position, Config.riseDamage, Me);
                     running = false;
                     if (--risesLeft > 0) { Begin(ThiefMove.Diving, Config.diveSeconds); break; }
                     turnsLeft = Config.turns;
@@ -194,14 +242,13 @@ namespace Roguelike
                     break;
                 case ThiefMove.Aiming:
                     // Goes for where they'll be, so walking on isn't enough.
-                    if (T < Config.snatchFollows) Turn(Toward(player.position + theirWay * Config.snatchLeads), dt, 1.6f);
+                    if (T < Config.snatchFollows) Turn(Toward(prey.position + theirWay * Config.snatchLeads), dt, 1.6f);
                     Warnings.Add(new GroundWarning { at = Position, along = Facing, radius = Config.snatchWidth * 0.5f, length = Config.snatchReach, t = T });
                     if (T < 1f) break;
-                    Sounded?.Invoke(Config.lunge, Position);
                     Begin(ThiefMove.Lunging, 0.16f);
                     break;
                 case ThiefMove.Lunging:
-                    if (!struck && playerAlive && (Slipped == null || !Slipped()) && InStrip(player, Facing, Config.snatchReach, Config.snatchWidth))
+                    if (!struck && MoveTime - dt < Length && MeAlive && (Slipped == null || !Slipped()) && InStrip(Me, Facing, Config.snatchReach, Config.snatchWidth))
                     {
                         struck = true;
                         float bite = horde.HurtPlayer(id, Position, Config.snatchDamage, blast: true);
@@ -210,7 +257,8 @@ namespace Roguelike
                     }
                     if (T < 1f) break;
                     if (struck) { Dive(); break; }
-                    Sounded?.Invoke(Config.stuck, Position + Facing * Config.snatchReach);
+                    // Whether a friend's been caught is for their machine to say.
+                    if (!AfterMe && MoveTime < Length + Listens) break;
                     Begin(ThiefMove.Stuck, Config.stuckSeconds);
                     break;
                 case ThiefMove.Throwing:
@@ -219,30 +267,29 @@ namespace Roguelike
                     if (left <= 0) { TurnDone(); break; }
                     left--;
                     gapIn = Config.throwGap;
-                    Throw(player);
+                    Throw(prey);
                     break;
                 case ThiefMove.Diving:
                     if (T < 1f) break;
-                    if (risesLeft > 0) { Begin(ThiefMove.Rising, Config.riseWindup * 0.8f); Sounded?.Invoke(Config.rumble, Position); }
+                    if (risesLeft > 0) Begin(ThiefMove.Rising, Config.riseWindup * 0.8f);
                     else GoUnder();
                     break;
                 case ThiefMove.Lining:
-                    if (T < 0.6f) Way = Toward(player.position + theirWay * 0.35f);
+                    if (T < 0.6f) Way = Toward(prey.position + theirWay * 0.35f);
                     Facing = Way;
                     Warnings.Add(new GroundWarning { at = Position, along = Way, radius = Config.ploughWidth * 0.5f, length = Run(Way), t = T });
                     if (T < 1f) break;
-                    Sounded?.Invoke(Config.plough, Position);
                     Begin(ThiefMove.Ploughing, Run(Way) / Config.ploughSpeed);
                     break;
                 case ThiefMove.Ploughing:
                     Position = Under(Position + Way * (Config.ploughSpeed * dt));
-                    if (!struck && playerAlive && InStrip(player, Way, Radius * 1.3f, Config.ploughWidth) && to.y > -1f && player.position.y < Position.y + 1.6f)
+                    if (!struck && MeAlive && InStrip(Me, Way, Radius * 1.3f, Config.ploughWidth) && Me.position.y > Position.y - 1f && Me.position.y < Position.y + 1.6f)
                     {
                         struck = true;
-                        hurt += horde.HurtPlayer(id, player.position - Way, Config.ploughDamage, blast: true);
+                        hurt += horde.HurtPlayer(id, Me.position - Way, Config.ploughDamage, blast: true);
                     }
                     if (T < 1f) break;
-                    if (--ploughsLeft > 0) { Line(player.position); break; }
+                    if (--ploughsLeft > 0) { Line(prey.position); break; }
                     Daze(Config.dazedSeconds);
                     break;
                 case ThiefMove.Stuck:
@@ -251,7 +298,7 @@ namespace Roguelike
                     break;
             }
 
-            if (playerAlive && bumpIn <= 0f && Move is ThiefMove.Up or ThiefMove.Throwing && dist < Radius * 0.6f + player.radius)
+            if (MeAlive && bumpIn <= 0f && Move is ThiefMove.Up or ThiefMove.Throwing && Flat(Me.position - Position) < Radius * 0.6f + Me.radius)
             {
                 bumpIn = 1f;
                 hurt += horde.HurtPlayer(id, Position, Config.snatchDamage * 0.6f, blast: true);
@@ -267,7 +314,6 @@ namespace Roguelike
             wentFar = false;
             underFor = Mathf.Lerp(Config.underSeconds.x, Config.underSeconds.y, (float)rng.NextDouble()) * (Split ? 0.8f : 1f);
             Begin(ThiefMove.Under);
-            Sounded?.Invoke(Config.rumble, Position);
         }
 
         void Dive()
@@ -296,9 +342,10 @@ namespace Roguelike
             Position = Under(Vector3.MoveTowards(Position, goal, speed * dt));
         }
 
-        void Emerge(in PlayerTarget player, float dist)
+        void Emerge(in PlayerTarget player)
         {
-            if (MoveTime < underFor || !wentFar && MoveTime < underFor + 2.2f) return;
+            if (Following || MoveTime < underFor || !wentFar && MoveTime < underFor + 2.2f) return;
+            Pick();
             if (Ploughs)
             {
                 ploughIn = Config.ploughEvery;
@@ -310,14 +357,12 @@ namespace Roguelike
             running = Loot != null;
             risesLeft = Split && !running ? Config.rises : 1;
             Begin(ThiefMove.Rising, Config.riseWindup);
-            Sounded?.Invoke(Config.windup, Position);
         }
 
         void Line(Vector3 player)
         {
             Way = Toward(player);
             Begin(ThiefMove.Lining, Config.ploughWindup);
-            Sounded?.Invoke(Config.windup, Position);
         }
 
         Vector3 Toward(Vector3 at)
@@ -330,10 +375,18 @@ namespace Roguelike
         // Shots into the lump. Each counts for about as long as its gun takes, so every gun needs the same time.
         bool Poked(float dt)
         {
-            poked = Mathf.Max(0f, poked - dt * 0.25f);
+            if (!Following) poked = Mathf.Max(0f, poked - dt * 0.25f);
             if (strikes == null || !strikes.Touched(Position + Vector3.up * 0.35f, Config.pokeRadius, out _)) return false;
-            poked += Mathf.Min(0.55f, sincePoke);
+            float worth = Mathf.Min(0.55f, sincePoke);
             sincePoke = 0f;
+            if (!Following) return Poke(worth);
+            Ask(Pokes, Mathf.CeilToInt(worth * 100f));
+            return false;
+        }
+
+        bool Poke(float seconds)
+        {
+            poked += Mathf.Clamp(seconds, 0f, 0.55f);
             if (poked < Config.pokeSeconds) return false;
             poked = 0f;
             Erupted?.Invoke(Position);
@@ -403,17 +456,17 @@ namespace Roguelike
 
         void Choose(Vector3 toward, float dist)
         {
+            if (Following) return;
+            Pick();
             if (Loot == null && snatchIn <= 0f && dist < Config.snatchReach * 1.05f && Vector3.Angle(Facing, toward) < 40f)
             {
                 snatchIn = 3.5f;
-                Sounded?.Invoke(Config.windup, Position);
                 Begin(ThiefMove.Aiming, Config.snatchWindup * (Split ? 0.85f : 1f));
                 return;
             }
             if (dist < 3.5f && Loot != null) { Dive(); return; }   // not hanging about with it
             left = Config.throws + (Split ? 3 : 0);
             gapIn = 0f;
-            Sounded?.Invoke(Config.throwing, Position);
             Begin(ThiefMove.Throwing);
         }
 
@@ -442,10 +495,13 @@ namespace Roguelike
 
         void Snatch()
         {
+            if (Loot != null) return;   // his hands are full
             string got = Take?.Invoke();
             if (got == null) return;
-            Loot = got;
+            (Loot, had, lootOf) = (got, got, horde.MySlot);
             healthWhenStolen = horde.Health[id];
+            sinceRobbed = 0f;
+            if (Following) Ask(Robbed, 0, default, got);
             Sounded?.Invoke(Config.steal, Position);
             Stole?.Invoke(got);
         }
@@ -453,11 +509,11 @@ namespace Roguelike
         void LetGo()
         {
             if (Loot == null) return;
-            string had = Loot;
-            Loot = null;
+            string gone = Loot;
+            Loot = had = null;
             snatchIn = 7f;
             Sounded?.Invoke(Config.cough, Position);
-            Coughed?.Invoke(had);
+            Coughed?.Invoke(gone);
         }
     }
 }

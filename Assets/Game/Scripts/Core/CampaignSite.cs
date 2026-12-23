@@ -144,12 +144,17 @@ namespace Roguelike
             InitOpening();
             run.Horde.Exploded += OnExploded;
             run.Bullets.HitWall += OnBulletWall;
+            session.FlagHeard += Hear;
         }
 
         // OnDisable, not OnDestroy: a restart switches the old world off and builds the new one in the same frame.
         void OnDisable()
         {
-            if (session != null) session.StatsChanged -= ApplyStats;
+            if (session != null)
+            {
+                session.StatsChanged -= ApplyStats;
+                session.FlagHeard -= Hear;
+            }
 
             if (run != null && run.Sim != null)
             {

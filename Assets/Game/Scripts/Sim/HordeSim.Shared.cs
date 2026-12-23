@@ -116,7 +116,7 @@ namespace Roguelike
         // Whoever's nearest, as the one this creature's after. Gives their slot, 0 for the player here.
         int Nearest(Vector3 p, ref PlayerTarget player)
         {
-            if (Quarries.Count == 0) return 0;
+            if (Quarries.Count == 0 || Visiting) return 0;
             int whose = 0;
             float best = MeOut ? float.MaxValue : Flat(player.position - p);
             foreach (var q in Quarries)
@@ -130,10 +130,79 @@ namespace Roguelike
 
         static float Flat(Vector3 d) => d.x * d.x + d.z * d.z;
 
+        // ---------- the big ones, which everybody's machine runs ----------
+
+        /// <summary>Which player the one at this machine is. The host is 0.</summary>
+        public int MySlot { get; set; }
+        /// <summary>How much more health a boss has for each friend who's here. 0.5: half as much again.</summary>
+        public float FriendHealth { get; set; }
+        /// <summary>How often a boss goes for somebody who isn't the nearest, 0 to 1.</summary>
+        public float Strays { get; set; }
+        public float Tougher => 1f + FriendHealth * Quarries.Count;
+
+        /// <summary>Where a player is, by number. False if they aren't about, or aren't alive.</summary>
+        public bool Someone(int slot, in PlayerTarget me, bool meAlive, out PlayerTarget who)
+        {
+            who = me;
+            if (slot == MySlot) return meAlive;
+            foreach (var q in Quarries)
+                if (q.slot == slot) { who = q.target; return true; }
+            return false;
+        }
+
+        /// <summary>The number of whoever's nearest and alive. -1: nobody is.</summary>
+        public int Whoever(Vector3 near, in PlayerTarget me, bool meAlive, out PlayerTarget who)
+        {
+            who = me;
+            int slot = meAlive ? MySlot : -1;
+            float best = meAlive ? Flat(me.position - near) : float.MaxValue;
+            foreach (var q in Quarries)
+            {
+                float far = Flat(q.target.position - near);
+                if (far < best) (best, slot, who) = (far, q.slot, q.target);
+            }
+            return slot;
+        }
+
+        /// <summary>Guest: creatures here that are part of something the host's running, and what the host knows each by.</summary>
+        public readonly Dictionary<int, int> Bodies = new();
+        /// <summary>Guest: what this player's done to those, waiting to be sent.</summary>
+        public readonly Dictionary<int, float> BodyHits = new();
+        readonly Dictionary<int, float> bodyHitAt = new();
+
+        void HitBody(int id, int code, float damage)
+        {
+            BodyHits[code] = BodyHits.TryGetValue(code, out float had) ? had + damage : damage;
+            bodyHitAt[id] = elapsed;
+            // Near enough for a health bar, until the host says.
+            Health[id] = Mathf.Max(SpawnHealth[id] * 0.001f, Health[id] - damage);
+        }
+
+        /// <summary>Guest: the host's word on the health of one of those.</summary>
+        public void HeardHealth(int id, float health)
+        {
+            // What this player's just done may not have got there yet. It isn't put back up for that.
+            float more = health - Health[id];
+            if (more > 0f && more < SpawnHealth[id] * 0.08f && bodyHitAt.TryGetValue(id, out float at) && elapsed - at < 0.5f) return;
+            Health[id] = health;
+        }
+
+        /// <summary>Host: a friend's hurt something that's shared. It's been through its armour already, where they are.</summary>
+        public void Struck(int slot, int id, float damage)
+        {
+            if (!pool.IsLive(id) || !(damage > 0f)) return;
+            Health[id] -= damage;
+            HitFlash[id] = 1f;
+            if (Health[id] > 0f) return;
+            Attacker = slot;
+            Kill(id, byPlayer: true);
+            Attacker = 0;
+        }
+
         // Ways round the rocks to each friend, one of them worked out again each time.
         void BuildFriendFlow()
         {
-            if (Quarries.Count == 0 || ground == null) return;
+            if (Quarries.Count == 0 || ground == null || Visiting) return;
             var q = Quarries[flowTurn++ % Quarries.Count];
             if (!friendFlow.TryGetValue(q.slot, out var f)) friendFlow[q.slot] = f = new FlowField(ground, cfg.flowFieldRadius);
             f.Build(q.target.position);

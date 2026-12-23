@@ -96,13 +96,13 @@ namespace Roguelike
 
             if (site != null) DrawCampaignWorld(w, s);
             if (site != null) DrawFriends(w);
-            if (run.Sim.Toad is { Fighting: true } toad) DrawWardenBar(w, toad);
-            else if (run.Sim.Brassback is { Fighting: true } brassback)
+            if (run.Sim.Toad is { Joined: true } toad) DrawWardenBar(w, toad);
+            else if (run.Sim.Brassback is { Joined: true } brassback)
                 DrawFoeBar(w, brassback.Config.displayName, brassback.Health01, new Color(0.2f, 0.75f, 0.68f), brassback.Config.cracksAt, brassback.Cracked,
                     brassback.Open, brassback.Move == BrassMove.Flipped ? "He's on his back. Shoot his belly!" : "He's dizzy. Hit him now!");
-            else if (run.Sim.Thief is { Fighting: true } thief)
+            else if (run.Sim.Thief is { Joined: true } thief)
                 DrawFoeBar(w, thief.Config.displayName, thief.Health01, new Color(0.93f, 0.4f, 0.24f), thief.Config.splitsAt, thief.Split,
-                    thief.Open || thief.Loot != null, thief.Move == ThiefMove.Stuck ? "His drill's stuck. Shoot the pack!" : thief.Open ? "He's dizzy. Shoot the pack!" : $"He's got {thief.Loot}. Hurt him to get it back!");
+                    thief.Open || thief.Loot != null, thief.Move == ThiefMove.Stuck ? "His drill's stuck. Shoot the pack!" : thief.Open ? "He's dizzy. Shoot the pack!" : $"He's got {(thief.LootIsMine ? thief.Loot : thief.Loot?.Replace("your ", "a friend's "))}. Hurt him to get it back!");
             else if (run.Sim.Husk is { Fighting: true } husk) DrawHuskBar(w, husk);
             else if (run.BossBarElder >= 0) DrawBossBar(w, run.BossBarElder);
             else if (site != null && site.WantedFight is { } fight) DrawWantedBar(w, fight.who, fight.health01, fight.species.uiColor);

@@ -58,7 +58,7 @@ namespace Roguelike
             if (site.InRange || !run.Armed) return;
             armedFor += Time.deltaTime;
             var sim = run.Sim;
-            bool boss = sim.Toad is { Fighting: true } || sim.Brassback is { Fighting: true } || sim.Thief is { Fighting: true } || sim.Husk is { Fighting: true };
+            bool boss = sim.Toad is { Joined: true } || sim.Brassback is { Joined: true } || sim.Thief is { Joined: true } || sim.Husk is { Fighting: true };
             if (health.Current < health.Max * 0.55f && !health.IsDead && run.Flask is { Left: > 0 }) Tip("flask", "F", "Drink from your flask. A table fills it again");
             if (site.RingOutOfReach) Tip("ring", "!", "There's a ring up there. Something could hold on to that, if it had the reach");
             if (site.EliteHint is { } elite) Tip(elite.id, "!", elite.text);

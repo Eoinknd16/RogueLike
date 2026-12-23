@@ -30,6 +30,7 @@ namespace Roguelike
             run.Sim.Toad = toad;
             toad.Woke += () => Announced?.Invoke(t.displayName, t.line);
             toad.GaveUp += () => Announced?.Invoke(t.displayName, "She has gone back to sleep");
+            toad.Turned += TurnWater;
             ToadView.Build(toad, run, mats, transform, () =>
             {
                 if (run.Config.families[family] is { } frog) session.BeatWarden(t.id, t.displayName, CampaignSession.SpeciesOf(frog), t.research);

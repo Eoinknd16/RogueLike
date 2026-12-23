@@ -41,6 +41,17 @@ namespace Roguelike
         [Tooltip("The most damage a friend can say they did in one go.")]
         [Min(1)] public float mostDamage = 3000f;
 
+        [Header("Fights you're in together")]
+        [Tooltip("Times a second everybody near one is told how it's going, besides whenever anything's decided. Seconds between, when nothing's happening.")]
+        [Range(1, 30)] public int fightsPerSecond = 5;
+        [Min(0.2f)] public float quietSeconds = 3f;
+        [Tooltip("How near. Metres.")]
+        [Min(20)] public float fightWithin = 130f;
+        [Tooltip("How much more health a boss has for each friend who's in the world when it wakes. 0.5: half as much again.")]
+        [Range(0, 2)] public float bossPerFriend = 0.6f;
+        [Tooltip("How often a boss goes for somebody who isn't the nearest.")]
+        [Range(0, 1)] public float bossStrays = 0.3f;
+
         [Header("Friends")]
         [Tooltip("One each, in the order people join. Their name, their marker and their arrow on the map.")]
         public Color[] colours = { new(1f, 0.72f, 0.3f), new(0.35f, 0.9f, 0.95f), new(1f, 0.45f, 0.7f), new(0.65f, 0.95f, 0.4f) };

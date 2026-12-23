@@ -11,40 +11,29 @@ namespace Roguelike
     /// up in front of his face until he uses them. So: come at his face after a slam, or get him to charge into
     /// something, which puts him on his back. Past half his health the tub cracks, and he starts spinning in it.
     /// </summary>
-    public sealed class BrassbackSim
+    public sealed class BrassbackSim : Fight
     {
-        readonly HordeSim horde;
         readonly HostileShots shots;
-        readonly System.Random rng;
-        readonly int family;
-        readonly Vector3 home;
-        int id = -1, generation;
-        float length, restIn, chargeIn, bubbleIn, spinIn, bumpIn, gapIn, awayFor, side = 1f, sideFor, ran;
-        int left;
+        float restIn, chargeIn, bubbleIn, spinIn, gapIn, side = 1f, sideFor, ran;
+        [Own] float bumpIn;
+        [AtStart] int left;
         Vector3 lastSeen, theirWay;
-        bool struck;
+        int lastPrey;
+        [Own] bool struck, wasCracked;
         BrassMove last;
 
         public BrassbackConfig Config { get; }
         public BrassMove Move { get; private set; } = BrassMove.Sitting;
-        public float MoveTime { get; private set; }
-        public float T => length > 0f ? Mathf.Clamp01(MoveTime / length) : 1f;
-        public Vector3 Position { get; private set; }
-        public Vector3 Facing { get; private set; } = Vector3.forward;
+        protected override int Doing => (int)Move;
+        protected override bool Resting => Move == BrassMove.Sitting;
         public Vector3 Velocity { get; private set; }
         /// <summary>Which way he'll charge, flat.</summary>
         public Vector3 ChargeWay { get; private set; } = Vector3.forward;
-        public float Radius => Config.family.radius * Config.scale;
-        public bool Alive => id >= 0 && horde.IsAlive(id) && horde.Generation[id] == generation;
-        public float Health01 => Alive ? Mathf.Clamp01(horde.Health[id] / Config.health) : 0f;
-        public bool Fighting => Alive && Move != BrassMove.Sitting;
         public bool Cracked { get; private set; }
         /// <summary>Belly up, or seeing stars.</summary>
         public bool Open => Move is BrassMove.Flipped or BrassMove.Dizzy;
         /// <summary>His claws are down, so his face isn't covered.</summary>
         public bool ClawsDown => Move is BrassMove.Raising or BrassMove.Stuck or BrassMove.Pawing or BrassMove.Bubbling or BrassMove.Skidding;
-        public float HitFlash => Alive ? horde.HitFlash[id] : 0f;
-        public readonly List<GroundWarning> Warnings = new();
 
         public event Action Woke, Died, GaveUp, TubCracked;
         /// <summary>He ran into something, here.</summary>
@@ -53,30 +42,16 @@ namespace Roguelike
         public event Action<SoundSet, Vector3> Sounded;
 
         public BrassbackSim(BrassbackConfig config, HordeSim hordeSim, HostileShots hostile, int familyIndex, Vector3 middle, int seed = 3)
+            : base(hordeSim, familyIndex, config.family.radius * config.scale, config.scale, config.health, config.leaveRange, middle, seed)
         {
             Config = config;
-            horde = hordeSim;
             shots = hostile;
-            family = familyIndex;
-            rng = new System.Random(seed);
-            home = Ground(middle);
             Settle();
-        }
-
-        Vector3 Ground(Vector3 p)
-        {
-            p.y = horde.Ground != null ? horde.Ground.Height(p) : 0f;
-            return p;
         }
 
         void Settle()
         {
-            if (!Alive)
-            {
-                id = horde.SpawnDriven(family, home, Config.scale, Config.health);
-                generation = id >= 0 ? horde.Generation[id] : 0;
-            }
-            else horde.Health[id] = Config.health;
+            Restore();
             Position = home;
             Velocity = Vector3.zero;
             Cracked = false;
@@ -89,14 +64,53 @@ namespace Roguelike
 
         void Begin(BrassMove move, float seconds = 0f)
         {
+            Next(seconds);
             Move = move;
-            MoveTime = 0f;
-            length = seconds;
-            struck = false;
-            Began?.Invoke(move);
+            Announce();
         }
 
-        // Where the player stands decides what their shots are hitting.
+        void Announce()
+        {
+            struck = false;
+            var set = Move switch
+            {
+                BrassMove.Waking => Config.roar,
+                BrassMove.Raising or BrassMove.Pawing or BrassMove.Tucking => Config.windup,
+                BrassMove.Charging => Config.charge,
+                BrassMove.Spinning => Config.spin,
+                _ => null,
+            };
+            if (set != null) Sounded?.Invoke(set, Position);
+            Began?.Invoke(Move);
+        }
+
+        protected override void Caught(int was, bool anew)
+        {
+            if (Cracked && !wasCracked)
+            {
+                Sounded?.Invoke(Config.crack, Position);
+                TubCracked?.Invoke();
+            }
+            wasCracked = Cracked;
+            if (Move == BrassMove.Dead) Drop();
+            if (!anew) return;
+            var before = (BrassMove)was;
+            if (Move == BrassMove.Flipped && before == BrassMove.Charging) Crash(Position + ChargeWay * (Radius * 0.6f));
+            Announce();
+            if (Move == BrassMove.Dead) { if (before != BrassMove.Dead) Died?.Invoke(); }
+            else if (Move == BrassMove.Sitting) { if (before != BrassMove.Sitting) GaveUp?.Invoke(); }
+            else if (before == BrassMove.Sitting) Woke?.Invoke();
+        }
+
+        public override void Told(int slot, int what, int which, Vector3 way, string text) { }
+
+        void Crash(Vector3 nose)
+        {
+            Sounded?.Invoke(Config.crash, nose);
+            Crashed?.Invoke(nose);
+        }
+
+        // Where the player here stands decides what their shots are hitting. A friend's are worked out where they are.
         void Put(Vector3 player)
         {
             if (!Alive) return;
@@ -114,35 +128,39 @@ namespace Roguelike
             horde.BlastShare[id] = Config.blasts;
         }
 
-        /// <summary>One step. Returns the damage he did to the player, which is also in the horde's list of hits.</summary>
-        public float Tick(float dt, in PlayerTarget player, bool playerAlive)
+        protected override float Step(float dt)
         {
             Warnings.Clear();
             if (Move == BrassMove.Dead) return 0f;
-            if (!Alive) { Begin(BrassMove.Dead); Died?.Invoke(); return 0f; }
-            Vector3 to = player.position - Position;
+            if (!Alive)
+            {
+                if (Following) return 0f;
+                Begin(BrassMove.Dead);
+                Died?.Invoke();
+                return 0f;
+            }
+            bool anyone = Seek(out var prey);
+            Vector3 to = prey.position - Position;
             to.y = 0f;
-            float dist = to.magnitude, hurt = 0f;
+            float dist = to.magnitude, hurt = 0f, mine = Flat(Me.position - Position);
             Vector3 toward = dist > 0.01f ? to / dist : Facing;
-            MoveTime += dt;
+            Pass(dt);
 
             if (Move == BrassMove.Sitting)
             {
-                if (playerAlive && !horde.Peaceful && (dist < Config.wakeRange || horde.Health[id] < Config.health - 0.01f))
+                if (anyone && !Following && !horde.Peaceful && (Hurt || Anybody(Config.wakeRange)))
                 {
+                    Rouse();
+                    Pick();
                     Begin(BrassMove.Waking, Config.wakeSeconds);
-                    Sounded?.Invoke(Config.roar, Position);
                     Woke?.Invoke();
                 }
-                Put(player.position);
+                Put(Me.position);
                 return 0f;
             }
-            Vector3 off = player.position - home;
-            off.y = 0f;
-            awayFor = !playerAlive || off.magnitude > Config.leaveRange ? awayFor + dt : 0f;
-            if (awayFor > Config.forgetSeconds) { awayFor = 0f; Settle(); GaveUp?.Invoke(); return 0f; }
+            if (Deserted(dt, Config.forgetSeconds)) { Settle(); GaveUp?.Invoke(); return 0f; }
 
-            if (!Cracked && Health01 <= Config.cracksAt)
+            if (!Cracked && !Following && Health01 <= Config.cracksAt)
             {
                 Cracked = true;
                 spinIn = 1f;
@@ -150,9 +168,9 @@ namespace Roguelike
                 TubCracked?.Invoke();
             }
 
-            Vector3 went = (player.position - lastSeen) / Mathf.Max(1e-4f, dt);
+            Vector3 went = lastPrey == Prey ? (prey.position - lastSeen) / Mathf.Max(1e-4f, dt) : Vector3.zero;
             went.y = 0f;
-            lastSeen = player.position;
+            (lastSeen, lastPrey) = (prey.position, Prey);
             theirWay = Vector3.Lerp(theirWay, Vector3.ClampMagnitude(went, 9f), 1f - Mathf.Exp(-4f * dt));
 
             restIn -= dt; chargeIn -= dt; bubbleIn -= dt; spinIn -= dt; bumpIn -= dt;
@@ -174,7 +192,7 @@ namespace Roguelike
                     Vector3 at = Ground(Position + Facing * Config.slamAhead);
                     Warnings.Add(new GroundWarning { at = at, radius = Config.slamRadius, t = T });
                     if (T < 1f) break;
-                    hurt += horde.SlamAt(at, Config.slamRadius, Config.slamDamage, player);
+                    hurt += horde.SlamAt(at, Config.slamRadius, Config.slamDamage, Me);
                     Sounded?.Invoke(Config.slam, at);
                     Begin(BrassMove.Stuck, Config.slamStuck * (Cracked ? 0.8f : 1f));
                     break;
@@ -184,11 +202,10 @@ namespace Roguelike
                     Warnings.Add(new GroundWarning { at = Position, along = ChargeWay, radius = Config.chargeWidth * 0.5f, length = Run(ChargeWay), t = T });
                     if (T < 1f) break;
                     ran = 0f;
-                    Sounded?.Invoke(Config.charge, Position);
                     Begin(BrassMove.Charging);
                     break;
                 case BrassMove.Charging:
-                    hurt += Charge(player, dt);
+                    hurt += Charge(Me, dt);
                     break;
                 case BrassMove.Bubbling:
                     Turn(toward, dt, 0.6f);
@@ -197,15 +214,15 @@ namespace Roguelike
                     if (left <= 0) { Sidle(); break; }
                     left--;
                     gapIn = Config.bubbleGap;
-                    Blow(player);
+                    Blow(prey);
                     break;
                 case BrassMove.Tucking:
-                    if (T >= 1f) { Sounded?.Invoke(Config.spin, Position); Begin(BrassMove.Spinning, Config.spinSeconds); }
+                    if (T >= 1f) Begin(BrassMove.Spinning, Config.spinSeconds);
                     break;
                 case BrassMove.Spinning:
                     want = toward * Config.spinSpeed;
                     Warnings.Add(new GroundWarning { at = Position, radius = Radius + 0.7f, t = 1f });
-                    if (bumpIn <= 0f && dist < Radius + player.radius + 0.7f)
+                    if (MeAlive && bumpIn <= 0f && mine < Radius + Me.radius + 0.7f)
                     {
                         bumpIn = 0.8f;
                         hurt += horde.HurtPlayer(id, Position, Config.spinDamage, blast: true);
@@ -222,12 +239,12 @@ namespace Roguelike
                 Velocity = Vector3.Lerp(Velocity, want, 1f - Mathf.Exp((Move == BrassMove.Spinning ? -2.2f : -7f) * dt));
                 Step(Velocity * dt);
             }
-            if (playerAlive && bumpIn <= 0f && !Open && Move is not (BrassMove.Waking or BrassMove.Charging) && dist < Radius * 0.9f + player.radius && player.position.y < Position.y + Radius * 1.5f)
+            if (MeAlive && bumpIn <= 0f && !Open && Move is not (BrassMove.Waking or BrassMove.Charging) && mine < Radius * 0.9f + Me.radius && Me.position.y < Position.y + Radius * 1.5f)
             {
                 bumpIn = Config.bumpEvery;
                 hurt += horde.HurtPlayer(id, Position, Config.bumpDamage, blast: true);
             }
-            Put(player.position);
+            Put(Me.position);
             return hurt;
         }
 
@@ -239,11 +256,12 @@ namespace Roguelike
 
         void Choose(Vector3 toward, float dist)
         {
+            if (Following) return;
+            Pick();
             if (Cracked && spinIn <= 0f && dist < 16f)
             {
                 spinIn = Config.spinEvery;
                 last = BrassMove.Spinning;
-                Sounded?.Invoke(Config.windup, Position);
                 Begin(BrassMove.Tucking, Config.spinWindup);
                 return;
             }
@@ -251,7 +269,6 @@ namespace Roguelike
             if (dist < Config.slamReach && (last != BrassMove.Raising || rng.NextDouble() < 0.45))
             {
                 last = BrassMove.Raising;
-                Sounded?.Invoke(Config.windup, Position);
                 Begin(BrassMove.Raising, Config.slamWindup * (Cracked ? 0.85f : 1f));
                 return;
             }
@@ -260,7 +277,6 @@ namespace Roguelike
                 chargeIn = Config.chargeEvery;
                 last = BrassMove.Charging;
                 ChargeWay = Facing;
-                Sounded?.Invoke(Config.windup, Position);
                 Begin(BrassMove.Pawing, Config.chargeWindup);
                 return;
             }
@@ -322,8 +338,7 @@ namespace Roguelike
             Vector3 nose = Position + ChargeWay * (go + Radius * 0.6f);
             if (!Clear(nose))
             {
-                Sounded?.Invoke(Config.crash, nose);
-                Crashed?.Invoke(nose);
+                Crash(nose);
                 Velocity = Vector3.zero;
                 Begin(BrassMove.Flipped, Config.flippedSeconds);
                 return 0f;

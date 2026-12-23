@@ -442,6 +442,13 @@ namespace Roguelike
                 Health[id] = Mathf.Max(0.01f, Health[id] - amount * fam.damageTakenMultiplier);
                 return false;
             }
+            if (Bodies.TryGetValue(id, out int code))
+            {
+                amount *= Softness[id] * (pastArmour ? Mathf.Max(1f, fam.damageTakenMultiplier) : fam.damageTakenMultiplier);
+                if (flash) HitFlash[id] = 1f;
+                HitBody(id, code, amount);
+                return false;
+            }
             if (byPlayer) helped[id] |= 1 << Attacker;
             amount *= Softness[id];
             Health[id] -= amount * (pastArmour ? Mathf.Max(1f, fam.damageTakenMultiplier) : fam.damageTakenMultiplier);
@@ -786,7 +793,9 @@ namespace Roguelike
                 if (PoisonLeft[id] > 0f)
                 {
                     PoisonLeft[id] -= dt;
-                    Health[id] -= PoisonDps[id] * Mathf.Min(dt, PoisonLeft[id] + dt) * fam.damageTakenMultiplier;
+                    float sting = PoisonDps[id] * Mathf.Min(dt, PoisonLeft[id] + dt) * fam.damageTakenMultiplier;
+                    if (Bodies.TryGetValue(id, out int code)) HitBody(id, code, sting);
+                    else Health[id] -= sting;
                     if (Health[id] <= 0f)
                     {
                         pendingPoisonKill.Add(id);

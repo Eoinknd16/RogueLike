@@ -42,11 +42,23 @@ namespace Roguelike
         /// <summary>The Squid Cannon's blasts.</summary>
         public JetSim Jet { get; }
         /// <summary>The Basin's warden, while she's alive on this map (campaign).</summary>
-        public ToadSim Toad { get; set; }
+        public ToadSim Toad { get => toad; set => Share(1, toad = value); }
+        ToadSim toad;
         /// <summary>The Basin's other boss, while he's alive on this map (campaign).</summary>
-        public BrassbackSim Brassback { get; set; }
+        public BrassbackSim Brassback { get => brassback; set => Share(2, brassback = value); }
+        BrassbackSim brassback;
         /// <summary>The worm under the plaza, while he's alive on this map (campaign).</summary>
-        public PackThiefSim Thief { get; set; }
+        public PackThiefSim Thief { get => thief; set => Share(3, thief = value); }
+        PackThiefSim thief;
+
+        /// <summary>What friends can be in together, and the number each goes by on every machine.</summary>
+        public readonly List<(int key, IShared sim)> Shared = new();
+
+        void Share(int key, IShared sim)
+        {
+            Shared.RemoveAll(s => s.key == key);
+            if (sim != null) Shared.Add((key, sim));
+        }
         /// <summary>Creatures that have learned something (campaign).</summary>
         public EliteSim Elites { get; set; }
         /// <summary>Things to meet on the roads (campaign).</summary>

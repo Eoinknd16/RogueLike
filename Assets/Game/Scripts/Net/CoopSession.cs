@@ -33,7 +33,7 @@ namespace Roguelike.Net
     public sealed class CoopSession : IDisposable
     {
         /// <summary>Goes up whenever a message changes, so two versions that would misunderstand each other don't try.</summary>
-        public const int Protocol = 3;
+        public const int Protocol = 4;
         // Bytes of a world's record, and shots waiting to be shown.
         const int MostWorldText = 60000, MostShots = 64;
 
@@ -148,6 +148,8 @@ namespace Roguelike.Net
 
         /// <summary>Starts a message about the creatures. Write the rest, then Post it before anything else is said.</summary>
         public Packer Word(HerdWord word) => pack.Start((byte)word);
+        /// <summary>More of the message that's been started.</summary>
+        public void Add(string text) => pack.Text(text);
         public void Post(CoopPlayer to, bool sure) => link.Send(Hosting ? to.link : 0, pack.Message, sure);
 
         void SendSky(SkyRecord sky)

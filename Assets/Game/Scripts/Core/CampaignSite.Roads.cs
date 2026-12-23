@@ -11,7 +11,8 @@ namespace Roguelike
 
         const string PlumeFlag = "plume_open";
 
-        bool RoadDone(RoadDef sight) => session.HasReceipt("xp/road/" + sight.id);
+        // In a friend's world it's what's been done there that counts.
+        bool RoadDone(RoadDef sight) => session.GetFlag("road", sight.id) != 0 || !session.Visiting && session.HasReceipt("xp/road/" + sight.id);
 
         void InitRoads()
         {

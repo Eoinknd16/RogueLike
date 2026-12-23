@@ -76,6 +76,15 @@ namespace Roguelike.Net
 
         public int Left => message.Count - at;
 
+        /// <summary>A copy of what's left, for reading later.</summary>
+        public ArraySegment<byte> Rest()
+        {
+            var copy = new byte[Left];
+            Array.Copy(message.Array, message.Offset + at, copy, 0, copy.Length);
+            at = message.Count;
+            return new ArraySegment<byte>(copy);
+        }
+
         public byte Byte()
         {
             if (at >= message.Count) throw new BadMessage("cut short");

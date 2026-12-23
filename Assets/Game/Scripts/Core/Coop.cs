@@ -35,6 +35,8 @@ namespace Roguelike
         readonly List<FriendView> friends = new();
         HerdHost herdHost;
         HerdGuest herdGuest;
+        FightHost fightHost;
+        FightGuest fightGuest;
         static int worlds;
         bool ranInBackground;
         double lookDue;
@@ -140,13 +142,20 @@ namespace Roguelike
         {
             herdHost?.Dispose();
             herdGuest?.Dispose();
-            (herdHost, herdGuest) = (null, null);
+            fightHost?.Dispose();
+            fightGuest?.Dispose();
+            (herdHost, herdGuest, fightHost, fightGuest) = (null, null, null, null);
             if (session == null || run == null || run.Sim == null) return;
-            if (session.Hosting) herdHost = new HerdHost(session, run.Horde, cfg, run.Sim.PlayerAt, ++worlds);
+            if (session.Hosting)
+            {
+                herdHost = new HerdHost(session, run.Horde, cfg, run.Sim.PlayerAt, ++worlds);
+                fightHost = new FightHost(session, run.Horde, cfg, run.Sim.Shared, worlds);
+            }
             else if (session.In && run.Horde.Visiting)
             {
                 herdGuest = new HerdGuest(session, run.Horde, cfg);
                 herdGuest.Spat += run.Sim.Take;
+                fightGuest = new FightGuest(session, run.Horde, cfg, run.Sim.PlayerAt, run.Sim.Shared);
             }
         }
 
@@ -279,6 +288,8 @@ namespace Roguelike
             if (run != null) run.Horde.MeOut = run.PlayerHealth.IsDead;
             herdHost?.Tick(now);
             herdGuest?.Tick(now);
+            fightHost?.Tick(now);
+            fightGuest?.Tick(now);
             robot?.Tick(now, me);
             foreach (var f in friends) if (f != null) f.Step(now, Time.deltaTime);
         }

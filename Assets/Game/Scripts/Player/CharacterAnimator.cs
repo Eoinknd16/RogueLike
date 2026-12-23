@@ -74,7 +74,7 @@ namespace Roguelike
             modelBaseRot = model.localRotation;
             modelBaseScale = model.localScale;
 
-            body = Find(cfg.body); head = Find(cfg.head); scarf = Find(cfg.scarf);
+            body = Find(cfg.body); head = Find(cfg.head); scarf = Find(cfg.scarf, some: true);
             thighL = Find(cfg.thighL); shinL = Find(cfg.shinL);
             thighR = Find(cfg.thighR); shinR = Find(cfg.shinR);
             footBoneL = Find(cfg.footL); footBoneR = Find(cfg.footR);
@@ -155,10 +155,11 @@ namespace Roguelike
             return Mathf.Clamp(hit.point.y - feet, -cfg.footReach, cfg.footReach);
         }
 
-        Bone Find(string boneName)
+        /// <param name="some">Only some of them have one.</param>
+        Bone Find(string boneName, bool some = false)
         {
             var t = string.IsNullOrEmpty(boneName) ? null : FindDeep(model, boneName);
-            if (t == null && !string.IsNullOrEmpty(boneName)) Debug.LogWarning($"Character animation: no bone named '{boneName}'.");
+            if (t == null && !some && !string.IsNullOrEmpty(boneName)) Debug.LogWarning($"Character animation: no bone named '{boneName}'.");
             return new Bone { t = t, rest = t != null ? t.localRotation : Quaternion.identity };
         }
 

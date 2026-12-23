@@ -100,6 +100,9 @@ namespace Roguelike
         /// <summary>For a room that was solved before this session.</summary>
         public void AlreadySolved() => Solved = true;
 
+        /// <summary>A friend's worked it out.</summary>
+        public void SolvedElsewhere() => Solve();
+
         public float Tick(in VaultStep s)
         {
             Warnings.Clear();

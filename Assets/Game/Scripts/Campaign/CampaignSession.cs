@@ -456,7 +456,7 @@ namespace Roguelike.Campaign
             return true;
         }
 
-        const string VaultRegion = "vault";
+        public const string VaultRegion = "vault";
         public bool VaultSolved(string id) => GetFlag(VaultRegion, id) != 0;
 
         /// <summary>A room's puzzle is done in this world, for good.</summary>
@@ -631,7 +631,12 @@ namespace Roguelike.Campaign
         }
 
         /// <summary>A friend changed something in this world.</summary>
-        public void HearFlag(string key, int state) => World.Set(key, state);
+        public void HearFlag(string key, int state)
+        {
+            World.Set(key, state);
+            FlagHeard?.Invoke(key, state);
+        }
+        public event Action<string, int> FlagHeard;
         public int GetFlag(string region, string objectId, int fallback = 0) => World.Get(WorldKey.Of(region, objectId), fallback);
 
         /// <summary>Counts play time and autosaves.</summary>

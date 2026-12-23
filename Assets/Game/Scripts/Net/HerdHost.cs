@@ -4,8 +4,8 @@ using UnityEngine;
 
 namespace Roguelike.Net
 {
-    /// <summary>What's said about creatures. The first four by the host, the last two to them.</summary>
-    public enum HerdWord : byte { Seen = 32, Died, Bit, Boom, Did, Holding, Spat }
+    /// <summary>What's said about creatures and fights: Did, Holding, Fresh, Struck and Told to the host, and the rest by them.</summary>
+    public enum HerdWord : byte { Seen = 32, Died, Bit, Boom, Did, Holding, Spat, Fight, Fresh, Struck, Told }
 
     /// <summary>One creature, and one deed, as bytes.</summary>
     public static class HerdWords
@@ -118,6 +118,8 @@ namespace Roguelike.Net
         }
 
         static bool About(CoopPlayer p) => p.Track.Any && !p.Track.Newest.Is(PoseFlags.Away);
+        /// <summary>Here, alive, and with a Pip: somebody with no Pip yet has nothing anything would want.</summary>
+        public static bool Fair(CoopPlayer p) => About(p) && !p.Track.Newest.Is(PoseFlags.Dead) && p.Look.opening == Campaign.OpeningStep.Joined;
 
         /// <summary>Call every frame, after the creatures have moved.</summary>
         public void Tick(double now)
@@ -133,8 +135,7 @@ namespace Roguelike.Net
             horde.Quarries.Clear();
             foreach (var p in session.Others)
             {
-                // Somebody with no Pip yet has nothing they'd want.
-                if (!About(p) || p.Track.Newest.Is(PoseFlags.Dead) || p.Look.opening != Campaign.OpeningStep.Joined) continue;
+                if (!Fair(p)) continue;
                 // Where they are, as near as can be told, not where they're being shown.
                 Vector3 at = p.Track.At(now, 0f, cfg.guessFor, cfg.jumpMetres).at;
                 horde.Quarries.Add(new HordeSim.Quarry { slot = p.Slot, target = body(at) });

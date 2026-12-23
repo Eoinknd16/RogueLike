@@ -24,8 +24,11 @@ namespace Roguelike
     /// and, from half health, sweeps and leaps three times running. Her throat takes far more than her hide, and hangs
     /// open whenever something has gone wrong for her: a stuck tongue, the last leap, or a bell in her ear.
     /// </summary>
-    public sealed class ToadSim
+    public sealed class ToadSim : Fight
     {
+        // What a friend can do to her that isn't damage.
+        const int Rings = 1, Floods = 2;
+
         public sealed class Egg
         {
             public Vector3 at;
@@ -56,53 +59,43 @@ namespace Roguelike
             /// <summary>The foot of its post, and the middle of the bell itself.</summary>
             public Vector3 foot, middle;
             /// <summary>Seconds until it can stun her again, and since it was last struck.</summary>
-            public float rest, struck = 100f;
-            public Vector3 swing;
+            public float rest;
+            [Own] public float struck = 100f;
+            [Own] public Vector3 swing;
         }
 
-        readonly HordeSim horde;
         readonly Strikes strikes;
         readonly int family;
-        readonly System.Random rng;
-        readonly List<(int id, int generation)> brood = new();
-        readonly Vector3 home;
-        int id = -1, generation;
-        float croakIn, bumpIn, awayFor, moveLength;
+        [Own] readonly List<(int id, int generation)> brood = new();
+        float croakIn;
+        [Own] float bumpIn;
         int leapsLeft;
-        bool struck, wild;
+        [Own] bool struck;
+        bool wild;
+        [Own] bool wasWild, wasFlooded;
         float sweepFrom, sweepSide;
-        ToadMove before;
         Vector3 leapFrom;
 
         public ToadConfig Config { get; }
         public ToadMove Move { get; private set; } = ToadMove.Asleep;
-        /// <summary>Seconds into the current move, and 0 to 1 through it.</summary>
-        public float MoveTime { get; private set; }
-        public float T => moveLength > 0f ? Mathf.Clamp01(MoveTime / moveLength) : 1f;
-        public Vector3 Position { get; private set; }
-        public Vector3 Facing { get; private set; } = Vector3.forward;
-        public float Radius => Config.family.radius * Config.scale;
-        public bool Alive => id >= 0 && horde.IsAlive(id) && horde.Generation[id] == generation;
-        public float Health01 => Alive ? Mathf.Clamp01(horde.Health[id] / Config.health) : 0f;
-        public bool Fighting => Alive && Move != ToadMove.Asleep;
+        protected override int Doing => (int)Move;
+        protected override bool Resting => Move == ToadMove.Asleep;
         public bool SecondHalf => Health01 <= 0.5f;
         /// <summary>Her throat is hanging open: now's the time.</summary>
         public bool Open => Move is ToadMove.LashStuck or ToadMove.Winded or ToadMove.Stunned;
         /// <summary>Which way the tongue is going (lash and sweep), flat.</summary>
         public Vector3 TongueWay { get; private set; } = Vector3.forward;
         public Vector3 LandAt { get; private set; }
-        public float HitFlash => Alive ? horde.HitFlash[id] : 0f;
         public readonly List<Egg> Eggs = new();
         public readonly List<Bell> Bells = new();
-        public readonly List<GroundWarning> Warnings = new();
         public int EggsLeft { get { int n = 0; foreach (var e in Eggs) if (!e.hatched && !e.gone) n++; return n; } }
         /// <summary>There's water in her arena.</summary>
         public bool Flooded { get; private set; }
         public readonly List<Raft> Rafts = new();
-        public readonly List<Wave> Waves = new();
-        /// <summary>How far out the tongue's stuck, and seconds left of the move.</summary>
+        /// <summary>Everybody's own landing makes its own.</summary>
+        [Own] public readonly List<Wave> Waves = new();
+        /// <summary>How far out the tongue's stuck.</summary>
         public float TongueReach { get; private set; }
-        public float Left => Mathf.Max(0f, moveLength - MoveTime);
         /// <summary>The raft her tongue's stuck in, or null.</summary>
         public Raft Held { get; private set; }
         public event Action<Raft> Smashed;
@@ -112,16 +105,16 @@ namespace Roguelike
         public event Action<ToadMove> Began;
         public event Action<Egg> Hatched;
         public event Action<Bell> Rang;
+        /// <summary>A friend's let the water in or out.</summary>
+        public event Action<bool> Turned;
         public event Action<SoundSet, Vector3> Sounded;
 
         public ToadSim(ToadConfig config, HordeSim hordeSim, Strikes playerStrikes, int familyIndex, Vector3 middle, int seed = 7)
+            : base(hordeSim, familyIndex, config.family.radius * config.scale, config.scale, config.health, config.leaveRange, middle, seed)
         {
             Config = config;
-            horde = hordeSim;
             strikes = playerStrikes;
             family = familyIndex;
-            rng = new System.Random(seed);
-            home = Ground(middle);
             for (int i = 0; i < config.eggs; i++) Eggs.Add(new Egg { at = Around(i, config.eggs, config.eggRing, 0.5f) });
             for (int i = 0; i < config.bells; i++)
             {
@@ -136,7 +129,8 @@ namespace Roguelike
         public bool Flood(bool on)
         {
             if (Fighting) return false;
-            Flooded = on;
+            if (Following) Ask(Floods, on ? 1 : 0);
+            Flooded = wasFlooded = on;
             Waves.Clear();
             foreach (var r in Rafts) r.broken = 0f;
             return true;
@@ -155,12 +149,6 @@ namespace Roguelike
             }
         }
 
-        Vector3 Ground(Vector3 p)
-        {
-            p.y = horde.Ground != null ? horde.Ground.Height(p) : 0f;
-            return p;
-        }
-
         Vector3 Around(int i, int of, float ring, float offset)
         {
             float a = (i + offset) * Mathf.PI * 2f / Mathf.Max(1, of);
@@ -176,12 +164,7 @@ namespace Roguelike
             foreach (var e in Eggs) e.shaking = e.hatched = false;
             foreach (var r in Rafts) r.broken = 0f;
             Waves.Clear();
-            if (!Alive)
-            {
-                id = horde.SpawnDriven(family, home, Config.scale, Config.health);
-                generation = id >= 0 ? horde.Generation[id] : 0;
-            }
-            else horde.Health[id] = Config.health;
+            Restore();
             Position = home;
             croakIn = Config.croakEvery * 0.4f;
             wild = false;
@@ -198,13 +181,53 @@ namespace Roguelike
 
         void Begin(ToadMove move, float length)
         {
-            before = Move;
+            Next(length);
             Move = move;
-            MoveTime = 0f;
-            moveLength = length;
-            struck = false;
             Held = null;
-            Began?.Invoke(move);
+            Announce();
+        }
+
+        void Announce()
+        {
+            struck = false;
+            var set = Move switch
+            {
+                ToadMove.Waking => Config.roar,
+                ToadMove.LashWindup or ToadMove.SweepWindup => Config.swell,
+                ToadMove.Sweeping => Config.sweep,
+                ToadMove.Leaping => Config.leap,
+                ToadMove.Croaking => Config.croak,
+                _ => null,
+            };
+            if (set != null) Sounded?.Invoke(set, Position);
+            Began?.Invoke(Move);
+        }
+
+        protected override void Caught(int was, bool anew)
+        {
+            if (Flooded != wasFlooded)
+            {
+                wasFlooded = Flooded;
+                Waves.Clear();
+                Turned?.Invoke(Flooded);
+            }
+            if (wild && !wasWild) Sounded?.Invoke(Config.roar, Position);
+            wasWild = wild;
+            // Somebody else rang one, and it told.
+            foreach (var b in Bells) if (b.rest > Config.bellCooldown - 0.5f && b.struck > 1f) Swing(b, Vector3.forward);
+            if (Move == ToadMove.Dead) Drop();
+            if (!anew) return;
+            Announce();
+            var before = (ToadMove)was;
+            if (Move == ToadMove.Dead) { if (before != ToadMove.Dead) Died?.Invoke(); }
+            else if (Move == ToadMove.Asleep) { if (before != ToadMove.Asleep) { Waves.Clear(); GaveUp?.Invoke(); } }
+            else if (before == ToadMove.Asleep) Woke?.Invoke();
+        }
+
+        public override void Told(int slot, int what, int which, Vector3 way, string text)
+        {
+            if (what == Rings && which >= 0 && which < Bells.Count) Ring(Bells[which], way);
+            else if (what == Floods && Flood(which != 0)) Turned?.Invoke(Flooded);
         }
 
         void Put()
@@ -216,14 +239,14 @@ namespace Roguelike
             horde.BlastShare[id] = Config.blasts;
         }
 
-        /// <summary>One step. Returns the damage she did to the player, which is also in the horde's list of hits.</summary>
-        public float Tick(float dt, in PlayerTarget player, bool playerAlive)
+        protected override float Step(float dt)
         {
             Warnings.Clear();
             foreach (var b in Bells) { b.rest = Mathf.Max(0f, b.rest - dt); b.struck += dt; }
             if (Move == ToadMove.Dead) return 0f;
             if (!Alive)
             {
+                if (Following) return 0f;
                 Begin(ToadMove.Dead, 0f);
                 ClearBrood(byPlayer: true);
                 Died?.Invoke();
@@ -231,31 +254,28 @@ namespace Roguelike
             }
             foreach (var bell in Bells) if (strikes.Touched(bell.middle, Config.bellRadius, out var way)) Ring(bell, way);
 
-            Vector3 to = player.position - Position;
+            bool anyone = Seek(out var prey);
+            Vector3 to = prey.position - Position;
             to.y = 0f;
             float dist = to.magnitude;
             Vector3 toward = dist > 0.01f ? to / dist : Facing;
-            MoveTime += dt;
+            Pass(dt);
 
             if (Move == ToadMove.Asleep)
             {
-                bool hurt = horde.Health[id] < Config.health - 0.01f;
-                if (playerAlive && !horde.Peaceful && (hurt || dist <= Config.wakeRange))
+                if (anyone && !Following && !horde.Peaceful && (Hurt || Anybody(Config.wakeRange)))
                 {
+                    Rouse();
+                    Pick();
                     Begin(ToadMove.Waking, Config.wakeSeconds);
-                    Sounded?.Invoke(Config.roar, Position);
                     Woke?.Invoke();
                 }
                 Put();
                 return 0f;
             }
 
-            Vector3 fromHome = player.position - home;
-            fromHome.y = 0f;
-            awayFor = !playerAlive || fromHome.magnitude > Config.leaveRange ? awayFor + dt : 0f;
-            if (awayFor > Config.forgetSeconds && Move != ToadMove.Leaping)
+            if (Move != ToadMove.Leaping && Deserted(dt, Config.forgetSeconds))
             {
-                awayFor = 0f;
                 Settle();
                 GaveUp?.Invoke();
                 return 0f;
@@ -280,7 +300,7 @@ namespace Roguelike
                     {
                         var raft = Flooded ? InTheWay() : null;
                         TongueReach = raft != null ? Along(raft.at) : Config.lashRange;
-                        hurtNow += Lash(player, raft);
+                        hurtNow += Lash(Me, raft);
                         Sounded?.Invoke(Config.lash, Position + TongueWay * (TongueReach * 0.5f));
                         Begin(ToadMove.LashStuck, (raft != null ? Config.raftStuck : Config.stuckSeconds) * (SecondHalf ? 0.8f : 1f));
                         Held = raft;
@@ -300,28 +320,23 @@ namespace Roguelike
                     sweepFrom = -sweepSide * Config.sweepArc * 0.5f;
                     TongueWay = Way(sweepFrom);
                     Warnings.Add(new GroundWarning { at = Position, radius = Config.sweepRange, t = T });
-                    if (T >= 1f)
-                    {
-                        Sounded?.Invoke(Config.sweep, Position);
-                        Begin(ToadMove.Sweeping, Config.sweepSeconds);
-                    }
+                    if (T >= 1f) Begin(ToadMove.Sweeping, Config.sweepSeconds);
                     break;
                 case ToadMove.Sweeping:
-                    hurtNow += Sweep(player, dt);
+                    hurtNow += Sweep(Me, dt);
                     if (T >= 1f) Watch();
                     break;
                 case ToadMove.Crouching:
-                    if (T < (Flooded ? Config.floodFollows : 0.8f)) { Turn(toward, dt, 1.2f); LandAt = Reach(player.position); }
+                    if (T < (Flooded ? Config.floodFollows : 0.8f)) { Turn(toward, dt, 1.2f); LandAt = Reach(prey.position); }
                     Warnings.Add(new GroundWarning { at = LandAt, radius = Config.landRadius, t = T * 0.45f });
                     if (T >= 1f)
                     {
                         leapFrom = Position;
-                        Sounded?.Invoke(Config.leap, Position);
                         Begin(ToadMove.Leaping, Config.airSeconds * Hurry);
                     }
                     break;
                 case ToadMove.Leaping:
-                    hurtNow += Fly(player, dt);
+                    hurtNow += Fly(Me, dt);
                     break;
                 case ToadMove.Landed:
                     if (T < 1f) break;
@@ -334,10 +349,10 @@ namespace Roguelike
                     break;
             }
 
-            hurtNow += Water(player, playerAlive, dt);
+            hurtNow += Water(Me, MeAlive, dt);
             // Walking into her hurts.
             bumpIn -= dt;
-            if (playerAlive && bumpIn <= 0f && Move is not (ToadMove.Leaping or ToadMove.Waking) && dist < Radius + player.radius + 0.12f && player.position.y < Position.y + Radius * 1.6f)
+            if (MeAlive && bumpIn <= 0f && Move is not (ToadMove.Leaping or ToadMove.Waking) && Flat(Me.position - Position) < Radius + Me.radius + 0.12f && Me.position.y < Position.y + Radius * 1.6f)
             {
                 bumpIn = Config.bumpEvery;
                 hurtNow += horde.HurtPlayer(id, Position, Config.bumpDamage, blast: true);
@@ -401,6 +416,8 @@ namespace Roguelike
 
         void Choose(Vector3 toward, float dist)
         {
+            if (Following) return;
+            Pick();
             // Half her health gone: from here she leaps in threes.
             if (SecondHalf && !wild)
             {
@@ -414,7 +431,6 @@ namespace Roguelike
             {
                 croakIn = Config.croakEvery;
                 ShakeEggs();
-                Sounded?.Invoke(Config.croak, Position);
                 Begin(ToadMove.Croaking, Config.croakSeconds);
                 return;
             }
@@ -430,7 +446,6 @@ namespace Roguelike
             {
                 last = ToadMove.Sweeping;
                 sweepSide = rng.NextDouble() < 0.5 ? -1f : 1f;
-                Sounded?.Invoke(Config.swell, Position);
                 Begin(ToadMove.SweepWindup, Config.sweepWindup);
             }
             else if (Vector3.Angle(Facing, toward) > 40f) Begin(ToadMove.Watching, 0.25f);   // still turning round
@@ -438,7 +453,6 @@ namespace Roguelike
             {
                 last = ToadMove.LashWindup;
                 TongueWay = Facing;
-                Sounded?.Invoke(Config.swell, Position);
                 Begin(ToadMove.LashWindup, Config.lashWindup * (SecondHalf ? 0.85f : 1f));
             }
         }
@@ -508,7 +522,7 @@ namespace Roguelike
         float Sweep(in PlayerTarget player, float dt)
         {
             static float Ease(float t) => t * t * (3f - 2f * t);
-            float was = Mathf.Clamp01((MoveTime - dt) / moveLength), now = T;
+            float was = Mathf.Clamp01((MoveTime - dt) / Length), now = T;
             float a = sweepFrom + sweepSide * Config.sweepArc * Ease(was), b = sweepFrom + sweepSide * Config.sweepArc * Ease(now);
             TongueWay = Way(b);
             if (struck) return 0f;
@@ -549,23 +563,29 @@ namespace Roguelike
                 if (!e.shaking) continue;
                 e.shaking = false;
                 e.hatched = true;
-                int frog = horde.Spawn(family, e.at);
+                // The host's comes out for everybody.
+                int frog = Following ? -1 : horde.Spawn(family, e.at);
                 if (frog >= 0) brood.Add((frog, horde.Generation[frog]));
                 Sounded?.Invoke(Config.crack, e.at);
                 Hatched?.Invoke(e);
             }
         }
 
-
-        /// <summary>Strikes a bell. It stuns her if she was getting ready for something and it's had time to settle.</summary>
-        public void Ring(Bell bell, Vector3 push)
+        void Swing(Bell bell, Vector3 push)
         {
-            if (bell.struck < 0.4f) return;
             bell.struck = 0f;
             push.y = 0f;
             bell.swing = push.sqrMagnitude > 1e-6f ? push.normalized : Vector3.forward;
             Sounded?.Invoke(Config.bellSound, bell.middle);
             Rang?.Invoke(bell);
+        }
+
+        /// <summary>Strikes a bell. It stuns her if she was getting ready for something and it's had time to settle.</summary>
+        public void Ring(Bell bell, Vector3 push)
+        {
+            if (bell.struck < 0.4f) return;
+            Swing(bell, push);
+            if (Following) { Ask(Rings, Bells.IndexOf(bell), push); return; }
             if (!Alive || bell.rest > 0f || Move is not (ToadMove.LashWindup or ToadMove.SweepWindup or ToadMove.Crouching or ToadMove.Croaking)) return;
             bell.rest = Config.bellCooldown;
             leapsLeft = 0;

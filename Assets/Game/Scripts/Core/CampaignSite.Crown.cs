@@ -37,6 +37,15 @@ namespace Roguelike
         void Wade(Vector3 feet) => run.WadePace = pool != null && pool.Wet(feet) ? cfg.toad.wade : 1f;
 
         // True when the wheel has the prompt.
+        // A friend's been at the wheel.
+        void TurnWater(bool on)
+        {
+            if (pool == null || pool.Full == on) return;
+            pool.Full = on;
+            PlaySound?.Invoke(cfg.toad.gush, pool.Wheel, on ? 1f : 0.7f);
+            Announced?.Invoke(on ? cfg.toad.floodTitle : cfg.toad.drainTitle, on ? cfg.toad.floodLine : cfg.toad.drainLine);
+        }
+
         bool UseSluice(Vector3 feet)
         {
             if (pool == null || !Near(feet, new Vector3(pool.Wheel.x, feet.y, pool.Wheel.z), cfg.toad.sluiceReach)) return false;

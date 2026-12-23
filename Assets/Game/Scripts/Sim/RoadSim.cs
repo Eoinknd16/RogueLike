@@ -79,6 +79,16 @@ namespace Roguelike
             WasDone?.Invoke();
         }
 
+        /// <summary>A friend's had the better of it, where they are.</summary>
+        public void DoneElsewhere(bool otherwise)
+        {
+            if (Done) return;
+            bool on = Active;
+            if (on) Leave();
+            Finish(otherwise);
+            if (on) Arrive();
+        }
+
         /// <summary>One step. Returns the damage it did to the player, which is also in the horde's list of hits.</summary>
         public float Tick(in VaultStep s)
         {
@@ -348,6 +358,14 @@ namespace Roguelike
 
         /// <summary>As it was left.</summary>
         public void Set(bool open) => Open = open;
+
+        /// <summary>A friend's pulled the lever.</summary>
+        public void Hear(bool open)
+        {
+            Open = open;
+            SinceTurned = 0f;
+            Play(cfg.plumeCloses, Lever, Open ? 1.2f : 0.9f);
+        }
 
         public void Pull()
         {
