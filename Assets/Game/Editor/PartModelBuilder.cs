@@ -11,9 +11,10 @@ namespace Roguelike.EditorTools
     /// razorbird's wing and a mimic's rock cut from the creatures. All in the creatures' own materials.
     /// Run Roguelike > Build Gun Part Models again after changing a shape here.
     /// </summary>
-    static class PartModelBuilder
+    static partial class PartModelBuilder
     {
         const string Out = "Assets/Game/Art/LivingArsenal/Mutations/", Creatures = "Assets/Game/Art/LivingArsenal/Enemies/";
+        static string outFolder = Out;   // where Save puts things
 
         [MenuItem("Roguelike/Build Gun Part Models")]
         static void BuildAll()
@@ -53,7 +54,7 @@ namespace Roguelike.EditorTools
         static void Save(string name, Mesh mesh, params Material[] materials)
         {
             mesh.name = name;
-            string meshPath = Out + name + "_Mesh.asset", prefabPath = Out + name + ".prefab";
+            string meshPath = outFolder + name + "_Mesh.asset", prefabPath = outFolder + name + ".prefab";
             var kept = AssetDatabase.LoadAssetAtPath<Mesh>(meshPath);
             if (kept != null)
             {

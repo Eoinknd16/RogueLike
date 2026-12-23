@@ -14,10 +14,12 @@ namespace Roguelike
         readonly int[] tris;
         int count;
 
-        public TongueRenderer(TongueMutationConfig cfg, MaterialFactory mats, int most)
+        public TongueRenderer(TongueMutationConfig cfg, MaterialFactory mats, int most) : this(cfg.tongueWidth, cfg.tongueColor, cfg.tongueShine, mats, most) { }
+
+        public TongueRenderer(float wide, Color color, float shine, MaterialFactory mats, int most)
         {
-            width = cfg.tongueWidth;
-            look = new RenderParams(MaterialFactory.Vital(mats.Shiny(cfg.tongueColor, cfg.tongueShine, 0.06f)))
+            width = wide;
+            look = new RenderParams(MaterialFactory.Vital(mats.Shiny(color, shine, 0.06f)))
             {
                 shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On,
                 receiveShadows = true,

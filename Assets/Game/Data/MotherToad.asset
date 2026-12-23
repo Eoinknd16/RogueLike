@@ -1,0 +1,272 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e201c157563d52c448d569c580da97e8, type: 3}
+  m_Name: MotherToad
+  m_EditorClassIdentifier: Roguelike.Game::Roguelike.ToadConfig
+  id: mother_toad
+  displayName: The Mother Toad
+  line: She counts them every night
+  marker: The Crown
+  family: {fileID: 11400000, guid: 3691ef4e252046f78bf3abfe9befc632, type: 2}
+  rig: {fileID: 11400000, guid: 1ad1b677503e4f9428cfd26f07db268c, type: 2}
+  scale: 5.5
+  health: 3000
+  hide: 0.7
+  open: 2
+  blasts: 0.3
+  wakeRange: 17
+  wakeSeconds: 2.2
+  roam: 35
+  leaveRange: 62
+  forgetSeconds: 4
+  pause: {x: 1.25, y: 0.7}
+  turnSpeed: 130
+  bumpDamage: 10
+  bumpEvery: 1
+  lashRange: 19
+  lashWidth: 1.7
+  lashWindup: 1.05
+  lashFollows: 0.62
+  lashDamage: 28
+  stuckSeconds: 2.2
+  sweepRange: 17
+  sweepArc: 230
+  sweepWindup: 1
+  sweepSeconds: 0.85
+  sweepHeight: 0.75
+  sweepDamage: 20
+  crouchSeconds: 0.7
+  airSeconds: 0.95
+  leapHeight: 8
+  landRadius: 6.5
+  landDamage: 32
+  landSeconds: 0.75
+  leaps: 3
+  hurried: 0.72
+  windedSeconds: 3.2
+  eggs: 8
+  eggRing: 24
+  croakSeconds: 1.5
+  croakEvery: 17
+  hatches: 2
+  mostBrood: 5
+  bells: 3
+  bellRing: 21
+  bellHeight: 2.55
+  bellRadius: 0.95
+  bellCooldown: 16
+  bellStun: 3
+  research: 50
+  deadTitle: The Mother Toad is dead
+  deadLine: At the Sun Gate, the first of five sockets lights up
+  crown:
+    prefab: {fileID: 2082390487466909115, guid: b06ddc2018c654541aff1fd7c27d0520, type: 3}
+    scale: 0.62
+    offset: {x: 0, y: 1.13, z: 0.02}
+    rotation: {x: -6, y: 0, z: 7}
+    mirror: 0
+  warts:
+    prefab: {fileID: 512384567706602143, guid: 547ba9aabcbc4ec4cad91e7b9c5dc8c4, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  throatAt: {x: 0, y: 0.2, z: 0.4}
+  throatSize: {x: 0.4, y: 0.8}
+  throat: {r: 1, g: 0.72, b: 0.6, a: 1}
+  throatOpen: {r: 1, g: 0.45, b: 0.1, a: 1}
+  mouthAt: {x: 0, y: 0.5, z: 0.52}
+  tongue: {r: 1, g: 0.35, b: 0.42, a: 1}
+  tongueWidth: 0.62
+  eggModels:
+  - prefab: {fileID: 9137854660966709193, guid: ef1d968131e774a4e82a0b313a2a54f8, type: 3}
+    scale: 1.25
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  - prefab: {fileID: 8678875137443606746, guid: d1e16b53852ad0041b7f0b39aeaaada7, type: 3}
+    scale: 1.25
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  - prefab: {fileID: 8875497201802508456, guid: 077c61be99213934d805451b4b49b5d2, type: 3}
+    scale: 1.25
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  - prefab: {fileID: 4526653752495090562, guid: 1a7fe476af45fc249ab34024c93e7829, type: 3}
+    scale: 1.25
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  - prefab: {fileID: 3776311181372871274, guid: cb13ff746055db845af0315d71f2af3b, type: 3}
+    scale: 1.25
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  - prefab: {fileID: 2513069789221944141, guid: e627a5887b440084bb12250cfc365514, type: 3}
+    scale: 1.25
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  - prefab: {fileID: 5785141227857554368, guid: 4b6a9c5438777cf4595fb64723908d1e, type: 3}
+    scale: 1.25
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  - prefab: {fileID: 220581191232858437, guid: 01a03679d107e61489a077eb01e25486, type: 3}
+    scale: 1.25
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  nest:
+    prefab: {fileID: 1405880898105502033, guid: be446eed0dd77924ca345616115c9d91, type: 3}
+    scale: 1.25
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  bell:
+    prefab: {fileID: 5167474166368779217, guid: c14da8c815c4cad478dea304467edb97, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  bellPost:
+    prefab: {fileID: 8702720354309051486, guid: 34393603b942f4f40b743d0b43eff7be, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  shell: {r: 0.75, g: 0.95, b: 0.85, a: 1}
+  burstSeconds: 1.9
+  burstSwell: 1.5
+  roar:
+    clips:
+    - {fileID: 8300000, guid: 12b9cecd7930a524c948d86c5ba85c44, type: 3}
+    - {fileID: 8300000, guid: 74f9cd7b3920ea94db3afac868ca1d47, type: 3}
+    - {fileID: 8300000, guid: ba685d728f1383049b12d020bf415182, type: 3}
+    - {fileID: 8300000, guid: d829b5dd2dd158f4eab8e37f67cd9ccb, type: 3}
+    volume: 1
+    pitchJitter: 0.05
+    pitch: 0.38
+    spatial: 0
+    minGap: 0.05
+    maxVoices: 3
+  croak:
+    clips:
+    - {fileID: 8300000, guid: 12b9cecd7930a524c948d86c5ba85c44, type: 3}
+    - {fileID: 8300000, guid: 74f9cd7b3920ea94db3afac868ca1d47, type: 3}
+    - {fileID: 8300000, guid: ba685d728f1383049b12d020bf415182, type: 3}
+    - {fileID: 8300000, guid: d829b5dd2dd158f4eab8e37f67cd9ccb, type: 3}
+    volume: 1
+    pitchJitter: 0.05
+    pitch: 0.5
+    spatial: 0
+    minGap: 0.05
+    maxVoices: 3
+  swell:
+    clips:
+    - {fileID: 8300000, guid: a3214979f95e2fd41b0555cf76c60eba, type: 3}
+    - {fileID: 8300000, guid: 202d8dbff5aa08d42810b53d2b41bbca, type: 3}
+    - {fileID: 8300000, guid: 575bedaa26d93bb4699bc3b8848377f0, type: 3}
+    - {fileID: 8300000, guid: 46c2392794a990e498982436eae7d37d, type: 3}
+    volume: 0.9
+    pitchJitter: 0.05
+    pitch: 0.6
+    spatial: 1
+    minGap: 0.05
+    maxVoices: 3
+  lash:
+    clips:
+    - {fileID: 8300000, guid: ba83b54c1c1700545bd147f837dd07c5, type: 3}
+    - {fileID: 8300000, guid: ccb6d9dfa64010943a0bfed0acd58df3, type: 3}
+    - {fileID: 8300000, guid: 2a11ed1de191db24a86abad1c5ed570b, type: 3}
+    - {fileID: 8300000, guid: ddee5611ad3a59243be99ad472666de4, type: 3}
+    - {fileID: 8300000, guid: 2c95c4f89c148104eb4dab41033bd2a8, type: 3}
+    volume: 1
+    pitchJitter: 0.05
+    pitch: 0.5
+    spatial: 1
+    minGap: 0.05
+    maxVoices: 3
+  leap:
+    clips:
+    - {fileID: 8300000, guid: a3baabdba6bd8f14da3c6cca71efc2ca, type: 3}
+    - {fileID: 8300000, guid: a30a4c2a45dca8e4dbcf62d571f4b942, type: 3}
+    - {fileID: 8300000, guid: 3d67078a03066b3468d62de21c28dff4, type: 3}
+    - {fileID: 8300000, guid: bb59ac0d9dfff394889de86d5ec7c270, type: 3}
+    volume: 1
+    pitchJitter: 0.05
+    pitch: 0.45
+    spatial: 1
+    minGap: 0.05
+    maxVoices: 3
+  land:
+    clips:
+    - {fileID: 8300000, guid: 044982996a2fae742b959ff3aeb70dbd, type: 3}
+    - {fileID: 8300000, guid: 804612fd5930e0647b157f5c8a86927e, type: 3}
+    - {fileID: 8300000, guid: f45f342dc2eea66438a90b8f129c3fda, type: 3}
+    - {fileID: 8300000, guid: 98b780a027995dc4aa28d42fd6a912ce, type: 3}
+    volume: 0.8
+    pitchJitter: 0.05
+    pitch: 0.6
+    spatial: 1
+    minGap: 0.05
+    maxVoices: 3
+  sweep:
+    clips:
+    - {fileID: 8300000, guid: e520569deca860a40b91866a39bf21d7, type: 3}
+    - {fileID: 8300000, guid: f3c526b2668b0a0408d9c8145ac8c6d7, type: 3}
+    - {fileID: 8300000, guid: 5db72f7a98523d042bff91b5dfb45adb, type: 3}
+    - {fileID: 8300000, guid: 556269484db36584ebc16a36fe32d34e, type: 3}
+    volume: 1
+    pitchJitter: 0.05
+    pitch: 0.5
+    spatial: 1
+    minGap: 0.05
+    maxVoices: 3
+  bellSound:
+    clips:
+    - {fileID: 8300000, guid: 299da12b57f82ec4e98b258fc31de99d, type: 3}
+    - {fileID: 8300000, guid: 96389e75003a8314ab0d244fc4f45e88, type: 3}
+    - {fileID: 8300000, guid: caa6d7f08c715084c830f1e0cd9e60f3, type: 3}
+    - {fileID: 8300000, guid: 9be1781544a503f4bbf1068a9c65b8d4, type: 3}
+    volume: 1
+    pitchJitter: 0.05
+    pitch: 0.42
+    spatial: 0
+    minGap: 0.05
+    maxVoices: 3
+  crack:
+    clips:
+    - {fileID: 8300000, guid: 158f2711e5e41c343a58ae6fd5216887, type: 3}
+    - {fileID: 8300000, guid: 3bd4c2b01d094034c9f227fcaa9130c2, type: 3}
+    - {fileID: 8300000, guid: 9acec520dd88c164fa20f8553547ba75, type: 3}
+    - {fileID: 8300000, guid: 2b0fedc73cd41fb4d8d01c0f79e1f77b, type: 3}
+    volume: 0.9
+    pitchJitter: 0.05
+    pitch: 0.8
+    spatial: 1
+    minGap: 0.05
+    maxVoices: 3
+  burst:
+    clips:
+    - {fileID: 8300000, guid: 74e8d691812d1ea49944889583e57fc4, type: 3}
+    - {fileID: 8300000, guid: f2e6b5cc0ad2c984fae4d2533cff2dc2, type: 3}
+    - {fileID: 8300000, guid: 751746beb4ad3e84e866af9af3e85f8a, type: 3}
+    - {fileID: 8300000, guid: fa389c7dd31db214082ca82d1c14b3a4, type: 3}
+    volume: 1
+    pitchJitter: 0.05
+    pitch: 0.5
+    spatial: 0
+    minGap: 0.05
+    maxVoices: 3

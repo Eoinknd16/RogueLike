@@ -295,6 +295,36 @@ namespace Roguelike.Campaign
             }
         }
 
+        const string WardenRegion = "warden";
+
+        public bool WardenBeaten(string id) => GetFlag(WardenRegion, id) != 0;
+
+        /// <summary>How many wardens are dead in this world. Each lights a socket at the Sun Gate.</summary>
+        public int Imprints
+        {
+            get
+            {
+                int n = 0;
+                foreach (var f in World.flags) if (f.state != 0 && f.key.StartsWith(WardenRegion + "/", StringComparison.Ordinal)) n++;
+                return n;
+            }
+        }
+
+        /// <summary>A warden is dead: the world remembers, and the character is paid once however many worlds they do it in.</summary>
+        public void BeatWarden(string id, string name, string species, int research)
+        {
+            SetFlag(WardenRegion, id, 1);
+            string key = "warden/" + id;
+            if (!HasReceipt(key))
+            {
+                Character.receipts.Add(key);
+                Character.AddResearch(species, research);
+                ResearchGained?.Invoke(species, research);
+            }
+            Save();
+            if (cfg.levels != null) Award(key, cfg.levels.warden, name);
+        }
+
         /// <summary>Changes a world object's state, keyed "region/object".</summary>
         public void SetFlag(string region, string objectId, int state) => World.Set(WorldKey.Of(region, objectId), state);
         public int GetFlag(string region, string objectId, int fallback = 0) => World.Get(WorldKey.Of(region, objectId), fallback);

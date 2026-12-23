@@ -144,6 +144,14 @@ namespace Roguelike
                     if (d > far) { far = d; lair = centers[c]; }
                 }
                 if (far < 0f) continue;
+                // Not in anyone else's place: out to its edge, and a bit.
+                foreach (var (center, radius) in KeepClear)
+                {
+                    if (Flat(lair - center) >= radius) continue;
+                    Vector3 off = lair - center;
+                    off.y = 0f;
+                    lair = center + (off.sqrMagnitude > 1f ? off.normalized : Vector3.forward) * (radius + def.guardRadius);
+                }
                 if (horde.Ground != null && !horde.Ground.Walkable(lair) && horde.Ground.TryNearestWalkable(lair, 20, out Vector3 near)) lair = near;
                 int id = horde.SpawnElder(i, family, lair);
                 if (id >= 0) elderIds.Add(id);

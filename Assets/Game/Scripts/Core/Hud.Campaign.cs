@@ -67,7 +67,6 @@ namespace Roguelike
         {
             Vector3 feet = player.transform.position;
             int color = run.FxColor(look.gold);
-            run.Fx.Spawn(feet + Vector3.up * 0.1f, 0.5f, 5f, 0.5f, color, 0.05f);
             for (int i = 0; i < 26; i++)
             {
                 float a = i * Mathf.PI * 2f / 26f;

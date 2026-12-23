@@ -523,8 +523,28 @@ namespace Roguelike
             }
         }
 
+        /// <summary>Slows time for a moment, in real seconds.</summary>
+        public void SlowTime(float seconds) => slowMoLeft = Mathf.Max(slowMoLeft, seconds);
+
+        /// <summary>A very big body comes apart. Looks only.</summary>
+        public void BurstOpen(Vector3 middle, float size)
+        {
+            if (config.gore != null)
+            {
+                int red = fxRenderer.SoftIndex(new Color(config.gore.blood.r, config.gore.blood.g, config.gore.blood.b, 0.75f));
+                for (int i = 0; i < 14; i++)
+                {
+                    Vector3 way = Random.onUnitSphere;
+                    Fx.SpawnShard(middle + way * (size * 0.3f), way * (size * (1.6f + Random.value)), 1.5f, size * (0.7f + 0.6f * Random.value), 0.5f + 0.4f * Random.value, red);
+                }
+            }
+            follow?.AddShake(feel != null ? feel.unlockShake * 3f : 1f);
+            if (GameSettings.Gore && gore != null) BurstGore(middle, size);
+        }
+
         void OnEnemyKilled(int family, Vector3 at, bool byPlayer)
         {
+            if (Horde.KillDriven) { if (byPlayer) LastKillTime = Time.time; return; }   // a warden dies in her own time
             float r = Horde.KillRadius;   // the creature's own size (elders are big)
             Fx.Spawn(at + Vector3.up * r, r, r * config.horde.deathPopScale, config.horde.deathPopDuration, deathPopColor[family]);
             if (feel == null) return;
@@ -732,7 +752,7 @@ namespace Roguelike
             payloadRenderer.Render(Time.time, player.transform.position);
             boltRenderer?.Render();
             DrawMines();
-            slamWarnings?.Render(Time.time);
+            slamWarnings?.Render(Time.time, Sim.Toad?.Warnings);
             UpdateTongueVisual();
         }
 

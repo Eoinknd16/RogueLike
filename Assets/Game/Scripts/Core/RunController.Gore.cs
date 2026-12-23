@@ -28,7 +28,7 @@ namespace Roguelike
             };
             Horde.Killed += (family, at, byPlayer) =>
             {
-                if (!GameSettings.Gore) return;
+                if (!GameSettings.Gore || Horde.KillDriven) return;
                 float size = Mathf.Clamp(Horde.KillRadius / 0.5f, 0.5f, g.biggest);
                 Vector3 middle = at + Vector3.up * Horde.KillRadius;
                 // Swallowed whole: it comes apart in Pip's mouth instead.
@@ -46,6 +46,15 @@ namespace Roguelike
                 gore.Spray(chest, away.normalized + Vector3.up * 0.5f, Mathf.Min(g.hurtMaxDrops, Mathf.CeilToInt(taken * g.hurtDropsPerDamage)), g.hitSpeed, 0.45f);
                 Bled?.Invoke(taken);
             };
+        }
+
+        // Several bodies' worth, thrown further and further out.
+        void BurstGore(Vector3 middle, float size)
+        {
+            var g = config.gore;
+            for (int i = 0; i < 4; i++)
+                gore.Burst(middle + Random.insideUnitSphere * (size * 0.4f), g.biggest, g.killDrops * 2, g.killChunks * 2, g.killSpeed * (0.8f + 0.5f * i), g.killPool * (1f + i * 0.5f));
+            SplashWalls(middle, g.biggest * 2f);
         }
 
         void BleedFromMouth(int drops)

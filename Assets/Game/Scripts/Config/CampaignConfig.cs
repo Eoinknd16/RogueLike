@@ -171,6 +171,20 @@ namespace Roguelike
         [Tooltip("Places on the map (its markers) that count as found when the player gets this close, metres.")]
         public List<Place> places = new();
 
+        [Header("Wardens")]
+        [Tooltip("The Basin's. Empty: none.")]
+        public ToadConfig toad;
+        [Tooltip("Where the sockets stand: one lights for every warden beaten.")]
+        public string socketMarker = "Sun Gate";
+        public PrefabModel socket;
+        [Min(0)] public int sockets = 5;
+        [Tooltip("How far out they stand, metres, the middle of the row (degrees, 0 is +Z) and the row's width (degrees).")]
+        [Min(0)] public float socketRing = 9f;
+        public float socketYaw;
+        public float socketSpread = 110f;
+        [Tooltip("What burns in each, in the order they're lit.")]
+        public List<Color> socketColors = new();
+
         [Header("Research (per species)")]
         public int researchPerKill = 1;
         public int researchPerEat = 2;

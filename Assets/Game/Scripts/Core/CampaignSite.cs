@@ -71,6 +71,7 @@ namespace Roguelike
             if (sim.Territory == null) return;
             foreach (var (at, _) in Tables(cfg, map)) sim.Territory.KeepClear.Add((at, cfg.tableClearRadius));
             sim.Territory.KeepClear.Add((Vault(cfg, map), cfg.vaultSize + 4f));
+            if (cfg.toad != null && map != null && map.TryMarker(cfg.toad.marker, out var lair)) sim.Territory.KeepClear.Add((lair, cfg.toad.leaveRange * 0.8f));
             if (cfg.denArea.width > 0f && cfg.denArea.height > 0f) sim.Territory.Area = cfg.denArea;
             foreach (var den in cfg.starterDens)
             {
@@ -121,6 +122,7 @@ namespace Roguelike
             safeSpot = run.Player.transform.position;
             safeYaw = run.Player.transform.eulerAngles.y;
             LayOutGuns();
+            InitWarden();
             InitOpening();
             run.Horde.Exploded += OnExploded;
             run.Bullets.HitWall += OnBulletWall;
@@ -130,6 +132,7 @@ namespace Roguelike
         void OnDisable()
         {
             if (session != null) session.StatsChanged -= ApplyStats;
+            toad?.Dispose();
             if (run != null && run.Sim != null)
             {
                 run.Horde.Exploded -= OnExploded;

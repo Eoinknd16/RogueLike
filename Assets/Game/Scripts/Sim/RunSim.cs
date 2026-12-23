@@ -41,6 +41,8 @@ namespace Roguelike
         public PayloadSim Payloads { get; }
         /// <summary>The Squid Cannon's blasts.</summary>
         public JetSim Jet { get; }
+        /// <summary>The Basin's warden, while she's alive on this map (campaign).</summary>
+        public ToadSim Toad { get; set; }
         Vector3 recoil;
 
         /// <summary>The kick of the player's own gun since this was last asked, for the view to apply.</summary>
@@ -223,6 +225,7 @@ namespace Roguelike
             Territory?.Tick(dt, playerFeet, Spawner.HealthMultiplier);
 
             float damage = Horde.Tick(dt, player);
+            if (Toad != null) damage += Toad.Tick(dt, player, alive);
             // A dodge's opening: the hits miss entirely (no damage, no shield loss, no shove).
             if (PlayerEvading != null && PlayerEvading())
             {

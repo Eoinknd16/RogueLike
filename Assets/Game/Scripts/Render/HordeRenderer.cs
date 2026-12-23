@@ -102,6 +102,7 @@ namespace Roguelike
             for (int k = 0; k < horde.Count; k++)
             {
                 int id = live[k];
+                if (horde.Driven[id]) continue;   // a warden draws herself
                 int f = horde.Family[id];
                 var fam = horde.FamilyConfig(f);
 

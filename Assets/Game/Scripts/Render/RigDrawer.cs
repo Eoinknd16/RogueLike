@@ -21,6 +21,8 @@ namespace Roguelike
         public float hit;
         /// <summary>0..1 eyes wide, just after spotting the player.</summary>
         public float startle;
+        /// <summary>0..1 eyes shut.</summary>
+        public float asleep;
         public bool awake, fuse;
     }
 
@@ -310,7 +312,7 @@ namespace Roguelike
                     // player and on the strike, glance about.
                     float blink = Every(t, a.blinkEvery * (0.75f + 0.5f * Mathf.Repeat(sd * 0.37f, 1f)), a.blinkTime, sd * 2.1f);
                     // Never shut to nothing: the socket shrinks with it, and would hang there as a thin line.
-                    float open = Mathf.Max(0.2f, (1f - blink * 0.8f) * (1f - p.hit * 0.5f) * (1f - p.windup * 0.45f));
+                    float open = Mathf.Max(0.2f, (1f - blink * 0.8f) * (1f - p.hit * 0.5f) * (1f - p.windup * 0.45f) * (1f - p.asleep * 0.9f));
                     float wide = 1f + Mathf.Max(p.startle, p.bite) * a.eyeWiden;
                     float yaw = Glance(t, a.eyeDartRate, sd * 3f) * a.eyeDart * (p.awake ? 0.6f : 1f) * (1f - p.windup);
                     float pitch = Glance(t, a.eyeDartRate * 0.7f, sd * 5f + 9f) * a.eyeDart * 0.4f * (1f - p.windup);

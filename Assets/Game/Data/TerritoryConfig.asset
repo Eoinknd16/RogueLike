@@ -187,7 +187,7 @@ MonoBehaviour:
     slamDamage: 30
     slamCooldown: 4
   elderBarRange: 45
-  slamWarningColor: {r: 1, g: 0.25, b: 0.15, a: 1}
+  slamWarningColor: {r: 0.86, g: 0.04, b: 0.16, a: 1}
   alertColor: {r: 1, g: 0.85, b: 0.2, a: 1}
   alertFxSize: 0.6
   alertFxDuration: 0.3

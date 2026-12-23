@@ -261,6 +261,24 @@ MonoBehaviour:
   - marker: Pilgrim Crossing
     radius: 30
     line: Many feet wore these steps down
+  toad: {fileID: 11400000, guid: 369db6699eebf004bbaba2d6edf9527b, type: 2}
+  socketMarker: Sun Gate
+  socket:
+    prefab: {fileID: 3422764535430178715, guid: 86c4b42a0c47839468f3def0b8227edd, type: 3}
+    scale: 1.15
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  sockets: 5
+  socketRing: 9.5
+  socketYaw: 0
+  socketSpread: 104
+  socketColors:
+  - {r: 0.72, g: 0.35, b: 1, a: 1}
+  - {r: 1, g: 0.75, b: 0.25, a: 1}
+  - {r: 0.3, g: 0.95, b: 0.75, a: 1}
+  - {r: 1, g: 0.35, b: 0.3, a: 1}
+  - {r: 0.35, g: 0.7, b: 1, a: 1}
   researchPerKill: 1
   researchPerEat: 2
   researchPerSpecimen: 10

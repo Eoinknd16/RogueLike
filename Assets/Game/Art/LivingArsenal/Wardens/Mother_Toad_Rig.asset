@@ -1,0 +1,125 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 36a4633c4bdd55240ad5752182ce61a0, type: 3}
+  m_Name: Mother_Toad_Rig
+  m_EditorClassIdentifier: Roguelike.Game::Roguelike.CreatureRig
+  parts:
+  - bone: Root
+    parent: -1
+    pivot: {x: 0, y: 0, z: 0}
+    reach: {x: 0, y: 0, z: 0}
+    mesh: {fileID: 0}
+    materials: []
+  - bone: Body
+    parent: 0
+    pivot: {x: 0, y: 0.5099999, z: 0}
+    reach: {x: 0, y: 0.12944996, z: -0.044099957}
+    mesh: {fileID: 6538623484602714236, guid: 29ebc3b0e08dd6e42a94280a8d1d5a88, type: 2}
+    materials:
+    - {fileID: 2100000, guid: c7d95defec536c64c837632a261a6488, type: 2}
+    - {fileID: 2100000, guid: 4b08cbe1bab55ae49ada6f2b4af66383, type: 2}
+    - {fileID: 2100000, guid: af49659943ab6a444863f9efdbb5ff3b, type: 2}
+  - bone: Eye_L
+    parent: 1
+    pivot: {x: 0.4032, y: 1.0079999, z: 0.44099987}
+    reach: {x: 0, y: 0.00000011920929, z: 0.037025034}
+    mesh: {fileID: -1594117702065495398, guid: 29ebc3b0e08dd6e42a94280a8d1d5a88, type: 2}
+    materials:
+    - {fileID: 2100000, guid: aaaa458912c4ef84ba8b86ba683c8d0b, type: 2}
+    - {fileID: 2100000, guid: ab410a55d51afdd478fb66c9eab6ab32, type: 2}
+    - {fileID: 2100000, guid: 6784e6c835fb32a448e4b95c654c8aa2, type: 2}
+  - bone: Eye_R
+    parent: 1
+    pivot: {x: -0.4032, y: 1.0079999, z: 0.44099987}
+    reach: {x: 0.000000029802322, y: 0.00000011920929, z: 0.037025034}
+    mesh: {fileID: -8135228147287421395, guid: 29ebc3b0e08dd6e42a94280a8d1d5a88, type: 2}
+    materials:
+    - {fileID: 2100000, guid: aaaa458912c4ef84ba8b86ba683c8d0b, type: 2}
+    - {fileID: 2100000, guid: ab410a55d51afdd478fb66c9eab6ab32, type: 2}
+    - {fileID: 2100000, guid: 6784e6c835fb32a448e4b95c654c8aa2, type: 2}
+  - bone: LegUpper_L0
+    parent: 1
+    pivot: {x: 0.4158, y: 0.34649992, z: -0.14489993}
+    reach: {x: 0.17898992, y: 0.033849865, z: 0.023671389}
+    mesh: {fileID: 2013570153278171048, guid: 29ebc3b0e08dd6e42a94280a8d1d5a88, type: 2}
+    materials:
+    - {fileID: 2100000, guid: af49659943ab6a444863f9efdbb5ff3b, type: 2}
+    - {fileID: 2100000, guid: c7d95defec536c64c837632a261a6488, type: 2}
+  - bone: LegLower_L0
+    parent: 4
+    pivot: {x: 0.6552, y: 0.22680007, z: 0.025200024}
+    reach: {x: 0, y: -0.12600005, z: 0.2016001}
+    mesh: {fileID: -8427104197494317498, guid: 29ebc3b0e08dd6e42a94280a8d1d5a88, type: 2}
+    materials:
+    - {fileID: 2100000, guid: af49659943ab6a444863f9efdbb5ff3b, type: 2}
+    - {fileID: 2100000, guid: 4b08cbe1bab55ae49ada6f2b4af66383, type: 2}
+  - bone: LegUpper_L1
+    parent: 1
+    pivot: {x: 0.4284, y: 0.3023999, z: 0.3654}
+    reach: {x: -0.00000008940697, y: -0.05670014, z: 0.044100255}
+    mesh: {fileID: 670473585409121678, guid: 29ebc3b0e08dd6e42a94280a8d1d5a88, type: 2}
+    materials:
+    - {fileID: 2100000, guid: c7d95defec536c64c837632a261a6488, type: 2}
+  - bone: LegLower_L1
+    parent: 6
+    pivot: {x: 0.42839995, y: 0.20159993, z: 0.40949997}
+    reach: {x: 0.018900067, y: -0.10079981, z: 0.20002547}
+    mesh: {fileID: 1809235710302878264, guid: 29ebc3b0e08dd6e42a94280a8d1d5a88, type: 2}
+    materials:
+    - {fileID: 2100000, guid: c7d95defec536c64c837632a261a6488, type: 2}
+    - {fileID: 2100000, guid: 4b08cbe1bab55ae49ada6f2b4af66383, type: 2}
+  - bone: LegUpper_R0
+    parent: 1
+    pivot: {x: -0.4158, y: 0.34649992, z: -0.14489993}
+    reach: {x: -0.17899027, y: 0.033907354, z: 0.023671284}
+    mesh: {fileID: -9218386518897775858, guid: 29ebc3b0e08dd6e42a94280a8d1d5a88, type: 2}
+    materials:
+    - {fileID: 2100000, guid: af49659943ab6a444863f9efdbb5ff3b, type: 2}
+    - {fileID: 2100000, guid: c7d95defec536c64c837632a261a6488, type: 2}
+  - bone: LegLower_R0
+    parent: 8
+    pivot: {x: -0.6552, y: 0.22680007, z: 0.025200024}
+    reach: {x: -0.00000017881393, y: -0.12600017, z: 0.20160004}
+    mesh: {fileID: 6730051094900412993, guid: 29ebc3b0e08dd6e42a94280a8d1d5a88, type: 2}
+    materials:
+    - {fileID: 2100000, guid: af49659943ab6a444863f9efdbb5ff3b, type: 2}
+    - {fileID: 2100000, guid: 4b08cbe1bab55ae49ada6f2b4af66383, type: 2}
+  - bone: LegUpper_R1
+    parent: 1
+    pivot: {x: -0.4284, y: 0.3023999, z: 0.3654}
+    reach: {x: -0.000000029802322, y: -0.056700155, z: 0.044100195}
+    mesh: {fileID: -1295072594225143918, guid: 29ebc3b0e08dd6e42a94280a8d1d5a88, type: 2}
+    materials:
+    - {fileID: 2100000, guid: c7d95defec536c64c837632a261a6488, type: 2}
+  - bone: LegLower_R1
+    parent: 10
+    pivot: {x: -0.42839995, y: 0.20159993, z: 0.40949997}
+    reach: {x: -0.018900186, y: -0.10079998, z: 0.20002511}
+    mesh: {fileID: 7541525550175592136, guid: 29ebc3b0e08dd6e42a94280a8d1d5a88, type: 2}
+    materials:
+    - {fileID: 2100000, guid: c7d95defec536c64c837632a261a6488, type: 2}
+    - {fileID: 2100000, guid: 4b08cbe1bab55ae49ada6f2b4af66383, type: 2}
+  - bone: Tongue
+    parent: 1
+    pivot: {x: 0, y: 0.49139985, z: 0.27089995}
+    reach: {x: 0, y: -0.019716412, z: 0.047249258}
+    mesh: {fileID: -1545594371301874179, guid: 29ebc3b0e08dd6e42a94280a8d1d5a88, type: 2}
+    materials:
+    - {fileID: 2100000, guid: 97f18fe2931d4a44da8727605acb24e3, type: 2}
+  - bone: Mouth
+    parent: 1
+    pivot: {x: 0, y: 0.6047998, z: 0.3433499}
+    reach: {x: 0, y: 0, z: 0}
+    mesh: {fileID: -5680747350741044468, guid: 29ebc3b0e08dd6e42a94280a8d1d5a88, type: 2}
+    materials:
+    - {fileID: 2100000, guid: d7a3141b197391b41b88acc1e04e9846, type: 2}
+    - {fileID: 2100000, guid: 3a07845bf2e898040980eb16e14e79d6, type: 2}

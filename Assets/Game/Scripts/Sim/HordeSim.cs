@@ -77,6 +77,12 @@ namespace Roguelike
         public readonly float[] Burrow;
         /// <summary>Ambushers (stone mimic): holding still, passing for a rock, until the player comes close or it's hurt.</summary>
         public readonly bool[] Lurking;
+        /// <summary>Moved and fought by something else (a warden). The horde only lets it be hit.</summary>
+        public readonly bool[] Driven;
+        /// <summary>Share of damage that gets through right now, on top of its family's. 1 for everything but a warden.</summary>
+        public readonly float[] Softness;
+        /// <summary>Share of the player's blasts that gets through, as well. They're made for crowds, so a warden shrugs most of one off.</summary>
+        public readonly float[] BlastShare;
         /// <summary>Health it spawned with, so mutations can tell how hurt it is.</summary>
         public readonly float[] SpawnHealth;
         readonly float[] hover;   // floaters' hover height now; divers sink toward their dive height
@@ -167,6 +173,9 @@ namespace Roguelike
             Burrow = new float[n];
             Lurking = new bool[n];
             SpawnHealth = new float[n];
+            Driven = new bool[n];
+            Softness = new float[n];
+            BlastShare = new float[n];
             hover = new float[n];
 
             pool = new SlotPool(n);
@@ -231,6 +240,8 @@ namespace Roguelike
             Burrow[id] = fam.burrows ? 1f : 0f;
             Lurking[id] = fam.ambushRange > 0f;
             SpawnHealth[id] = Health[id];
+            Driven[id] = false;
+            Softness[id] = BlastShare[id] = 1f;
             hover[id] = fam.floatHeight;
             if (fam.movement == EnemyMovement.Float) Position[id].y += fam.floatHeight;
             Generation[id]++;
@@ -267,8 +278,42 @@ namespace Roguelike
             return id;
         }
 
+        /// <summary>Spawns a body for something else to move and fight with: a warden. Everything can hit it; nothing can carry, turn, stun or shove it.</summary>
+        public int SpawnDriven(int familyIndex, Vector3 feet, float scale, float health)
+        {
+            int id = Spawn(familyIndex, feet);
+            if (id < 0) return -1;
+            Driven[id] = true;
+            Scale[id] = scale;
+            Health[id] = SpawnHealth[id] = health;
+            Lurking[id] = false;
+            Burrow[id] = 0f;
+            maxRadius = Mathf.Max(maxRadius, Radius(id));
+            return id;
+        }
+
+        /// <summary>Puts a driven body somewhere.</summary>
+        public void Place(int id, Vector3 at, Vector3 facing)
+        {
+            if (!pool.IsLive(id) || !Driven[id]) return;
+            Position[id] = at;
+            if (facing.sqrMagnitude > 1e-4f) Facing[id] = facing;
+        }
+
+        /// <summary>Something heavy hits the ground: dust and stones, and the player hurt if they're in it. Returns the damage.</summary>
+        public float SlamAt(Vector3 at, float radius, float damage, in PlayerTarget player)
+        {
+            BlastIsSlam = true;
+            float hurt = HitPlayer(-1, at, Explode(at, radius, 0f, damage, false, player), true);
+            BlastIsSlam = false;
+            return hurt;
+        }
+
+        /// <summary>A driven body hurts the player. Goes in the list of hits, so shields and dodges count.</summary>
+        public float HurtPlayer(int id, Vector3 from, float damage, bool blast) => HitPlayer(id, from, damage, blast);
+
         /// <summary>Max health of a creature as spawned, for health bars. Elders scale it up.</summary>
-        public float MaxHealth(int id) =>
+        public float MaxHealth(int id) => Driven[id] ? SpawnHealth[id] :
             families[Family[id]].maxHealth * (Elder[id] >= 0 && Territory != null ? Territory.elders[Elder[id]].healthMultiplier : 1f);
 
         /// <summary>Nothing wakes or hurts the player: the campaign before Pip is a weapon.</summary>
@@ -325,6 +370,7 @@ namespace Roguelike
             if (!pool.IsLive(id) || amount <= 0f) return false;
             var fam = families[Family[id]];
             if (byPlayer && !Awake[id]) amount *= SurpriseMultiplier;
+            amount *= Softness[id];
             Health[id] -= amount * (pastArmour ? Mathf.Max(1f, fam.damageTakenMultiplier) : fam.damageTakenMultiplier);
             if (flash) HitFlash[id] = 1f;
             Lurking[id] = false;
@@ -351,7 +397,7 @@ namespace Roguelike
         /// <summary>Moves a creature along the ground by <paramref name="delta"/> (a pull), staying out of walls and cliffs.</summary>
         public void Nudge(int id, Vector3 delta)
         {
-            if (!pool.IsLive(id) || Flying[id] || Grabbed[id]) return;
+            if (!pool.IsLive(id) || Flying[id] || Grabbed[id] || Driven[id]) return;
             Vector3 from = Position[id];
             Vector3 to = from + new Vector3(delta.x, 0f, delta.z);
             to = ClampToArena(to, Radius(id));
@@ -363,14 +409,14 @@ namespace Roguelike
         /// <summary>Stuns an enemy: it stands frozen and harmless. A new stun only ever lengthens it.</summary>
         public void Stun(int id, float seconds)
         {
-            if (!pool.IsLive(id) || seconds <= 0f) return;
+            if (!pool.IsLive(id) || seconds <= 0f || Driven[id]) return;
             StunLeft[id] = Mathf.Max(StunLeft[id], seconds);
         }
 
         /// <summary>Slows an enemy to a share of its speed for a while. The slowest of several counts.</summary>
         public void Slow(int id, float pace, float seconds)
         {
-            if (!pool.IsLive(id) || seconds <= 0f) return;
+            if (!pool.IsLive(id) || seconds <= 0f || Driven[id]) return;
             slowPace[id] = slowLeft[id] > 0f ? Mathf.Min(slowPace[id], pace) : pace;
             slowLeft[id] = Mathf.Max(slowLeft[id], seconds);
         }
@@ -385,7 +431,7 @@ namespace Roguelike
         /// <param name="burstAtEnd">When the time runs out it bursts and dies (counts as a player kill).</param>
         public void Charm(int id, float seconds, float bite, bool burstAtEnd)
         {
-            if (!pool.IsLive(id) || seconds <= 0f || Elder[id] >= 0) return;
+            if (!pool.IsLive(id) || seconds <= 0f || IsElder(id)) return;
             CharmLeft[id] = seconds;
             charmBite[id] = bite;
             charmBurst[id] = burstAtEnd;
@@ -403,7 +449,7 @@ namespace Roguelike
         /// </summary>
         public void Throw(int id, Vector3 velocity, float impactDamage, float impactRadius, float gravity)
         {
-            if (!pool.IsLive(id)) return;
+            if (!pool.IsLive(id) || Driven[id]) return;
             Grabbed[id] = false;
             Flying[id] = true;
             flyVelocity[id] = velocity;
@@ -428,7 +474,7 @@ namespace Roguelike
             {
                 if (CharmLeft[id] > 0f || Burrow[id] >= 0.5f) continue;   // allies and burrowers are spared
                 Vector3 at = Position[id];
-                if (Damage(id, damage, byPlayer: true)) killedAt?.Add(at);
+                if (Damage(id, damage * BlastShare[id], byPlayer: true)) killedAt?.Add(at);
             }
         }
 
@@ -440,6 +486,8 @@ namespace Roguelike
         /// <summary>While the Killed event runs: the dead creature's body radius, and its elder index (-1 if not an elder).</summary>
         public float KillRadius { get; private set; }
         public int KillElder { get; private set; } = -1;
+        /// <summary>While the Killed event runs: it was a warden's body.</summary>
+        public bool KillDriven { get; private set; }
 
         /// <param name="swallowed">The gun ate it whole (the tongue): it's eaten now instead of dropping a morsel.</param>
         public void Kill(int id, bool byPlayer, bool swallowed = false)
@@ -449,11 +497,13 @@ namespace Roguelike
             Vector3 pos = Position[id];
             KillRadius = Radius(id);
             KillElder = Elder[id];
+            KillDriven = Driven[id];
             KillPoisoned = PoisonLeft[id] > 0f;
             pool.Release(id);
             KillSwallowed = swallowed;
             Killed?.Invoke(fam, pos, byPlayer);
             KillElder = -1;
+            KillDriven = false;
             KillSwallowed = false;
             KillPoisoned = false;
         }
@@ -465,7 +515,8 @@ namespace Roguelike
 
         /// <summary>Body radius of this creature: its family's, times its own scale.</summary>
         public float Radius(int id) => families[Family[id]].radius * Scale[id];
-        public bool IsElder(int id) => pool.IsLive(id) && Elder[id] >= 0;
+        /// <summary>Too big to eat whole, carry or turn: an elder or a warden.</summary>
+        public bool IsElder(int id) => pool.IsLive(id) && (Elder[id] >= 0 || Driven[id]);
 
         /// <summary>Nearest live enemy to <paramref name="from"/> within range, or -1.</summary>
         /// <param name="includeElders">False for things that can't handle an elder, like the tongue.</param>
@@ -478,7 +529,7 @@ namespace Roguelike
             for (int k = 0; k < pool.Count; k++)
             {
                 int id = live[k];
-                if (!Hostile(id) || (!includeElders && Elder[id] >= 0) || (awakeOnly && !Awake[id])) continue;
+                if (!Hostile(id) || (!includeElders && IsElder(id)) || (awakeOnly && !Awake[id])) continue;
                 Vector3 d = Position[id] - from;
                 d.y = 0f;
                 float sq = d.sqrMagnitude;
@@ -608,6 +659,8 @@ namespace Roguelike
                         continue;
                     }
                 }
+
+                if (Driven[id]) { TickFlash(id, dt); continue; }
 
                 if (Flying[id])
                 {

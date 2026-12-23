@@ -93,7 +93,8 @@ namespace Roguelike
             if (Event.current.type == EventType.Repaint) listHeight = y - listTop;
 
             if (site != null) DrawCampaignWorld(w, s);
-            if (run.BossBarElder >= 0) DrawBossBar(w, run.BossBarElder);
+            if (run.Sim.Toad is { Fighting: true } toad) DrawWardenBar(w, toad);
+            else if (run.BossBarElder >= 0) DrawBossBar(w, run.BossBarElder);
 
             if (Time.time < bannerUntil && !string.IsNullOrEmpty(bannerText))
             {
@@ -168,6 +169,20 @@ namespace Roguelike
         }
 
         // Top-centre boss bar for the nearest awake elder: its name and a health bar in its family's colour.
+        // Her name, her health with a notch where she changes, and what to do while her throat hangs open.
+        void DrawWardenBar(float w, ToadSim toad)
+        {
+            var bar = new Rect((w - 820f) * 0.5f, 80f, 820f, 26f);
+            Write(new Rect(0f, 28f, w, 44f), toad.Config.displayName.ToUpperInvariant(), bossName, look.cream, 2f);
+            var c = toad.Open ? Color.Lerp(look.gold, toad.Config.throatOpen, 0.5f + 0.5f * Mathf.Sin(Time.time * 12f)) : new Color(0.62f, 0.4f, 0.95f);
+            wardenShown = wardenShown < toad.Health01 ? toad.Health01 : Event.current.type == EventType.Repaint ? Mathf.MoveTowards(wardenShown, toad.Health01, Time.deltaTime * 0.12f) : wardenShown;
+            Bar(bar, toad.Health01, c, 1f, wardenShown);
+            Diamond(bar.center.x, bar.center.y, 22f, look.goldDark);
+            Diamond(bar.center.x, bar.center.y, 13f, toad.SecondHalf ? look.panelBottom : look.gold);
+            if (toad.Open) WriteOutlined(new Rect(0f, 112f, w, 34f), "Her throat is open. Shoot it!", number, look.gold);
+        }
+        float wardenShown;
+
         void DrawBossBar(float w, int id)
         {
             var h = run.Horde;
