@@ -193,7 +193,7 @@ namespace Roguelike
         /// <summary>Plays a flat (non-spatial) sound, or a spatial one at the listener.</summary>
         public void Play(SoundSet set) => Play(set, listener != null ? listener.position : Vector3.zero);
 
-        public void Play(SoundSet set, Vector3 at, float volumeScale = 1f)
+        public void Play(SoundSet set, Vector3 at, float volumeScale = 1f, float pitchScale = 1f)
         {
             if (cfg == null || set == null || set.IsEmpty) return;
             float now = Time.unscaledTime;
@@ -218,7 +218,7 @@ namespace Roguelike
             s.Stop();
             s.clip = PickClip(set);
             s.volume = set.volume * volumeScale;
-            s.pitch = set.pitch * (1f + Random.Range(-set.pitchJitter, set.pitchJitter));
+            s.pitch = set.pitch * pitchScale * (1f + Random.Range(-set.pitchJitter, set.pitchJitter));
             s.spatialBlend = set.spatial ? 1f : 0f;
             s.transform.position = at;
             s.Play();

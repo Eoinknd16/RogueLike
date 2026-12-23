@@ -26,7 +26,7 @@ namespace Roguelike
             }
             int family = run.Config.families.IndexOf(t.family);
             if (family < 0) return;
-            toad = new ToadSim(t, run.Horde, run.Bullets, family, at);
+            toad = new ToadSim(t, run.Horde, run.Sim.Strikes, family, at);
             run.Sim.Toad = toad;
             toad.Woke += () => Announced?.Invoke(t.displayName, t.line);
             toad.GaveUp += () => Announced?.Invoke(t.displayName, "She has gone back to sleep");

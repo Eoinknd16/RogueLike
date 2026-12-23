@@ -341,6 +341,30 @@ namespace Roguelike.Campaign
             Save();
         }
 
+        public static string KeepsakeKey(string id) => "keepsake/" + id;
+        public bool HasKeepsake(string id) => Character.unlocks.Contains(KeepsakeKey(id));
+
+        /// <summary>Found something that helps from now on. False if they had it already.</summary>
+        public bool TakeKeepsake(string id)
+        {
+            if (string.IsNullOrEmpty(id) || HasKeepsake(id)) return false;
+            Character.unlocks.Add(KeepsakeKey(id));
+            Save();
+            StatsChanged?.Invoke();
+            return true;
+        }
+
+        const string VaultRegion = "vault";
+        public bool VaultSolved(string id) => GetFlag(VaultRegion, id) != 0;
+
+        /// <summary>A room's puzzle is done in this world, for good.</summary>
+        public void SolveVault(string id, string name)
+        {
+            SetFlag(VaultRegion, id, 1);
+            Save();
+            if (cfg.levels != null) Award("vault/" + id, cfg.levels.vault, name);
+        }
+
         const string WardenRegion = "warden";
 
         public bool WardenBeaten(string id) => GetFlag(WardenRegion, id) != 0;

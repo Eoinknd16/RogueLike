@@ -135,6 +135,17 @@ namespace Roguelike
                     e.Use();
                 }
             }
+            // What they've picked up along the way, beside the panel.
+            float kx = x + 1010f, ky = ReferenceHeight * 0.2f;
+            bool any = false;
+            foreach (var k in l.keepsakes)
+            {
+                if (!Session.HasKeepsake(k.id)) continue;
+                if (!any) { Shadowed(new Rect(kx, ky, 600f, 50f), "Keepsakes", itemStyle, WithAlpha(cfg.gold, appear)); ky += 56f; any = true; }
+                Shadowed(new Rect(kx, ky, 620f, 36f), char.ToUpperInvariant(k.displayName[0]) + k.displayName[1..], subStyle, WithAlpha(cfg.cream, appear));
+                Shadowed(new Rect(kx, ky + 32f, 620f, 34f), k.line, smallStyle, WithAlpha(cfg.dimText, appear));
+                ky += 78f;
+            }
             string about = characterNote ?? (selected >= 0 && selected < items.Count && items[selected].attribute != null ? items[selected].attribute.summary : "");
             Shadowed(new Rect(x + 4f, y + 14f, 900f, 80f), about, subStyle, WithAlpha(characterNote != null ? BadColour : cfg.text, appear));
         }

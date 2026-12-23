@@ -18,7 +18,12 @@ namespace Roguelike
                 if (!session.HasReceipt("xp/place/" + p.marker) && run.Map.TryMarker(p.marker, out var at)) unfound.Add((p, at));
         }
 
-        void ApplyStats() => run.ApplyStats(CharacterStats.Of(session.Character, cfg.levels));
+        void ApplyStats()
+        {
+            var stats = CharacterStats.Of(session.Character, cfg.levels);
+            run.ApplyStats(stats);
+            run.Flask?.Hold(cfg.flaskSwigs + stats.flaskSwigs);
+        }
 
         void LookAround(Vector3 feet)
         {

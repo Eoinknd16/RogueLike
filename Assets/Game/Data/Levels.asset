@@ -125,6 +125,42 @@ MonoBehaviour:
       text: +{0:0.##} health per meal
       percent: 0
       whole: 0
+  keepsakes:
+  - id: filter_scarf
+    displayName: the filter scarf
+    line: +20 stamina. It smells of someone else
+    effect: 1
+    amount: 20
+  - id: tadpole_jar
+    displayName: a tadpole in a jar
+    line: 10% chance that a kill teaches you twice as much
+    effect: 9
+    amount: 0.1
+  - id: glass_flask
+    displayName: the glass flask
+    line: One more swig
+    effect: 12
+    amount: 1
+  - id: insulated_boots
+    displayName: the insulated boots
+    line: Dodges cost 15% less
+    effect: 3
+    amount: 0.15
+  - id: eye_adapter
+    displayName: the eye adapter
+    line: +6 biomass. Pip can carry more
+    effect: 7
+    amount: 6
+  - id: twin_bell
+    displayName: the twin bell amulet
+    line: +15 health. One bell rings before you're hit
+    effect: 0
+    amount: 15
+  - id: feed_plan
+    displayName: the mechanical feed plan
+    line: Ready to fire 6% sooner
+    effect: 6
+    amount: 0.06
   chassis: 100
   foundPip: 200
   joined: 300

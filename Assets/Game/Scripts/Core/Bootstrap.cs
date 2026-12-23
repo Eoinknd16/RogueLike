@@ -179,6 +179,7 @@ namespace Roguelike
             bodyRun = run;
             var animator = Animate(bodyModel);
             if (sound != null) sound.Bind(run, animator, camGo.transform);
+            if (sound != null && site != null) site.PlaySound += (set, at, pitch) => sound.Play(set, at, 1f, pitch);
 
             var debug = new GameObject("Debug Overlay").AddComponent<DebugOverlay>();
             debug.transform.SetParent(world, false);

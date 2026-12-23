@@ -1,0 +1,273 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c22940832b42204cbc14d6babbca8ff, type: 3}
+  m_Name: Vaults
+  m_EditorClassIdentifier: Roguelike.Game::Roguelike.VaultConfig
+  rooms:
+  - id: lung_room
+    marker: Lung Room
+    rewardMarker: Reward_0
+    kind: 0
+    hint: It breathes. Stand where the air is still, and shoot the fans when it lets go
+    keepsake: filter_scarf
+    specimen: {fileID: 0}
+    light: {r: 0.54901963, g: 0.9411765, b: 0.47843137, a: 1}
+  - id: nursery
+    marker: Nursery
+    rewardMarker: Reward_1
+    kind: 1
+    hint: Something is counting under the floor
+    keepsake: tadpole_jar
+    specimen: {fileID: 11400000, guid: 3691ef4e252046f78bf3abfe9befc632, type: 2}
+    light: {r: 0.49803922, g: 0.9098039, b: 0.8156863, a: 1}
+  - id: cask
+    marker: The Cask
+    rewardMarker: Reward_3
+    kind: 2
+    hint: Keep to the shadows. Mostly
+    keepsake: glass_flask
+    specimen: {fileID: 0}
+    light: {r: 1, g: 0.8235294, b: 0.47843137, a: 1}
+  - id: spill_room
+    marker: Spill Room
+    rewardMarker: Reward_4
+    kind: 3
+    hint: Jump the rings. Shoot what holds the crown up
+    keepsake: insulated_boots
+    specimen: {fileID: 0}
+    light: {r: 0.4, g: 0.9019608, b: 1, a: 1}
+  - id: surgery_six
+    marker: Surgery Six
+    rewardMarker: Reward_5
+    kind: 4
+    hint: Three rings, and three marks on the wall. The outer two drag the middle one round
+    keepsake: eye_adapter
+    specimen: {fileID: 0}
+    light: {r: 1, g: 0.6039216, b: 0.41960785, a: 1}
+  - id: bone_choir
+    marker: Bone Choir
+    rewardMarker: Reward_6
+    kind: 5
+    hint: Listen first. Then sing it back with whatever you're holding
+    keepsake: twin_bell
+    specimen: {fileID: 0}
+    light: {r: 1, g: 0.7137255, b: 0.9490196, a: 1}
+  - id: furnace_mail
+    marker: Furnace Mail
+    rewardMarker: Reward_7
+    kind: 6
+    hint: Carry it to the plinth. It gets hot. The pools are cold
+    keepsake: feed_plan
+    specimen: {fileID: 0}
+    light: {r: 1, g: 0.41568628, b: 0.22745098, a: 1}
+  halfWidth: 9.5
+  behind: 13
+  before: 4
+  resetSeconds: 3
+  takeReach: 2.6
+  breathSeconds: 4.4
+  sporeDamage: 5
+  sporeEvery: 0.5
+  pocketRadius: 1.9
+  fanHits: 3
+  broodFamily: {fileID: 11400000, guid: 3691ef4e252046f78bf3abfe9befc632, type: 2}
+  broodWaves: 040000000600000008000000i
+  waveRest: 1.6
+  beams: 3
+  beamHalf: 15
+  beamTurn: 34
+  beamFlip: 7.5
+  beamReach: 10.5
+  beamDamage: 9
+  beamEvery: 0.35
+  shadeAmbush: {fileID: 11400000, guid: 6f986795ffd904949aa70f834e055693, type: 2}
+  pulseEvery: 2.7
+  pulseSpeed: 8.5
+  pulseReach: 15
+  pulseHeight: 0.3
+  pulseDamage: 14
+  chains: 4
+  chainHits: 3
+  tune: 030000000400000005000000i
+  noteSeconds: 0.6
+  pitches:
+  - 0.67
+  - 0.75
+  - 0.84
+  - 1
+  - 1.12
+  heatSeconds: 6.5
+  coolSeconds: 1.6
+  carryPace: 0.52
+  burnDamage: 18
+  poolRadius: 1.9
+  mailThieves: {fileID: 11400000, guid: 7b22e9036df54ac59eef30c44a8f646a, type: 2}
+  thieves: 3
+  lightSheet: {fileID: 4800000, guid: cd19c9d213f8b4a4baa780c308258ec3, type: 3}
+  fan:
+    prefab: {fileID: 1761017654787310510, guid: e49d15b33e1a98c43a532a79d83d1833, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  fanBlades: {fileID: 7262861329054735181, guid: 585172376cec57c4e8609a17f40c67da, type: 3}
+  tooth:
+    prefab: {fileID: 7140561547037506547, guid: 12bd002fb15ddf54bbe9a0b260175db1, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  ring:
+    prefab: {fileID: 7461705134213244609, guid: 795f55e418e3d914ab8ae2bc5a0ea171, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  canister:
+    prefab: {fileID: 1475519603881548075, guid: c10f1e4aaeb500940b18dedaafe89c0d, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  parcel:
+    prefab: {fileID: 4614477863119084476, guid: 4b351ff597fb1e54998f8d4ffec49e98, type: 3}
+    scale: 1.9
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  lamp:
+    prefab: {fileID: 8602456783665425911, guid: 9372e23de763f87409d26c8dbadcc700, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  spores: {r: 0.55, g: 0.9, b: 0.4, a: 0.5}
+  calm: {r: 0.7, g: 0.95, b: 1, a: 1}
+  beam: {r: 1, g: 0.85, b: 0.45, a: 0.4}
+  charge: {r: 0.4, g: 0.9, b: 1, a: 1}
+  hot: {r: 1, g: 0.35, b: 0.1, a: 1}
+  note:
+    clips:
+    - {fileID: 8300000, guid: 299da12b57f82ec4e98b258fc31de99d, type: 3}
+    volume: 0.9
+    pitchJitter: 0
+    pitch: 0.9
+    spatial: 1
+    minGap: 0.03
+    maxVoices: 5
+  wrong:
+    clips:
+    - {fileID: 8300000, guid: 4ee10f1a16fe7a24489973cb1849db19, type: 3}
+    - {fileID: 8300000, guid: 668f3e4026a159e4d9de48be48f8a8b2, type: 3}
+    - {fileID: 8300000, guid: 3437a2e159ef346418753a54dd304dd1, type: 3}
+    - {fileID: 8300000, guid: 896c846bac405f64899a31c6740d7dc0, type: 3}
+    - {fileID: 8300000, guid: e65508254b278694d840552fd8518283, type: 3}
+    volume: 0.9
+    pitchJitter: 0.04
+    pitch: 0.6
+    spatial: 1
+    minGap: 0.03
+    maxVoices: 5
+  right:
+    clips:
+    - {fileID: 8300000, guid: 9f46a123b7cdcf54db309bce7072af65, type: 3}
+    - {fileID: 8300000, guid: a912d03dc01649c4e8efd7accde99bf0, type: 3}
+    volume: 0.8
+    pitchJitter: 0.04
+    pitch: 0.8
+    spatial: 1
+    minGap: 0.03
+    maxVoices: 5
+  solved:
+    clips:
+    - {fileID: 8300000, guid: a20409a046c71c64598c2c7f3afc77a3, type: 3}
+    - {fileID: 8300000, guid: 9c69a3f1902f5a44a994fa83dbb8b2ff, type: 3}
+    - {fileID: 8300000, guid: 299a52138b7a1104581075b6fb733f79, type: 3}
+    - {fileID: 8300000, guid: 4477f9edc69718c4894ea6838e0a99d2, type: 3}
+    volume: 1
+    pitchJitter: 0.04
+    pitch: 0.8
+    spatial: 1
+    minGap: 0.03
+    maxVoices: 5
+  hit:
+    clips:
+    - {fileID: 8300000, guid: 299da12b57f82ec4e98b258fc31de99d, type: 3}
+    - {fileID: 8300000, guid: 96389e75003a8314ab0d244fc4f45e88, type: 3}
+    - {fileID: 8300000, guid: caa6d7f08c715084c830f1e0cd9e60f3, type: 3}
+    - {fileID: 8300000, guid: 9be1781544a503f4bbf1068a9c65b8d4, type: 3}
+    volume: 0.8
+    pitchJitter: 0.04
+    pitch: 0.8
+    spatial: 1
+    minGap: 0.03
+    maxVoices: 5
+  breath:
+    clips:
+    - {fileID: 8300000, guid: b3eb028e7de1bb4499e3379b6dd40ddc, type: 3}
+    - {fileID: 8300000, guid: 86b0d20fc6c2c8f4482c63d262f2cbe1, type: 3}
+    - {fileID: 8300000, guid: 6b1a01a46cccc654f8d696b54e3dbb36, type: 3}
+    - {fileID: 8300000, guid: 0fade918629f90e4bbbef5b965553c63, type: 3}
+    volume: 1
+    pitchJitter: 0.04
+    pitch: 0.35
+    spatial: 1
+    minGap: 0.03
+    maxVoices: 5
+  burn:
+    clips:
+    - {fileID: 8300000, guid: c5e41681f211e294fb7c35a8988f725c, type: 3}
+    - {fileID: 8300000, guid: b725f019861c9e34594eb6019b5851d0, type: 3}
+    - {fileID: 8300000, guid: eb90bf9aa89152b408df124d1d25a944, type: 3}
+    - {fileID: 8300000, guid: cb2c009d03c5df34b82497e89ccaba0e, type: 3}
+    volume: 0.6
+    pitchJitter: 0.04
+    pitch: 1.1
+    spatial: 1
+    minGap: 0.03
+    maxVoices: 5
+  zap:
+    clips:
+    - {fileID: 8300000, guid: 88b734a2cbfdadd499cb46a2f31a4297, type: 3}
+    - {fileID: 8300000, guid: b54caf6ba272b3240aaf9ca0cca6799b, type: 3}
+    - {fileID: 8300000, guid: 641f0c33521e2cf4e80954d2709beec1, type: 3}
+    - {fileID: 8300000, guid: 0c2cc35c8f9fcf144a0f00925dc4d295, type: 3}
+    volume: 0.8
+    pitchJitter: 0.04
+    pitch: 0.7
+    spatial: 1
+    minGap: 0.03
+    maxVoices: 5
+  turn:
+    clips:
+    - {fileID: 8300000, guid: 63547bc1f9bdc6a4db74c1497151dd45, type: 3}
+    - {fileID: 8300000, guid: 9b8f3a2ecfce47c47ab64b03bba9b846, type: 3}
+    - {fileID: 8300000, guid: 3876b1391f4393040bc4efecb7a1156f, type: 3}
+    - {fileID: 8300000, guid: 063de2abcf9b3014b8ce70e057d91af3, type: 3}
+    volume: 1
+    pitchJitter: 0.04
+    pitch: 0.55
+    spatial: 1
+    minGap: 0.03
+    maxVoices: 5
+  lift:
+    clips:
+    - {fileID: 8300000, guid: 59d93992b67e10d4ea26d450bd4d1c97, type: 3}
+    - {fileID: 8300000, guid: b54f9a3f5e0c4954d84c86a2ceb91820, type: 3}
+    - {fileID: 8300000, guid: 49bae0e54179a6142a7e47ec0a1c2d33, type: 3}
+    - {fileID: 8300000, guid: 97a9faa4d875b7b429c1b693c4817241, type: 3}
+    volume: 0.8
+    pitchJitter: 0.04
+    pitch: 0.8
+    spatial: 1
+    minGap: 0.03
+    maxVoices: 5

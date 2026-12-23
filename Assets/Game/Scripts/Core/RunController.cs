@@ -349,6 +349,7 @@ namespace Roguelike
             zoomLeft = drawing ? b.zoomStays : b == null ? 0f : zoomLeft - dt;
             var heavy = GunInUse.spin;
             player.Motor.Pace = drawing ? b.pace : heavy != null ? Mathf.Lerp(1f, Eased(heavy.pace), Sim.Gun.Spin.Speed) : GunInUse.payload != null && aimFaceLeft > 0f ? Eased(GunInUse.payload.pace) : 1f;
+            if (Burden < 1f) player.Motor.Pace = Mathf.Min(player.Motor.Pace, Burden);
             if (Flask != null)
             {
                 Flask.Tick(dt);
@@ -556,6 +557,12 @@ namespace Roguelike
 
         /// <summary>The healing flask (campaign). Null without one.</summary>
         public FlaskSim Flask { get; set; }
+        /// <summary>Carrying something in both hands: no shooting, and this share of walking speed. 1: free.</summary>
+        public float Burden { get; set; } = 1f;
+
+        /// <summary>A soft puff's colour, for SpawnShard.</summary>
+        public int SoftFx(Color color) => fxRenderer.SoftIndex(color);
+
         /// <summary>Share of walking speed while drinking from it.</summary>
         public float FlaskPace { get; set; } = 1f;
 
@@ -678,7 +685,7 @@ namespace Roguelike
             var pad = UnityEngine.InputSystem.Gamepad.current;
             bool padTrigger = pad != null && pad.rightTrigger.isPressed;
             // A click that captures the mouse isn't a shot.
-            gi.trigger = player.Input.FireHeld && (locked || padTrigger);
+            gi.trigger = player.Input.FireHeld && (locked || padTrigger) && Burden >= 1f;
 
             Ray ray = cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
             Vector3 chest = player.transform.position + Vector3.up * (config.player.capsuleHeight * 0.6f);
@@ -806,6 +813,7 @@ namespace Roguelike
                 warnings.AddRange(Sim.Shots.Warnings);
                 hostileRenderer.Render(Time.time);
             }
+            foreach (var v in Sim.Vaults) if (v.Active) warnings.AddRange(v.Warnings);
             slamWarnings?.Render(Time.time, warnings);
             UpdateTongueVisual();
         }

@@ -21,7 +21,7 @@ namespace Roguelike.Tests
             cfg = config.campaign.toad;
             run = new RunSim(config, territories: false) { Waves = false };
             run.UseCampaignRules(false);
-            toad = new ToadSim(cfg, run.Horde, run.Bullets, config.families.IndexOf(cfg.family), Vector3.zero);
+            toad = new ToadSim(cfg, run.Horde, run.Strikes, config.families.IndexOf(cfg.family), Vector3.zero);
             run.Toad = toad;
             moves.Clear();
             toad.Began += m => moves.Add(m);

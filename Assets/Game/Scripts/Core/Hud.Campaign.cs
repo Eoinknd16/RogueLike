@@ -29,7 +29,7 @@ namespace Roguelike
             session.XpGained += OnXp;
             session.LevelledUp += OnLevelUp;
             site.Announced += ShowBanner;
-            site.EnteredRoom += room => ShowBanner(char.ToUpperInvariant(room[0]) + room[1..], "");
+            site.EnteredRoom += (room, hint) => ShowBanner(char.ToUpperInvariant(room[0]) + room[1..], hint);
             if (site.InRange) ShowBanner("Practice range", "Nothing here counts. Press E (Y) to finish.");
         }
 

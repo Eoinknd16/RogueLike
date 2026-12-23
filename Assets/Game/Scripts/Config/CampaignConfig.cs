@@ -260,6 +260,8 @@ namespace Roguelike
         public List<StarterDen> starterDens = new();
 
         [Header("Doors to rooms")]
+        [Tooltip("What's in the rooms. Empty: they're only scenery.")]
+        public VaultConfig vaults;
         public List<Passage> passages = new();
         [Min(0)] public float passageReach = 3.5f;
 

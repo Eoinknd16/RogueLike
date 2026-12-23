@@ -47,6 +47,10 @@ namespace Roguelike
         public HuskSim Husk { get; set; }
         /// <summary>Shots in the air that hurt the player. Null until something can fire them.</summary>
         public HostileShots Shots { get; set; }
+        /// <summary>The puzzles in the rooms behind the doors (campaign).</summary>
+        public List<VaultSim> Vaults { get; } = new();
+        /// <summary>Where the player's shots have been since the last step.</summary>
+        public Strikes Strikes { get; } = new();
         Vector3 recoil;
 
         /// <summary>The kick of the player's own gun since this was last asked, for the view to apply.</summary>
@@ -144,6 +148,12 @@ namespace Roguelike
             // Parts work with these the way they do with bullets, once for each creature or each burst.
             Payloads.Caught += id => Venom?.OnHit(id, Mutations.Level(config.venomSacs));
             Payloads.Burst += (at, radius) => PartsGoOff(at);
+            // Bells, fans and the like don't care which gun it was.
+            Bullets.HitWall += at => Strikes.At(at, 0.35f);
+            Horde.Exploded += (at, radius) => { if (!Horde.BlastIsSlam) Strikes.At(at, radius); };
+            Payloads.Burst += (at, radius) => Strikes.At(at, radius);
+            SporeFeed.Burst += (at, radius) => Strikes.At(at + Vector3.up * 0.8f, radius);
+            Jet.Blasted += (from, dir) => Strikes.Along(from, from + dir * (Gun.Config.jet != null ? Gun.Config.jet.range : 5f), 1.3f);
             Jet.Caught += id => Venom?.OnHit(id, Mutations.Level(config.venomSacs));
             Jet.Struck += PartsGoOff;
             Tongue = new TongueSim(config.tongue, Horde);
@@ -229,9 +239,16 @@ namespace Roguelike
             Territory?.Tick(dt, playerFeet, Spawner.HealthMultiplier);
 
             float damage = Horde.Tick(dt, player);
+            Strikes.Read(Bullets, dt);
             if (Toad != null) damage += Toad.Tick(dt, player, alive);
             if (Husk != null) damage += Husk.Tick(dt, player, alive);
             if (Shots != null) damage += Shots.Tick(dt, player, alive);
+            if (Vaults.Count > 0)
+            {
+                var step = new VaultStep { dt = dt, player = player, alive = alive, strikes = Strikes, horde = Horde };
+                foreach (var v in Vaults) damage += v.Tick(step);
+            }
+            Strikes.Clear();
             // A dodge's opening: the hits miss entirely (no damage, no shield loss, no shove).
             if (PlayerEvading != null && PlayerEvading())
             {

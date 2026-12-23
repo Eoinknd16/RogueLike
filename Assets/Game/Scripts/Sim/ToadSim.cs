@@ -42,7 +42,7 @@ namespace Roguelike
         }
 
         readonly HordeSim horde;
-        readonly BulletSim bullets;
+        readonly Strikes strikes;
         readonly int family;
         readonly System.Random rng;
         readonly List<(int id, int generation)> brood = new();
@@ -84,11 +84,11 @@ namespace Roguelike
         public event Action<Bell> Rang;
         public event Action<SoundSet, Vector3> Sounded;
 
-        public ToadSim(ToadConfig config, HordeSim hordeSim, BulletSim bulletSim, int familyIndex, Vector3 middle, int seed = 7)
+        public ToadSim(ToadConfig config, HordeSim hordeSim, Strikes playerStrikes, int familyIndex, Vector3 middle, int seed = 7)
         {
             Config = config;
             horde = hordeSim;
-            bullets = bulletSim;
+            strikes = playerStrikes;
             family = familyIndex;
             rng = new System.Random(seed);
             home = Ground(middle);
@@ -98,11 +98,8 @@ namespace Roguelike
                 Vector3 foot = Around(i, config.bells, config.bellRing, 0.25f);
                 Bells.Add(new Bell { foot = foot, middle = foot + Vector3.up * config.bellHeight });
             }
-            horde.Exploded += OnBlast;
             Settle();
         }
-
-        public void Dispose() => horde.Exploded -= OnBlast;
 
         Vector3 Ground(Vector3 p)
         {
@@ -175,7 +172,7 @@ namespace Roguelike
                 Died?.Invoke();
                 return 0f;
             }
-            ListenForBells(dt);
+            foreach (var bell in Bells) if (strikes.Touched(bell.middle, Config.bellRadius, out var way)) Ring(bell, way);
 
             Vector3 to = player.position - Position;
             to.y = 0f;
@@ -436,30 +433,6 @@ namespace Roguelike
             }
         }
 
-        void ListenForBells(float dt)
-        {
-            if (bullets == null) return;
-            for (int k = 0; k < bullets.Count; k++)
-            {
-                int b = bullets.Live[k];
-                Vector3 end = bullets.Position[b], step = bullets.Velocity[b] * dt;
-                foreach (var bell in Bells)
-                {
-                    Vector3 rel = bell.middle - (end - step);
-                    float t = step.sqrMagnitude > 1e-6f ? Mathf.Clamp01(Vector3.Dot(rel, step) / step.sqrMagnitude) : 0f;
-                    float reach = Config.bellRadius + bullets.Radius[b];
-                    if ((rel - step * t).sqrMagnitude <= reach * reach) Ring(bell, step);
-                }
-            }
-        }
-
-        void OnBlast(Vector3 at, float radius)
-        {
-            if (horde.BlastIsSlam) return;
-            float reach = radius + Config.bellRadius;
-            foreach (var bell in Bells)
-                if ((bell.middle - at).sqrMagnitude < reach * reach) Ring(bell, bell.middle - at);
-        }
 
         /// <summary>Strikes a bell. It stuns her if she was getting ready for something and it's had time to settle.</summary>
         public void Ring(Bell bell, Vector3 push)

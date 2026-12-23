@@ -724,6 +724,7 @@ MonoBehaviour:
     position: {x: 672, y: 0, z: -60}
     radius: 9
     residents: 7
+  vaults: {fileID: 11400000, guid: f50056e71ac005749a3af405fb18c240, type: 2}
   passages:
   - marker: Way_0
     displayName: the Lung Room

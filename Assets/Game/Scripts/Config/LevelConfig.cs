@@ -27,6 +27,22 @@ namespace Roguelike
         TongueSpeed,
         /// <summary>Health back for every creature eaten.</summary>
         MealHealing,
+        /// <summary>More swigs in the healing flask.</summary>
+        FlaskSwigs,
+    }
+
+    /// <summary>Something found once that helps from then on.</summary>
+    [Serializable]
+    public class Keepsake
+    {
+        [Tooltip("Stable save ID. Never change it once saves exist.")]
+        public string id;
+        [Tooltip("With its article, as in \"Take the filter scarf\".")]
+        public string displayName;
+        [Tooltip("What it does, in words.")]
+        public string line;
+        public AttributeEffect effect;
+        public float amount;
     }
 
     [Serializable]
@@ -79,6 +95,9 @@ namespace Roguelike
         [Min(1)] public int mostPoints = 60;
         public List<AttributeDef> attributes = new();
 
+        [Header("Keepsakes")]
+        public List<Keepsake> keepsakes = new();
+
         [Header("What pays, once each")]
         [Min(0)] public int chassis = 100;
         [Min(0)] public int foundPip = 200;
@@ -92,6 +111,12 @@ namespace Roguelike
         [Min(0)] public int specimen = 10;
         [Min(0)] public int vault = 60;
         [Min(0)] public int warden = 480;
+
+        public Keepsake Keepsake(string id)
+        {
+            foreach (var k in keepsakes) if (k.id == id) return k;
+            return null;
+        }
 
         public AttributeDef Attribute(string id)
         {

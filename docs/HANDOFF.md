@@ -171,7 +171,14 @@ Eoin's decisions on 2026-12-22:
   - **Flask:** F, or down on the pad. Two swigs of 45% health, a second each, at 55% walking speed. It's the only healing besides parts and tables.
   - **`HostileShots`** is there for anything that shoots at the player: straight shots, or lobbed ones with a warning ring.
   - **Changed from the plan:** no 20-second rescue window or self-revive, no salvage to lose, and he doesn't grow. **Not balanced by a person yet.**
-- **Not built:** two more gun bases, the frames' special rules and looks. Still to come: district events, vault puzzles and rewards, the pump, bosses, Toad and the husk.
+- **The vault rooms (2026-12-23).** Seven of the eight rooms have a puzzle and a keepsake; the Dry Lock already has the Crab Shotgun. `Data/Vaults.asset` (`VaultConfig`): one entry for each room, then every puzzle's numbers.
+  - **Rules** are plain C# in `VaultSim.cs`, one small class each, and `VaultTests` plays every room through. **Looks** are in `VaultView.cs`; models from *Roguelike > Build Vault Models*.
+  - Lung Room: spores while it breathes in, except in three still spots; shoot the three fans while it breathes out. Nursery: 4, 6 and 8 frogs. The Cask: cross turning beams of light, with a mimic by the plinth. Spill Room: jump the rings, shoot four chains. Surgery Six: line up three rings; an outer one drags the middle one. Bone Choir: shoot back tunes of 3, 4 and 5 notes. Furnace Mail: carry a canister that overheats in 6.5 s, by way of two pools, with bombs after you.
+  - Leaving for 3 s starts a room over. A solved room stays solved (world flag `vault/<id>`) and pays 60 XP.
+  - **Keepsakes** (`Levels.asset`): stamina, luck, a flask swig, cheaper dodges, biomass, health, fire rate. They add to attributes and are listed on the character screen. They stand in for the plan's gear.
+  - **`Strikes`** knows everywhere the player's shots, blasts, spores and ink went, so anything in the world can be shot at with any gun. The Mother Toad's bells use it too.
+  - **Not built from the plan:** the shortcuts each room opens. **No person has played these yet.**
+- **Not built:** two more gun bases, the frames' special rules and looks. Still to come: district events, the pump, a second (optional) boss, the choices at 20 attribute points, and people at the camp.
 - **The Canopy map is in (2026-12-22)** and replaces the Basin copy in `CampaignBasinMap.asset`. Files: `Art/Maps/Canopy/` (six FBXs, two textures) from `Canopy_Campaign_Unity.zip`. Survival keeps the Sunfall map.
   - **Size:** 1,920 x 1,440 m. The original 800 x 640 m Basin is in the middle, with seven regions around it (Root Clinic, Shade Exchange, Bell Quay, Kiln Nine, The Wake, Lantern Hospice, Quiet Scar) and southern ruins.
   - **Importing:** the pack's scripts and shaders were left out, because our loader does the same job. Two importer settings matter if the files are replaced: *sRGB Material Color* off (this export stores linear colours, so they come in far too dark otherwise) and *pre-bake triangle collision* on (keeps launch fast). Overwrite the FBXs and keep the `.meta` files.

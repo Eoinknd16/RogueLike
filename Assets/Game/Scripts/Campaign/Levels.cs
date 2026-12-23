@@ -57,6 +57,7 @@ namespace Roguelike.Campaign
             foreach (var a in cfg.attributes)
                 foreach (var g in a.gains)
                     if (g.effect == effect) total += Worth(g, c.Points(a.id), cfg);
+            foreach (var k in cfg.keepsakes) if (k.effect == effect && c.unlocks.Contains(CampaignSession.KeepsakeKey(k.id))) total += k.amount;
             if (effect == AttributeEffect.Health) total += (LevelFor(c.xp, cfg) - 1) * cfg.healthPerLevel;
             return total;
         }
@@ -75,6 +76,7 @@ namespace Roguelike.Campaign
     public struct CharacterStats
     {
         public float health, stamina, sprintSpeed, dodgeCost, heavyPace, steadiness, fireRate, tongueSpeed, mealHealing;
+        public int flaskSwigs;
 
         public static CharacterStats Of(CharacterRecord c, LevelConfig cfg)
         {
@@ -84,6 +86,7 @@ namespace Roguelike.Campaign
             {
                 health = T(AttributeEffect.Health), stamina = T(AttributeEffect.Stamina), sprintSpeed = T(AttributeEffect.SprintSpeed),
                 dodgeCost = T(AttributeEffect.DodgeCost), heavyPace = T(AttributeEffect.HeavyPace), steadiness = T(AttributeEffect.Steadiness),
+                flaskSwigs = (int)T(AttributeEffect.FlaskSwigs),
                 fireRate = T(AttributeEffect.FireRate), tongueSpeed = T(AttributeEffect.TongueSpeed), mealHealing = T(AttributeEffect.MealHealing),
             };
         }

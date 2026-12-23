@@ -43,8 +43,8 @@ namespace Roguelike
         readonly List<Door> doors = new();
         Vector3 safeSpot;
         float safeYaw, safeIn;
-        /// <summary>The player went through a door into this room.</summary>
-        public event Action<string> EnteredRoom;
+        /// <summary>The player went through a door into this room, and a hint for what's in it.</summary>
+        public event Action<string, string> EnteredRoom;
 
         public bool InRange { get; private set; }
         /// <summary>What pressing interact would do now, or why it can't. Null: nothing near.</summary>
@@ -126,6 +126,8 @@ namespace Roguelike
             run.FlaskPace = cfg.flaskPace;
             run.Flask = new FlaskSim(run.PlayerHealth, cfg.flaskSwigs, cfg.flaskHeals, cfg.flaskSeconds);
             InitHusk();
+            InitVaults();
+            ApplyStats();   // the flask is there now
             InitOpening();
             run.Horde.Exploded += OnExploded;
             run.Bullets.HitWall += OnBulletWall;
@@ -135,7 +137,7 @@ namespace Roguelike
         void OnDisable()
         {
             if (session != null) session.StatsChanged -= ApplyStats;
-            toad?.Dispose();
+
             if (run != null && run.Sim != null)
             {
                 run.Horde.Exploded -= OnExploded;
@@ -332,7 +334,7 @@ namespace Roguelike
             }
 
             LookAround(feet);
-            if (RipPipOff(feet)) return;
+            if (RipPipOff(feet) || UseVaults(feet)) return;
             if (KeepOnMap(feet) || UpdateOpening(feet) || TakeGun(feet) || UseDoors(feet)) return;
 
             Vector3 tableAt = TablePosition;
@@ -390,7 +392,7 @@ namespace Roguelike
                 else
                 {
                     WarpTo(d.inside, d.inside - d.exit);
-                    EnteredRoom?.Invoke(d.def.displayName);
+                    EnteredRoom?.Invoke(d.def.displayName, RoomHint(d.inside));
                 }
                 return true;
             }
