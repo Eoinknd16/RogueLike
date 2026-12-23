@@ -111,11 +111,6 @@ namespace Roguelike
             set { Load(); ambience = Mathf.Clamp01(value); PlayerPrefs.SetFloat(AmbienceKey, ambience); PlayerPrefs.Save(); }
         }
 
-        public static bool Fullscreen
-        {
-            get => Screen.fullScreen;
-            set => Screen.fullScreen = value;
-        }
 
         /// <summary>Longest run survived, in seconds.</summary>
         public static float BestTime

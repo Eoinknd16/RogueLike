@@ -289,7 +289,7 @@ namespace Roguelike
                     Toggle("Blood and gore", () => GameSettings.Gore, v => GameSettings.Gore = v);
                     if (LookSwitcher.Current != null)
                         items.Add(new Item { label = "Look", value = () => LookSwitcher.Current.StyleName, cycle = s => LookSwitcher.Current.Step(s), press = () => LookSwitcher.Current.Step(1) });
-                    Toggle("Fullscreen", () => GameSettings.Fullscreen, v => GameSettings.Fullscreen = v);
+                    Toggle("Fullscreen", () => GameDisplay.Fullscreen, v => GameDisplay.Fullscreen = v);
                     Button("Back", () => Show(settingsReturn));
                     break;
             }

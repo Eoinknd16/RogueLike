@@ -701,6 +701,7 @@ He also asked for game feel work: hit sparks, death bursts, screen shake and a h
 - **Publishing:**
   - The repo `Eoinknd16/RogueLike` is public. The launcher's catalog (`Eoinknd16/ClashPointLauncher`, `catalog.json`) has a `roguelike` entry. It downloads `RogueLike-*-win64.zip` from this repo's latest release and runs `RogueLike.exe`.
   - `tools/publish-build.ps1 -Build <folder> -Version 0.1.1` zips a Windows build (without Unity's debug folders), adds a `.sha256`, and creates release `v<version>` marked latest.
+  - **The window (2026-12-23)** is `Core/GameDisplay.cs`'s to look after, not Unity's: fullscreen is always the monitor's own resolution, and it's the default. Unity remembers whatever size a build last ran at, on every later launch, so never start one with `-screen-width` on a PC somebody plays on. Fullscreen came out blurry in v0.2.0 because of it.
   - Every publish needs a new version: the launcher offers Update when the newest tag differs from the installed one. Keep Player Settings > Version in step; the menu shows it.
 - **`Core/GameMenu.cs`** (IMGUI, like the HUD; `Data/MenuConfig.asset` on GameConfig `menu`; leave it empty for the old straight-into-the-run behaviour):
   - **Main menu:** title, Play, Settings, Quit. The world is built and frozen behind it, and the camera slowly circles the scavenger (`orbit*`).

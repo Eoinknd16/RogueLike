@@ -308,6 +308,7 @@ namespace Roguelike
 
         void Update()
         {
+            GameDisplay.Tick();
             if (GameSession.Mode == GameMode.Campaign && !GameMenu.Frozen) GameSession.Campaign?.Tick(Time.deltaTime);
             // Without a menu config: R restarts, Esc frees the mouse and a click takes it back.
             if (menu != null) return;
