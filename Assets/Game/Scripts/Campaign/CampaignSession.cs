@@ -389,6 +389,15 @@ namespace Roguelike.Campaign
             return tex;
         }
 
+        /// <summary>True the first time it's asked for something, and never again for this character.</summary>
+        public bool Once(string key)
+        {
+            key = "once/" + key;
+            if (HasReceipt(key)) return false;
+            Character.receipts.Add(key);
+            return true;
+        }
+
         public static string KeepsakeKey(string id) => "keepsake/" + id;
         public bool HasKeepsake(string id) => Character.unlocks.Contains(KeepsakeKey(id));
 

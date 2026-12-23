@@ -41,6 +41,44 @@ namespace Roguelike
             session.LevelledUp -= OnLevelUp;
         }
 
+        // ---------- tips: once each, when they matter ----------
+
+        const float TipSeconds = 8f;
+        string tipKey, tipText;
+        float tipUntil, armedFor;
+
+        void Tip(string once, string key, string text)
+        {
+            if (Time.time < tipUntil || !session.Once(once)) return;
+            (tipKey, tipText, tipUntil) = (key, text, Time.time + TipSeconds);
+        }
+
+        void LookForTips()
+        {
+            if (site.InRange || !run.Armed) return;
+            armedFor += Time.deltaTime;
+            var sim = run.Sim;
+            bool boss = sim.Toad is { Fighting: true } || sim.Brassback is { Fighting: true } || sim.Husk is { Fighting: true };
+            if (health.Current < health.Max * 0.55f && !health.IsDead && run.Flask is { Left: > 0 }) Tip("flask", "F", "Drink from your flask. A table fills it again");
+            if (boss) Tip("dodge", "Alt", "Dodge. Nothing lands at the start of one");
+            if (armedFor > 6f) Tip("map", "M", "The map, and what there is to do");
+            if (armedFor > 40f && player.Motor.Speed > 2f) Tip("sprint", "Shift", "Sprint. It costs stamina, and so does dodging");
+        }
+
+        void DrawTip(float w)
+        {
+            if (Event.current.type == EventType.Repaint) LookForTips();
+            float left = tipUntil - Time.time;
+            if (left <= 0f || string.IsNullOrEmpty(tipText)) return;
+            float a = Mathf.Clamp01(left / 0.6f) * Mathf.Clamp01((TipSeconds - left) / 0.25f);
+            float keyWide = Mathf.Max(36f, keyCap.CalcSize(new GUIContent(tipKey)).x + 20f), text = promptStyle.CalcSize(new GUIContent(tipText)).x;
+            float wide = keyWide + 14f + text, x = (w - wide) * 0.5f, y = ReferenceHeight - 128f;
+            Pointed(new Rect(x - 44f, y - 9f, wide + 88f, 54f), Faded(look.goldDark, 0.9f * a));
+            Pointed(new Rect(x - 40f, y - 6f, wide + 80f, 48f), Faded(look.panelBottom, 0.94f * a));
+            Key(x, y, tipKey, a, keyWide);
+            Write(new Rect(x + keyWide + 14f, y, text + 20f, 36f), tipText, promptStyle, Faded(look.cream, a));
+        }
+
         const float XpSeconds = 4f;
         string xpText;
         int xpSum;
@@ -218,6 +256,7 @@ namespace Roguelike
                 Write(new Rect(x, y, wide + 20f, 36f), site.Prompt, promptStyle, site.PromptBlocked ? new Color(1f, 0.55f, 0.46f) : look.cream);
             }
 
+            DrawTip(w);
             var cam = Camera.main;
             if (cam != null && Event.current.type == EventType.Repaint) DrawSensed(cam, w);
             if (site.InRange || cam == null) return;

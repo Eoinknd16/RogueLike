@@ -205,9 +205,9 @@ namespace Roguelike
         }
 
         // The menu's hint for a key: a letter in a box. Returns where the text after it starts.
-        float Key(float x, float y, string key, float alpha)
+        float Key(float x, float y, string key, float alpha, float wide = 36f)
         {
-            var box = new Rect(x, y, 36f, 36f);
+            var box = new Rect(x, y, wide, 36f);
             Fill(box, Faded(look.panelBottom, 0.85f * alpha));
             Fill(new Rect(box.x, box.y, box.width, 2f), Faded(look.gold, alpha));
             Fill(new Rect(box.x, box.yMax - 2f, box.width, 2f), Faded(look.gold, alpha));

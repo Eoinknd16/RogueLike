@@ -13,7 +13,7 @@ namespace Roguelike
     /// </summary>
     public partial class GameMenu : MonoBehaviour
     {
-        public enum Screen { Intro, Main, Playing, Paused, Settings, RunOver, Surgery, Campaign, Heroes, Character, Map }
+        public enum Screen { Intro, Main, Playing, Paused, Settings, RunOver, Surgery, Campaign, Heroes, Character, Map, Controls }
 
         /// <summary>True while a menu freezes the run (intro, main menu, pause, settings over either).</summary>
         public static bool Frozen { get; private set; }
@@ -145,7 +145,7 @@ namespace Roguelike
             pendingPress = -1;
             draggingSlider = false;
             bool menuUp = s != Screen.Playing;
-            bool frozen = s == Screen.Intro || s == Screen.Main || s == Screen.Campaign || s == Screen.Heroes || s == Screen.Paused || s == Screen.Surgery || s == Screen.Character || s == Screen.Map || (s == Screen.Settings && settingsReturn != Screen.RunOver);
+            bool frozen = s == Screen.Intro || s == Screen.Main || s == Screen.Campaign || s == Screen.Heroes || s == Screen.Paused || s == Screen.Surgery || s == Screen.Character || s == Screen.Map || s == Screen.Controls || (s == Screen.Settings && settingsReturn != Screen.RunOver);
             Frozen = frozen;
             HideHud = menuUp;
             Time.timeScale = frozen ? 0f : 1f;
@@ -223,6 +223,7 @@ namespace Roguelike
                     if (HasMap) Button("Map", OpenMap);
                     if (HasCharacterScreen) Button(CharacterLabel(), () => OpenCharacter(Screen.Paused));
                     Button(GameSession.Mode == GameMode.Campaign ? "Back to the last table" : "Restart run", () => { screen = Screen.Playing; restart(); });
+                    Button("Controls", () => OpenControls(Screen.Paused));
                     Button("Settings", () => OpenSettings(Screen.Paused));
                     Button("Main menu", () => { GameSession.EndPractice(resume: false); screen = Screen.Main; restart(); });
                     Button("Quit to desktop", Quit);
@@ -240,6 +241,9 @@ namespace Roguelike
                     break;
                 case Screen.Map:
                     BuildMapItems();
+                    break;
+                case Screen.Controls:
+                    Button("Back", () => Show(controlsReturn));
                     break;
                 case Screen.Settings:
                     Slider("Mouse sensitivity", () => GameSettings.MouseSensitivity, v => GameSettings.MouseSensitivity = v);
@@ -357,6 +361,7 @@ namespace Roguelike
                 if (screen == Screen.Character) { Cue?.Invoke(GameAudio.UiCue.Back); LeaveCharacter(); return; }
                 if (screen == Screen.Paused || screen == Screen.Settings || screen == Screen.Surgery) Cue?.Invoke(GameAudio.UiCue.Back);
                 if (screen == Screen.Surgery) { CancelSurgery(); return; }
+                if (screen == Screen.Controls) { Cue?.Invoke(GameAudio.UiCue.Back); Show(controlsReturn); return; }
                 if (screen == Screen.Paused) { Show(Screen.Playing); return; }
                 if (screen == Screen.Settings) { Show(settingsReturn); return; }
                 if (screen == Screen.Campaign) { Cue?.Invoke(GameAudio.UiCue.Back); LeaveHeroes(); return; }
@@ -537,6 +542,11 @@ namespace Roguelike
                 case Screen.RunOver:
                     y = DrawRunOver(x, y, w);
                     break;
+                case Screen.Controls:
+                    y = Heading(x, ReferenceHeight * 0.07f, w, "Controls", appear);
+                    DrawControls(x, y, appear);
+                    DrawFade(w);
+                    return;
             }
 
             DrawItems(x, y, appear);
@@ -864,7 +874,9 @@ namespace Roguelike
         {
             var shadow = cfg.titleShadow;
             shadow.a *= colour.a;
-            Plain(new Rect(r.x + 2, r.y + 3, r.width, r.height), text, style, shadow);
+            // A coloured word mustn't cast a coloured shadow.
+            string flat = text != null && text.Contains("<color") ? System.Text.RegularExpressions.Regex.Replace(text, "</?color[^>]*>", "") : text;
+            Plain(new Rect(r.x + 2, r.y + 3, r.width, r.height), flat, style, shadow);
             Plain(r, text, style, colour);
         }
 
