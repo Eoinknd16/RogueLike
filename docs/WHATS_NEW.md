@@ -7,7 +7,7 @@ Built overnight, 22 to 23 December 2026. Everything is committed and pushed. All
 ## Your first real playtest
 
 1. **Restart Unity**, open the project and press Play.
-2. Choose *Campaign*, then *New campaign*. Your old save stays on disk, but *Continue* picks whichever character was played last, so copy the save folder first if you want it back easily: `%USERPROFILE%\AppData\LocalLow` > the game's folder > `campaign`.
+2. Choose *Campaign*, then *New campaign*. Your old save stays on disk, but *Continue* picks whichever character was played last, so copy the save folder first if you want it back easily: `%USERPROFILE%\AppData\LocalLow\DefaultCompany\RogueLike\campaign`.
 3. Play it straight for half an hour. No debug keys. Find the chassis, find Pip, do the surgery, then hunt what's near the camp until you can fit a part.
 4. Write down three things as they happen: **where you died and whether you saw it coming**, **anywhere you didn't know what to do**, and **anything that looked or sounded wrong**.
 

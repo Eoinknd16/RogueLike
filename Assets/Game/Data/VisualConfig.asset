@@ -68,6 +68,14 @@ MonoBehaviour:
   - Toad_strawDark
   - Toad_wood
   - Vault_cloth
+  - leather
+  - leatherDark
+  - leatherLight
+  - dark
+  softGlowKeys:
+  - Pufferbeast_Mat_yellowGlow
+  - Pufferbeast_Mat_orangeGlow
+  softGlow: 0.16
   glowIntensity: 1.4
   sceneryColorSwaps:
   - materialName: sandyL
