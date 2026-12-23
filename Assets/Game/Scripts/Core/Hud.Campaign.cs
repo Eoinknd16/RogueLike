@@ -63,6 +63,7 @@ namespace Roguelike
             if (site.RingOutOfReach) Tip("ring", "!", "There's a ring up there. Something could hold on to that, if it had the reach");
             if (site.EliteHint is { } elite) Tip(elite.id, "!", elite.text);
             if (site.RoadHint is { } road) Tip("road/" + road.id, "!", road.text);
+            if (researched.Count > 0 && site.OpenTrial(researched[0]) is { } open) Tip("trial/" + CampaignSession.SpeciesOf(researched[0]), "!", $"{researched[0].displayName} trial: {CampaignSite.TrialText(open.hunt)}. Worth {campaign.hunts.pays} research");
             if (boss) Tip("dodge", "Alt", "Dodge. Nothing lands at the start of one");
             if (armedFor > 6f) Tip("map", "M", "The map, and what there is to do");
             if (armedFor > 40f && player.Motor.Speed > 2f) Tip("sprint", "Shift", "Sprint. It costs stamina, and so does dodging");
@@ -185,6 +186,12 @@ namespace Roguelike
                 int rank = Surgery.RankFor(have, campaign.researchForRank);
                 Pips(270f, y + 14f, rank, ranks);
                 SpeciesRow(ref y, f.uiColor, f.displayName, rank < ranks ? $"{have} / {campaign.researchForRank[rank]}" : "full");
+                if (i > 0 || site.OpenTrial(f) is not { } trial) continue;
+                // What they're hunting now, and the thing worth trying on it. It lights up when one counts.
+                float fresh = site.TrialNews.hunt == trial.hunt ? Mathf.Clamp01(1f - (Time.time - site.TrialNews.at) / 1.2f) : 0f;
+                Write(new Rect(70f, y - 3f, 250f, 24f), CampaignSite.TrialText(trial.hunt), small, Color.Lerp(Faded(look.cream, 0.7f), look.gold, fresh));
+                Write(new Rect(330f, y - 3f, 120f, 24f), $"{trial.now} / {trial.hunt.count}", small, Color.Lerp(Faded(look.cream, 0.7f), look.gold, fresh));
+                y += 24f;
             }
             y += 8f;
             var build = GameSession.InPractice ? GameSession.Practice.draft : session.Character.build;
@@ -272,6 +279,7 @@ namespace Roguelike
             if (site.InOpening) { Marker(cam, w, site.ObjectiveAt + Vector3.up * 1.6f, site.ObjectiveLabel, 8f, float.MaxValue, look.gold); return; }
             Marker(cam, w, site.TablePosition + Vector3.up * 3f, "Surgery table", 8f, campaign.tableMarkerRange, look.gold);
             if (site.Waypoint is { at: { } goal } way) Marker(cam, w, goal + Vector3.up * 4f, way.title.Split("   ")[0], 7f, float.MaxValue, way.color);
+            if (campaign.hunts != null && site.Contract.Active && site.WantedAt is { } hatted) Marker(cam, w, hatted, site.Contract.who, 3f, 900f, new Color(1f, 0.42f, 0.36f));
             if (site.HuskAbout && !run.Sim.Husk.Fighting) Marker(cam, w, site.HuskAt + Vector3.up * 2.6f, campaign.husk.displayName, 6f, float.MaxValue, campaign.husk.shot);
         }
 

@@ -232,6 +232,8 @@ namespace Roguelike
         Campaign.CharacterStats stats;
         /// <summary>The choices they've made at 20 points (campaign).</summary>
         public PerkSim Perks { get; } = new();
+        /// <summary>The trial each species has for them (campaign). Null: none.</summary>
+        public TrialSim Trials { get; set; }
 
         /// <summary>The player as the enemies see it, standing at <paramref name="feet"/>.</summary>
         public PlayerTarget PlayerAt(Vector3 feet) => new()
@@ -261,6 +263,7 @@ namespace Roguelike
             lastFeet = playerFeet;
             Territory?.Tick(dt, playerFeet, Spawner.HealthMultiplier);
 
+            Trials?.Tick(dt, playerFeet);
             float damage = Horde.Tick(dt, player);
             Strikes.Read(Bullets, dt);
             if (Toad != null) damage += Toad.Tick(dt, player, alive);
@@ -297,6 +300,7 @@ namespace Roguelike
             if (damage > 0f)
             {
                 if (alive) Body?.Hurt(Horde.PlayerHits, playerFeet);
+                Trials?.Hurt();
                 Health.TakeDamage(damage);
             }
             Body?.Settle(Horde.PlayerHits);

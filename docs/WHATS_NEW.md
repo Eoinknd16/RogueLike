@@ -36,6 +36,11 @@ Two creatures have learned a trick. They're scattered about, so you'll run into 
 - **A frog with a gramophone horn** catches your shots and fires them back. Stop shooting while its mouth's open, or burst it once it's full.
 - **A crab with a manhole cover** stands in front of somebody else. Go round the back.
 
+## Hunting
+
+- **The board at the camp** has three wanted posters. Press E at one, and somebody in a hat is marked on the map. Bring them down and there are three new posters.
+- **Trials:** at 30 research a species gets one, shown under its name on the left. *Shoot 5 frogs out of the air* is the easiest to try. Each is worth ten kills.
+
 ## The camp
 
 It keeps what you've done: a rack for every gun you've found, the toad's crown, the thief's pack, the Brassback's bath (E to get in), and the pen.

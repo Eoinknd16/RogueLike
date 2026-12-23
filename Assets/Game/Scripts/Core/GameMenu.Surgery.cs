@@ -644,6 +644,13 @@ namespace Roguelike
             }
             if (have < campaignCfg.researchForRank[0])
                 detailLines.Add(($"Killing a {g.species.displayName} gives {campaignCfg.researchPerKill}, eating it {campaignCfg.researchPerEat} more.", cfg.dimText));
+            if (campaignCfg.hunts != null && have < campaignCfg.researchForRank[^1])
+            {
+                string species = CampaignSession.SpeciesOf(g.species);
+                var trial = campaignCfg.hunts.species.Find(h => h.species == g.species);
+                if (trial != null && !Session.HasReceipt(CampaignSession.TrialKey(species)))
+                    detailLines.Add((Session.TrialOpen(species) ? $"Its trial: {CampaignSite.TrialText(trial)}. Worth {campaignCfg.hunts.pays}." : $"It has a trial worth {campaignCfg.hunts.pays}, once you have {campaignCfg.hunts.opensAt}.", cfg.accent));
+            }
 
             float tall = 90f;
             foreach (var (text, _) in detailLines) tall += noteStyle.CalcHeight(new GUIContent(text), DetailsWide) + 8f;

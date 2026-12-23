@@ -199,7 +199,8 @@ namespace Roguelike
         void SpeciesRow(ref float y, Color color, string text, string count)
         {
             Diamond(52f, y + 14f, 16f, color);
-            Write(new Rect(70f, y, 240f, 28f), text, row, look.cream);
+            bool longName = row.CalcSize(new GUIContent(text)).x > 188f;   // the pips start there
+            Write(new Rect(70f, y, 240f, 28f), text, longName ? small : row, look.cream);
             Write(new Rect(330f, y, 120f, 28f), count, small, Faded(look.cream, 0.7f));
             y += 29f;
         }

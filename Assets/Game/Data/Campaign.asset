@@ -536,6 +536,7 @@ MonoBehaviour:
   shortcutReach: 2.2
   elites: {fileID: 11400000, guid: c7f44c355b48f99469c52488f3e01339, type: 2}
   roads: {fileID: 11400000, guid: ce509d29852070740a80f694932d2a49, type: 2}
+  hunts: {fileID: 11400000, guid: e5d13176a14a1b845ba229c56c89e39f, type: 2}
   socketMarker: Sun Gate
   socket:
     prefab: {fileID: 3422764535430178715, guid: 86c4b42a0c47839468f3def0b8227edd, type: 3}

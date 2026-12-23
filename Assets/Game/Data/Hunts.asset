@@ -1,0 +1,276 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bd251178512d41340b0fb51c5375beea, type: 3}
+  m_Name: Hunts
+  m_EditorClassIdentifier: Roguelike.Game::Roguelike.HuntConfig
+  opensAt: 30
+  pays: 30
+  xp: 15
+  species:
+  - species: {fileID: 11400000, guid: 3691ef4e252046f78bf3abfe9befc632, type: 2}
+    title: Skeet
+    text: Shoot {0} frogs out of the air
+    rule: 0
+    count: 5
+    amount: 0
+    crimes:
+    - croaking on a Sunday
+    - singing the wrong part
+    - sitting in the soup
+    hatSunk: 0.12
+  - species: {fileID: 11400000, guid: 7b22e9036df54ac59eef30c44a8f646a, type: 2}
+    title: Somebody else's problem
+    text: Let one bomb take {0} others
+    rule: 1
+    count: 3
+    amount: 0
+    crimes:
+    - going off at a wedding
+    - being careless with candles
+    - one loud remark
+    hatSunk: 0.95
+  - species: {fileID: 11400000, guid: 3218f2b6f563421c89ec87a90b2e69aa, type: 2}
+    title: Mind the claws
+    text: Kill {0} crabs as they rear up
+    rule: 2
+    count: 3
+    amount: 0
+    crimes:
+    - walking sideways past a bishop
+    - pinching biscuits
+    - pinching, generally
+    hatSunk: 0.05
+  - species: {fileID: 11400000, guid: 39f60a2f687e4de4ebfa7f45eaa6c3ab, type: 2}
+    title: Keep your distance
+    text: Pop {0} from {1} m away
+    rule: 3
+    count: 4
+    amount: 13
+    crimes:
+    - holding its breath until it got its way
+    - popping somebody's balloon
+    - taking up both seats
+    hatSunk: 0.25
+  - species: {fileID: 11400000, guid: 57f7a6d1d0aa21041afe194ec3f57f9e, type: 2}
+    title: Clean shoes
+    text: '{0} beetles without being hurt'
+    rule: 4
+    count: 5
+    amount: 0
+    crimes:
+    - dissolving a teapot
+    - what it did to the rug
+    - dribbling
+    hatSunk: 0.2
+  - species: {fileID: 11400000, guid: 4898d2663c1028b48b179905c67e53de, type: 2}
+    title: Incoming
+    text: Shoot {0} birds as they dive
+    rule: 5
+    count: 4
+    amount: 0
+    crimes:
+    - stealing a wig
+    - cutting in line
+    - an unasked-for haircut
+    hatSunk: 0.2
+  - species: {fileID: 11400000, guid: b4e9616082b70ba4c8be9c2a0d7fcc07, type: 2}
+    title: Both feet
+    text: Jump, and shoot {0} in mid-hop
+    rule: 6
+    count: 3
+    amount: 0
+    crimes:
+    - hugging people
+    - sitting on the good chair
+    - standing in a pot and saying nothing
+    hatSunk: 0.35
+  - species: {fileID: 11400000, guid: ed26d8b79d4ee8d43a8a8277ee95347b, type: 2}
+    title: Early bird
+    text: '{0} worms, just as they come up'
+    rule: 7
+    count: 3
+    amount: 2.5
+    crimes:
+    - tunnelling under a bank by accident
+    - eating a fence, end to end
+    - coming up through a picnic
+    hatSunk: 0.1
+  - species: {fileID: 11400000, guid: c1f44e6cb8e33e6488c136cb09102341, type: 2}
+    title: Lights out
+    text: Pop {0} jellyfish in {1} seconds
+    rule: 8
+    count: 4
+    amount: 4
+    crimes:
+    - touching everybody's spoons
+    - a power cut
+    - floating at people
+    hatSunk: 0.42
+  - species: {fileID: 11400000, guid: 52cae8b3fae977c4ca6708fa84d65bad, type: 2}
+    title: A quick word
+    text: '{0} snails, within {1} m'
+    rule: 9
+    count: 3
+    amount: 3
+    crimes:
+    - blocking a road for nine days
+    - leaving a trail
+    - slowness, with intent
+    hatSunk: 0.12
+  - species: {fileID: 11400000, guid: 6f986795ffd904949aa70f834e055693, type: 2}
+    title: That isn't a rock
+    text: Shoot {0} before they move
+    rule: 10
+    count: 3
+    amount: 0
+    crimes:
+    - impersonating a wall
+    - being sat on for a month and not saying
+    - getting into a photograph
+    hatSunk: 0.4
+  - species: {fileID: 11400000, guid: 274fba8355c61044f81e7430e7b75a5e, type: 2}
+    title: After you
+    text: Dodge, then kill {0}
+    rule: 11
+    count: 4
+    amount: 1.2
+    crimes:
+    - growing in a bath
+    - spores, and lots of them
+    - being in an omelette and leaving
+    hatSunk: 0.2
+  counted:
+    clips:
+    - {fileID: 8300000, guid: 69f7c6e97ee15d04e9b91efdde223e35, type: 3}
+    - {fileID: 8300000, guid: 7ed3e689a283d1745aacb52b5988b5e4, type: 3}
+    - {fileID: 8300000, guid: 870f58d6d8be7fc4c98b078021c2717d, type: 3}
+    volume: 0.55
+    pitchJitter: 0
+    pitch: 1.2
+    spatial: 1
+    minGap: 0.04
+    maxVoices: 3
+  passed:
+    clips:
+    - {fileID: 8300000, guid: 61af409736a67bd4095f6932e5d462d9, type: 3}
+    - {fileID: 8300000, guid: fd5f29a6ac36eaf4cad16e0bdd975d86, type: 3}
+    - {fileID: 8300000, guid: 7ee293211d42d164b994c7a22109ba57, type: 3}
+    volume: 0.7
+    pitchJitter: 0
+    pitch: 1.35
+    spatial: 1
+    minGap: 0.04
+    maxVoices: 3
+  wantedPays: 15
+  wantedXp: 10
+  names:
+  - Gerald
+  - Big Maureen
+  - Small Keith
+  - Barbara
+  - Nigel
+  - The Duchess
+  - Old Trevor
+  - Linda
+  - Uncle Dennis
+  - Susan
+  - Colin the Younger
+  - Moist Peter
+  - Brenda
+  - Sir Clive
+  - Little Agnes
+  - Doris
+  - Howard
+  - Two-Lunch Tony
+  - Pam
+  - Reginald
+  - Norman
+  - Auntie Jean
+  - Stuart
+  - Quiet Malcolm
+  - Wendy
+  - Bernard
+  - Round Philip
+  - Mrs Hobbs
+  - Derek
+  - Beryl
+  crimes:
+  - looking at somebody
+  - not paying for a bucket
+  - being in the way
+  - loitering by a well
+  - whistling
+  - knowing what it did
+  - a misunderstanding about a ladder
+  - refusing to say sorry
+  - borrowing a wheelbarrow
+  - biting a tax inspector
+  - having a nicer hat than the mayor
+  - eating the evidence
+  - being there
+  scale: 1.45
+  health: 5
+  away: {x: 50, y: 420}
+  roam: 5
+  hats:
+  - prefab: {fileID: 1821028642305934077, guid: 35ce0520a14fea74d83f8a6f7469e11b, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  - prefab: {fileID: 7673811872602980252, guid: ef26ba4cc6fc09f48b5a489209722e41, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  - prefab: {fileID: 4577540937645868419, guid: 9da83b5e121a0b442b1cbff456759ca9, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  hatSize: 1.1
+  board:
+    prefab: {fileID: 5630786024435927484, guid: fa3bdaa76b307a243a1d30a96d0972c7, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  boardAt: {x: 8.5, y: 4}
+  boardYaw: 250
+  posterAt: {x: 0, y: 1.42, z: 0.1}
+  posterGap: 0.97
+  posterSize: {x: 0.92, y: 1.3}
+  reach: 1.9
+  paper: {r: 0.96, g: 0.86, b: 0.62, a: 1}
+  ink: {r: 0.24, g: 0.11, b: 0.1, a: 1}
+  taken:
+    clips:
+    - {fileID: 8300000, guid: 733a50e9bec96714798c9a15aac1db21, type: 3}
+    - {fileID: 8300000, guid: 56bb09970382ed246b1f2b63fa749b9b, type: 3}
+    - {fileID: 8300000, guid: 0a483ab67481b5347a6a12b5c3e7f35e, type: 3}
+    volume: 0.6
+    pitchJitter: 0.04
+    pitch: 1.2
+    spatial: 1
+    minGap: 0.04
+    maxVoices: 3
+  paid:
+    clips:
+    - {fileID: 8300000, guid: 116a0c9d54eeac644ac6b353b857d484, type: 3}
+    - {fileID: 8300000, guid: 0d074a42a24dd98488d1f17515407461, type: 3}
+    - {fileID: 8300000, guid: a1af7aeacc4c6e7478d32fe04d1a66f6, type: 3}
+    volume: 0.8
+    pitchJitter: 0.04
+    pitch: 1
+    spatial: 1
+    minGap: 0.04
+    maxVoices: 3

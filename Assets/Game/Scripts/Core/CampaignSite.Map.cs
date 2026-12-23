@@ -73,6 +73,7 @@ namespace Roguelike
             if (toad != null && toad.Alive && Explored(toad.Position)) marks.Add(new MapMark { at = toad.Position, label = cfg.toad.displayName, kind = MapMarkKind.Boss });
             if (brassback != null && brassback.Alive && Explored(brassback.Position)) marks.Add(new MapMark { at = brassback.Position, label = cfg.brassback.displayName, kind = MapMarkKind.Boss });
             if (thief != null && thief.Alive && ThiefMet) marks.Add(new MapMark { at = thief.Bait, label = cfg.thief.displayName, kind = MapMarkKind.Boss });
+            if (cfg.hunts != null && Contract.Active && WantedAt is { } hatted) marks.Add(new MapMark { at = hatted, label = Contract.who, kind = MapMarkKind.Boss });
             if (HuskAbout) marks.Add(new MapMark { at = HuskAt, label = cfg.husk.displayName, kind = MapMarkKind.Husk });
             if (Waypoint is { at: { } goal } w) marks.Add(new MapMark { at = goal, label = w.title, kind = MapMarkKind.Waypoint });
         }
@@ -119,6 +120,8 @@ namespace Roguelike
                 if (done || ThiefMet || session.HasReceipt("xp/place/" + cfg.thief.marker))
                     leads.Add(new Lead { title = done || ThiefMet ? cfg.thief.displayName : "Somebody's pack", line = done ? "Dead. Everybody's things are still lying there" : ThiefMet ? "Under the plaza, waiting for you to reach for it again" : "At the foot of the plaza steps, with nobody near it", done = done, at = pack, color = new Color(0.95f, 0.5f, 0.3f) });
             }
+
+            HuntLeads(leads);
 
             if (HasReel && ledges.Count > 0)
             {

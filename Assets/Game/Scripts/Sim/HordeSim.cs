@@ -88,6 +88,10 @@ namespace Roguelike
         /// <summary>Health it spawned with, so mutations can tell how hurt it is.</summary>
         public readonly float[] SpawnHealth;
         readonly float[] hover;   // floaters' hover height now; divers sink toward their dive height
+        readonly float[] upFor;   // seconds since it last came up out of the ground
+        readonly bool[] caught;   // the player hurt it while it was passing for a rock
+        readonly bool[] charging;
+        int deaths;
         /// <summary>Everything that hurt the player in the last Tick, in order. Shields and knockback read it.</summary>
         public readonly List<PlayerHit> PlayerHits = new();
 
@@ -111,6 +115,8 @@ namespace Roguelike
 
         /// <summary>family index, position, killed by the player (counts as eaten)</summary>
         public event Action<int, Vector3, bool> Killed;
+        /// <summary>One blew itself up: its family, and how many others went with it.</summary>
+        public event Action<int, int> WentOff;
         /// <summary>position, radius</summary>
         public event Action<Vector3, float> Exploded;
         /// <summary>True while Exploded is raised for an elder hitting the ground: dust and stones, not fire.</summary>
@@ -180,6 +186,9 @@ namespace Roguelike
             Softness = new float[n];
             BlastShare = new float[n];
             hover = new float[n];
+            upFor = new float[n];
+            caught = new bool[n];
+            charging = new bool[n];
 
             pool = new SlotPool(n);
             arenaHalf = arenaHalfExtent;
@@ -246,6 +255,8 @@ namespace Roguelike
             Driven[id] = Led[id] = false;
             Softness[id] = BlastShare[id] = 1f;
             hover[id] = fam.floatHeight;
+            upFor[id] = fam.burrows ? 0f : 1e3f;
+            caught[id] = charging[id] = false;
             if (fam.movement == EnemyMovement.Float) Position[id].y += fam.floatHeight;
             Generation[id]++;
             return id;
@@ -417,6 +428,7 @@ namespace Roguelike
             amount *= Softness[id];
             Health[id] -= amount * (pastArmour ? Mathf.Max(1f, fam.damageTakenMultiplier) : fam.damageTakenMultiplier);
             if (flash) HitFlash[id] = 1f;
+            if (Lurking[id] && byPlayer) caught[id] = true;
             Lurking[id] = false;
             if (byPlayer) WakeUp(id);
             if (Health[id] > 0f) return false;
@@ -539,6 +551,20 @@ namespace Roguelike
         /// <summary>While the Killed event runs: it was a warden's body.</summary>
         public bool KillDriven { get; private set; }
 
+        /// <summary>What one was up to when it died.</summary>
+        public struct Death
+        {
+            public int id, generation;
+            /// <summary>Off the ground (a hop, or thrown), rearing up to bite, and coming at the player at a run.</summary>
+            public bool airborne, rearing, charging;
+            /// <summary>It was first hurt while it passed for a rock.</summary>
+            public bool pretending;
+            /// <summary>Seconds since it came up out of the ground. Large for those that don't dig.</summary>
+            public float upFor;
+        }
+        /// <summary>The last one that died. Set before Killed runs.</summary>
+        public Death LastDeath { get; private set; }
+
         /// <param name="swallowed">The gun ate it whole (the tongue): it's eaten now instead of dropping a morsel.</param>
         public void Kill(int id, bool byPlayer, bool swallowed = false)
         {
@@ -549,6 +575,13 @@ namespace Roguelike
             KillElder = Elder[id];
             KillDriven = Driven[id];
             KillPoisoned = PoisonLeft[id] > 0f;
+            LastDeath = new Death
+            {
+                id = id, generation = Generation[id],
+                airborne = Flying[id] || HopTime[id] >= 0f && !Grabbed[id],
+                rearing = AttackLeft[id] >= 0f, charging = charging[id], pretending = caught[id], upFor = upFor[id],
+            };
+            deaths++;
             pool.Release(id);
             KillSwallowed = swallowed;
             Killed?.Invoke(fam, pos, byPlayer);
@@ -825,6 +858,7 @@ namespace Roguelike
                 {
                     bool under = dist > fam.surfaceRange && AttackLeft[id] < 0f;
                     Burrow[id] = Mathf.MoveTowards(Burrow[id], under ? 1f : 0f, dt / Mathf.Max(0.05f, fam.burrowTime));
+                    upFor[id] = Burrow[id] >= 0.5f ? 0f : upFor[id] + dt;
                 }
 
                 // Winding up an attack: planted, glaring at the player.
@@ -864,7 +898,8 @@ namespace Roguelike
                 else
                 {
                     float speed = fam.moveSpeed * pace * held * (FuseLeft[id] >= 0f ? fam.fuseMoveMultiplier : 1f);
-                    if (Awake[id] && fam.chargeRange > 0f && dist <= fam.chargeRange) speed *= fam.chargeSpeedMultiplier;
+                    charging[id] = Awake[id] && fam.chargeRange > 0f && dist <= fam.chargeRange;
+                    if (charging[id]) speed *= fam.chargeSpeedMultiplier;
                     if (Burrow[id] >= 0.5f) speed *= fam.burrowSpeedMultiplier;
                     desired = dir * speed;
                     if (dir != Vector3.zero) Facing[id] = dir;
@@ -971,8 +1006,11 @@ namespace Roguelike
                 if (!pool.IsLive(id)) continue;
                 var fam = families[Family[id]];
                 Vector3 at = Position[id];
+                int which = Family[id];
                 Kill(id, byPlayer: false);
+                int before = deaths;
                 damageToPlayer += HitPlayer(-1, at, Explode(at, fam.explosionRadius, fam.explosionEnemyDamage, fam.explosionPlayerDamage, false, player), true);
+                WentOff?.Invoke(which, deaths - before);
             }
 
             return damageToPlayer;

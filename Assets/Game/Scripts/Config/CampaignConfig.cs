@@ -334,6 +334,8 @@ namespace Roguelike
         public EliteConfig elites;
         [Tooltip("What there is on the roads between districts. Empty: nothing.")]
         public RoadConfig roads;
+        [Tooltip("A trial for each species, and the board of posters at the camp. Empty: neither.")]
+        public HuntConfig hunts;
         [Tooltip("Where the sockets stand: one lights for every warden beaten.")]
         public string socketMarker = "Sun Gate";
         public PrefabModel socket;

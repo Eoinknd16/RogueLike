@@ -20,7 +20,7 @@ namespace Roguelike.Campaign
     [Serializable]
     public class CharacterRecord
     {
-        public const int CurrentVersion = 5;
+        public const int CurrentVersion = 6;
 
         public int schemaVersion = CurrentVersion;
         public string characterId;
@@ -50,6 +50,11 @@ namespace Roguelike.Campaign
         public List<int> explored = new();
         /// <summary>One-time rewards already paid, by key.</summary>
         public List<string> receipts = new();
+        /// <summary>How far they've got with each species' trial, from version 6 on. A passed one is a receipt.</summary>
+        public List<ResearchEntry> trials = new();
+        /// <summary>The poster they've taken off the board, from version 6 on, and how many they've brought in.</summary>
+        public ContractRecord contract = new();
+        public int contractsDone;
 
         public int Research(string speciesId)
         {
@@ -98,6 +103,14 @@ namespace Roguelike.Campaign
         public float x, y, z;
         /// <summary>Times the character has died since, without getting it back.</summary>
         public int losses;
+    }
+
+    /// <summary>One creature somebody wants dead. No species: nobody.</summary>
+    [Serializable]
+    public class ContractRecord
+    {
+        public string speciesId = "", who = "", crime = "";
+        public bool Active => !string.IsNullOrEmpty(speciesId);
     }
 
     /// <summary>One fitted graft: which mount, which graft, at what rank.</summary>

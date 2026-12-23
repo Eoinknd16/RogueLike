@@ -157,7 +157,11 @@ namespace Roguelike
             hauledTo = null;
         }
 
-        void OnDestroy() => reel?.Dispose();
+        void OnDestroy()
+        {
+            reel?.Dispose();
+            EndHunts();
+        }
 
         void DrawReel()
         {

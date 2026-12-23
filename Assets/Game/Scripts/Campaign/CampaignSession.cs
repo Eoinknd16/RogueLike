@@ -517,6 +517,63 @@ namespace Roguelike.Campaign
             return least;
         }
 
+        // ---------- hunts: a trial for every species, and the board at the camp ----------
+
+        public static string TrialKey(string species) => "trial/" + species;
+
+        /// <summary>They know enough about it for its trial, and haven't passed.</summary>
+        public bool TrialOpen(string species) =>
+            cfg.hunts != null && !string.IsNullOrEmpty(species) && Character.Research(species) >= cfg.hunts.opensAt && !HasReceipt(TrialKey(species));
+
+        public int TrialCount(string species) => Character.trials.Find(t => t.speciesId == species)?.points ?? 0;
+
+        /// <summary>That many count now. Kept until the next save, like a kill's research.</summary>
+        public void CountTrial(string species, int now)
+        {
+            var entry = Character.trials.Find(t => t.speciesId == species);
+            if (entry == null) Character.trials.Add(entry = new ResearchEntry { speciesId = species });
+            entry.points = now;
+        }
+
+        /// <summary>Passed: pays once per character, ever.</summary>
+        public bool PassTrial(string species, string title)
+        {
+            if (!TrialOpen(species)) return false;
+            Character.receipts.Add(TrialKey(species));
+            Character.trials.RemoveAll(t => t.speciesId == species);
+            Teach(species, cfg.hunts.pays);
+            Save();
+            Award(TrialKey(species), cfg.hunts.xp, title);
+            return true;
+        }
+
+        void Teach(string species, int points)
+        {
+            if (points <= 0) return;
+            Character.AddResearch(species, points);
+            ResearchGained?.Invoke(species, points);
+        }
+
+        /// <summary>Takes a poster off the board, in place of any they had.</summary>
+        public void TakeContract(string species, string who, string crime)
+        {
+            Character.contract = new ContractRecord { speciesId = species ?? "", who = who ?? "", crime = crime ?? "" };
+            Save();
+        }
+
+        /// <summary>Brought in. As often as they like, one at a time. Gives the species it taught, or null if there was no poster.</summary>
+        public string FinishContract()
+        {
+            var c = Character.contract;
+            if (cfg.hunts == null || c == null || !c.Active) return null;
+            Character.contract = new ContractRecord();
+            Character.contractsDone++;
+            Teach(c.speciesId, cfg.hunts.wantedPays);
+            Save();
+            Award("wanted/" + c.speciesId, cfg.hunts.wantedXp, c.who);
+            return c.speciesId;
+        }
+
         /// <summary>
         /// A surgeon's kit, once per key: brings the species they know best, of those short of the second rank, up to it.
         /// Gives its ID, or null if there wasn't one (or they've had this kit).

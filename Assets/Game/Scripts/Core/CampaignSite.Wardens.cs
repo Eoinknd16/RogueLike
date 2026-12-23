@@ -104,6 +104,7 @@ namespace Roguelike
         void LateUpdate()
         {
             DrawReel();
+            WearHat(Time.deltaTime);
             // Each beats like something that's still alive.
             for (int i = 0; i < flames.Count; i++)
                 if (flames[i].gameObject.activeSelf) flames[i].localScale = Vector3.one * (0.42f + 0.06f * Mathf.Pow(Mathf.Abs(Mathf.Sin(Time.time * 1.9f + i)), 6f));
