@@ -31,6 +31,7 @@ namespace Roguelike
                 case TwinsRoad twins: view.Twins(twins); break;
                 case PufferRoad puffer: view.Puffer(puffer); break;
                 case PumpRoad pump: view.Pump(pump); break;
+                case ChoirRoad choir: view.Choir(choir); break;
             }
             return view;
         }
@@ -236,6 +237,48 @@ namespace Roguelike
                 spit.position = twins.Spit;
                 spit.localScale = new Vector3(1f + wob, 1f - wob, 1f) * (cfg.twinSpitRadius * 2f);
                 if (Every(0.03f)) run.Fx.SpawnShard(twins.Spit + UnityEngine.Random.insideUnitSphere * 0.4f, UnityEngine.Random.insideUnitSphere * 1.5f, 9f, 0.2f, 0.6f, slime);
+            };
+        }
+
+        // ---------- the choir ----------
+
+        void Choir(ChoirRoad choir)
+        {
+            var family = cfg.singers;
+            var rig = new RigDrawer(family.rig, family.anim, hopper: true, mats, choir.Singers.Count);
+            float size = cfg.singerScale * family.model.scale, clapping = 0f;
+            int note = run.FxColor(new Color(1f, 0.9f, 0.45f));
+            choir.Croaked += lane =>
+            {
+                // The road jumps, all the way across.
+                Vector3 mid = choir.Lane(lane);
+                for (int i = 0; i < 16; i++)
+                {
+                    Vector3 at = mid + choir.Side * (cfg.laneAcross * (i / 15f - 0.5f)) + choir.Forward * UnityEngine.Random.Range(-1.4f, 1.4f);
+                    if (run.Horde.Ground != null) at.y = run.Horde.Ground.Height(at);
+                    if (choir.Done) { if (i % 5 == 0) run.Fx.SpawnShard(at + Vector3.up * 0.2f, Vector3.up * 1.6f, 1f, 0.12f, 1f, note); continue; }
+                    run.Fx.SpawnShard(at, Vector3.up * UnityEngine.Random.Range(1.5f, 3.5f), 14f, 0.18f, 0.5f, i % 2 == 0 ? dust : run.FxColor(new Color(0.82f, 0.42f, 0.13f)));
+                }
+            };
+            choir.Fell += at => run.BurstOpen(at + Vector3.up * size * 0.6f, size * 0.7f);
+            choir.Applauded += () => clapping = 4f;
+            draw = () =>
+            {
+                float time = Time.time;
+                clapping = Mathf.Max(0f, clapping - Time.deltaTime);
+                rig.Clear();
+                for (int i = 0; i < choir.Singers.Count; i++)
+                {
+                    var s = choir.Singers[i];
+                    if (s.gone || !choir.Alive(s)) continue;
+                    // Swells to the note, lets it out, and nods along in between.
+                    float out_ = Mathf.Exp(-s.sang * 7f), nod = Mathf.Sin((choir.Beat01 + s.lane * 0.33f) * Mathf.PI * 2f), hop = clapping > 0f ? Mathf.Repeat(time * 2.2f + i * 0.37f, 1f) : -1f;
+                    var pose = new RigPose { time = time, seed = i * 1.3f, hop = hop, awake = true, windup = out_ * 0.8f, bite = s.sang < 0.18f ? Mathf.Sin(s.sang / 0.18f * Mathf.PI) : 0f, hit = run.Horde.HitFlash[s.id], asleep = 0.45f * (1f - out_) };
+                    var squash = new Vector3(1f + 0.22f * out_, 1f + 0.16f * out_ + 0.025f * nod, 1f + 0.22f * out_) * (s.lane == 1 ? 1.12f : i % 2 == 0 ? 0.94f : 1.02f);
+                    float up = hop >= 0f ? Mathf.Sin(hop * Mathf.PI) * 0.7f : 0f;
+                    rig.Add(Matrix4x4.TRS(s.at + Vector3.up * up, Quaternion.LookRotation(s.facing) * Quaternion.Euler(-13f * out_ + 3f * nod, 0f, 3f * nod), squash * size), pose);
+                }
+                rig.Draw();
             };
         }
 

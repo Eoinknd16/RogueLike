@@ -18,17 +18,19 @@ namespace Roguelike
             run.Sim.Shots ??= new HostileShots(run.Horde);
             foreach (var sight in roads.sights)
             {
-                var sim = RoadSim.Make(roads, sight, run.Horde, run.Sim.Shots, run.Config.families, RoadDone(sight));
+                var sim = RoadSim.Make(roads, sight, run.Horde, run.Sim.Shots, run.Config.families, RoadDone(sight), session.GetFlag("road", sight.id) == 2);
                 run.Sim.Roads.Add(sim);
                 RoadView.Build(sim, roads, run, mats, transform);
                 sim.Sounded += (set, at, pitch) => PlaySound?.Invoke(set, at, pitch);
                 sim.WasDone += () =>
                 {
+                    session.SetFlag("road", sight.id, sim.Otherwise ? 2 : 1);
                     run.Flask?.Regain();
                     session.Award("road/" + sight.id, sight.kind == RoadKind.Pump ? roads.plugXp : roads.xp, sight.doneTitle);
                     string kit = sight.kind == RoadKind.Pump ? session.UseKit(sight.id) : null;
                     var knows = kit == null ? null : run.Config.families.Find(f => CampaignSession.SpeciesOf(f) == kit);
-                    Announced?.Invoke(sight.doneTitle, knows != null ? $"{sight.doneLine}. {knows.displayName} parts can go up to rank II" : sight.doneLine);
+                    if (sim.Otherwise && !string.IsNullOrEmpty(sight.otherTitle)) Announced?.Invoke(sight.otherTitle, sight.otherLine);
+                    else Announced?.Invoke(sight.doneTitle, knows != null ? $"{sight.doneLine}. {knows.displayName} parts can go up to rank II" : sight.doneLine);
                 };
                 if (sim is CapsRoad caps)
                 {
@@ -108,7 +110,7 @@ namespace Roguelike
         {
             if (cfg.roads == null) return;
             foreach (var s in cfg.roads.sights)
-                if (s.kind is RoadKind.Twins or RoadKind.Puffer or RoadKind.Convoy or RoadKind.Pump) sim.Territory.KeepClear.Add((new Vector3(s.at.x, 0f, s.at.y), s.kind == RoadKind.Convoy ? 26f : 18f));
+                if (s.kind is RoadKind.Twins or RoadKind.Puffer or RoadKind.Convoy or RoadKind.Pump or RoadKind.Choir) sim.Territory.KeepClear.Add((new Vector3(s.at.x, 0f, s.at.y), s.kind == RoadKind.Convoy ? 26f : 18f));
         }
     }
 }

@@ -25,7 +25,7 @@ namespace Roguelike.Tests
 
         T Make<T>() where T : RoadSim
         {
-            var kind = typeof(T) == typeof(BellRoad) ? RoadKind.Bell : typeof(T) == typeof(ConvoyRoad) ? RoadKind.Convoy : typeof(T) == typeof(CapsRoad) ? RoadKind.Caps : typeof(T) == typeof(TwinsRoad) ? RoadKind.Twins : typeof(T) == typeof(PumpRoad) ? RoadKind.Pump : RoadKind.Puffer;
+            var kind = typeof(T) == typeof(BellRoad) ? RoadKind.Bell : typeof(T) == typeof(ConvoyRoad) ? RoadKind.Convoy : typeof(T) == typeof(CapsRoad) ? RoadKind.Caps : typeof(T) == typeof(TwinsRoad) ? RoadKind.Twins : typeof(T) == typeof(PumpRoad) ? RoadKind.Pump : typeof(T) == typeof(ChoirRoad) ? RoadKind.Choir : RoadKind.Puffer;
             // The same sight round the middle of the test arena.
             var real = cfg.sights.First(s => s.kind == kind);
             var here = new RoadDef { id = real.id, kind = kind, yaw = real.yaw, path = real.path.Select(p => p - real.at).ToList() };
@@ -155,6 +155,57 @@ namespace Roguelike.Tests
             Step(at, 30f);
             Assert.IsTrue(twins.Done);
             Assert.AreNotEqual(twins.Alive(0), twins.Alive(1), "One of them's left");
+        }
+
+        [Test]
+        public void TheChoirCanBeCrossedInTheRests()
+        {
+            var choir = Make<ChoirRoad>();
+            Assert.AreEqual(ChoirRoad.Lanes, cfg.parts.Count);
+            foreach (var p in cfg.parts) { Assert.AreEqual(cfg.parts[0].Length, p.Length); StringAssert.Contains(".", p); }
+            // Walks from one end to the other, stopping short of a lane that's about to be shaken.
+            float z = cfg.laneGap + cfg.laneWide + 3f, end = -z;
+            int hits = 0;
+            run.Health.Damaged += _ => hits++;
+            Vector3 At() => choir.At + choir.Forward * z;
+            Step(At());
+            for (float t = 0f; t < 60f && !choir.Done; t += Dt)
+            {
+                bool go = true;
+                for (int i = 0; i < ChoirRoad.Lanes; i++)
+                {
+                    float gap = z - (i - 1) * cfg.laneGap - cfg.laneWide * 0.5f;
+                    if (gap is < 0f or > 0.5f) continue;   // not standing at the edge of this one
+                    // A rest now and for the next beat is long enough to run it.
+                    go = Clear(i) && choir.Beat01 < 0.25f;
+                }
+                if (go) z = Mathf.MoveTowards(z, end, 9f * Dt);
+                now += Dt;
+                Step(At());
+            }
+            Assert.IsTrue(choir.Done);
+            Assert.IsFalse(choir.Otherwise);
+            Assert.AreEqual(0, hits, "In the rests, nothing touches you");
+
+            bool Clear(int lane)
+            {
+                int beat = Mathf.FloorToInt(now / cfg.beatSeconds);
+                string part = cfg.parts[lane];
+                return part[(beat + 1) % part.Length] == '.';
+            }
+        }
+        float now = Dt;
+
+        [Test]
+        public void OrTheChoirCanBeMadeToStop()
+        {
+            var choir = Make<ChoirRoad>();
+            Vector3 at = choir.At + choir.Forward * 20f;
+            Step(at);
+            foreach (var s in choir.Singers) run.Horde.Damage(s.id, 1e5f, byPlayer: true);
+            Step(at, 0.1f);
+            Assert.IsTrue(choir.Done);
+            Assert.IsTrue(choir.Otherwise);
         }
 
         // Fires a gun with these parts at the pump's crab, moving like this, and says how long he lasted.

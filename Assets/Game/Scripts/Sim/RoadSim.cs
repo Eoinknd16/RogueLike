@@ -23,6 +23,8 @@ namespace Roguelike
         public bool Active { get; private set; }
         /// <summary>They've had the better of it, now or before.</summary>
         public bool Done { get; private set; }
+        /// <summary>It ended the other way.</summary>
+        public bool Otherwise { get; private set; }
         public readonly List<GroundWarning> Warnings = new();
         public event Action WasDone;
         public event Action<SoundSet, Vector3, float> Sounded;
@@ -38,7 +40,7 @@ namespace Roguelike
             Side = Quaternion.Euler(0f, sight.yaw, 0f) * Vector3.right;
         }
 
-        public static RoadSim Make(RoadConfig cfg, RoadDef sight, HordeSim horde, HostileShots shots, IReadOnlyList<EnemyFamilyConfig> families, bool done, int seed = 7)
+        public static RoadSim Make(RoadConfig cfg, RoadDef sight, HordeSim horde, HostileShots shots, IReadOnlyList<EnemyFamilyConfig> families, bool done, bool otherwise = false, int seed = 7)
         {
             int Index(EnemyFamilyConfig f) { for (int i = 0; i < families.Count; i++) if (f != null && families[i] == f) return i; return -1; }
             RoadSim sim = sight.kind switch
@@ -48,9 +50,10 @@ namespace Roguelike
                 RoadKind.Caps => new CapsRoad(cfg, sight, horde, seed),
                 RoadKind.Twins => new TwinsRoad(cfg, sight, horde, seed, Index(cfg.twins)),
                 RoadKind.Pump => new PumpRoad(cfg, sight, horde, seed, Index(cfg.plug)),
+                RoadKind.Choir => new ChoirRoad(cfg, sight, horde, seed, Index(cfg.singers)),
                 _ => new PufferRoad(cfg, sight, horde, seed, Index(cfg.puffer), shots),
             };
-            sim.Done = done;
+            (sim.Done, sim.Otherwise) = (done, otherwise);
             return sim;
         }
 
@@ -64,10 +67,10 @@ namespace Roguelike
 
         protected void Play(SoundSet set, Vector3 at, float pitch = 1f) => Sounded?.Invoke(set, at, pitch);
 
-        protected void Finish()
+        protected void Finish(bool otherwise = false)
         {
             if (Done) return;
-            Done = true;
+            (Done, Otherwise) = (true, otherwise);
             Play(cfg.done, At + Vector3.up);
             WasDone?.Invoke();
         }
@@ -535,6 +538,132 @@ namespace Roguelike
             var t = Pair[i];
             t.whole = Mathf.Max(cfg.twinShortest, cfg.twinWindup * Mathf.Pow(cfg.twinQuicker, Pair[0].taken + Pair[1].taken));
             t.windup = t.whole;
+        }
+    }
+
+    /// <summary>
+    /// Six fat frogs either side of a road, singing in three parts. Every croak shakes its own lane across the road;
+    /// cross all three in the rests, or in the air. Or make them stop.
+    /// </summary>
+    public sealed class ChoirRoad : RoadSim
+    {
+        public const int Lanes = 3;
+
+        public sealed class Singer
+        {
+            public int id = -1, generation, lane;
+            public Vector3 at, facing;
+            /// <summary>Seconds since it last croaked.</summary>
+            public float sang = 10f;
+            public bool gone;
+        }
+
+        readonly int family;
+        readonly bool[] crossed = new bool[Lanes];
+        float clock;
+        int beat = -1;
+        float from;
+
+        public readonly List<Singer> Singers = new();
+        public Vector3 Lane(int i) => Ground(At + Forward * ((i - 1) * cfg.laneGap));
+        /// <summary>0 to 1 through this beat.</summary>
+        public float Beat01 => Mathf.Repeat(clock / Mathf.Max(0.1f, cfg.beatSeconds), 1f);
+        /// <summary>A lane has just been shaken.</summary>
+        public event Action<int> Croaked;
+        /// <summary>One's been shot.</summary>
+        public event Action<Vector3> Fell;
+        public event Action Applauded;
+
+        public ChoirRoad(RoadConfig c, RoadDef r, HordeSim h, int seed, int singerFamily) : base(c, r, h, seed)
+        {
+            family = singerFamily;
+            for (int i = 0; i < Lanes; i++)
+                foreach (float s in new[] { -1f, 1f })
+                    Singers.Add(new Singer { lane = i, at = Ground(Lane(i) + Side * (s * (c.laneAcross * 0.5f + 1f))), facing = -Side * s });
+        }
+
+        public bool Alive(Singer s) => s.id >= 0 && horde.IsAlive(s.id) && horde.Generation[s.id] == s.generation;
+
+        // Does this lane sing on this beat?
+        bool Sings(int lane, int on)
+        {
+            if (lane >= cfg.parts.Count || cfg.parts[lane].Length == 0) return false;
+            string part = cfg.parts[lane];
+            if (part[on % part.Length] != 'x') return false;
+            foreach (var s in Singers) if (s.lane == lane && !s.gone) return true;
+            return false;
+        }
+
+        protected override void Arrive()
+        {
+            foreach (var s in Singers)
+            {
+                s.gone = Otherwise;
+                if (s.gone || Alive(s)) continue;
+                s.id = family >= 0 ? horde.SpawnDriven(family, s.at, cfg.singerScale, cfg.singerHealth) : -1;
+                s.generation = s.id >= 0 ? horde.Generation[s.id] : 0;
+            }
+            Array.Clear(crossed, 0, Lanes);
+            from = 0f;
+        }
+
+        protected override void Leave()
+        {
+            foreach (var s in Singers) if (Alive(s)) horde.Remove(s.id);
+        }
+
+        protected override float Step(in VaultStep s)
+        {
+            float hurt = 0f;
+            int left = 0;
+            foreach (var one in Singers)
+            {
+                one.sang += s.dt;
+                if (one.gone) continue;
+                if (!Alive(one)) { one.gone = true; Fell?.Invoke(one.at); continue; }
+                horde.Place(one.id, one.at, one.facing);
+                horde.Awake[one.id] = false;   // they're busy
+                left++;
+            }
+            if (left == 0) { if (!Otherwise) Finish(otherwise: true); return 0f; }
+
+            clock += s.dt;
+            int now = Mathf.FloorToInt(clock / Mathf.Max(0.1f, cfg.beatSeconds));
+            float t = Beat01, half = cfg.laneAcross * 0.5f;
+            Vector3 p = s.player.position - At;
+            float along = Vector3.Dot(p, Forward), across = Vector3.Dot(p, Side);
+            for (int i = 0; i < Lanes; i++)
+            {
+                // Marked through the beat before it comes.
+                if (!Done && Sings(i, now + 1)) Warnings.Add(new GroundWarning { at = Lane(i) - Side * half, along = Side, radius = cfg.laneWide * 0.5f, length = cfg.laneAcross, t = t });
+                if (now == beat || !Sings(i, now)) continue;
+                foreach (var one in Singers) if (one.lane == i) one.sang = 0f;
+                Play(cfg.croak, Lane(i), i < cfg.pitches.Count ? cfg.pitches[i] : 1f);
+                Croaked?.Invoke(i);
+                bool inIt = Mathf.Abs(along - (i - 1) * cfg.laneGap) < cfg.laneWide * 0.5f && Mathf.Abs(across) < half;
+                if (Done || !s.alive || !inIt || s.player.position.y - Ground(s.player.position).y > cfg.croakClears) continue;
+                // Thrown back the way they came.
+                float back = from != 0f ? from : along >= 0f ? 1f : -1f;
+                hurt += horde.HurtPlayer(-1, s.player.position - Forward * back, cfg.croakHurts, blast: true);
+            }
+            beat = now;
+            if (Done || !s.alive) return hurt;
+
+            // In at one end, through every lane, and out at the other.
+            float end = cfg.laneGap + cfg.laneWide * 0.5f + 0.5f;
+            if (Mathf.Abs(across) > half + 2f) { Array.Clear(crossed, 0, Lanes); from = 0f; return hurt; }
+            for (int i = 0; i < Lanes; i++) if (Mathf.Abs(along - (i - 1) * cfg.laneGap) < cfg.laneWide * 0.5f) crossed[i] = true;
+            if (Mathf.Abs(along) <= end) return hurt;
+            float side = Mathf.Sign(along);
+            if (from != 0f && side != from && crossed[0] && crossed[1] && crossed[2])
+            {
+                Play(cfg.applause, At);
+                Applauded?.Invoke();
+                Finish();
+            }
+            else if (from != side) Array.Clear(crossed, 0, Lanes);
+            from = side;
+            return hurt;
         }
     }
 

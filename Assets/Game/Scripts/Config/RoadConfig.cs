@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Roguelike
 {
-    public enum RoadKind { Bell, Convoy, Caps, Twins, Puffer, Pump }
+    public enum RoadKind { Bell, Convoy, Caps, Twins, Puffer, Pump, Choir }
 
     /// <summary>One thing to meet on a road between districts.</summary>
     [Serializable]
@@ -22,6 +22,8 @@ namespace Roguelike
         [Tooltip("Shown the first time it's near, in a few words.")]
         public string hint;
         public string doneTitle, doneLine;
+        [Tooltip("For the ones that can end another way.")]
+        public string otherTitle, otherLine;
     }
 
     /// <summary>The Basin's roads: what's on them and every number in it.</summary>
@@ -103,6 +105,19 @@ namespace Roguelike
         public List<Vector2> wheels = new();
         [Min(0)] public float wheelHeight = 2.3f;
 
+        [Header("The choir")]
+        public EnemyFamilyConfig singers;
+        [Min(1)] public float singerScale = 2.3f, singerHealth = 130f;
+        [Tooltip("Seconds a beat. Each lane's part: x for a croak, . for a rest, a letter a beat, all the same length.")]
+        [Min(0.1f)] public float beatSeconds = 0.62f;
+        public List<string> parts = new();
+        [Tooltip("How far each lane's note is raised.")]
+        public List<float> pitches = new();
+        [Tooltip("Metres from one lane to the next, how wide a lane is, and how far it reaches from side to side.")]
+        [Min(1)] public float laneGap = 7.5f, laneWide = 4f, laneAcross = 17f;
+        [Tooltip("A croak hurts this much and throws you back, unless you're this far off the ground.")]
+        [Min(0)] public float croakHurts = 9f, croakClears = 0.55f;
+
         [Header("The pump")]
         public EnemyFamilyConfig plug;
         [Min(1)] public float plugScale = 3.2f, plugHealth = 520f;
@@ -134,6 +149,6 @@ namespace Roguelike
         [Header("Sounds")]
         public SoundSet ring;
         public SoundSet done, podDrop, bounce, spit, spitHit, inhale, volley, sigh, march;
-        public SoundSet clang, bash, ram, crash, pull, gush;
+        public SoundSet clang, bash, ram, crash, pull, gush, croak, applause;
     }
 }
