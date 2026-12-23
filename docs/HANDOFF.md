@@ -227,15 +227,17 @@ Eoin's decisions on 2026-12-22:
     - **Kills, food and research are personal:** everybody who had a hand in one gets it as if they'd killed it alone, so nobody loses by helping.
     - **Dodging counts on your own screen:** the host says something bit you, and your machine checks you were still there.
     - A guest only hears about creatures within 115 m: about 12 times a second up close, less far off. Under 30 KB a second with 120 round them.
-  - **Bosses are shared (stage 3, 2026-12-23).** `Sim/Fight.cs` is the base of `ToadSim`, `BrassbackSim` and `PackThiefSim`; `Net/FightHost.cs` carries them; tests in `FightTests`.
+  - **Bosses, road events and vault rooms are shared (stage 3, 2026-12-23).** `Sim/SharedSim.cs` is the base of all three; `Sim/Fight.cs` (`ToadSim`, `BrassbackSim`, `PackThiefSim`), `RoadSim` and `VaultSim` build on it; `Net/FightHost.cs` carries them; tests in `FightTests`, two machines at a time.
     - **Every machine runs the whole fight.** Each decides only whether its own player was hit (`Me`), so dodging is fair whatever the delay. What comes next, who it's after (`Prey`), waking, giving up and dying are the host's: everything that decides starts with `if (Following) return;`.
     - **`SimState` copies a fight field by field, by reflection,** so a new field is sent without anybody remembering to. Mark a field `[Own]` if each machine keeps its own, `[AtStart]` if it's counted here once a move's begun, `[Body]` for a creature's number. A type it can't copy fails `EverythingInAFightCanBeSent`. Use `Dice`, not `System.Random`, so both roll the same.
     - Something a guest does to it that isn't damage is an `Ask`, and arrives at the host in `Told`.
+    - **In a road or a room,** `s.player` is the player here, who can be hurt, and `s.prey` is whoever it's after, who may not be. Use the right one. A road marked `[Own]` on its class (the caps, the plume, the bell) isn't shared: there's nothing in it that two people could disagree about.
+    - Anything a room or a road spawns is the host's, and everybody else sees it as an echo. Never spawn when `Following`.
     - `Coop.asset`: 60% more health for each friend, and 30% of the time it goes for somebody who isn't the nearest.
   - **Live world:** what a friend opens, solves or finishes happens here at once (`CampaignSite.Friends.cs`), and pays this player too.
   - **Down, not dead:** `PlayerHealth.Down` with `DownSim`. Everything treats somebody who's down as dead. Helping is a flag in the helper's pose, and the one who's down counts it on their own machine. Waking with friends about moves you to the table (`Bootstrap.Wake`) and leaves the world alone. Alone, the world's still built again.
-  - **Not shared yet, and it shows:** creatures in road events, the inside of vault puzzles, elites' tricks, wanted creatures, and other people's husks. Each machine runs its own.
-  - **Next, in order:** road events and vaults, the same way as bosses; Steam invites only once the game's registered there.
+  - **Not shared yet, and it shows:** elites' tricks, wanted creatures, and other people's husks. Each machine runs its own.
+  - **Next:** two real PCs, before anything else is built on this. Steam invites only once the game's registered there.
   - **Testing:** **B** brings a robot friend over a pretend 100 ms connection, with a different hero and gun each time, and B again sends it home.
 - **How hard it is, and how creatures attack (2026-12-23), campaign only.** `Data/Threat.asset` (`ThreatConfig`), rules in `HordeSim.Spring.cs`, tests in `ThreatTests`. Survival has none of it: `HordeSim.Threat` is null there, and they walk up and bite as before.
   - **Why:** measured, no den in the game could hurt anybody who kept moving. Creatures walked at 1.3 to 3.4 m/s against your 6, and bit only what was in reach a quarter of a second later.

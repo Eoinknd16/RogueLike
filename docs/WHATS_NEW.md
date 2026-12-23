@@ -1,6 +1,6 @@
 # What's new, and how to try it
 
-Built on 22 and 23 December 2026. Everything is committed and pushed, and all 452 tests pass, but **no person has played any of this yet**, so treat every difficulty number as a first guess.
+Built on 22 and 23 December 2026. Everything is committed and pushed, and all 466 tests pass, but **no person has played any of this yet**, so treat every difficulty number as a first guess.
 
 ## Your first real playtest
 
@@ -65,8 +65,8 @@ Two to four of you in one world, fighting the same creatures. They go for whoeve
 
 - **Bosses are one fight.** You all see the same one, it picks who to go for, and it has 60% more health for each friend. Everybody gets paid when it dies.
 - **Go down and a friend can get you up:** they stand over you and hold **E** for three seconds. You've 30 seconds, and less if you go down again soon after. Hold E yourself to give up. Your friends' world carries on, and you wake in it.
-- **What one of you opens or finishes is done for everybody:** rooms, road events, the water in the Crown.
-- **Not shared yet:** the creatures in road events and the inside of vault puzzles. Each of you has your own until somebody finishes it.
+- **Road events and the rooms behind doors are the same for everybody:** one worm, one puzzle, and any of you can finish it. Whatever one of you opens is open for all of you.
+- **Not shared yet:** wanted creatures, the ones that have learned a trick, and each other's bodies walking about.
 
 **On your own:** press Play, carry on with the campaign, and press **B**. A robot joins as a different character with a different gun. It does what you did a second ago, shoots whatever's close, and gets bitten. B again sends it home. Look at how it moves and shoots, its name and health, the arrow when it's behind you, and the map (M). Then get yourself killed next to it: it'll get you up. It goes down as well, and waits for you.
 
