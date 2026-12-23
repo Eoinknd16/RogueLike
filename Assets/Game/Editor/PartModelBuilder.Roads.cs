@@ -37,6 +37,7 @@ namespace Roguelike.EditorTools
                 Save("Road_Pod", BurstPod(), pod, podDark, podGlow, leaf);
                 Save("Road_Stalk", PodStalk(), leaf, leafDark);
                 Save("Road_Wheel", Millstone(), stone, stoneDark, iron);
+                Save("Elite_Horn", CatchingHorn(), Paint("Elite_brass", "FFC23C"), Paint("Elite_brassDark", "B8701E"), Paint("Elite_dark", "3A1430"), Paint("Elite_strap", "5B3322"));
                 Save("Road_Slab", PavingSlab(), stone, stoneDark);
                 var wood = Paint("Road_wood", "A4632F");
                 var woodDark = Paint("Road_woodDark", "6E3A22");
@@ -288,6 +289,28 @@ namespace Roguelike.EditorTools
                     Blob(shape, light, at, n => new Vector3(n.x * 0.085f, n.y * 0.07f, n.z * 0.045f), 4, 6);
                 }
             foreach (float x in new[] { -1f, 1f }) Pipe(shape, brass, new[] { new Vector3(x * 0.55f, -0.14f, 0.08f), new(x * 0.58f, -0.07f, 0.17f), new(x * 0.58f, 0.07f, 0.17f), new(x * 0.55f, 0.14f, 0.08f) }, new[] { 0.032f, 0.03f, 0.03f, 0.032f }, 6);
+            return shape.Build();
+        }
+
+        // The horn off a gramophone, opening towards +Z from its middle, on a strap. As wide as whoever wears it.
+        static Mesh CatchingHorn()
+        {
+            const int brass = 0, dark = 1, inside = 2, strap = 3, around = 20;
+            var shape = new Shape(4);
+            float[,] line = { { -0.55f, 0.1f }, { -0.35f, 0.13f }, { -0.1f, 0.2f }, { 0.14f, 0.34f }, { 0.32f, 0.56f }, { 0.42f, 0.86f } };
+            // Fluted at the lip.
+            Vector3 On(int i, int s, float off) { float a = s * Mathf.PI * 2f / around, r = (line[i, 1] + off) * (1f + 0.05f * (i / 5f) * Mathf.Cos(a * 10f)); return new Vector3(Mathf.Cos(a) * r, Mathf.Sin(a) * r, line[i, 0]); }
+            for (int i = 0; i + 1 < line.GetLength(0); i++)
+                for (int s = 0; s < around; s++)
+                {
+                    shape.Quad((s / 2) % 2 == 0 ? brass : dark, On(i, s, 0f), On(i, s + 1, 0f), On(i + 1, s + 1, 0f), On(i + 1, s, 0f));
+                    shape.Quad(i < 3 ? inside : brass, On(i, s + 1, -0.025f), On(i, s, -0.025f), On(i + 1, s, -0.025f), On(i + 1, s + 1, -0.025f));
+                }
+            var lip = new List<Vector3>();
+            for (int s = 0; s <= around; s++) lip.Add(On(5, s, -0.01f));
+            Pipe(shape, dark, lip.ToArray(), lip.Select(_ => 0.035f).ToArray(), 5);
+            Blob(shape, inside, new Vector3(0f, 0f, -0.4f), n => n * 0.11f, 5, 8);
+            Pipe(shape, strap, new[] { new Vector3(0f, -0.1f, -0.5f), new(0f, -0.35f, -0.62f), new(0f, -0.62f, -0.5f) }, new[] { 0.06f, 0.07f, 0.05f }, 6);
             return shape.Build();
         }
 

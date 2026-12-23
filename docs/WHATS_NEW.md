@@ -28,6 +28,13 @@ Press Play, choose *Campaign*, and carry on or start a new one. North is the way
 | A choir | Sun Gate to the Crown | Cross in the rests. Or shoot them |
 | A crab with a manhole cover | High Aqueduct (north-west) | Get behind him, or press E with Frog Tongue fitted |
 
+## In the dens
+
+Two creatures have learned a trick. They're scattered about, so you'll run into them rather than find them.
+
+- **A frog with a gramophone horn** catches your shots and fires them back. Stop shooting while its mouth's open, or burst it once it's full.
+- **A crab with a manhole cover** stands in front of somebody else. Go round the back.
+
 ## The camp
 
 It keeps what you've done: a rack for every gun you've found, the toad's crown, the thief's pack, the Brassback's bath (E to get in), and the pen.

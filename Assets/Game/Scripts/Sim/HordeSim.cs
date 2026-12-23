@@ -325,6 +325,14 @@ namespace Roguelike
             WakeUp(id);
         }
 
+        /// <summary>Makes one this many times its family's size.</summary>
+        public void Grow(int id, float scale)
+        {
+            if (!pool.IsLive(id)) return;
+            Scale[id] = scale;
+            maxRadius = Mathf.Max(maxRadius, Radius(id));
+        }
+
         /// <summary>Takes something away without killing it: nobody was looking.</summary>
         public void Remove(int id) { if (pool.IsLive(id)) pool.Release(id); }
 

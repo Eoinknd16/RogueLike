@@ -411,6 +411,7 @@ MonoBehaviour:
     mirror: 0
   ladderAt: {x: 8.2, y: 0, z: 10.5}
   shortcutReach: 2.2
+  elites: {fileID: 11400000, guid: c7f44c355b48f99469c52488f3e01339, type: 2}
   roads: {fileID: 11400000, guid: ce509d29852070740a80f694932d2a49, type: 2}
   socketMarker: Sun Gate
   socket:

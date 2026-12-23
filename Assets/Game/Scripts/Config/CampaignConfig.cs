@@ -293,6 +293,8 @@ namespace Roguelike
         [Tooltip("Where the ladder stands in every room, from the middle of it: X across, Z towards the door.")]
         public Vector3 ladderAt = new(7.4f, 0f, 1.5f);
         [Min(0.5f)] public float shortcutReach = 2.2f;
+        [Tooltip("Creatures in the dens that have learned one new trick. Empty: none.")]
+        public EliteConfig elites;
         [Tooltip("What there is on the roads between districts. Empty: nothing.")]
         public RoadConfig roads;
         [Tooltip("Where the sockets stand: one lights for every warden beaten.")]

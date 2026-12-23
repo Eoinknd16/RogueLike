@@ -214,6 +214,9 @@ namespace Roguelike.Campaign
             return SurgeryResult.Ok;
         }
 
+        /// <summary>Killing one that knew something extra teaches a bit more.</summary>
+        public void LearnFromElite(int family, int points) => Gain(family, points);
+
         void Gain(int family, int points)
         {
             if (points <= 0 || families == null || family < 0 || family >= families.Count) return;

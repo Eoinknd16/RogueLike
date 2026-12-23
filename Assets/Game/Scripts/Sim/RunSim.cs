@@ -47,6 +47,8 @@ namespace Roguelike
         public BrassbackSim Brassback { get; set; }
         /// <summary>The worm under the plaza, while he's alive on this map (campaign).</summary>
         public PackThiefSim Thief { get; set; }
+        /// <summary>Creatures that have learned something (campaign).</summary>
+        public EliteSim Elites { get; set; }
         /// <summary>Things to meet on the roads (campaign).</summary>
         public readonly List<RoadSim> Roads = new();
         /// <summary>The player's own body, walking about with Pip on its neck (campaign).</summary>
@@ -264,6 +266,7 @@ namespace Roguelike
             if (Toad != null) damage += Toad.Tick(dt, player, alive);
             if (Brassback != null) damage += Brassback.Tick(dt, player, alive);
             if (Thief != null) damage += Thief.Tick(dt, player, alive);
+            if (Elites != null) damage += Elites.Tick(dt, player, alive);
             if (Husk != null) damage += Husk.Tick(dt, player, alive);
             if (Shots != null) damage += Shots.Tick(dt, player, alive);
             if (Vaults.Count + Roads.Count > 0)

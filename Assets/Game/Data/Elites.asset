@@ -1,0 +1,133 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0c51dde732d843a499245f2d118f83e3, type: 3}
+  m_Name: Elites
+  m_EditorClassIdentifier: Roguelike.Game::Roguelike.EliteConfig
+  scale: 1.6
+  health: 7
+  awayFromStart: 60
+  research: 5
+  firstXp: 25
+  catcher: {fileID: 11400000, guid: 3691ef4e252046f78bf3abfe9befc632, type: 2}
+  catchers: 5
+  catcherName: The Catcher
+  catcherHint: That one catches shots and gives them back. Stop shooting while its mouth's open, or burst it once it's full
+  gapeRange: {x: 4, y: 20}
+  gapeSeconds: 2.8
+  gapeRests: 3.5
+  holds: 5
+  mouthful: 65
+  aimSeconds: 0.95
+  aimFollows: 0.6
+  spitSpeed: 21
+  spitLength: 26
+  spitHurts: 8
+  spitPerShot: 4
+  spitMost: 30
+  spitRadius: 0.55
+  popRadius: 4.5
+  popDamage: 55
+  popHurts: 12
+  spit: {r: 1, g: 0.85, b: 0.35, a: 1}
+  funnel:
+    prefab: {fileID: 8576963923657056170, guid: d385260183407924789961cb0f0f11b8, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  funnelAt: {x: 1.05, y: 0.75}
+  bracer: {fileID: 11400000, guid: 3218f2b6f563421c89ec87a90b2e69aa, type: 2}
+  bracers: 5
+  bracerName: The Doorman
+  bracerHint: He's covering somebody. Nothing gets through the front of him, and there's nothing on the back
+  bracesFor:
+  - {fileID: 11400000, guid: 3691ef4e252046f78bf3abfe9befc632, type: 2}
+  - {fileID: 11400000, guid: 7b22e9036df54ac59eef30c44a8f646a, type: 2}
+  - {fileID: 11400000, guid: 57f7a6d1d0aa21041afe194ec3f57f9e, type: 2}
+  - {fileID: 11400000, guid: 274fba8355c61044f81e7430e7b75a5e, type: 2}
+  - {fileID: 11400000, guid: b4e9616082b70ba4c8be9c2a0d7fcc07, type: 2}
+  - {fileID: 11400000, guid: 39f60a2f687e4de4ebfa7f45eaa6c3ab, type: 2}
+  braceRange: 10
+  braceSpeed: 4.6
+  braceAhead: 2.3
+  braceTurns: 75
+  braceCovers: 65
+  braceFront: 0.07
+  braceBack: 2.2
+  braceWard: 0.2
+  braceNear: 5
+  shield:
+    prefab: {fileID: 2057791324066575564, guid: 6b87bd9ff1f7bc843aacd42d2ed6fcc4, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  shieldAt: {x: 0.85, y: 1.15}
+  gulp:
+    clips:
+    - {fileID: 8300000, guid: 79c9d5acd83cdb04b9885287c22d85b3, type: 3}
+    - {fileID: 8300000, guid: a939c33153e372d4bbefa4f639844815, type: 3}
+    - {fileID: 8300000, guid: a280991f71721404baf03200a5abf061, type: 3}
+    - {fileID: 8300000, guid: 4ed80a31e41fcfa43ab11408b683ae6e, type: 3}
+    volume: 0.8
+    pitchJitter: 0.05
+    pitch: 1.3
+    spatial: 1
+    minGap: 0.04
+    maxVoices: 3
+  swell:
+    clips:
+    - {fileID: 8300000, guid: 15b51b35c909af0499ad2c6017e77a9e, type: 3}
+    - {fileID: 8300000, guid: 88959b2a087c5e0458ab5fc8f87c459c, type: 3}
+    - {fileID: 8300000, guid: 294bae63e19a4d248abc125f2095025f, type: 3}
+    volume: 0.7
+    pitchJitter: 0.05
+    pitch: 1.5
+    spatial: 1
+    minGap: 0.04
+    maxVoices: 3
+  spitSound:
+    clips:
+    - {fileID: 8300000, guid: 6b4b27b44442cc34488f0b65175eb15b, type: 3}
+    - {fileID: 8300000, guid: 29360d2e3ab2ac6488162526cc9647e1, type: 3}
+    - {fileID: 8300000, guid: 06203e79be4a41640beceff0fb3e3d1d, type: 3}
+    - {fileID: 8300000, guid: b6f465c28150cb2488bbb2d368b2b9a2, type: 3}
+    volume: 0.9
+    pitchJitter: 0.05
+    pitch: 1
+    spatial: 1
+    minGap: 0.04
+    maxVoices: 3
+  pop:
+    clips:
+    - {fileID: 8300000, guid: 3bc377c465c823748afc45089cb13a68, type: 3}
+    - {fileID: 8300000, guid: fc81beed4ca13be4bb1f36f0ed604ede, type: 3}
+    - {fileID: 8300000, guid: 2329e1cbcbe5e4143a33edf9f9904ff0, type: 3}
+    - {fileID: 8300000, guid: 76baad15d4b12154d97ad60c8666fcd5, type: 3}
+    volume: 1
+    pitchJitter: 0.05
+    pitch: 0.8
+    spatial: 1
+    minGap: 0.04
+    maxVoices: 3
+  clang:
+    clips:
+    - {fileID: 8300000, guid: b56a50ec20f4ab849a03f8c221d6fa3e, type: 3}
+    - {fileID: 8300000, guid: 6f1cc9be3e1e7bc48a091dcbcfe30ca0, type: 3}
+    - {fileID: 8300000, guid: 4fdf95d5ea76a1f4fb4183fe27d1d8ae, type: 3}
+    - {fileID: 8300000, guid: bdb26c8bda7d52145a4cebee812bc6c9, type: 3}
+    volume: 0.6
+    pitchJitter: 0.05
+    pitch: 1.3
+    spatial: 1
+    minGap: 0.04
+    maxVoices: 3

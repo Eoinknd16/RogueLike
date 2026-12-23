@@ -129,6 +129,7 @@ namespace Roguelike
             InitBrassback();
             InitThief();
             InitRoads();
+            InitElites();
             InitCamp();
             OpenShortcuts();
 
@@ -343,6 +344,7 @@ namespace Roguelike
 
             LookAround(feet);
             LookAhead(feet);
+            LookForElites(feet);
             Explore(feet);
             if (RipPipOff(feet) || UseVaults(feet) || LookInPack(feet) || UseRoads(feet) || UseShortcuts(feet) || UseCamp(feet)) return;
             if (KeepOnMap(feet) || UpdateOpening(feet) || TakeGun(feet) || UseDoors(feet)) return;

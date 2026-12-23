@@ -837,6 +837,7 @@ namespace Roguelike
             if (Sim.Brassback != null) warnings.AddRange(Sim.Brassback.Warnings);
             if (Sim.Thief != null) warnings.AddRange(Sim.Thief.Warnings);
             foreach (var r in Sim.Roads) warnings.AddRange(r.Warnings);
+            if (Sim.Elites != null) warnings.AddRange(Sim.Elites.Warnings);
             if (Sim.Shots != null)
             {
                 if (hostileRenderer == null)
