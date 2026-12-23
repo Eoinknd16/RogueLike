@@ -395,6 +395,28 @@ namespace Roguelike.Campaign
             if (cfg.levels != null) Award(key, cfg.levels.warden, name);
         }
 
+        const string HuntRegion = "hunt";
+
+        /// <summary>A boss nobody had to fight is dead in this world.</summary>
+        public bool HuntDone(string id) => GetFlag(HuntRegion, id) != 0;
+
+        /// <summary>Killed one. Pays the character once: research, XP, a frame and a keepsake, whichever it has.</summary>
+        public void FinishHunt(string id, string name, string species, int research, int xp, string frame, string keepsake)
+        {
+            SetFlag(HuntRegion, id, 1);
+            string key = "hunt/" + id;
+            if (!HasReceipt(key))
+            {
+                Character.receipts.Add(key);
+                Character.AddResearch(species, research);
+                if (!string.IsNullOrEmpty(frame) && !Character.unlocks.Contains(Surgery.FrameKey(frame))) Character.unlocks.Add(Surgery.FrameKey(frame));
+                ResearchGained?.Invoke(species, research);
+            }
+            Save();
+            TakeKeepsake(keepsake);
+            Award(key, xp, name);
+        }
+
         /// <summary>Changes a world object's state, keyed "region/object".</summary>
         public void SetFlag(string region, string objectId, int state) => World.Set(WorldKey.Of(region, objectId), state);
         public int GetFlag(string region, string objectId, int fallback = 0) => World.Get(WorldKey.Of(region, objectId), fallback);

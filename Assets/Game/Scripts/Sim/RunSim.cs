@@ -43,6 +43,8 @@ namespace Roguelike
         public JetSim Jet { get; }
         /// <summary>The Basin's warden, while she's alive on this map (campaign).</summary>
         public ToadSim Toad { get; set; }
+        /// <summary>The Basin's other boss, while he's alive on this map (campaign).</summary>
+        public BrassbackSim Brassback { get; set; }
         /// <summary>The player's own body, walking about with Pip on its neck (campaign).</summary>
         public HuskSim Husk { get; set; }
         /// <summary>Shots in the air that hurt the player. Null until something can fire them.</summary>
@@ -241,6 +243,7 @@ namespace Roguelike
             float damage = Horde.Tick(dt, player);
             Strikes.Read(Bullets, dt);
             if (Toad != null) damage += Toad.Tick(dt, player, alive);
+            if (Brassback != null) damage += Brassback.Tick(dt, player, alive);
             if (Husk != null) damage += Husk.Tick(dt, player, alive);
             if (Shots != null) damage += Shots.Tick(dt, player, alive);
             if (Vaults.Count > 0)

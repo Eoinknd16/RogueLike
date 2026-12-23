@@ -72,6 +72,7 @@ namespace Roguelike
             foreach (var (at, _, _) in Tables(cfg, map)) sim.Territory.KeepClear.Add((at, cfg.tableClearRadius));
             sim.Territory.KeepClear.Add((Vault(cfg, map), cfg.vaultSize + 4f));
             if (cfg.toad != null && map != null && map.TryMarker(cfg.toad.marker, out var lair)) sim.Territory.KeepClear.Add((lair, cfg.toad.leaveRange * 0.8f));
+            if (cfg.brassback != null && map != null && map.TryMarker(cfg.brassback.marker, out var bath)) sim.Territory.KeepClear.Add((bath, cfg.brassback.leaveRange * 0.8f));
             if (cfg.denArea.width > 0f && cfg.denArea.height > 0f) sim.Territory.Area = cfg.denArea;
             foreach (var den in cfg.starterDens)
             {
@@ -123,6 +124,7 @@ namespace Roguelike
             safeYaw = run.Player.transform.eulerAngles.y;
             LayOutGuns();
             InitWarden();
+            InitBrassback();
             run.FlaskPace = cfg.flaskPace;
             run.Flask = new FlaskSim(run.PlayerHealth, cfg.flaskSwigs, cfg.flaskHeals, cfg.flaskSeconds);
             InitHusk();

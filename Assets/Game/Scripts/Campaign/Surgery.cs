@@ -29,7 +29,10 @@ namespace Roguelike.Campaign
     /// <summary>The rules of the surgery table, as plain functions over the records and the catalogue.</summary>
     public static class Surgery
     {
-        public static bool FrameOwned(CharacterRecord c, GunFrame f) => f != null && c.TotalResearch >= f.unlockResearch;
+        public static string FrameKey(string id) => "frame/" + id;
+
+        /// <summary>Earned with research, or won from something that had it.</summary>
+        public static bool FrameOwned(CharacterRecord c, GunFrame f) => f != null && (c.TotalResearch >= f.unlockResearch || c.unlocks.Contains(FrameKey(f.id)));
 
         /// <summary>The first gun is always owned; the others are found.</summary>
         public static bool PatternOwned(CharacterRecord c, GunPattern p, CampaignConfig cfg) =>

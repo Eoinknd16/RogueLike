@@ -186,6 +186,8 @@ namespace Roguelike
         [Header("Wardens")]
         [Tooltip("The Basin's. Empty: none.")]
         public ToadConfig toad;
+        [Tooltip("The Basin's other boss, for whoever goes looking. Empty: none.")]
+        public BrassbackConfig brassback;
         [Tooltip("Where the sockets stand: one lights for every warden beaten.")]
         public string socketMarker = "Sun Gate";
         public PrefabModel socket;

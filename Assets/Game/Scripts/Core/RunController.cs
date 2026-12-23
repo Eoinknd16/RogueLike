@@ -803,6 +803,7 @@ namespace Roguelike
             DrawMines();
             warnings.Clear();
             if (Sim.Toad != null) warnings.AddRange(Sim.Toad.Warnings);
+            if (Sim.Brassback != null) warnings.AddRange(Sim.Brassback.Warnings);
             if (Sim.Shots != null)
             {
                 if (hostileRenderer == null)

@@ -63,6 +63,13 @@ namespace Roguelike
                 float clear = cfg.toad.leaveRange + 8f;
                 if (off.magnitude < clear) fell = lair + (off.sqrMagnitude > 1f ? off.normalized : Vector3.forward) * clear;
             }
+            if (brassback != null && brassback.Alive && run.Map.TryMarker(cfg.brassback.marker, out var bath))
+            {
+                Vector3 off = fell - bath;
+                off.y = 0f;
+                float clear = cfg.brassback.leaveRange + 4f;
+                if (off.magnitude < clear) fell = bath + (off.sqrMagnitude > 1f ? off.normalized : Vector3.forward) * clear;
+            }
             if (ground == null) return fell;
             if ((!ground.Walkable(fell) || Mathf.Abs(ground.Height(fell) - fell.y) > 4f) && ground.TryNearestWalkable(fell, 40, out var near)) fell = near;
             else if (!ground.Walkable(fell)) fell = safeSpot;

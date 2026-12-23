@@ -38,6 +38,31 @@ namespace Roguelike
             });
         }
 
+        BrassbackSim brassback;
+
+        void InitBrassback()
+        {
+            var b = cfg.brassback;
+            if (b == null || b.family == null || run.Map == null || !run.Map.TryMarker(b.marker, out var at)) return;
+            if (session.HuntDone(b.id))
+            {
+                BrassbackView.LeaveTub(b, mats, transform, OnGround(at));
+                return;
+            }
+            int family = run.Config.families.IndexOf(b.family);
+            if (family < 0) return;
+            run.Sim.Shots ??= new HostileShots(run.Horde);
+            brassback = new BrassbackSim(b, run.Horde, run.Sim.Shots, family, at);
+            run.Sim.Brassback = brassback;
+            brassback.Woke += () => Announced?.Invoke(b.displayName, b.line);
+            brassback.GaveUp += () => Announced?.Invoke(b.displayName, "He has sat back down");
+            BrassbackView.Build(brassback, run, mats, transform, () =>
+            {
+                session.FinishHunt(b.id, b.displayName, CampaignSession.SpeciesOf(b.family), b.research, b.xp, b.frame, b.keepsake);
+                Announced?.Invoke(b.deadTitle, b.deadLine);
+            });
+        }
+
         // Five plinths in front of the wheel, each with an empty claw until a warden is dead.
         void BuildSockets()
         {
