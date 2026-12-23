@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Roguelike.Game::Roguelike.HuntConfig
   opensAt: 30
   pays: 30
-  xp: 15
+  xp: 5
   species:
   - species: {fileID: 11400000, guid: 3691ef4e252046f78bf3abfe9befc632, type: 2}
     title: Skeet
@@ -171,7 +171,7 @@ MonoBehaviour:
     minGap: 0.04
     maxVoices: 3
   wantedPays: 15
-  wantedXp: 10
+  wantedXp: 5
   names:
   - Gerald
   - Big Maureen

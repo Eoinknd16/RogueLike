@@ -300,10 +300,10 @@ MonoBehaviour:
   chassis: 100
   foundPip: 200
   joined: 300
-  place: 15
-  species: 10
-  elder: 25
-  gun: 40
-  specimen: 10
-  vault: 60
+  place: 5
+  species: 5
+  elder: 8
+  gun: 12
+  specimen: 5
+  vault: 20
   warden: 480

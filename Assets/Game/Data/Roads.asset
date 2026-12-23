@@ -141,7 +141,7 @@ MonoBehaviour:
   wakeRange: 55
   resetSeconds: 12
   hintRange: 17
-  xp: 25
+  xp: 10
   bell:
     prefab: {fileID: 5167474166368779217, guid: c14da8c815c4cad478dea304467edb97, type: 3}
     scale: 2.1
@@ -333,6 +333,7 @@ MonoBehaviour:
   vainFollows: 0.7
   vainHurts: 16
   vainReach: 1.5
+  vainMinds: 26
   mirrorFrame:
     prefab: {fileID: 2417240706579192967, guid: 679bcd90d16e34148bfa6f28c4360fea, type: 3}
     scale: 1
@@ -623,7 +624,7 @@ MonoBehaviour:
   pullReach: 9
   pullPrompt: Pull his shield off
   fillPrompt: Fill your flask
-  plugXp: 60
+  plugXp: 20
   pumpBody:
     prefab: {fileID: 4358201044120948621, guid: 5a03b2105e6a0bb4ea4e8914ed02eb4c, type: 3}
     scale: 1

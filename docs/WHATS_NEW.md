@@ -71,6 +71,8 @@ Each of the eight has a puzzle or a gun, and solving it opens a ladder to anothe
 - **Fixed:** a lot of the props I made last night were built inside out, so they looked hollow and washed out. They're solid now.
 - **Fixed:** the map's arrow, the hit marker and the shotgun's crosshair were in the wrong place on any screen that isn't 1080 pixels tall.
 
+- **Levelling is slower than it was last night, on purpose.** All the new things together would have made you level 17 by the end of the Basin. The plan says about 10, so each one now pays less: everything done is level 11, the main road alone about 8.
+
 ## Things I'd like you to judge
 
 1. Difficulty of the three bosses. A test bot takes one to three minutes with parts fitted and two to five with a bare gun.

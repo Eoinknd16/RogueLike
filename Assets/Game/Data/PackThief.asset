@@ -70,7 +70,7 @@ MonoBehaviour:
   ploughs: 3
   dazedSeconds: 3
   rises: 3
-  xp: 240
+  xp: 80
   research: 50
   frame: scout
   keepsake: second_pocket

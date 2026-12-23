@@ -16,7 +16,7 @@ MonoBehaviour:
   health: 7
   awayFromStart: 60
   research: 5
-  firstXp: 25
+  firstXp: 10
   catcher: {fileID: 11400000, guid: 3691ef4e252046f78bf3abfe9befc632, type: 2}
   catchers: 5
   catcherName: The Catcher

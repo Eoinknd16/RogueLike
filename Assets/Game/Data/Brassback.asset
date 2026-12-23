@@ -65,7 +65,7 @@ MonoBehaviour:
   spinDamage: 17
   spinEvery: 11
   dizzySeconds: 2.8
-  xp: 240
+  xp: 80
   research: 50
   frame: ironjaw
   keepsake: guard_plate

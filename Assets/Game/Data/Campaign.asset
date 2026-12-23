@@ -441,7 +441,7 @@ MonoBehaviour:
     postBack: 0.7
     ringAt: {x: 0, y: 3.1, z: 1.9}
     chestReach: 2.4
-    xp: 40
+    xp: 8
     research: 10
     shoot:
       clips:

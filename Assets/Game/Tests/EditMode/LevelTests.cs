@@ -29,6 +29,27 @@ namespace Roguelike.Tests
         [TestCase(60, 40120)]
         public void TheCurveIsThePlans(int level, int xp)
         {
+            CheckCurve(level, xp);
+        }
+
+        /// <summary>Everything the first region ever pays, against the plan's 600 for the opening and 1,200 for the region, with a little over for whoever finds the lot.</summary>
+        [Test]
+        public void TheWholeBasinIsWorthAboutTenLevels()
+        {
+            var c = Cfg;
+            var l = c.levels;
+            int opening = l.chassis + l.foundPip + l.joined;
+            Assert.AreEqual(600, opening);
+            Assert.AreEqual(480, l.warden, "Two fifths of the region's 1,200");
+            int rest = c.brassback.xp + c.thief.xp + l.place * c.places.Count + (l.species + l.elder + c.hunts.xp + c.hunts.wantedXp) * c.hunts.species.Count
+                + l.gun * (c.patterns.Count - 1) + l.specimen * c.vaultSpecimens.Count + l.vault * c.vaults.rooms.Count
+                + c.roads.xp * (c.roads.sights.Count - 1) + c.roads.plugXp + c.grapple.xp * c.grapple.ledges.Count + c.elites.firstXp * 2;
+            Assert.That(rest, Is.InRange(720, 1050), "Three fifths, and some over. Added something? Take it off something else");
+            Assert.That(Levels.LevelFor(opening + l.warden + rest, l), Is.InRange(10, 11));
+        }
+
+        void CheckCurve(int level, int xp)
+        {
             Assert.AreEqual(xp, Levels.XpAt(level, Cfg.levels));
             Assert.AreEqual(level, Levels.LevelFor(xp, Cfg.levels));
             Assert.AreEqual(level - 1, Levels.LevelFor(xp - 1, Cfg.levels));
