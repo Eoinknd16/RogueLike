@@ -47,6 +47,7 @@ namespace Roguelike
                 RoadKind.Convoy => new ConvoyRoad(cfg, sight, horde, seed, Index(cfg.marchers)),
                 RoadKind.Caps => new CapsRoad(cfg, sight, horde, seed),
                 RoadKind.Twins => new TwinsRoad(cfg, sight, horde, seed, Index(cfg.twins)),
+                RoadKind.Pump => new PumpRoad(cfg, sight, horde, seed, Index(cfg.plug)),
                 _ => new PufferRoad(cfg, sight, horde, seed, Index(cfg.puffer), shots),
             };
             sim.Done = done;
@@ -534,6 +535,203 @@ namespace Roguelike
             var t = Pair[i];
             t.whole = Mathf.Max(cfg.twinShortest, cfg.twinWindup * Mathf.Pow(cfg.twinQuicker, Pair[0].taken + Pair[1].taken));
             t.windup = t.whole;
+        }
+    }
+
+    /// <summary>
+    /// A crab with a manhole cover, stood in front of a pump. Four ways past the cover: something of Pip's can pull it
+    /// off him, a blast goes round it, he can't turn as fast as you can run, and he'll ram anything, walls included.
+    /// </summary>
+    public sealed class PumpRoad : RoadSim
+    {
+        public enum Phase { Guarding, Bashing, Aiming, Ramming, Dazed, Gone }
+
+        readonly int family;
+        int id = -1, generation;
+        float length, bashIn, ramIn, ran;
+        bool struck;
+
+        public Phase Now { get; private set; } = Phase.Guarding;
+        public float Time { get; private set; }
+        public float T => length > 0f ? Mathf.Clamp01(Time / length) : 0f;
+        public Vector3 Position { get; private set; }
+        public Vector3 Facing { get; private set; }
+        public bool Shielded { get; private set; } = true;
+        public bool Alive => id >= 0 && horde.IsAlive(id) && horde.Generation[id] == generation;
+        public float Health01 => Alive ? Mathf.Clamp01(horde.Health[id] / cfg.plugHealth) : 0f;
+        public float HitFlash => Alive ? horde.HitFlash[id] : 0f;
+        public float Radius => cfg.plug.radius * cfg.plugScale;
+        public bool Awake { get; private set; }
+        /// <summary>The pump's running.</summary>
+        public bool Running => Done;
+        public Vector3 Pump { get; }
+
+        /// <summary>His shield's gone: from here, and towards whoever pulled it.</summary>
+        public event Action<Vector3, Vector3> Disarmed;
+        public event Action<Vector3> Crashed, Bashed;
+        public event Action Fell;
+
+        public PumpRoad(RoadConfig c, RoadDef r, HordeSim h, int seed, int plugFamily) : base(c, r, h, seed)
+        {
+            family = plugFamily;
+            Pump = Ground(At + Side * c.pumpAt.x + Forward * c.pumpAt.y);
+            (Position, Facing) = (At, Forward);
+        }
+
+        protected override void Arrive()
+        {
+            if (Done || family < 0) { Now = Phase.Gone; return; }
+            if (!Alive)
+            {
+                id = horde.SpawnDriven(family, At, cfg.plugScale, cfg.plugHealth);
+                generation = id >= 0 ? horde.Generation[id] : 0;
+            }
+            else horde.Health[id] = cfg.plugHealth;
+            (Position, Facing, Shielded, Awake, bashIn, ramIn) = (At, Forward, true, false, 0f, 1f);
+            Go(Phase.Guarding, 0f);
+        }
+
+        protected override void Leave()
+        {
+            if (Alive) horde.Remove(id);
+        }
+
+        void Go(Phase phase, float seconds) => (Now, Time, length, struck) = (phase, 0f, seconds, false);
+
+        bool Covered(Vector3 player)
+        {
+            Vector3 to = player - Position;
+            to.y = 0f;
+            return Shielded && Now != Phase.Dazed && Vector3.Angle(Facing, to) < cfg.plugCovers;
+        }
+
+        /// <summary>Somebody with the right part, near enough and in front of him, could have it off him.</summary>
+        public bool CanPull(Vector3 player) => Alive && Shielded && Awake && Flat(player, Position) < cfg.pullReach;
+
+        public void Pull(Vector3 player)
+        {
+            if (!CanPull(player)) return;
+            Shielded = false;
+            Play(cfg.pull, Position);
+            Disarmed?.Invoke(Position + Facing * Radius + Vector3.up * Radius, player);
+            Go(Phase.Dazed, cfg.ramDazed * 0.6f);
+        }
+
+        protected override float Step(in VaultStep s)
+        {
+            if (Now == Phase.Gone) return 0f;
+            if (!Alive)
+            {
+                Go(Phase.Gone, 0f);
+                Fell?.Invoke();
+                Play(cfg.gush, Pump);
+                Finish();
+                return 0f;
+            }
+            float dt = s.dt, hurt = 0f;
+            Time += dt; bashIn -= dt; ramIn -= dt;
+            Vector3 to = s.player.position - Position;
+            to.y = 0f;
+            float dist = to.magnitude;
+            Vector3 toward = dist > 0.01f ? to / dist : Facing;
+            if (!Awake) Awake = s.alive && !horde.Peaceful && (dist < cfg.plugSees || horde.Health[id] < cfg.plugHealth - 0.01f);
+            else if (!s.alive || Flat(s.player.position, At) > cfg.plugLeaves) Awake = false;
+
+            float soft = Now == Phase.Dazed ? cfg.plugDazed : !Shielded ? cfg.plugBare : Covered(s.player.position) ? cfg.plugShield : cfg.plugBack;
+            horde.Softness[id] = soft / Mathf.Max(0.05f, cfg.plug.damageTakenMultiplier);
+            horde.BlastShare[id] = Mathf.Max(1f, cfg.plugBlasts / Mathf.Max(0.01f, soft));   // round the shield
+
+            switch (Now)
+            {
+                case Phase.Guarding:
+                {
+                    if (!Awake)
+                    {
+                        // Back to his post, and he gets his breath back.
+                        Vector3 home = At - Position;
+                        home.y = 0f;
+                        if (home.magnitude > 0.3f) { Turn(home.normalized, dt, 1.5f); Walk(home.normalized * cfg.plugWalks, dt); }
+                        else Turn(Forward, dt, 1f);
+                        horde.Health[id] = Mathf.Min(cfg.plugHealth, horde.Health[id] + cfg.plugHealth * 0.1f * dt);
+                        break;
+                    }
+                    Turn(toward, dt, Shielded ? 1f : 1.8f);
+                    // Stays between them and the pump. Without the shield he just comes for them.
+                    Vector3 post = Shielded ? Vector3.ClampMagnitude(s.player.position - At, 5f) + At - Position : to;
+                    post.y = 0f;
+                    if (post.magnitude > 0.6f && (Shielded || dist > cfg.bashReach * 0.7f)) Walk(post.normalized * (cfg.plugWalks * (Shielded ? 1f : 1.9f)), dt);
+                    if (Vector3.Angle(Facing, toward) > 30f) break;
+                    if (dist < cfg.bashReach && bashIn <= 0f) { Go(Phase.Bashing, cfg.bashWindup); break; }
+                    if (Shielded && dist > cfg.ramFrom && ramIn <= 0f) { Go(Phase.Aiming, cfg.ramWindup); Play(cfg.clang, Position, 0.7f); }
+                    break;
+                }
+                case Phase.Bashing:
+                {
+                    Vector3 at = Ground(Position + Facing * cfg.bashAhead);
+                    Warnings.Add(new GroundWarning { at = at, radius = cfg.bashRadius, t = T });
+                    if (T < 1f) break;
+                    hurt += horde.SlamAt(at, cfg.bashRadius, cfg.bashDamage, s.player);
+                    Play(cfg.bash, at);
+                    Bashed?.Invoke(at);
+                    bashIn = cfg.bashRests * (Shielded ? 1f : 0.7f);
+                    Go(Phase.Guarding, 0f);
+                    break;
+                }
+                case Phase.Aiming:
+                    if (T < 0.75f) Turn(toward, dt, 1.6f);
+                    Warnings.Add(new GroundWarning { at = Position, along = Facing, radius = cfg.ramWidth * 0.5f, length = Run(), t = T });
+                    if (T < 1f) break;
+                    ran = 0f;
+                    Go(Phase.Ramming, 0f);
+                    Play(cfg.ram, Position);
+                    break;
+                case Phase.Ramming:
+                {
+                    float go = cfg.ramSpeed * Mathf.Clamp01(0.4f + Time * 4f) * dt;
+                    ran += go;
+                    ramIn = cfg.ramRests;
+                    Vector3 nose = Position + Facing * (go + Radius * 0.7f);
+                    if (!Clear(nose))
+                    {
+                        Play(cfg.crash, nose);
+                        Crashed?.Invoke(nose);
+                        Go(Phase.Dazed, cfg.ramDazed);
+                        break;
+                    }
+                    Position = Ground(Position + Facing * go);
+                    float along = Vector3.Dot(to, Facing), aside = Mathf.Abs(Vector3.Dot(to, Vector3.Cross(Vector3.up, Facing)));
+                    if (!struck && s.alive && along > -Radius && along < Radius + s.player.radius && aside < cfg.ramWidth * 0.5f + s.player.radius)
+                    {
+                        struck = true;
+                        hurt += horde.HurtPlayer(id, s.player.position - Facing, cfg.ramDamage, blast: true);
+                    }
+                    if (ran >= cfg.ramLength) Go(Phase.Guarding, 0f);
+                    break;
+                }
+                case Phase.Dazed:
+                    if (T >= 1f) Go(Phase.Guarding, 0f);
+                    break;
+            }
+            horde.Place(id, Position, Facing);
+            horde.Awake[id] = Awake;
+            return hurt;
+        }
+
+        void Turn(Vector3 toward, float dt, float quick) => Facing = Vector3.RotateTowards(Facing, toward, cfg.plugTurns * quick * Mathf.Deg2Rad * dt, 0f).normalized;
+
+        void Walk(Vector3 velocity, float dt)
+        {
+            Vector3 next = Position + velocity * dt;
+            if (horde.Ground != null) next = horde.Ground.Move(Position, next);
+            Position = Ground(next);
+        }
+
+        bool Clear(Vector3 p) => horde.Ground == null || horde.Ground.Walkable(p) && Mathf.Abs(horde.Ground.Height(p) - Position.y) < 1.6f;
+
+        float Run()
+        {
+            for (float d = Radius * 0.7f; d < cfg.ramLength; d += 0.8f) if (!Clear(Position + Facing * d)) return d;
+            return cfg.ramLength;
         }
     }
 

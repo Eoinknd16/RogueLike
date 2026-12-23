@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Roguelike
 {
-    public enum RoadKind { Bell, Convoy, Caps, Twins, Puffer }
+    public enum RoadKind { Bell, Convoy, Caps, Twins, Puffer, Pump }
 
     /// <summary>One thing to meet on a road between districts.</summary>
     [Serializable]
@@ -103,8 +103,37 @@ namespace Roguelike
         public List<Vector2> wheels = new();
         [Min(0)] public float wheelHeight = 2.3f;
 
+        [Header("The pump")]
+        public EnemyFamilyConfig plug;
+        [Min(1)] public float plugScale = 3.2f, plugHealth = 520f;
+        [Tooltip("What gets through: his shield, his back, and all over once the shield's gone.")]
+        [Min(0)] public float plugShield = 0.05f, plugBack = 1.8f, plugBare = 1.25f, plugDazed = 1.8f;
+        [Tooltip("Blasts go round the shield.")]
+        [Min(0)] public float plugBlasts = 0.9f;
+        [Tooltip("How far to either side the shield covers, degrees, and how fast he keeps it on you, degrees a second.")]
+        [Range(10, 170)] public float plugCovers = 68f;
+        [Min(0)] public float plugTurns = 62f;
+        [Min(0)] public float plugSees = 17f, plugLeaves = 34f, plugWalks = 2.6f;
+        [Tooltip("Bash: how near, the wind-up, how far ahead it lands, how wide, and what it does.")]
+        [Min(0)] public float bashReach = 4.6f, bashWindup = 0.6f, bashAhead = 2.6f, bashRadius = 2.7f, bashDamage = 16f, bashRests = 1.1f;
+        [Tooltip("Ram: from how far, the wind-up, how fast, how far and how wide, what it does, and how long he's dazed for if he hits something.")]
+        [Min(0)] public float ramFrom = 7.5f, ramWindup = 0.95f, ramSpeed = 17f, ramLength = 24f, ramWidth = 3.2f, ramDamage = 22f, ramDazed = 3.4f, ramRests = 3.5f;
+        [Tooltip("Parts of Pip's that can take hold of the shield, and how near.")]
+        public List<MutationConfig> plugPullers = new();
+        [Min(0)] public float pullReach = 9f;
+        public string pullPrompt = "Pull his shield off", fillPrompt = "Fill your flask";
+        [Tooltip("More than the other sights pay.")]
+        [Min(0)] public int plugXp = 60;
+        public PrefabModel pumpBody, pumpValve, pumpShield;
+        [Tooltip("From where he stands to the pump (side and ahead of him, metres), and where its valve and spout are on it.")]
+        public Vector2 pumpAt = new(0f, -5.5f);
+        public Vector3 valveAt, spoutAt;
+        public Color water = new(0.35f, 0.85f, 0.95f);
+        [Min(0.5f)] public float fillReach = 3.4f;
+
         [Header("Sounds")]
         public SoundSet ring;
         public SoundSet done, podDrop, bounce, spit, spitHit, inhale, volley, sigh, march;
+        public SoundSet clang, bash, ram, crash, pull, gush;
     }
 }

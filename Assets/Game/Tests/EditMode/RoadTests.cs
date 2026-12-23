@@ -25,7 +25,7 @@ namespace Roguelike.Tests
 
         T Make<T>() where T : RoadSim
         {
-            var kind = typeof(T) == typeof(BellRoad) ? RoadKind.Bell : typeof(T) == typeof(ConvoyRoad) ? RoadKind.Convoy : typeof(T) == typeof(CapsRoad) ? RoadKind.Caps : typeof(T) == typeof(TwinsRoad) ? RoadKind.Twins : RoadKind.Puffer;
+            var kind = typeof(T) == typeof(BellRoad) ? RoadKind.Bell : typeof(T) == typeof(ConvoyRoad) ? RoadKind.Convoy : typeof(T) == typeof(CapsRoad) ? RoadKind.Caps : typeof(T) == typeof(TwinsRoad) ? RoadKind.Twins : typeof(T) == typeof(PumpRoad) ? RoadKind.Pump : RoadKind.Puffer;
             // The same sight round the middle of the test arena.
             var real = cfg.sights.First(s => s.kind == kind);
             var here = new RoadDef { id = real.id, kind = kind, yaw = real.yaw, path = real.path.Select(p => p - real.at).ToList() };
@@ -155,6 +155,86 @@ namespace Roguelike.Tests
             Step(at, 30f);
             Assert.IsTrue(twins.Done);
             Assert.AreNotEqual(twins.Alive(0), twins.Alive(1), "One of them's left");
+        }
+
+        // Fires a gun with these parts at the pump's crab, moving like this, and says how long he lasted.
+        float Beat(PumpRoad pump, System.Func<float, Vector3> where, System.Action<Vector3> also = null, float most = 150f)
+        {
+            for (float t = 0f; t < most; t += Dt)
+            {
+                if (pump.Done) return t;
+                Vector3 at = where(t);
+                int id = -1;
+                for (int k = 0; k < run.Horde.Count; k++) if (run.Horde.Driven[run.Horde.Live[k]]) id = run.Horde.Live[k];
+                var gun = GunInput.None;
+                if (id >= 0) (gun.trigger, gun.aimEnemy, gun.aimPoint) = (true, id, run.Horde.Center(id));
+                also?.Invoke(at);
+                run.Health.Heal(200f);
+                run.Tick(Dt, at, at + Vector3.up * 1.2f, null, gun);
+            }
+            return -1f;
+        }
+
+        [Test]
+        public void ThreeBuildsSolveThePump()
+        {
+            // The plan's own test. One: no parts at all, just running rings round him.
+            var pump = Make<PumpRoad>();
+            float angle = 0f;
+            float circling = Beat(pump, t =>
+            {
+                angle += 9f / 7f * Dt;
+                return pump.Position + new Vector3(Mathf.Sin(angle), 0f, Mathf.Cos(angle)) * 7f;
+            });
+            Assert.Greater(circling, 0f, "A bare gun from behind");
+
+            // Two: Bomb Sacs, from right in front of him.
+            SetUp();
+            run.Mutations.SetLevel(run.Mutations.IndexOf(config.bombSacs), 2);
+            pump = Make<PumpRoad>();
+            float bombs = Beat(pump, t => pump.Position + pump.Facing * 8f);
+            Assert.Greater(bombs, 0f, "Blasts go round the shield");
+
+            // Three: something to pull the shield off with, then anything.
+            SetUp();
+            pump = Make<PumpRoad>();
+            bool pulled = false;
+            float pulling = Beat(pump, t => pump.Position + pump.Facing * 8f, at => { if (pump.CanPull(at)) { pulled = true; pump.Pull(at); } });
+            Assert.IsTrue(pulled);
+            Assert.Greater(pulling, 0f, "Without the shield");
+            Debug.Log($"The pump: circling {circling:F0} s, bombs {bombs:F0} s, pulling {pulling:F0} s");
+
+            // And what doesn't: shooting at the shield.
+            SetUp();
+            pump = Make<PumpRoad>();
+            Assert.Less(Beat(pump, t => pump.Position + pump.Facing * 8f, most: 40f), 0f, "He'd have to be dazed, and there's nothing here to run into");
+        }
+
+        [Test]
+        public void TheKitTakesTheirBestSpeciesToTheSecondRankOnce()
+        {
+            string root = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "roguelike_kit_tests_" + System.Guid.NewGuid().ToString("N"));
+            try
+            {
+                var s = Campaign.CampaignSession.LoadOrCreate(new Campaign.SaveStore(root), config.campaign);
+                int need = config.campaign.researchForRank[1];
+                s.Character.AddResearch("frog", need - 5);
+                s.Character.AddResearch("crab", 3);
+                s.Character.AddResearch("bomb", need + 4);
+                Assert.AreEqual("frog", s.UseKit("pump"));
+                Assert.AreEqual(need, s.Character.Research("frog"));
+                Assert.AreEqual(need + 4, s.Character.Research("bomb"));
+                Assert.IsNull(s.UseKit("pump"), "There was one kit");
+                Assert.AreEqual(3, s.Character.Research("crab"));
+            }
+            finally { if (System.IO.Directory.Exists(root)) System.IO.Directory.Delete(root, true); }
+        }
+
+        [Test]
+        public void ThePullersAreRealParts()
+        {
+            Assert.IsNotEmpty(cfg.plugPullers);
+            foreach (var m in cfg.plugPullers) Assert.GreaterOrEqual(run.Mutations.IndexOf(m), 0);
         }
 
         [Test]

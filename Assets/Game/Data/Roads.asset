@@ -58,6 +58,14 @@ MonoBehaviour:
     hint: Two caches, facing each other. Neither one's locked
     doneTitle: They'd known each other for years
     doneLine: All that, over something you did
+  - id: pump
+    kind: 5
+    at: {x: 245, y: -192}
+    yaw: 0
+    path: []
+    hint: A crab with a manhole cover. He can only hold it one way at a time
+    doneTitle: The pump works
+    doneLine: Fill your flask here whenever you like
   - id: puffer
     kind: 4
     at: {x: -150, y: -27}
@@ -165,6 +173,63 @@ MonoBehaviour:
   - {x: -3.5, y: -12}
   - {x: 0, y: 18}
   wheelHeight: 2.3
+  plug: {fileID: 11400000, guid: 3218f2b6f563421c89ec87a90b2e69aa, type: 2}
+  plugScale: 3.2
+  plugHealth: 520
+  plugShield: 0.05
+  plugBack: 1.8
+  plugBare: 1.25
+  plugDazed: 1.8
+  plugBlasts: 0.9
+  plugCovers: 68
+  plugTurns: 62
+  plugSees: 17
+  plugLeaves: 34
+  plugWalks: 2.6
+  bashReach: 4.6
+  bashWindup: 0.6
+  bashAhead: 2.6
+  bashRadius: 2.7
+  bashDamage: 16
+  bashRests: 1.1
+  ramFrom: 7.5
+  ramWindup: 0.95
+  ramSpeed: 17
+  ramLength: 24
+  ramWidth: 3.2
+  ramDamage: 22
+  ramDazed: 3.4
+  ramRests: 3.5
+  plugPullers:
+  - {fileID: 11400000, guid: bd4a7e97de294a5fa38a0e91e2e98671, type: 2}
+  - {fileID: 11400000, guid: 18261c575bf344ef8bdf60562a018431, type: 2}
+  pullReach: 9
+  pullPrompt: Pull his shield off
+  fillPrompt: Fill your flask
+  plugXp: 60
+  pumpBody:
+    prefab: {fileID: 4358201044120948621, guid: 5a03b2105e6a0bb4ea4e8914ed02eb4c, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  pumpValve:
+    prefab: {fileID: 4611974838589963180, guid: 1f8b54dd77c046840868ecdcf18fbf2d, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  pumpShield:
+    prefab: {fileID: 2057791324066575564, guid: 6b87bd9ff1f7bc843aacd42d2ed6fcc4, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  pumpAt: {x: 0, y: -5.5}
+  valveAt: {x: 0.76, y: 1.35, z: 0}
+  spoutAt: {x: 0, y: 0.9, z: 1.19}
+  water: {r: 0.35, g: 0.85, b: 0.95, a: 1}
+  fillReach: 3.4
   ring:
     clips:
     - {fileID: 8300000, guid: 299da12b57f82ec4e98b258fc31de99d, type: 3}
@@ -281,5 +346,78 @@ MonoBehaviour:
     pitchJitter: 0.05
     pitch: 0.7
     spatial: 1
+    minGap: 0.05
+    maxVoices: 4
+  clang:
+    clips:
+    - {fileID: 8300000, guid: 299da12b57f82ec4e98b258fc31de99d, type: 3}
+    - {fileID: 8300000, guid: 96389e75003a8314ab0d244fc4f45e88, type: 3}
+    - {fileID: 8300000, guid: caa6d7f08c715084c830f1e0cd9e60f3, type: 3}
+    - {fileID: 8300000, guid: 9be1781544a503f4bbf1068a9c65b8d4, type: 3}
+    volume: 0.8
+    pitchJitter: 0.05
+    pitch: 0.8
+    spatial: 1
+    minGap: 0.05
+    maxVoices: 4
+  bash:
+    clips:
+    - {fileID: 8300000, guid: 299da12b57f82ec4e98b258fc31de99d, type: 3}
+    - {fileID: 8300000, guid: 96389e75003a8314ab0d244fc4f45e88, type: 3}
+    - {fileID: 8300000, guid: caa6d7f08c715084c830f1e0cd9e60f3, type: 3}
+    - {fileID: 8300000, guid: 9be1781544a503f4bbf1068a9c65b8d4, type: 3}
+    volume: 1
+    pitchJitter: 0.05
+    pitch: 0.45
+    spatial: 1
+    minGap: 0.05
+    maxVoices: 4
+  ram:
+    clips:
+    - {fileID: 8300000, guid: e520569deca860a40b91866a39bf21d7, type: 3}
+    - {fileID: 8300000, guid: f3c526b2668b0a0408d9c8145ac8c6d7, type: 3}
+    - {fileID: 8300000, guid: 5db72f7a98523d042bff91b5dfb45adb, type: 3}
+    - {fileID: 8300000, guid: 556269484db36584ebc16a36fe32d34e, type: 3}
+    volume: 1
+    pitchJitter: 0.05
+    pitch: 0.5
+    spatial: 1
+    minGap: 0.05
+    maxVoices: 4
+  crash:
+    clips:
+    - {fileID: 8300000, guid: 299da12b57f82ec4e98b258fc31de99d, type: 3}
+    - {fileID: 8300000, guid: 96389e75003a8314ab0d244fc4f45e88, type: 3}
+    - {fileID: 8300000, guid: caa6d7f08c715084c830f1e0cd9e60f3, type: 3}
+    - {fileID: 8300000, guid: 9be1781544a503f4bbf1068a9c65b8d4, type: 3}
+    volume: 1
+    pitchJitter: 0.05
+    pitch: 0.32
+    spatial: 0
+    minGap: 0.05
+    maxVoices: 4
+  pull:
+    clips:
+    - {fileID: 8300000, guid: bd70956689fe77d40b989551f4a00076, type: 3}
+    - {fileID: 8300000, guid: af2b3cd8b6321b24a8e1bd7afc0416ec, type: 3}
+    - {fileID: 8300000, guid: 450af1d23ab396d468c81ad94b7194ef, type: 3}
+    - {fileID: 8300000, guid: 7121711d150d065428ec03b3371e584c, type: 3}
+    - {fileID: 8300000, guid: 7e00922a6a936d14caff9fb1d5f1e82d, type: 3}
+    volume: 1
+    pitchJitter: 0.05
+    pitch: 0.7
+    spatial: 0
+    minGap: 0.05
+    maxVoices: 4
+  gush:
+    clips:
+    - {fileID: 8300000, guid: c5e41681f211e294fb7c35a8988f725c, type: 3}
+    - {fileID: 8300000, guid: b725f019861c9e34594eb6019b5851d0, type: 3}
+    - {fileID: 8300000, guid: eb90bf9aa89152b408df124d1d25a944, type: 3}
+    - {fileID: 8300000, guid: cb2c009d03c5df34b82497e89ccaba0e, type: 3}
+    volume: 1
+    pitchJitter: 0.05
+    pitch: 0.5
+    spatial: 0
     minGap: 0.05
     maxVoices: 4

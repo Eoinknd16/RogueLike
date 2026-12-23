@@ -474,6 +474,33 @@ namespace Roguelike.Campaign
             Award(key, xp, name);
         }
 
+        /// <summary>
+        /// A surgeon's kit, once per key: brings the species they know best, of those short of the second rank, up to it.
+        /// Gives its ID, or null if there wasn't one (or they've had this kit).
+        /// </summary>
+        public string UseKit(string key)
+        {
+            key = "kit/" + key;
+            if (cfg.researchForRank.Length < 2 || HasReceipt(key)) return null;
+            Character.receipts.Add(key);
+            int need = cfg.researchForRank[1], best = -1;
+            string species = null;
+            foreach (var g in cfg.grafts)
+            {
+                string id = SpeciesOf(g.species);
+                if (string.IsNullOrEmpty(id)) continue;
+                int have = Character.Research(id);
+                if (have < need && have > best) (best, species) = (have, id);
+            }
+            if (species != null)
+            {
+                Character.AddResearch(species, need - best);
+                ResearchGained?.Invoke(species, need - best);
+            }
+            Save();
+            return species;
+        }
+
         /// <summary>Changes a world object's state, keyed "region/object".</summary>
         public void SetFlag(string region, string objectId, int state) => World.Set(WorldKey.Of(region, objectId), state);
         public int GetFlag(string region, string objectId, int fallback = 0) => World.Get(WorldKey.Of(region, objectId), fallback);

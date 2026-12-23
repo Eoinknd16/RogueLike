@@ -30,6 +30,7 @@ namespace Roguelike
                 case CapsRoad caps: view.Caps(caps); break;
                 case TwinsRoad twins: view.Twins(twins); break;
                 case PufferRoad puffer: view.Puffer(puffer); break;
+                case PumpRoad pump: view.Pump(pump); break;
             }
             return view;
         }
@@ -235,6 +236,138 @@ namespace Roguelike
                 spit.position = twins.Spit;
                 spit.localScale = new Vector3(1f + wob, 1f - wob, 1f) * (cfg.twinSpitRadius * 2f);
                 if (Every(0.03f)) run.Fx.SpawnShard(twins.Spit + UnityEngine.Random.insideUnitSphere * 0.4f, UnityEngine.Random.insideUnitSphere * 1.5f, 9f, 0.2f, 0.6f, slime);
+            };
+        }
+
+        // ---------- the pump ----------
+
+        void Pump(PumpRoad pump)
+        {
+            var family = cfg.plug;
+            var rig = new RigDrawer(family.rig, family.anim, hopper: false, mats, 1);
+            float size = cfg.plugScale * family.model.scale, gait = 0f, valve = 0f, flow = pump.Running ? 1f : 0f, thrust = 0f, fallen = 0f;
+            var facing = Quaternion.LookRotation(pump.Forward);
+            var body = Model(cfg.pumpBody, pump.Pump, facing);
+            var solid = body.gameObject.AddComponent<CapsuleCollider>();
+            (solid.center, solid.height, solid.radius) = (Vector3.up * 1.2f, 2.6f, 0.85f);
+            var wheel = Model(cfg.pumpValve, body.TransformPoint(cfg.valveAt), facing);
+            var shield = Model(cfg.pumpShield, pump.At, facing, size);
+            var wet = mats.Shiny(cfg.water, 0.9f, 0.3f);
+            Transform Water(PrimitiveType shape, Vector3 at, Vector3 scale)
+            {
+                var t = mats.Primitive(shape, cfg.water, body, "Water", keepCollider: false).transform;
+                t.GetComponent<Renderer>().sharedMaterial = wet;
+                t.localPosition = at;
+                t.localScale = scale;
+                return t;
+            }
+            var jet = Water(PrimitiveType.Cylinder, cfg.spoutAt, Vector3.one);
+            var trough = Water(PrimitiveType.Cube, new Vector3(0f, 0.4f, cfg.spoutAt.z + 0.12f), new Vector3(1.36f, 0.02f, 0.66f));
+            int drops = run.FxColor(cfg.water), metal = run.FxColor(new Color(1f, 0.85f, 0.5f));
+            var last = pump.Position;
+            Vector3 squash = Vector3.one, lean = Vector3.zero, shieldFrom = Vector3.zero, shieldTo = Vector3.zero;
+            float shieldFlies = -1f, clangIn = 0f;
+            var bulk = new GameObject("Bulk").AddComponent<SphereCollider>();
+            bulk.transform.SetParent(transform, false);
+            bulk.radius = pump.Radius * 0.8f;
+            pump.Disarmed += (from, to) =>
+            {
+                Vector3 way = Vector3.ProjectOnPlane(to - from, Vector3.up);
+                (shieldFrom, shieldFlies) = (from, 0f);
+                shieldTo = from + way * 0.7f + Vector3.Cross(Vector3.up, way.normalized) * 1.6f;
+                if (run.Horde.Ground != null) shieldTo.y = run.Horde.Ground.Height(shieldTo) + 0.12f;
+                Spray(from, 14, 8f, metal, 0.1f);
+            };
+            pump.Bashed += at => thrust = 1f;
+            pump.Crashed += at => { run.Rubble(at, 2.6f); Spray(at + Vector3.up, 20, 8f, metal, 0.1f); };
+            run.Bullets.Hit += (at, id, secondary) =>
+            {
+                if (!pump.Alive || !pump.Shielded || Time.time < clangIn || (at - pump.Position).sqrMagnitude > 16f || run.Horde.Softness[id] > 0.3f) return;
+                clangIn = Time.time + 0.08f;
+                Spray(at, 3, 5f, metal, 0.07f);
+            };
+            pump.Fell += () =>
+            {
+                run.BurstOpen(pump.Position + Vector3.up * size * 0.7f, size * 0.8f);
+                run.SlowTime(0.35f);
+                if (pump.Shielded)
+                {
+                    (shieldFrom, shieldFlies) = (shield.position, 0f);
+                    shieldTo = pump.Position + pump.Facing * 2.6f;
+                    if (run.Horde.Ground != null) shieldTo.y = run.Horde.Ground.Height(shieldTo) + 0.12f;
+                }
+            };
+            shield.gameObject.SetActive(!pump.Running);
+            draw = () =>
+            {
+                float dt = Time.deltaTime, time = Time.time;
+                // The works.
+                float on = pump.Running && !pump.Alive ? 1f : 0f;
+                flow = Mathf.MoveTowards(flow, on, dt * 0.5f);
+                valve += dt * (flow > 0.02f && flow < 0.98f ? 420f : 0f);
+                wheel.localRotation = Quaternion.LookRotation(body.right, Vector3.up) * Quaternion.Euler(0f, 0f, valve + (on < 0.5f ? 4f * Mathf.Sin(time * 3f) : 0f));
+                bool wetNow = flow > 0.3f;
+                if (jet.gameObject.activeSelf != wetNow) { jet.gameObject.SetActive(wetNow); trough.gameObject.SetActive(wetNow); }
+                if (wetNow)
+                {
+                    float fall = cfg.spoutAt.y - 0.4f, wob = 1f + 0.12f * Mathf.Sin(time * 31f) + 0.07f * Mathf.Sin(time * 53f);
+                    jet.localPosition = cfg.spoutAt + Vector3.down * (fall * 0.5f);
+                    jet.localScale = new Vector3(0.17f * wob, fall * 0.5f, 0.17f * (2f - wob)) * Mathf.Clamp01(flow * 1.4f);
+                    if (Every(0.05f)) run.Fx.SpawnShard(body.TransformPoint(new Vector3(cfg.spoutAt.x, 0.45f, cfg.spoutAt.z)), new Vector3(UnityEngine.Random.Range(-1.4f, 1.4f), UnityEngine.Random.Range(1.2f, 2.6f), UnityEngine.Random.Range(-1.4f, 1.4f)), 11f, 0.09f, 0.5f, drops);
+                }
+                else if (!pump.Running && Every(0.9f)) run.Fx.SpawnShard(body.TransformPoint(cfg.spoutAt), Vector3.zero, 9f, 0.09f, 0.5f, drops);   // it drips
+
+                // The shield on its way, or where it fell.
+                if (shieldFlies >= 0f)
+                {
+                    shieldFlies = Mathf.Min(1f, shieldFlies + dt / 0.6f);
+                    shield.position = Vector3.Lerp(shieldFrom, shieldTo, shieldFlies) + Vector3.up * (Mathf.Sin(shieldFlies * Mathf.PI) * 2.2f);
+                    shield.rotation = shieldFlies < 1f ? Quaternion.Euler(shieldFlies * 700f, shieldFlies * 400f, 0f) : Quaternion.Euler(-84f, 30f, 0f);
+                }
+
+                bulk.enabled = pump.Alive && pump.Now != PumpRoad.Phase.Ramming;
+                if (!pump.Alive) return;
+                bulk.transform.position = pump.Position + Vector3.up * (pump.Radius * 0.75f);
+                float moved = Vector3.ProjectOnPlane(pump.Position - last, Vector3.up).magnitude, speed = dt > 0f ? moved / dt : 0f, t = pump.T;
+                last = pump.Position;
+                gait += moved / Mathf.Max(0.05f, rig.Stride * size) * Mathf.PI;
+                var pose = new RigPose { time = time, seed = 1.1f, hop = -1f, awake = pump.Awake, hit = pump.HitFlash, gait = gait, run = Mathf.Clamp01(speed / 5f), asleep = pump.Awake ? 0f : 0.6f };
+                Vector3 want = Vector3.one, tip = Vector3.zero;
+                float quick = 10f, wantThrust = 0f;
+                switch (pump.Now)
+                {
+                    case PumpRoad.Phase.Guarding: pose.windup = pump.Shielded ? 0.35f : 0.1f; break;
+                    case PumpRoad.Phase.Bashing: tip.x = -16f * t; wantThrust = -0.35f * t; pose.windup = t; break;
+                    case PumpRoad.Phase.Aiming:
+                        gait += dt * 12f;
+                        pose.run = 0.7f;
+                        tip = new Vector3(12f * t, 0f, 2f * Mathf.Sin(time * 44f) * t);
+                        want.y = 1f - 0.1f * t;
+                        if (Every(0.05f)) run.Fx.SpawnShard(pump.Position - pump.Facing * pump.Radius, -pump.Facing * 4f + Vector3.up * 2f + UnityEngine.Random.insideUnitSphere * 2f, 3f, 0.9f, 0.6f, dust);
+                        break;
+                    case PumpRoad.Phase.Ramming: pose.run = 1f; tip.x = 13f; wantThrust = 0.25f; quick = 20f; break;
+                    case PumpRoad.Phase.Dazed:
+                    {
+                        float still = Mathf.Clamp01((1f - t) * 4f);
+                        tip = new Vector3(-8f + 6f * Mathf.Sin(time * 2.6f), 0f, 13f * Mathf.Sin(time * 3.3f)) * still;
+                        pose.asleep = 0.45f * still;
+                        pose.startle = 1f;
+                        break;
+                    }
+                }
+                float ease = 1f - Mathf.Exp(-quick * dt);
+                squash = Vector3.Lerp(squash, want, ease);
+                lean = Vector3.Lerp(lean, tip, ease);
+                thrust = Mathf.Lerp(thrust, wantThrust, 1f - Mathf.Exp(-9f * dt));
+                fallen = Mathf.Lerp(fallen, pump.Now == PumpRoad.Phase.Dazed ? 1f : 0f, 1f - Mathf.Exp(-9f * dt));
+                var place = Matrix4x4.TRS(pump.Position, Quaternion.LookRotation(pump.Facing) * Quaternion.Euler(lean), squash * size);
+                rig.Clear();
+                rig.Add(place, pose);
+                rig.Draw();
+                if (!pump.Shielded) return;
+                // Held up in front, or let slip to one side while his head's ringing.
+                shield.position = place.MultiplyPoint3x4(new Vector3(0.75f * fallen, 0.74f - 0.3f * fallen, 1.02f + thrust));
+                shield.rotation = Quaternion.LookRotation(pump.Facing) * Quaternion.Euler(lean) * Quaternion.Euler(-4f - 30f * fallen, 40f * fallen, 24f * fallen);
             };
         }
 

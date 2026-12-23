@@ -37,6 +37,14 @@ namespace Roguelike.EditorTools
                 Save("Road_Pod", BurstPod(), pod, podDark, podGlow, leaf);
                 Save("Road_Stalk", PodStalk(), leaf, leafDark);
                 Save("Road_Wheel", Millstone(), stone, stoneDark, iron);
+                var paint = Paint("Road_pumpPaint", "2FA39A");
+                var paintDark = Paint("Road_pumpDark", "1D6B70");
+                var brass = Paint("Road_brass", "FFC04A");
+                var dial = Paint("Road_dial", "FFF6E2");
+                var red = Paint("Road_red", "D93C3C");
+                Save("Road_Pump", PumpBody(), paint, paintDark, stone, stoneDark, brass, dial, red);
+                Save("Road_Valve", PumpValve(), red, brass);
+                Save("Road_Shield", ManholeCover(), iron, Paint("Road_ironLight", "8A93AC"), brass);
             }
             finally { outFolder = old; }
             AssetDatabase.SaveAssets();
@@ -123,6 +131,72 @@ namespace Roguelike.EditorTools
                 Vector3 at = points[i], out_ = new Vector3(i % 2 == 0 ? 0.5f : -0.6f, 0.35f, i % 2 == 0 ? 0.7f : -0.6f).normalized;
                 Pipe(shape, 1, new[] { at, at + out_ * 0.35f, at + out_ * 0.7f + Vector3.down * 0.05f, at + out_ * 0.95f + Vector3.down * 0.25f }, new[] { 0.05f, 0.12f, 0.09f, 0.01f }, 5);
             }
+            return shape.Build();
+        }
+
+        // An old pump facing +Z: a tank on a plinth with a dial, a pipe up to the aqueduct behind it, and a spout over a trough.
+        static Mesh PumpBody()
+        {
+            const int paint = 0, dark = 1, stone = 2, stoneDark = 3, brass = 4, dial = 5, red = 6;
+            var shape = new Shape(7);
+            Beam(shape, stone, new Vector3(-1f, 0f, -0.05f), new Vector3(1f, 0f, -0.05f), 1.5f, 0.5f, Vector3.up);
+            Beam(shape, stoneDark, new Vector3(-0.82f, 0.28f, -0.05f), new Vector3(0.82f, 0.28f, -0.05f), 1.2f, 0.12f, Vector3.up);
+            Pipe(shape, paint, new[] { new Vector3(0f, 0.3f, 0f), new(0f, 0.42f, 0f), new(0f, 1.95f, 0f), new(0f, 2.2f, 0f), new(0f, 2.36f, 0f) }, new[] { 0.62f, 0.55f, 0.55f, 0.42f, 0.12f }, 18);
+            foreach (float y in new[] { 0.5f, 1.12f, 1.86f }) Pipe(shape, dark, new[] { new Vector3(0f, y - 0.05f, 0f), new(0f, y + 0.05f, 0f) }, new[] { 0.6f, 0.6f }, 18);
+            for (int i = 0; i < 12; i++)
+            {
+                float a = i * Mathf.PI * 2f / 12f;
+                foreach (float y in new[] { 0.5f, 1.86f }) Blob(shape, brass, new Vector3(Mathf.Sin(a) * 0.6f, y, Mathf.Cos(a) * 0.6f), n => n * 0.036f, 4, 6);
+            }
+            // The dial, well into the red.
+            Vector3 face = new(0f, 1.52f, 0.53f);
+            Pipe(shape, brass, new[] { face, face + Vector3.forward * 0.09f }, new[] { 0.25f, 0.25f }, 16);
+            Pipe(shape, dial, new[] { face + Vector3.forward * 0.09f, face + Vector3.forward * 0.1f }, new[] { 0.205f, 0.2f }, 16);
+            Vector3 mid = face + Vector3.forward * 0.112f;
+            for (int i = 0; i < 4; i++) { float a = (-40f - 25f * i) * Mathf.Deg2Rad; Blob(shape, red, mid + new Vector3(-Mathf.Sin(a) * 0.15f, Mathf.Cos(a) * 0.15f, 0f), n => new Vector3(n.x * 0.026f, n.y * 0.026f, n.z * 0.01f), 4, 6); }
+            Pipe(shape, dark, new[] { mid, mid + new Vector3(0.12f, 0.03f, 0f) }, new[] { 0.018f, 0.006f }, 5);
+            // Pipework: up and back to the arches, the spout, and the stub the wheel's on.
+            Pipe(shape, dark, new[] { new Vector3(-0.25f, 1.7f, -0.35f), new(-0.3f, 1.9f, -0.75f), new(-0.3f, 2.6f, -0.95f), new(-0.3f, 6.2f, -1.05f), new(-0.3f, 6.9f, -1.5f), new(-0.3f, 7.1f, -4.6f) }, new[] { 0.15f, 0.16f, 0.16f, 0.16f, 0.17f, 0.16f }, 10);
+            foreach (float y in new[] { 2.9f, 4.4f, 5.8f }) Pipe(shape, brass, new[] { new Vector3(-0.3f, y - 0.07f, -0.99f), new(-0.3f, y + 0.07f, -0.99f) }, new[] { 0.215f, 0.215f }, 10);
+            Pipe(shape, brass, new[] { new Vector3(0f, 1.2f, 0.45f), new(0f, 1.24f, 0.85f), new(0f, 1.2f, 1.08f), new(0f, 1.02f, 1.18f), new(0f, 0.92f, 1.19f) }, new[] { 0.12f, 0.105f, 0.105f, 0.105f, 0.14f }, 10);
+            Pipe(shape, dark, new[] { new Vector3(0.5f, 1.35f, 0f), new(0.74f, 1.35f, 0f) }, new[] { 0.11f, 0.07f }, 8);
+            // The trough.
+            foreach (var (a, b, w) in new[] { (new Vector3(-0.8f, 0.24f, 0.92f), new Vector3(0.8f, 0.24f, 0.92f), 0.14f), (new Vector3(-0.8f, 0.24f, 1.72f), new Vector3(0.8f, 0.24f, 1.72f), 0.14f), (new Vector3(-0.75f, 0.24f, 0.95f), new Vector3(-0.75f, 0.24f, 1.7f), 0.14f), (new Vector3(0.75f, 0.24f, 0.95f), new Vector3(0.75f, 0.24f, 1.7f), 0.14f) })
+                Beam(shape, stone, a, b, w, 0.54f, Vector3.up);
+            Beam(shape, stoneDark, new Vector3(-0.7f, 0.1f, 1.32f), new Vector3(0.7f, 0.1f, 1.32f), 0.7f, 0.12f, Vector3.up);
+            return shape.Build();
+        }
+
+        // A wheel to turn, half a metre across, facing +Z.
+        static Mesh PumpValve()
+        {
+            var shape = new Shape(2);
+            var rim = new List<Vector3>();
+            for (int i = 0; i <= 20; i++) { float a = i * Mathf.PI * 2f / 20f; rim.Add(new Vector3(Mathf.Cos(a) * 0.36f, Mathf.Sin(a) * 0.36f, 0.05f)); }
+            Pipe(shape, 0, rim.ToArray(), rim.Select(_ => 0.045f).ToArray(), 7);
+            for (int i = 0; i < 5; i++) { float a = i * Mathf.PI * 2f / 5f; Pipe(shape, 0, new[] { new Vector3(0f, 0f, 0.04f), new(Mathf.Cos(a) * 0.35f, Mathf.Sin(a) * 0.35f, 0.05f) }, new[] { 0.04f, 0.028f }, 6); }
+            Blob(shape, 1, new Vector3(0f, 0f, 0.06f), n => new Vector3(n.x * 0.09f, n.y * 0.09f, n.z * 0.06f), 6, 10);
+            return shape.Build();
+        }
+
+        // A manhole cover two crabs wide in a crab's own units, facing +Z, waffled like they are, with a dent in it.
+        static Mesh ManholeCover()
+        {
+            const int iron = 0, light = 1, brass = 2, around = 28;
+            const float r = 0.92f;
+            var shape = new Shape(3);
+            Pipe(shape, iron, new[] { new Vector3(0f, 0f, -0.06f), new(0f, 0f, 0.04f), new(0f, 0f, 0.07f) }, new[] { r, r, r * 0.95f }, around);
+            var rim = new List<Vector3>();
+            for (int i = 0; i <= around; i++) { float a = i * Mathf.PI * 2f / around; rim.Add(new Vector3(Mathf.Cos(a) * r * 0.95f, Mathf.Sin(a) * r * 0.95f, 0.05f)); }
+            Pipe(shape, light, rim.ToArray(), rim.Select(_ => 0.05f).ToArray(), 6);
+            for (int x = -3; x <= 3; x++)
+                for (int y = -3; y <= 3; y++)
+                {
+                    var at = new Vector3(x * 0.23f + (y & 1) * 0.115f, y * 0.21f, 0.07f);
+                    if (new Vector2(at.x, at.y).magnitude > r * 0.78f) continue;
+                    Blob(shape, light, at, n => new Vector3(n.x * 0.085f, n.y * 0.07f, n.z * 0.045f), 4, 6);
+                }
+            foreach (float x in new[] { -1f, 1f }) Pipe(shape, brass, new[] { new Vector3(x * 0.55f, -0.14f, 0.08f), new(x * 0.58f, -0.07f, 0.17f), new(x * 0.58f, 0.07f, 0.17f), new(x * 0.55f, 0.14f, 0.08f) }, new[] { 0.032f, 0.03f, 0.03f, 0.032f }, 6);
             return shape.Build();
         }
 

@@ -25,15 +25,18 @@ namespace Roguelike
                 sim.WasDone += () =>
                 {
                     run.Flask?.Regain();
-                    session.Award("road/" + sight.id, roads.xp, sight.doneTitle);
-                    Announced?.Invoke(sight.doneTitle, sight.doneLine);
+                    session.Award("road/" + sight.id, sight.kind == RoadKind.Pump ? roads.plugXp : roads.xp, sight.doneTitle);
+                    string kit = sight.kind == RoadKind.Pump ? session.UseKit(sight.id) : null;
+                    var knows = kit == null ? null : run.Config.families.Find(f => CampaignSession.SpeciesOf(f) == kit);
+                    Announced?.Invoke(sight.doneTitle, knows != null ? $"{sight.doneLine}. {knows.displayName} parts can go up to rank II" : sight.doneLine);
                 };
                 if (sim is CapsRoad caps)
                 {
                     caps.Gravity = run.Player.Gravity;
                     caps.Flung += (speed, seconds) => { if (run.Player.ControlEnabled) run.Player.Motor?.Fling(speed, seconds); };
                 }
-                if (sight.kind == RoadKind.Puffer) StandWheels(roads, sim);
+                if (sight.kind is RoadKind.Puffer) StandWheels(roads, sim);
+                if (sim is PumpRoad pump) Block(pump.Pump, 0.9f, 0.9f, pump.Pump.y + 2.4f);
             }
         }
 
@@ -69,6 +72,30 @@ namespace Roguelike
             }
         }
 
+        // True when something on a road has the prompt.
+        bool UseRoads(Vector3 feet)
+        {
+            foreach (var r in run.Sim.Roads)
+            {
+                if (r is not PumpRoad pump || !pump.Active) continue;
+                if (pump.Running)
+                {
+                    if (!Near(feet, pump.Pump, cfg.roads.fillReach) || run.Flask is not { } flask || flask.Left >= flask.Most) continue;
+                    Prompt = cfg.roads.fillPrompt;
+                    if (input.InteractPressed) { flask.Fill(); PlaySound?.Invoke(cfg.roads.gush, pump.Pump, 1.4f); }
+                    return true;
+                }
+                if (!pump.CanPull(feet)) continue;
+                bool can = false;
+                foreach (var m in cfg.roads.plugPullers) can |= run.Mutations.Level(run.Mutations.IndexOf(m)) > 0;
+                if (!can) continue;
+                Prompt = cfg.roads.pullPrompt;
+                if (input.InteractPressed) { pump.Pull(feet); run.Gun.Gulp(1.4f, 0.4f, true); }
+                return true;
+            }
+            return false;
+        }
+
         static Vector3 Nearest(CapsRoad caps, Vector3 feet)
         {
             Vector3 best = caps.At;
@@ -81,7 +108,7 @@ namespace Roguelike
         {
             if (cfg.roads == null) return;
             foreach (var s in cfg.roads.sights)
-                if (s.kind is RoadKind.Twins or RoadKind.Puffer or RoadKind.Convoy) sim.Territory.KeepClear.Add((new Vector3(s.at.x, 0f, s.at.y), s.kind == RoadKind.Convoy ? 26f : 18f));
+                if (s.kind is RoadKind.Twins or RoadKind.Puffer or RoadKind.Convoy or RoadKind.Pump) sim.Territory.KeepClear.Add((new Vector3(s.at.x, 0f, s.at.y), s.kind == RoadKind.Convoy ? 26f : 18f));
         }
     }
 }

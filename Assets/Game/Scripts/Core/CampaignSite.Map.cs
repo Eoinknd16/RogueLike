@@ -59,6 +59,7 @@ namespace Roguelike
                 if (found || Explored(at)) marks.Add(new MapMark { at = at, label = found ? p.marker : "", kind = found ? MapMarkKind.Place : MapMarkKind.Unknown });
             }
             foreach (var r in run.Sim.Roads) if (!r.Done && Explored(r.At)) marks.Add(new MapMark { at = r.At, label = "", kind = MapMarkKind.Unknown });
+            foreach (var r in run.Sim.Roads) if (r is PumpRoad { Running: true } p) marks.Add(new MapMark { at = p.Pump, label = "Water", kind = MapMarkKind.Place });
             foreach (var (at, _, _) in tables) if (Explored(at)) marks.Add(new MapMark { at = at, kind = MapMarkKind.Table });
             foreach (var d in doors)
             {
