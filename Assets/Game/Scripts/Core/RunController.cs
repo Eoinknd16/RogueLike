@@ -903,7 +903,7 @@ namespace Roguelike
                 warnings.AddRange(Sim.Shots.Warnings);
                 hostileRenderer.Render(Time.time);
             }
-            foreach (var v in Sim.Vaults) if (v.Active) warnings.AddRange(v.Warnings);
+            foreach (var v in Sim.Vaults) if (v.Here) warnings.AddRange(v.Warnings);
             slamWarnings?.Render(Time.time, warnings);
             UpdateTongueVisual();
         }

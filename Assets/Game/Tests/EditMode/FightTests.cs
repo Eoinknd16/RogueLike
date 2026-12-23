@@ -402,11 +402,158 @@ namespace Roguelike.Tests
             return false;
         }
 
+        // ---------- in the rooms ----------
+
+        static VaultConfig Rooms => AssetDatabase.LoadAssetAtPath<GameConfig>("Assets/Game/Data/GameConfig.asset").campaign.vaults;
+
+        (T host, T guest) Room<T>(VaultKind kind) where T : VaultSim
+        {
+            var made = new List<T>();
+            foreach (var m in new[] { host, guest })
+            {
+                var room = (T)VaultSim.Make(Rooms, Rooms.rooms.Find(r => r.kind == kind), Vector3.zero, config.families);
+                m.run.Vaults.Add(room);
+                m.run.Share(64, room);
+                room.WasSolved += () => { m.died++; m.session.Say("vault/x", 1); };
+                m.session.FlagHeard += (_, _) => room.SolvedElsewhere();
+                made.Add(room);
+            }
+            (host.feet, guest.feet) = (new Vector3(0f, 0f, 12f), new Vector3(0f, 0f, 2f));
+            Run(0.5f);
+            return (made[0], made[1]);
+        }
+
+        void SolvedForBoth(VaultSim a, VaultSim b)
+        {
+            Run(0.6f);
+            Assert.IsTrue(a.Solved, "Not for the host");
+            Assert.IsTrue(b.Solved, "Not for the guest");
+            Assert.AreEqual(1, host.died);
+            Assert.AreEqual(1, guest.died);
+        }
+
+        void Shoot(VaultSim room, int which, float wait = 0.25f)
+        {
+            guest.run.Strikes.At(room.Targets[which].at, 0.2f);
+            Run(wait);
+        }
+
+        [Test]
+        public void AGuestBreaksTheLungsFans()
+        {
+            Join();
+            var (a, b) = Room<LungVault>(VaultKind.Lung);
+            Assert.IsTrue(Until(() => a.Inward && b.Inward, 20f));
+            Assert.AreEqual(a.Breath, b.Breath, 0.12f);
+            Assert.IsTrue(Until(() => !a.Inward && !b.Inward, 20f));
+            for (int i = 0; i < b.Targets.Count; i++) for (int k = 0; k < Rooms.fanHits; k++)
+            {
+                Until(() => !a.Inward && !b.Inward && b.Breath < 0.8f, 20f);
+                Shoot(b, i);
+            }
+            SolvedForBoth(a, b);
+        }
+
+        [Test]
+        public void AGuestLinesUpTheRings()
+        {
+            Join();
+            var (a, b) = Room<RingsVault>(VaultKind.Rings);
+            Assert.AreEqual(a.Wanted, b.Wanted);
+            Assert.AreEqual(a.Turned, b.Turned);
+            foreach (int i in new[] { 0, 2, 1 })
+                for (int n = 0; n < 4 && !b.Right(i); n++) { b.Interact(b.Stands[i]); Run(0.3f); }
+            SolvedForBoth(a, b);
+        }
+
+        [Test]
+        public void AGuestSingsItBack()
+        {
+            Join();
+            var (a, b) = Room<ChoirVault>(VaultKind.Choir);
+            for (int r = 0; r < Rooms.tune.Length; r++)
+            {
+                Assert.IsTrue(Until(() => !a.Singing && !b.Singing && a.Round == r && b.Round == r, 30f), "Round " + r);
+                Assert.AreEqual(a.Tune, b.Tune);
+                foreach (int n in b.Tune.ToList()) Shoot(b, n, 0.55f);
+            }
+            SolvedForBoth(a, b);
+        }
+
+        [Test]
+        public void AGuestCarriesTheCanister()
+        {
+            Join();
+            var (a, b) = Room<MailVault>(VaultKind.Mail);
+            int burst = 0;
+            b.Burst += _ => burst++;
+            guest.feet = b.Start;
+            Run(0.3f);
+            b.Interact(guest.feet);
+            Run(0.4f);
+            Assert.IsTrue(b.Mine);
+            Assert.IsTrue(a.Carried);
+            Assert.IsFalse(a.Mine, "It's the guest who has it");
+            Assert.AreEqual(1f, a.Burden, "Only whoever's carrying it is slowed down");
+            Assert.Less(b.Burden, 1f);
+            var way = new List<Vector3>(b.Pools) { new(0f, 0f, -10f) };
+            float pace = config.campaign.player.moveSpeed * Rooms.carryPace;
+            foreach (var goal in way)
+            {
+                Until(() => (goal - guest.feet).magnitude < 0.2f, 30f, () => guest.feet = Vector3.MoveTowards(guest.feet, goal, pace * Dt));
+                Assert.Less((a.Canister - b.Canister).magnitude, 1.5f);
+                if (goal != way[^1]) Run(Rooms.coolSeconds);
+            }
+            Assert.AreEqual(0, burst);
+            SolvedForBoth(a, b);
+        }
+
+        [Test]
+        public void TheBroodIsTheHosts()
+        {
+            Join();
+            var (a, b) = Room<NurseryVault>(VaultKind.Nursery);
+            for (int w = 0; w < Rooms.broodWaves.Length; w++)
+            {
+                Assert.IsTrue(Until(() => a.Wave == w && b.Wave == w, 20f), "Wave " + w);
+                Run(0.5f);
+                Assert.AreEqual(Rooms.broodWaves[w], host.Horde.Count);
+                Assert.AreEqual(Rooms.broodWaves[w], guest.Horde.Count);
+                for (int k = guest.Horde.Count - 1; k >= 0; k--) guest.Horde.Damage(guest.Horde.Live[k], 1e4f, byPlayer: true, pastArmour: true);
+                Run(0.5f);
+                Assert.AreEqual(0, host.Horde.Count);
+            }
+            Run(Rooms.waveRest + 0.5f);
+            SolvedForBoth(a, b);
+        }
+
+        [Test]
+        public void AGuestGetsThroughTheShadeAndBringsDownTheSpill()
+        {
+            Join();
+            var (a, b) = Room<ShadeVault>(VaultKind.Shade);
+            Run(6f);
+            Assert.Less(Mathf.Abs(Mathf.DeltaAngle(a.Angle, b.Angle)), 12f);
+            guest.feet = new Vector3(0f, 0f, -10.5f);
+            SolvedForBoth(a, b);
+
+            TearDown();
+            SetUp();
+            Join();
+            var (c, d) = Room<SpillVault>(VaultKind.Spill);
+            guest.feet = new Vector3(4f, 0f, 0f);
+            Run(5f);
+            Assert.Greater(guest.hurt, 0f, "The floor's live");
+            Assert.AreEqual(0f, host.hurt, "The host's by the door");
+            for (int i = 0; i < d.Targets.Count; i++) for (int k = 0; k < Rooms.chainHits; k++) Shoot(d, i);
+            SolvedForBoth(c, d);
+        }
+
         [Test]
         public void EverythingInAFightCanBeSent()
         {
             var kinds = typeof(IShared).Assembly.GetTypes().Where(t => typeof(IShared).IsAssignableFrom(t) && !t.IsAbstract && !t.IsDefined(typeof(OwnAttribute), false)).ToList();
-            Assert.GreaterOrEqual(kinds.Count, 11);
+            Assert.GreaterOrEqual(kinds.Count, 18);
             foreach (var k in kinds) Assert.DoesNotThrow(() => SimState.Check(k), k.Name);
         }
 

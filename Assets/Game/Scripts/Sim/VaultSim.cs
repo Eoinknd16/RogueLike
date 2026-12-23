@@ -22,8 +22,10 @@ namespace Roguelike
     /// floor, +Z towards the door and -Z towards the plinth. It starts when the player walks in, starts over when
     /// they leave, and stays solved once it is.
     /// </summary>
-    public abstract class VaultSim
+    public abstract class VaultSim : SharedSim
     {
+        static readonly Strikes Nothing = new();
+
         /// <summary>Something to shoot.</summary>
         public sealed class Target
         {
@@ -32,33 +34,48 @@ namespace Roguelike
             /// <summary>Can be hit now. Done: hit enough.</summary>
             public bool live = true, done;
             /// <summary>How brightly it shows, and seconds since it was struck.</summary>
-            public float glow, struck = 100f;
+            [Own] public float glow;
+            [Own] public float struck = 100f;
             public int hits;
         }
 
         protected readonly VaultConfig cfg;
-        protected readonly System.Random rng;
-        float awayFor;
+        protected readonly Dice rng;
+        /// <summary>The run it's in. Null until its first step.</summary>
+        [Own] protected HordeSim horde;
+        [Own] float awayFor;
+        [Own] VaultStep last;
+        [Own] int solvedTargets;
 
         public VaultDef Room { get; }
         /// <summary>The middle of the room, on the floor.</summary>
-        public Vector3 Middle { get; }
+        public override Vector3 Middle => middle;
+        readonly Vector3 middle;
         public readonly List<Target> Targets = new();
         public readonly List<GroundWarning> Warnings = new();
-        public bool Solved { get; private set; }
-        /// <summary>The player's in the room with it.</summary>
+        [Own] public bool Solved { get; private set; }
+        /// <summary>Somebody's in the room with it.</summary>
         public bool Active { get; private set; }
+        /// <summary>The player here is.</summary>
+        [Own] public bool Here { get; private set; }
+
+        protected override bool Following => horde != null && horde.Visiting;
+        public override bool Busy => Active && !Solved;
+        public override float Left => 0f;
+        /// <summary>What it's up to, as a number.</summary>
+        protected virtual int Stage => 0;
+        protected sealed override int Doing => Stage * 2 + (Active ? 1 : 0);
         public event Action WasSolved;
         public event Action Restarted;
         /// <summary>A sound, where, and a pitch to play it at (1: its own).</summary>
         public event Action<SoundSet, Vector3, float> Sounded;
 
-        protected VaultSim(VaultConfig config, VaultDef room, Vector3 middle, int seed)
+        protected VaultSim(VaultConfig config, VaultDef room, Vector3 floor, int seed)
         {
             cfg = config;
             Room = room;
-            Middle = middle;
-            rng = new System.Random(seed);
+            middle = floor;
+            rng = new Dice(seed);
         }
 
         public static VaultSim Make(VaultConfig cfg, VaultDef room, Vector3 middle, IReadOnlyList<EnemyFamilyConfig> families, int seed = 5)
@@ -91,7 +108,10 @@ namespace Roguelike
 
         protected void Play(SoundSet set, Vector3 at, float pitch = 1f) => Sounded?.Invoke(set, at, pitch);
 
-        protected void Solve()
+        // In a friend's world it's for them to say.
+        protected void Solve() { if (!Following) Done(); }
+
+        void Done()
         {
             if (Solved) return;
             Solved = true;
@@ -104,28 +124,98 @@ namespace Roguelike
         public void AlreadySolved() => Solved = true;
 
         /// <summary>A friend's worked it out.</summary>
-        public void SolvedElsewhere() => Solve();
+        public void SolvedElsewhere() => Done();
+
+        bool Inside(Vector3 at)
+        {
+            Vector3 p = Local(at);
+            return Mathf.Abs(p.x) < 19f && p.z > -18f && p.z < 20f && Mathf.Abs(p.y) < 12f;
+        }
 
         public float Tick(in VaultStep s)
         {
             Warnings.Clear();
+            (horde, last) = (s.horde, s);
             foreach (var t in Targets) t.struck += s.dt;
-            Vector3 p = Local(s.player.position);
-            bool here = s.alive && Mathf.Abs(p.x) < 19f && p.z > -18f && p.z < 20f && Mathf.Abs(p.y) < 12f;
-            if (!here)
+            float owed = Hear(s.dt);
+            Here = s.alive && Inside(s.player.position);
+            if (!Following)
             {
-                if (!Active) return 0f;
-                awayFor += s.dt;
-                if (awayFor < cfg.resetSeconds) return 0f;
-                Active = false;
-                Leave(s.horde);
-                if (!Solved) { Restart(); Restarted?.Invoke(); }
-                return 0f;
+                bool any = Here;
+                foreach (var q in horde.Quarries) any |= Inside(q.target.position);
+                if (any)
+                {
+                    awayFor = 0f;
+                    Active = true;
+                }
+                else if (Active && (awayFor += s.dt) >= cfg.resetSeconds) Empty();
             }
-            awayFor = 0f;
-            Active = true;
-            return Solved ? 0f : Step(s, p);
+            return Active && !Solved ? owed + Step(After(s), Local(s.player.position)) : owed;
         }
+
+        void Empty()
+        {
+            Active = false;
+            Leave(horde);
+            if (Solved) return;
+            Restart();
+            Restarted?.Invoke();
+        }
+
+        // Whoever's furthest in, for the things that only start once somebody is.
+        VaultStep After(VaultStep s)
+        {
+            (s.prey, s.hunted) = (s.player, s.alive);
+            float far = Here ? Local(s.player.position).z : float.MaxValue;
+            foreach (var q in horde.Quarries)
+            {
+                float z = Local(q.target.position).z;
+                if (Inside(q.target.position) && z < far) (far, s.prey, s.hunted) = (z, q.target, true);
+            }
+            return s;
+        }
+
+        protected sealed override float Again(float dt)
+        {
+            if (!Active || Solved) return 0f;
+            var s = last;
+            (s.dt, s.strikes) = (dt, Nothing);
+            return Step(After(s), Local(s.player.position));
+        }
+
+        protected override void Before(in Headline theirs)
+        {
+            bool on = (theirs.doing & 1) != 0;
+            if (Active && !on) Empty();
+            Active = on;
+        }
+
+        protected override void Heal(IReadOnlyList<float> shares) { }
+
+        // One more of them's done with than there was here, so it's heard.
+        protected override void Caught(int was, bool anew)
+        {
+            int n = 0;
+            foreach (var t in Targets) if (t.done) n++;
+            if (n > solvedTargets && Active && !Solved) Play(cfg.right, Targets.Find(t => t.done).at);
+            solvedTargets = n;
+        }
+
+        // What somebody can do to any of them.
+        protected const int Hits = 1, Uses = 2, Gets = 3;
+
+        public override void Told(int slot, int what, int which, Vector3 way, string text)
+        {
+            if (!Active || Solved) return;
+            if (what == Hits && which >= 0 && which < Targets.Count) Knock(which);
+            else if (what == Uses) Used(slot, which, way);
+            else if (what == Gets) Solve();
+        }
+
+        /// <summary>One of the targets has been hit, by anybody. Only on the host.</summary>
+        protected virtual void Knock(int which) { }
+        /// <summary>Somebody's pressed interact. Only on the host.</summary>
+        protected virtual void Used(int slot, int which, Vector3 feet) { }
 
         /// <summary>One step with the player in the room. Returns the damage it did them (put it in the horde's list with Hurt).</summary>
         protected abstract float Step(in VaultStep s, Vector3 local);
@@ -147,9 +237,28 @@ namespace Roguelike
         {
             if (!t.live || t.done || t.struck < every || !s.strikes.Touched(t.at, t.radius, out _)) return false;
             t.struck = 0f;
-            t.hits++;
+            if (Following) Ask(Hits, Targets.IndexOf(t));
             return true;
         }
+
+        // So many hits and it's finished with.
+        void Wear(Target t, int most)
+        {
+            t.struck = 0f;
+            if (t.done) return;
+            t.done = ++t.hits >= most;
+            Play(t.done ? cfg.right : cfg.hit, t.at);
+        }
+
+        /// <summary>Something that breaks after so many hits. In a friend's world it only sounds like it, until they say.</summary>
+        protected void WearDown(in VaultStep s, Target t, int most)
+        {
+            if (!Struck(s, t, 0.12f)) return;
+            if (Following) Play(cfg.hit, t.at);
+            else Wear(t, most);
+        }
+
+        protected void WearDown(int which, int most) => Wear(Targets[which], most);
     }
 
     /// <summary>It breathes. While it draws in, the air is thick with spores except where it stands still; while it lets out, the fans' shutters open.</summary>
@@ -159,7 +268,11 @@ namespace Roguelike
         /// <summary>Drawing in, and how far through this breath, 0 to 1.</summary>
         public bool Inward { get; private set; }
         public float Breath { get; private set; }
-        float stingIn;
+        [Own] float stingIn;
+
+        protected override int Stage => Inward ? 1 : 0;
+        public override float Left => (1f - Breath) * cfg.breathSeconds;
+        protected override void Knock(int which) { if (Targets[which].live) WearDown(which, cfg.fanHits); }
 
         public LungVault(VaultConfig c, VaultDef r, Vector3 m, int seed) : base(c, r, m, seed)
         {
@@ -182,6 +295,7 @@ namespace Roguelike
             Breath += s.dt / cfg.breathSeconds;
             if (Breath >= 1f)
             {
+                Next(ran: true);
                 Breath = 0f;
                 Inward = !Inward;
                 Play(cfg.breath, World(0f, 3f, -8f), Inward ? 0.8f : 1.15f);
@@ -191,17 +305,13 @@ namespace Roguelike
             {
                 t.live = !Inward;
                 t.glow = Mathf.MoveTowards(t.glow, t.live && !t.done ? 1f : 0f, s.dt * 4f);
-                if (Struck(s, t, 0.12f))
-                {
-                    t.done = t.hits >= cfg.fanHits;
-                    Play(t.done ? cfg.right : cfg.hit, t.at);
-                }
+                WearDown(s, t, cfg.fanHits);
                 if (!t.done) left++;
             }
             if (left == 0) { Solve(); return 0f; }
 
             stingIn -= s.dt;
-            if (!Inward || Breath < 0.12f || !InChamber(local) || stingIn > 0f) return 0f;
+            if (!Here || !Inward || Breath < 0.12f || !InChamber(local) || stingIn > 0f) return 0f;
             foreach (var p in Pockets)
             {
                 Vector3 d = s.player.position - p;
@@ -216,7 +326,7 @@ namespace Roguelike
     public sealed class NurseryVault : VaultSim
     {
         readonly int family;
-        readonly List<(int id, int generation)> brood = new();
+        [Own] readonly List<(int id, int generation)> brood = new();
         float restFor;
         /// <summary>The wave that's out, from 0. Below 0: none yet.</summary>
         public int Wave { get; private set; } = -1;
@@ -239,7 +349,8 @@ namespace Roguelike
 
         protected override float Step(in VaultStep s, Vector3 local)
         {
-            if (Wave < 0 && !InChamber(local)) return 0f;
+            // The host's hatch for everybody.
+            if (Following || Wave < 0 && !InChamber(Local(s.prey.position))) return 0f;
             var horde = s.horde;
             brood.RemoveAll(b => !horde.IsAlive(b.id) || horde.Generation[b.id] != b.generation);
             if (brood.Count > 0) return 0f;
@@ -266,8 +377,9 @@ namespace Roguelike
     public sealed class ShadeVault : VaultSim
     {
         readonly int ambush;
-        float stingIn, clock;
-        int waiting = -1, waitingGen;
+        float clock;
+        [Own] float stingIn;
+        [Own] int waiting = -1, waitingGen;
         /// <summary>Where the first beam points, degrees clockwise from the door.</summary>
         public float Angle { get; private set; }
         public Vector3 Lamp => World(0f, 0f, -3.5f);
@@ -285,7 +397,7 @@ namespace Roguelike
 
         protected override float Step(in VaultStep s, Vector3 local)
         {
-            if (waiting < 0 && ambush >= 0)
+            if (waiting < 0 && ambush >= 0 && !Following)
             {
                 waiting = s.horde.Spawn(ambush, World(2.6f, 0f, -9.6f));
                 if (waiting >= 0) waitingGen = s.horde.Generation[waiting];
@@ -296,13 +408,22 @@ namespace Roguelike
             stingIn -= s.dt;
             Vector3 off = s.player.position - Lamp;
             off.y = 0f;
-            Burning = off.magnitude < cfg.beamReach && off.magnitude > 0.5f && InChamber(local) && InLight(off);
-            if (Mathf.Abs(local.x) < 2.6f && local.z < -9.6f) { Solve(); return 0f; }
+            Burning = Here && off.magnitude < cfg.beamReach && off.magnitude > 0.5f && InChamber(local) && InLight(off);
+            if (Here && Mathf.Abs(local.x) < 2.6f && local.z < -9.6f)
+            {
+                if (Following && !got) Ask(Gets);
+                got = true;
+                Solve();
+                return 0f;
+            }
+            got = false;
             if (!Burning || stingIn > 0f) return 0f;
             stingIn = cfg.beamEvery;
             Play(cfg.burn, s.player.position);
             return Hurt(s, Lamp, cfg.beamDamage, blast: false);
         }
+
+        [Own] bool got;
 
         bool InLight(Vector3 off)
         {
@@ -317,10 +438,12 @@ namespace Roguelike
     public sealed class SpillVault : VaultSim
     {
         public Vector3 Source => World(0f, 0f, -4f);
-        /// <summary>How far each ring has got, metres.</summary>
-        public readonly List<float> Rings = new();
+        /// <summary>How far each ring has got, metres. Everybody's have the same start, and end when they hit somebody.</summary>
+        [Own] public readonly List<float> Rings = new();
         float pulseIn, clock;
-        readonly List<Vector3> hung = new();
+        [Own] readonly List<Vector3> hung = new();
+
+        protected override void Knock(int which) => WearDown(which, cfg.chainHits);
 
         public SpillVault(VaultConfig c, VaultDef r, Vector3 m, int seed) : base(c, r, m, seed)
         {
@@ -348,17 +471,13 @@ namespace Roguelike
                 var t = Targets[i];
                 t.at = hung[i] + new Vector3(Mathf.Sin(clock * 1.7f + i), 0f, Mathf.Cos(clock * 1.3f + i * 2f)) * 0.35f;
                 t.glow = 1f;
-                if (Struck(s, t, 0.12f))
-                {
-                    t.done = t.hits >= cfg.chainHits;
-                    Play(t.done ? cfg.right : cfg.hit, t.at);
-                }
+                WearDown(s, t, cfg.chainHits);
                 if (!t.done) left++;
             }
             if (left == 0) { Rings.Clear(); Solve(); return 0f; }
 
             pulseIn -= s.dt;
-            if (pulseIn <= 0f && InChamber(local))
+            if (pulseIn <= 0f && InChamber(Local(s.prey.position)))
             {
                 pulseIn = cfg.pulseEvery;
                 Rings.Add(0.8f);
@@ -373,7 +492,7 @@ namespace Roguelike
                 float was = Rings[i], now = was + cfg.pulseSpeed * s.dt;
                 Rings[i] = now;
                 float r = off.magnitude;
-                if (InChamber(local) && r > was - s.player.radius && r <= now + s.player.radius && r > was + s.player.radius - 0.4f && high < cfg.pulseHeight)
+                if (Here && InChamber(local) && r > was - s.player.radius && r <= now + s.player.radius && r > was + s.player.radius - 0.4f && high < cfg.pulseHeight)
                 {
                     hurt += Hurt(s, Source, cfg.pulseDamage, blast: false);
                     Rings.RemoveAt(i);
@@ -389,7 +508,7 @@ namespace Roguelike
     /// <summary>Three rings of an eye to line up with the ones painted behind them. Either of the outer two drags the middle one round with it.</summary>
     public sealed class RingsVault : VaultSim
     {
-        public readonly Vector3[] Stands = new Vector3[3];
+        [Own] public readonly Vector3[] Stands = new Vector3[3];
         /// <summary>Quarter turns each has now, and should have.</summary>
         public readonly int[] Turned = new int[3], Wanted = new int[3];
 
@@ -426,6 +545,14 @@ namespace Roguelike
         {
             int i = Near(feet);
             if (Solved || i < 0) return;
+            if (Following) { Ask(Uses, i); Play(cfg.turn, Stands[i]); return; }
+            Turn(i);
+        }
+
+        protected override void Used(int slot, int which, Vector3 feet) { if (which is >= 0 and < 3) Turn(which); }
+
+        void Turn(int i)
+        {
             Turned[i] = (Turned[i] + 1) % 4;
             if (i != 1) Turned[1] = (Turned[1] + 1) % 4;
             bool all = Right(0) && Right(1) && Right(2);
@@ -444,6 +571,9 @@ namespace Roguelike
         float clock;
         /// <summary>It's singing, and the player should listen.</summary>
         public bool Singing { get; private set; }
+        protected override int Stage => Singing ? 1 : 0;
+        // There's nothing here that has to happen before the host's word is taken.
+        public override float Left => 100f;
         public int Round => round;
         public int Rounds => cfg.tune.Length;
         /// <summary>The notes of this round, for tests.</summary>
@@ -478,6 +608,7 @@ namespace Roguelike
 
         void Sing(float after)
         {
+            Next(ran: false);
             Singing = true;
             heard = 0;
             clock = -after;
@@ -489,33 +620,48 @@ namespace Roguelike
             if (Singing)
             {
                 foreach (var t in Targets) t.live = false;
-                if (!InChamber(local) && clock < 0f) return 0f;   // it waits until they're in
+                if (!InChamber(Local(s.prey.position)) && clock < 0f) return 0f;   // it waits until they're in
                 float was = clock;
                 clock += s.dt;
                 int before = Mathf.FloorToInt(was / cfg.noteSeconds), now = Mathf.FloorToInt(clock / cfg.noteSeconds);
                 if (now != before && now >= 0 && now < tune.Count) Ring(tune[now]);
-                if (clock > tune.Count * cfg.noteSeconds + 0.25f) { Singing = false; foreach (var t in Targets) t.live = true; }
+                if (clock > tune.Count * cfg.noteSeconds + 0.25f)
+                {
+                    Next(ran: true);
+                    Singing = false;
+                    foreach (var t in Targets) t.live = true;
+                }
                 return 0f;
             }
             for (int i = 0; i < Targets.Count; i++)
             {
                 if (!Struck(s, Targets[i], 0.45f)) continue;
-                if (i != tune[heard])
-                {
-                    Play(cfg.wrong, Targets[i].at);
-                    Sing(1.1f);
-                    return 0f;
-                }
-                Ring(i);
-                heard++;
-                if (heard < tune.Count) continue;
-                round++;
-                if (round >= cfg.tune.Length) { Solve(); return 0f; }
-                Play(cfg.right, World(0f, 2f, -8f));
-                Compose();
-                return 0f;
+                // It rings under your own shot, whatever the host makes of it.
+                if (Following) { if (heard < tune.Count && i == tune[heard]) Ring(i); else Play(cfg.wrong, Targets[i].at); }
+                else if (Sound(i)) return 0f;
             }
             return 0f;
+        }
+
+        protected override void Knock(int which) { if (!Singing) Sound(which); }
+
+        // True if that's the end of this go, one way or the other.
+        bool Sound(int i)
+        {
+            if (i != tune[heard])
+            {
+                Play(cfg.wrong, Targets[i].at);
+                Sing(1.1f);
+                return true;
+            }
+            Ring(i);
+            heard++;
+            if (heard < tune.Count) return false;
+            round++;
+            if (round >= cfg.tune.Length) { Solve(); return true; }
+            Play(cfg.right, World(0f, 2f, -8f));
+            Compose();
+            return true;
         }
 
         void Ring(int i)
@@ -529,13 +675,18 @@ namespace Roguelike
     public sealed class MailVault : VaultSim
     {
         readonly int thieves;
-        readonly List<(int id, int generation)> loose = new();
-        readonly List<Vector3> pools = new();
+        [Own] readonly List<(int id, int generation)> loose = new();
+        [Own] readonly List<Vector3> pools = new();
         bool sent;
+        int carrier;
         public IReadOnlyList<Vector3> Pools => pools;
         public Vector3 Start => World(0f, 0f, 13f);
         public Vector3 Canister { get; private set; }
         public bool Carried { get; private set; }
+        /// <summary>In the hands of the player here.</summary>
+        public bool Mine => Carried && (horde == null || carrier == horde.MySlot);
+        protected override int Stage => Carried ? 1 : 0;
+        public override float Left => (1f - Heat) * cfg.heatSeconds;
         /// <summary>0 cool, 1 about to go.</summary>
         public float Heat { get; private set; }
         public bool Cooling { get; private set; }
@@ -549,7 +700,7 @@ namespace Roguelike
             pools.Add(World(5.4f, 0f, -5f));
         }
 
-        public override float Burden => Carried && !Solved ? cfg.carryPace : 1f;
+        public override float Burden => Mine && !Solved ? cfg.carryPace : 1f;
 
         protected override void Restart()
         {
@@ -567,21 +718,32 @@ namespace Roguelike
 
         bool Reach(Vector3 feet) => (feet - Canister).sqrMagnitude < 2.2f * 2.2f;
 
-        public override string Prompt(Vector3 feet) => Solved ? null : Carried ? "Put it down" : Reach(feet) ? "Lift the canister" : null;
+        public override string Prompt(Vector3 feet) => Solved ? null : Mine ? "Put it down" : Carried ? null : Reach(feet) ? "Lift the canister" : null;
 
         public override void Interact(Vector3 feet)
         {
-            if (Solved) return;
-            if (Carried) { Carried = false; Play(cfg.lift, feet, 0.8f); return; }
-            if (!Reach(feet)) return;
-            Carried = true;
-            Play(cfg.lift, feet);
+            if (Solved || Carried && !Mine || !Carried && !Reach(feet)) return;
+            if (Following) { Ask(Uses, 0, feet); Play(cfg.lift, feet, Carried ? 0.8f : 1f); return; }
+            Used(horde != null ? horde.MySlot : 0, 0, feet);
+        }
+
+        protected override void Used(int slot, int which, Vector3 feet)
+        {
+            if (Carried && carrier != slot || !Carried && !Reach(feet)) return;
+            Next(ran: false);
+            (Carried, carrier) = (!Carried, slot);
+            Play(cfg.lift, feet, Carried ? 1f : 0.8f);
         }
 
         protected override float Step(in VaultStep s, Vector3 local)
         {
             Vector3 feet = s.player.position;
-            if (Carried) Canister = feet;
+            if (Carried)
+            {
+                // Whoever had it has gone, or gone down.
+                if (s.horde.Someone(carrier, s.player, s.alive, out var hands)) Canister = hands.position;
+                else if (!Following) { Next(ran: false); Carried = false; }
+            }
             Cooling = false;
             foreach (var p in pools)
             {
@@ -593,7 +755,7 @@ namespace Roguelike
             if (Cooling) Heat = Mathf.Max(0f, Heat - s.dt / cfg.coolSeconds);
             else if (!still) Heat += s.dt / cfg.heatSeconds * (Carried ? 1f : 0.5f);
 
-            if (Carried && !sent && thieves >= 0)
+            if (Carried && !sent && thieves >= 0 && !Following)
             {
                 sent = true;
                 for (int i = 0; i < cfg.thieves; i++)
@@ -602,10 +764,18 @@ namespace Roguelike
                     if (id >= 0) loose.Add((id, s.horde.Generation[id]));
                 }
             }
-            if (Mathf.Abs(at.x) < 2.8f && at.z < -9.2f) { Carried = false; Heat = 0f; Solve(); return 0f; }
+            if (Mathf.Abs(at.x) < 2.8f && at.z < -9.2f)
+            {
+                if (Following) return 0f;
+                Carried = false;
+                Heat = 0f;
+                Solve();
+                return 0f;
+            }
             if (Heat < 1f) return 0f;
             Vector3 went = Canister;
-            bool near = (feet - went).sqrMagnitude < 9f;
+            bool near = Here && (feet - went).sqrMagnitude < 9f;
+            Next(ran: true);
             Carried = false;
             Canister = Start;
             Heat = 0f;

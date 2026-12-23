@@ -29,6 +29,7 @@ namespace Roguelike
                 var sim = VaultSim.Make(v, room, middle, run.Config.families);
                 if (session.VaultSolved(room.id)) sim.AlreadySolved();
                 run.Sim.Vaults.Add(sim);
+                run.Sim.Share(64 + v.rooms.IndexOf(room), sim);
                 var vault = new VaultRoom { sim = sim, plinth = plinth, name = room.marker };
                 vaults.Add(vault);
                 VaultView.Build(sim, v, run, mats, cfg, transform);

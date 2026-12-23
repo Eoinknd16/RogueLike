@@ -357,10 +357,10 @@ namespace Roguelike
             draw = () =>
             {
                 var player = run.Player.transform;
-                Vector3 want = mail.Solved ? sim.Middle + new Vector3(1.8f, 0f, -10.4f) : mail.Carried ? player.position + player.forward * 0.55f + Vector3.up * 0.75f : mail.Canister;
-                can.position = Vector3.Lerp(can.position, want, mail.Carried ? 1f : 1f - Mathf.Exp(-12f * Time.deltaTime));
+                Vector3 want = mail.Solved ? sim.Middle + new Vector3(1.8f, 0f, -10.4f) : mail.Mine ? player.position + player.forward * 0.55f + Vector3.up * 0.75f : mail.Carried ? mail.Canister + Vector3.up * 0.75f : mail.Canister;
+                can.position = Vector3.Lerp(can.position, want, mail.Mine ? 1f : 1f - Mathf.Exp(-12f * Time.deltaTime));
                 float h = mail.Heat, shake = h * h * 6f;
-                can.rotation = Quaternion.Euler(Mathf.Sin(Time.time * 43f) * shake, mail.Carried ? player.eulerAngles.y : 0f, Mathf.Sin(Time.time * 37f) * shake);
+                can.rotation = Quaternion.Euler(Mathf.Sin(Time.time * 43f) * shake, mail.Mine ? player.eulerAngles.y : 0f, Mathf.Sin(Time.time * 37f) * shake);
                 can.localScale = Vector3.one * (1.15f + 0.22f * h * h);
                 warm.position = can.position + Vector3.up * 0.5f;
                 warm.localScale = Vector3.one * (mail.Solved ? 0f : 0.78f * Mathf.Clamp01((h - 0.25f) * 1.5f));
