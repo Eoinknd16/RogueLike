@@ -80,10 +80,33 @@ namespace Roguelike.Tests
             Assert.IsFalse(sim.Armed(0));
             Run(sim, 10f);
             Assert.AreEqual(10f, sim.Seat(1).held, 0.5f);
-            Run(sim, cfg.holdToWin);
+            Run(sim, cfg.holdToWin);   // it'd cost them, but that's between them and their health
             Assert.AreEqual(PartyPhase.Over, sim.Phase);
             Assert.AreEqual(1, sim.Winner);
             Assert.AreEqual(1, sim.Seat(1).wins);
+        }
+
+        [Test]
+        public void PipBurnsWhoeverHangsOnToHimAndWontGoStraightBack()
+        {
+            var sim = Started(PartyGame.HotPip);
+            sim.Grab(0, sim.PipAt);
+            Run(sim, cfg.jamSeconds + cfg.pipHotAfter * 0.9f);
+            Assert.AreEqual(0f, sim.Burns);
+            Run(sim, cfg.pipHotAfter * 0.2f);
+            Assert.IsTrue(Heard(news, PartyWord.Hot));
+            float burns = sim.Burns, cost = 0f, lasted = 0f;
+            Assert.Greater(burns, 0f);
+            while (cost < 100f && lasted < 60f) { Run(sim, Step * 0.5f); cost += sim.Burns * Step; lasted += Step; }
+            Assert.That(lasted, Is.InRange(3f, 12f), "Long enough to be greedy, and no longer");
+            sim.Drop(1);
+            Assert.AreEqual(0, sim.Holder, "He isn't theirs to throw");
+            sim.Drop(0);
+            Assert.AreEqual(-1, sim.Holder);
+            Run(sim, cfg.tossSafe + 0.1f);
+            Assert.IsFalse(sim.Grab(0, sim.PipAt));
+            Assert.IsTrue(sim.Grab(2, sim.PipAt));
+            Assert.Less(sim.Heat, 1f);
         }
 
         [Test]

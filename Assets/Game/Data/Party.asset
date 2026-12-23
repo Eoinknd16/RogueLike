@@ -19,7 +19,9 @@ MonoBehaviour:
 
       No gun? Click to dive at whoever has him. Three hits and he''s loose.
 
-      He keeps every part he grows, whoever has him. Hold him for 90 seconds to win.'
+      He grows as he eats, and keeps it. But he gets hot: hang on too long and you''ll cook.
+
+      Hold him for 75 seconds altogether to win.'
     look: {fileID: 11400000, guid: 65af9f4aba53f594d9f479fb473253d6, type: 2}
     dawnLook: {fileID: 0}
   organGrinder:
@@ -240,8 +242,13 @@ MonoBehaviour:
   floorSeconds: 0.85
   floorAgain: 1.5
   readySeconds: 3.5
-  holdToWin: 90
+  holdToWin: 75
   pipMatch: 330
+  pipHotAfter: 20
+  pipBurns: 6
+  pipBurnsMore: 3.5
+  pipCools: 4
+  grabAgain: 5
   lastSeconds: 60
   lastTimes: 2
   jamSeconds: 1.1
@@ -267,7 +274,7 @@ MonoBehaviour:
   monsterSeconds: 20
   organMatch: 480
   organBack: 6
-  killsForPart: 2
+  killsForPart: 3
   killsMore: 0.8
   ripSeconds: 0.9
   ripReach: 2.6
@@ -333,7 +340,7 @@ MonoBehaviour:
   - Bolt
   - Sprocket
   - Gasket
-  robotRuns: 6.1
+  robotRuns: 5.8
   robotSprints: 7.6
   robotAim: 0.42
   robotThinks: 0.35

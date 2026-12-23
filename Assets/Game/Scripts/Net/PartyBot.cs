@@ -122,6 +122,7 @@ namespace Roguelike.Net
             bool arm = Sim.Armed(session.Me);
             if (arm != armed || worn != seat.worn) { (armed, worn) = (arm, seat.worn); session.Wear(Look()); }
             safe = Mathf.Max(0f, safe - dt);
+            if (Sim.Holder == session.Me && Sim.Burns > 0f) Hurt(-1, Sim.Burns * dt);
             floored = Mathf.Max(0f, floored - dt);
             flooredAgain = Mathf.Max(0f, flooredAgain - dt);
             (diveIn, askIn, shootIn, dodgeFor) = (diveIn - dt, askIn - dt, shootIn - dt, dodgeFor - dt);
@@ -210,6 +211,12 @@ namespace Roguelike.Net
         {
             if (Sim.Holder == session.Me)
             {
+                // It hangs on a bit longer than it should.
+                if (Sim.Heat > 1.12f && askIn <= 0f)
+                {
+                    askIn = 0.5f;
+                    if (Next() < 0.35f) Want(new PartyTalk.Want { what = PartyWant.Drop, whom = -1, v = at });
+                }
                 // Away from whoever's nearest, round the outside.
                 Vector3 threat = foe >= 0 && Where(foe) is { } f ? f : Middle, away = Flat(at - threat).normalized;
                 Vector3 round = Quaternion.Euler(0f, 90f * circle, 0f) * Flat(at - Middle).normalized;

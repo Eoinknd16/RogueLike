@@ -13,7 +13,7 @@ namespace Roguelike
         Transform pipAt, pipBody;
         LoosePip pip;
         Light pipLight, bigLight;
-        float pipLand, pipWas = 1f, pipSize = 1f, squealIn;
+        float smokeIn, pipLand, pipWas = 1f, pipSize = 1f, squealIn;
         static readonly Color Gold = new(1f, 0.82f, 0.29f), Blood = new(1f, 0.42f, 0.36f), Cream = new(1f, 0.95f, 0.86f);
 
         // ---------- the arena ----------
@@ -194,7 +194,15 @@ namespace Roguelike
             // Up above them, so it's the ground that's lit and not their face. Hardly any for yourself: you know.
             bigLight.intensity = Mathf.MoveTowards(bigLight.intensity, on ? (who == Me ? 0.7f : 2.4f) * (1f + 0.3f * Mathf.Sin(Time.time * 7f)) : 0f, Time.deltaTime * 20f);
             if (!on) return;
-            bigLight.color = Sim.Game == PartyGame.OrganGrinder ? Blood : Gold;
+            bigLight.color = Sim.Game == PartyGame.OrganGrinder ? Blood : Color.Lerp(Gold, new Color(1f, 0.25f, 0.1f), Sim.Heat);
+            // Smoke, and then more than smoke.
+            if (Sim.Game == PartyGame.HotPip && Sim.Heat > 0.55f && (smokeIn -= Time.deltaTime) <= 0f)
+            {
+                smokeIn = Mathf.Lerp(0.16f, 0.04f, Mathf.InverseLerp(0.55f, 1.1f, Sim.Heat));
+                Vector3 from = who == Me ? run.Gun.MuzzlePosition : View(who) is { } v ? v.Gun.MuzzlePosition : Shown(who).Value + Vector3.up;
+                var h = run.Config.horde;
+                run.Fx.SpawnShard(from, new Vector3(UnityEngine.Random.value - 0.5f, 1.3f + UnityEngine.Random.value, UnityEngine.Random.value - 0.5f), -0.8f, 0.25f + 0.3f * UnityEngine.Random.value, 0.7f, run.SoftFx(Sim.Heat >= 1f && UnityEngine.Random.value < 0.7f ? h.explosionFire : new Color(0.85f, 0.8f, 0.85f, 0.5f)));
+            }
             bigLight.transform.position = Shown(who).Value + Vector3.up * 3.6f;
         }
 
@@ -299,6 +307,11 @@ namespace Roguelike
                     Headline?.Invoke("Dawn", "Patch yourself up, and take something", Gold);
                     if (!health.IsDead) health.Heal(health.Max);
                     if (health.Down) health.GetUp(1f);
+                    break;
+                case PartyWord.Hot:
+                    Line(me ? "Pip's burning you" : $"Pip's burning {who}", Blood);
+                    if (me) Headline?.Invoke("He's burning you!", "Throw him away with E, or cook", Blood);
+                    Play(s?.surgeryScream, there, 1f, 1.1f);
                     break;
                 case PartyWord.LastBit:
                     Headline?.Invoke("Last minute!", $"Pip counts for {cfg.lastTimes:0.#} times as much", Blood);

@@ -716,7 +716,7 @@ namespace Roguelike
                 }
             }
             GUI.color = old;
-            if (OnPartyMenu) DrawPartyPitch(cx, y + items.Count * cfg.panelRowHeight + 14f, cfg.bannerSize.x, appear);
+            if (OnPartyMenu) DrawPartyPitch(cx, y + items.Count * cfg.panelRowHeight + 8f, pw * 0.78f, appear);
 
             // Key hints along the bottom of the panel.
             float hy = ReferenceHeight - 64f;

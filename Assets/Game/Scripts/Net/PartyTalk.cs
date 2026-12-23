@@ -3,7 +3,7 @@ using UnityEngine;
 namespace Roguelike.Net
 {
     /// <summary>What somebody in a party game asks the host for.</summary>
-    public enum PartyWant : byte { Grab = 1, Fell, Rip, Pick, Hit, Dive }
+    public enum PartyWant : byte { Grab = 1, Fell, Rip, Pick, Hit, Dive, Drop }
 
     /// <summary>How party games' messages are written and read, for players and robots alike.</summary>
     public static class PartyTalk

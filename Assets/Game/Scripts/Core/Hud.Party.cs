@@ -130,6 +130,12 @@ namespace Roguelike
             var box = new Rect(w * 0.5f - 150f, 24f, 300f, 50f);
             Pointed(box, Faded(look.panelBottom, 0.72f));
             Write(box, text, bossName, c);
+            if (Rules.Game != PartyGame.HotPip || Rules.Heat <= 0.02f) return;
+            // How hot he is, for everybody waiting for whoever has him to give up.
+            bool burning = Rules.Heat >= 1f;
+            var hot = Color.Lerp(new Color(1f, 0.75f, 0.35f), new Color(1f, 0.2f, 0.1f), Rules.Heat);
+            Bar(new Rect(w * 0.5f - 130f, 84f, 260f, 12f), Mathf.Min(1f, Rules.Heat), burning ? Color.Lerp(hot, Color.white, 0.4f + 0.4f * Mathf.Sin(Time.time * 14f)) : hot);
+            Write(new Rect(w * 0.5f - 150f, 98f, 300f, 26f), burning ? "Burning!" : "Pip's getting hot", number, Faded(burning ? hot : look.cream, 0.9f));
         }
 
         // Names over heads, and the one everybody wants, wherever they are.
@@ -205,8 +211,8 @@ namespace Roguelike
                 float y = ReferenceHeight * 0.735f, wide = promptStyle.CalcSize(new GUIContent(party.Prompt)).x + 50f, x = Mathf.Max((w - wide) * 0.5f, w * 0.5f - 10f);
                 Pointed(new Rect(x - 40f, y - 8f, wide + 80f, 52f), Faded(look.panelBottom, 0.72f));
                 if (party.Progress > 0f) Bar(new Rect(x, y + 54f, wide, 11f), party.Progress, look.gold);
-                x = Key(x, y, "E", 1f);
-                Write(new Rect(x, y, wide + 20f, 36f), party.Prompt, promptStyle, look.cream);
+                if (!party.PromptBlocked) x = Key(x, y, "E", 1f);
+                Write(new Rect(x, y, wide + 20f, 36f), party.Prompt, promptStyle, party.PromptBlocked ? new Color(1f, 0.55f, 0.46f) : look.cream);
             }
             // Nothing in their hands: what they can do about it.
             if (run.Armed || !Rules.Live || Rules.Game != PartyGame.HotPip) return;

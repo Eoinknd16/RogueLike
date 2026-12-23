@@ -1,6 +1,6 @@
 # What's new, and how to try it
 
-Built on 22 and 23 December 2026. Everything is committed and pushed, and all 472 tests pass, but **no person has played any of this yet**, so treat every difficulty number as a first guess.
+Built on 22 and 23 December 2026. Everything is committed and pushed, and all 488 tests pass, but **no person has played any of this yet**, so treat every difficulty number as a first guess.
 
 ## Your first real playtest
 
@@ -12,6 +12,20 @@ Built on 22 and 23 December 2026. Everything is committed and pushed, and all 47
 **Markers lead you round the rocks now,** and the distance on them is the walk, not the straight line. They only used to point through them.
 
 After that, use the rest of this page to jump to particular things.
+
+## Multiplayer: three party games
+
+*Multiplayer* on the main menu. Two to four of you in the old coliseum, for five minutes at a time. You don't need a campaign character, and nothing here touches your saves.
+
+**On your own, right now:** press Play, choose *Multiplayer*, a game, then *With robots*. Look around the arena, then press **Enter** to start. **Esc** changes the game, adds robots or takes them away.
+
+- **Hot Pip.** One gun, and everybody wants him. Grab Pip and jam him in your gun, and every creature comes for you. With no gun, **click to dive** at whoever has him: three hits and he's loose. He grows as he eats and keeps it all, whoever has him. But he gets hot. After 20 seconds he burns you, so press **E** to throw him away, or cook. 75 seconds altogether wins, and the last minute counts double.
+- **Organ Grinder.** Kill creatures to grow parts. Kill a player, then hold **E** over the body to rip a part off and wear it. Wear eight, stay alive for 20 seconds while everybody comes for you, and you win.
+- **Last Camp.** All of you against everything, round a fire that heals you. More of them come every night and something big comes every third. Each dawn you take a part or a gun with **1, 2 or 3**. The game remembers your best for each number of players.
+
+**With friends:** everybody needs the same build. One of you picks a game and *With friends*. The code's on the screen, and in the pause menu to copy. The others choose *Multiplayer*, then *Join a friend*. The notes about routers and firewalls under *Playing together* go for this too.
+
+**What to watch for:** who's having the most fun, and whether anybody's stuck with nothing to do. Every number is in `Assets/Game/Data/Party.asset`: how long to hold Pip, how fast he heats up, how much each gun hurts players, and how good the robots are.
 
 ## The quick way round
 

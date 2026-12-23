@@ -35,7 +35,8 @@ namespace Roguelike
         double hitsDue, stateDue, asksDue;
 
         int life = -1, worn = -1, lastBy = -1;
-        float hurtAt = -10f;
+        float hurtAt = -10f, burnIn;
+        bool fed;
         float lastByAt, safe, floored, flooredAgain, diving, diveIn, ripFor, jamCry;
         Vector3 diveWay;
         bool wasArmed, dressed;
@@ -52,6 +53,8 @@ namespace Roguelike
         /// <summary>What pressing (or holding) interact would do now, and how far along it is.</summary>
         public string Prompt { get; private set; }
         public float Progress { get; private set; }
+        /// <summary>There's no point pressing it: it only says why not.</summary>
+        public bool PromptBlocked { get; private set; }
         /// <summary>Seconds until they can dive again, as a share.</summary>
         public float DiveReady => cfg.diveEvery > 0f ? 1f - Mathf.Clamp01(diveIn / cfg.diveEvery) : 1f;
         /// <summary>This player has something creatures would come for.</summary>
@@ -93,7 +96,6 @@ namespace Roguelike
                 run.Horde.Died += OnCreatureDied;
                 Sim.Come(0);
             }
-            run.ApplyStats(new CharacterStats { mealHealing = cfg.mealHeals });
             health.Damaged += taken => hurtAt = Time.time;
             health.Died += OnDied;
         }
@@ -179,7 +181,8 @@ namespace Roguelike
 
         void Look()
         {
-            state.game = Sim.Game;
+            if (state.game != Sim.Game || !fed) run.ApplyStats(new CharacterStats { mealHealing = Sim.Game == PartyGame.HotPip ? 0f : cfg.mealHeals });
+            (state.game, fed) = (Sim.Game, true);
             var looks = LookSwitcher.Current;
             var about = cfg.About(Sim.Game);
             if (looks != null) looks.Hold(Sim.Phase == PartyPhase.Rest && about.dawnLook != null ? about.dawnLook : about.look);
@@ -242,6 +245,11 @@ namespace Roguelike
             // Both hands full of him.
             run.Burden = Sim.Holder == Me && Sim.Jam > 0f ? 0.55f : 1f;
             run.Hobble = Sim.Holder == Me ? cfg.pipWeighs : 1f;
+            // Too hot to hold.
+            burnIn -= Time.deltaTime;
+            if (Sim.Holder != Me || Sim.Burns <= 0f || health.IsDead || burnIn > 0f) return;
+            burnIn = 0.4f;
+            run.Sim.Strike(run.Gun.MuzzlePosition, Sim.Burns * 0.4f);
         }
 
         // ---------- hurting each other ----------
@@ -384,7 +392,7 @@ namespace Roguelike
         void Use(float dt)
         {
             Prompt = null;
-            Progress = 0f;
+            (Progress, PromptBlocked) = (0f, false);
             bool ripping = false;
             if (health.IsDead || !Sim.Live || GameMenu.Current != GameMenu.Screen.Playing || run.Player.Input is not { } hands || Seat is not { } seat) { ripFor = 0f; return; }
             Vector3 me = run.Player.transform.position;
@@ -392,12 +400,21 @@ namespace Roguelike
             else if (Sim.Game == PartyGame.HotPip && Sim.Holder < 0 && Sim.PipSafe <= 0f && floored <= 0f)
             {
                 float far = Flat(Sim.PipAt - me).magnitude;
-                if (far < cfg.grabTouch) AskForPip();
+                if (Sim.LastHad == Me && Sim.AgainIn > 0f)
+                {
+                    if (far < cfg.grabReach) (Prompt, PromptBlocked) = ($"He won't have you back for {Mathf.CeilToInt(Sim.AgainIn)}", true);
+                }
+                else if (far < cfg.grabTouch) AskForPip();
                 else if (far < cfg.grabReach)
                 {
                     Prompt = "Grab Pip!";
                     if (hands.InteractPressed) AskForPip();
                 }
+            }
+            else if (Sim.Holder == Me && Sim.Jam <= 0f && Sim.Heat > 0.6f)
+            {
+                Prompt = "Throw him away";
+                if (hands.InteractPressed) Want(new PartyTalk.Want { what = PartyWant.Drop, whom = -1, v = me });
             }
             else if (Sim.Game == PartyGame.OrganGrinder)
             {
@@ -459,6 +476,7 @@ namespace Roguelike
             switch (w.what)
             {
                 case PartyWant.Grab: Sim.Grab(slot, w.v); break;
+                case PartyWant.Drop: Sim.Drop(slot); break;
                 case PartyWant.Fell: Sim.Fell(slot, w.whom, w.v); break;
                 case PartyWant.Rip: Sim.Rip(slot, w.whom); break;
                 case PartyWant.Pick: Sim.Choose(slot, w.whom); break;

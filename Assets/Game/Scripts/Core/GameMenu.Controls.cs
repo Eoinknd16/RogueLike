@@ -29,6 +29,18 @@ namespace Roguelike
             ("Field notes", "J", "D-pad right"),
         };
 
+        static readonly (string what, string keys, string pad)[] PartyControls =
+        {
+            ("Dive at somebody (no gun)", "Left mouse", "Right trigger"),
+            ("Sprint", "Shift", "Click left stick"),
+            ("Dodge (safe as it starts)", "Right mouse or Alt", "B or RB"),
+            ("Slide", "Ctrl or C", "X"),
+            ("Swap shoulder", "Q", "Click right stick"),
+            ("Grab Pip, rip a part off, help up", "E", "Y"),
+            ("Take a card between nights", "1, 2, 3", "D-pad left, up, right"),
+            ("Start the match (host)", "Enter", "D-pad down"),
+        };
+
         static readonly (string what, string keys, string pad)[] SurvivalControls =
         {
             ("Dash", "Shift or right mouse", "B or RB"),
@@ -55,7 +67,7 @@ namespace Roguelike
             Head("Keys and mouse", x + 400f);
             Head("Controller", x + 690f);
             y += 36f;
-            foreach (var group in new[] { Controls, GameSession.Mode == GameMode.Campaign ? CampaignControls : SurvivalControls, LastControls })
+            foreach (var group in new[] { Controls, GameSession.Mode switch { GameMode.Campaign => CampaignControls, GameMode.Party => PartyControls, _ => SurvivalControls }, LastControls })
                 foreach (var (what, keys, pad) in group)
                 {
                     Shadowed(new Rect(x + 4f, y, 395f, 36f), what, key, WithAlpha(cfg.cream, appear));

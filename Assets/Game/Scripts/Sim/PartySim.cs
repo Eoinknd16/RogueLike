@@ -12,7 +12,7 @@ namespace Roguelike
     public enum PartyPhase : byte { Lobby, Ready, Playing, Rest, Over }
 
     /// <summary>Things that happen, for everybody to see and hear.</summary>
-    public enum PartyWord : byte { Grabbed, Loose, Grew, Killed, Fell, Gained, Ripped, Monster, MonsterFell, Night, Dawn, LastBit, Won, Back }
+    public enum PartyWord : byte { Grabbed, Loose, Grew, Killed, Fell, Gained, Ripped, Monster, MonsterFell, Night, Dawn, LastBit, Won, Back, Hot }
 
     public struct PartyNews
     {
@@ -98,6 +98,13 @@ namespace Roguelike
         public float PipSafe { get; private set; }
         /// <summary>Loose: he's worn out and sitting there.</summary>
         public bool PipPuffed => hop >= 1f && rest > cfg.pipHopRest * 2f;
+        /// <summary>How hot he is: from 1 up he burns whoever has him.</summary>
+        public float Heat { get; private set; }
+        /// <summary>Health a second it costs to go on holding him.</summary>
+        public float Burns => Holder >= 0 && Heat >= 1f ? cfg.pipBurns + cfg.pipBurnsMore * (Heat - 1f) * cfg.pipHotAfter : 0f;
+        /// <summary>Whoever had him last can't have him back for so many seconds.</summary>
+        public int LastHad { get; private set; } = -1;
+        public float AgainIn { get; private set; }
         /// <summary>What he's grown so far. He keeps it, whoever has him.</summary>
         public BuildRecord PipBuild { get; private set; } = new();
         public int PipEaten { get; private set; }
@@ -184,6 +191,7 @@ namespace Roguelike
         {
             (Gone, Night, ToKill, Winner, Left) = (0f, 0, 0, -1, 0f);
             (Holder, Jam, PipSafe) = (-1, 0f, 0f);
+            (Heat, LastHad, AgainIn) = (0f, -1, 0f);
             PipBuild = new BuildRecord();
             (PipEaten, pipGrew, PipNeeds) = (0, 0, cfg.pipGrowsOn);
             (pipFrom, pipTo, hop, hopFor, rest, puff) = (Ground(middle), Ground(middle), 1f, 1f, 0.4f, 0);
@@ -245,6 +253,7 @@ namespace Roguelike
             if (Phase == PartyPhase.Playing) Gone += dt;
             Jam = Mathf.Max(0f, Jam - dt);
             PipSafe = Mathf.Max(0f, PipSafe - dt);
+            Warm(dt);
             if (hop < 1f) hop = Mathf.Min(1f, hop + dt / Mathf.Max(0.05f, hopFor));
             else rest = Mathf.Max(0f, rest - dt);
             foreach (var s in seats)
@@ -333,10 +342,27 @@ namespace Roguelike
         public Vector3 PipGoing => Flat(pipTo - pipFrom);
         public float PipHop => hop;
 
+        void Warm(float dt)
+        {
+            AgainIn = Mathf.Max(0f, AgainIn - dt);
+            if (Game != PartyGame.HotPip) return;
+            Heat = Holder >= 0 && Jam <= 0f ? Heat + dt / cfg.pipHotAfter : Holder >= 0 ? Heat : Mathf.Max(0f, Mathf.Min(1f, Heat) - dt / Mathf.Max(0.1f, cfg.pipCools));
+        }
+
+        /// <summary>They've had enough of him, and throw him away.</summary>
+        public void Drop(int slot)
+        {
+            if (Game == PartyGame.HotPip && Holder == slot && Jam <= 0f) Loosen(Seat(slot)?.at ?? middle);
+        }
+
         void TickPip(float dt, Func<int, Vector3?> whereIs)
         {
             Jam = Mathf.Max(0f, Jam - dt);
             PipSafe = Mathf.Max(0f, PipSafe - dt);
+            bool cool = Heat < 1f;
+            Warm(dt);
+            if (cool && Heat >= 1f) Tell(PartyWord.Hot, Holder);
+            if (Holder >= 0 && Seat(Holder) is { } him && whereIs?.Invoke(Holder) is { } now) him.at = now;   // he's thrown from here
             if (Holder >= 0)
             {
                 if (Seat(Holder) is not { alive: true } s) { Loosen(Seat(Holder)?.at ?? middle); return; }
@@ -364,7 +390,7 @@ namespace Roguelike
         /// <summary>Somebody's got hold of him, or says so. True if they have.</summary>
         public bool Grab(int slot, Vector3 at)
         {
-            if (Game != PartyGame.HotPip || !Live || Holder >= 0 || PipSafe > 0f || Seat(slot) is not { alive: true }) return false;
+            if (Game != PartyGame.HotPip || !Live || Holder >= 0 || PipSafe > 0f || slot == LastHad && AgainIn > 0f || Seat(slot) is not { alive: true }) return false;
             // Nobody's quite where they look.
             if (Flat(at - PipAt).magnitude > cfg.grabReach * 1.9f + 0.6f) return false;
             (Holder, Jam) = (slot, cfg.jamSeconds);
@@ -377,6 +403,7 @@ namespace Roguelike
         {
             int had = Holder;
             (Holder, Jam, PipSafe) = (-1, 0f, cfg.tossSafe);
+            (LastHad, AgainIn) = (had, cfg.tossSafe + cfg.grabAgain);
             pipFrom = at;
             pipTo = Somewhere(at, Quaternion.Euler(0f, Next() * 360f, 0f) * Vector3.forward, cfg.tossFar);
             (hop, hopFor, hopHigh, rest, puff) = (0f, cfg.tossSeconds, cfg.tossHigh, 0.15f, 0);
@@ -694,6 +721,7 @@ namespace Roguelike
         {
             Changed = false;
             p.UInt(++nth).Byte((int)Game).Byte((int)Phase).Float(Left).Float(Gone).Byte(Night).UShort(ToKill).Byte(Winner + 1);
+            p.Float(Heat).Byte(LastHad + 1).Float(AgainIn);
             p.Byte(Holder + 1).Float(Jam).Float(PipSafe).Vector(pipFrom).Vector(pipTo).Float(hop).Float(hopFor).Float(hopHigh).Float(rest).Byte(PipEaten).Byte(PipNeeds);
             Write(p, PipBuild);
             p.Byte(seats.Count);
@@ -729,6 +757,7 @@ namespace Roguelike
             Game = (PartyGame)Mathf.Clamp(u.Byte(), 0, 2);
             Phase = (PartyPhase)Mathf.Clamp(u.Byte(), 0, (int)PartyPhase.Over);
             (Left, Gone, Night, ToKill, Winner) = (u.Float(), u.Float(), u.Byte(), u.UShort(), u.Byte() - 1);
+            (Heat, LastHad, AgainIn) = (u.Float(), u.Byte() - 1, u.Float());
             (Holder, Jam, PipSafe) = (u.Byte() - 1, u.Float(), u.Float());
             (pipFrom, pipTo, hop, hopFor, hopHigh, rest) = (u.Vector(), u.Vector(), Mathf.Clamp01(u.Float()), Mathf.Clamp(u.Float(), 0.05f, 5f), u.Float(), u.Float());
             (PipEaten, PipNeeds) = (u.Byte(), u.Byte());

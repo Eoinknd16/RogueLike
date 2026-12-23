@@ -78,7 +78,7 @@ namespace Roguelike
         [Min(1)] public float mostAtOnce = 60f;
         [Tooltip("How big a target a player is, metres.")]
         [Min(0.1f)] public float bodyRadius = 0.78f;
-        [Tooltip("Health back for each thing eaten.")]
+        [Tooltip("Health back for each thing eaten. Not in Hot Pip: he keeps it all.")]
         [Min(0)] public float mealHeals = 4f;
         [Tooltip("Whoever hurt you last gets the credit if you die within this many seconds.")]
         [Min(0)] public float creditFor = 7f;
@@ -101,7 +101,12 @@ namespace Roguelike
 
         [Header("Hot Pip")]
         [Tooltip("Seconds of holding him, altogether, that wins, and the longest a match goes on.")]
-        [Min(1)] public float holdToWin = 90f, pipMatch = 330f;
+        [Min(1)] public float holdToWin = 75f, pipMatch = 330f;
+        [Tooltip("He gets hotter in the gun. After this many seconds he burns whoever has him: this much a second, and this much more every second after that. Loose, he's cool again in this long.")]
+        [Min(1)] public float pipHotAfter = 20f;
+        [Min(0)] public float pipBurns = 6f, pipBurnsMore = 3.5f, pipCools = 4f;
+        [Tooltip("Whoever let go of him can't pick him up again for this long, seconds.")]
+        [Min(0)] public float grabAgain = 5f;
         [Tooltip("For this long at the end, holding him counts this many times over.")]
         [Min(0)] public float lastSeconds = 60f, lastTimes = 2f;
         [Tooltip("Seconds it takes to jam him in the gun, and to come back from the dead.")]

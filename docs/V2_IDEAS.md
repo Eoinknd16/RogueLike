@@ -112,3 +112,7 @@ Use the original concept art in `docs/concept/` as the visual benchmark. *Alread
 - **A shooting gallery:** somebody has lined jugs up on a wall. Break all of them in ten seconds. The models are there already (what the Pack Thief throws).
 - **A frog with a bucket on its head,** walking into things. Shoot the bucket off. It looks at you, and then it screams.
 - **A picnic:** creatures round a small fire who run when they see you. There's soup left, and it fills the flask. They were having a nice time.
+
+## Egg Heist (party game)
+
+2v2: steal the Mother Toad's eggs and carry them home while she chases whoever has one. *Claude's idea, 2026-12-23. Eoin left it out of the first three party games.* It would need carrying, two camps, teams, and the toad as a boss outside the campaign.
