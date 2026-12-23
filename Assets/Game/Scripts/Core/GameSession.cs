@@ -3,7 +3,18 @@ using UnityEngine;
 
 namespace Roguelike
 {
-    public enum GameMode { Survival, Campaign }
+    public enum GameMode { Survival, Campaign, Party }
+
+    /// <summary>The party game being played, and who this player is in it.</summary>
+    public sealed class PartyState
+    {
+        public PartyGame game;
+        public bool hosting;
+        public string hero = "", name = "";
+        /// <summary>What they have on now, and whether they've a gun that works. The arena sets these as it goes.</summary>
+        public BuildRecord build = new();
+        public bool armed;
+    }
 
     /// <summary>A build being tried in the practice range, and where to put the player back afterwards.</summary>
     public sealed class PracticeState
@@ -29,6 +40,8 @@ namespace Roguelike
         /// <summary>Set for one world build after the range: where the player was.</summary>
         public static PracticeState Resume { get; set; }
         public static bool InPractice => Mode == GameMode.Campaign && Practice != null;
+        /// <summary>Set while in a party game.</summary>
+        public static PartyState Party { get; set; }
         /// <summary>Set for one world build on joining a friend: where they are.</summary>
         public static (Vector3 at, float yaw)? Arrive { get; set; }
 
@@ -49,6 +62,7 @@ namespace Roguelike
             Practice = null;
             Resume = null;
             Arrive = null;
+            Party = null;
         }
     }
 }

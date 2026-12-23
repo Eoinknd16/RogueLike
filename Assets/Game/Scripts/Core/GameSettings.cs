@@ -64,6 +64,23 @@ namespace Roguelike
             set { Load(); gore = value; PlayerPrefs.SetInt(GoreKey, value ? 1 : 0); PlayerPrefs.Save(); }
         }
 
+        const string NameKey = "party.name", HeroKey = "party.hero", NightKey = "party.bestNight.";
+
+        /// <summary>What the others see over their head in a party game, and who they play. Empty: whoever's first, by their own name.</summary>
+        public static string PartyName
+        {
+            get => PlayerPrefs.GetString(NameKey, "");
+            set { PlayerPrefs.SetString(NameKey, value ?? ""); PlayerPrefs.Save(); }
+        }
+        public static string PartyHero
+        {
+            get => PlayerPrefs.GetString(HeroKey, "");
+            set { PlayerPrefs.SetString(HeroKey, value ?? ""); PlayerPrefs.Save(); }
+        }
+        /// <summary>The most nights this many players have lasted.</summary>
+        public static int BestNight(int players) => PlayerPrefs.GetInt(NightKey + players, 0);
+        public static void SetBestNight(int players, int nights) { PlayerPrefs.SetInt(NightKey + players, nights); PlayerPrefs.Save(); }
+
         const string AddressKey = "coop.lastAddress";
 
         /// <summary>Whose game was joined last. Empty: nobody's.</summary>

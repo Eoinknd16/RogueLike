@@ -38,6 +38,9 @@ namespace Roguelike
         CampaignSession told;     // whose changes to the world are being passed on
         RobotFriend robot;
         MemoryLink pretend;
+        bool forParty;            // what's open, or been let into, is a party game and not a campaign
+        MixedLink mixed;
+        readonly List<PartyBot> bots = new();
         int robots;
         RunController run;
         Transform world;
@@ -52,6 +55,10 @@ namespace Roguelike
         double lookDue;
 
         public CoopConfig Config => cfg;
+        public CoopSession Session => session;
+        public int Bots => bots.Count;
+        /// <summary>Host of a party game: there's somewhere for another robot.</summary>
+        public bool RoomForBot => mixed != null && Players < cfg.mostPlayers;
         public IReadOnlyList<FriendView> Friends => friends;
         public bool Hosting => session is { Hosting: true };
         /// <summary>In somebody else's world.</summary>
@@ -102,15 +109,58 @@ namespace Roguelike
             return true;
         }
 
-        /// <summary>Goes to somebody's game, with the character that was played last.</summary>
+        // ---------- party games ----------
+
+        /// <summary>Opens the party game that's just been set up. Robots can always come in; friends if it says so.</summary>
+        /// <param name="everywhere">False only lets in this machine, for testing.</param>
+        public bool HostParty(bool friends, bool everywhere = true)
+        {
+            if (session != null || GameSession.Party == null) return false;
+            NetcodeLink link = null;
+            if (friends)
+            {
+                link = NetcodeLink.Host(cfg, everywhere);
+                if (link == null) { Tell($"Couldn't open the game. Something else is using port {cfg.port}."); return false; }
+                Addresses = NetcodeLink.Addresses();
+                if (everywhere) Door = new FrontDoor(Addresses[0].address, cfg.port, cfg.routerHours);
+            }
+            forParty = true;
+            mixed = new MixedLink(link, MemoryLink.Host(cfg.robotLag, cfg.robotUneven, cfg.robotLoss));
+            Begin(mixed, Me());
+            return true;
+        }
+
+        public void AddBot()
+        {
+            if (!RoomForBot || run == null || PartySite.Current == null || config.party == null) return;
+            var names = config.party.robotNames;
+            string called = names.Find(n => !bots.Exists(b => b.Name == n)) ?? $"Robot {bots.Count + 1}";
+            var heroes = config.campaign.heroes;
+            // Somebody nobody's playing yet, if there is one.
+            string plays = heroes.Count == 0 ? "" : heroes[(bots.Count + 1 + Mathf.Max(0, heroes.FindIndex(h => h.id == GameSession.Party?.hero))) % heroes.Count].id;
+            bots.Add(new PartyBot(mixed.Robot(), cfg, config.party, config, run, PartySite.Current, called, plays, Version));
+        }
+
+        public void DropBot()
+        {
+            if (bots.Count == 0) return;
+            bots[^1].Dispose();
+            bots.RemoveAt(bots.Count - 1);
+        }
+
+        /// <summary>Goes to somebody's game, with the character that was played last, or none for a party game.</summary>
         /// <param name="typed">Their code, or their address.</param>
-        public bool Join(string typed)
+        public bool Join(string typed, bool party = false)
         {
             Leave();
-            GameSession.Campaign ??= CampaignSession.Latest(SaveStore.Default(config.campaign.saveFolder)) != null
-                ? CampaignSession.LoadOrCreate(SaveStore.Default(config.campaign.saveFolder), config.campaign) : null;
-            if (GameSession.Campaign == null) { Tell("Start a campaign of your own first, so there's somebody to take."); return false; }
-            GameSession.Campaign.Save();
+            forParty = party;
+            if (!party)
+            {
+                GameSession.Campaign ??= CampaignSession.Latest(SaveStore.Default(config.campaign.saveFolder)) != null
+                    ? CampaignSession.LoadOrCreate(SaveStore.Default(config.campaign.saveFolder), config.campaign) : null;
+                if (GameSession.Campaign == null) { Tell("Start a campaign of your own first, so there's somebody to take."); return false; }
+                GameSession.Campaign.Save();
+            }
             if (!RoomCode.TryRead(typed, out string outside, out string home, out int port)) return Knock(typed);
             Tell("Finding the way there...");
             (way, wayPort) = (FrontDoor.Way(outside, home), port);
@@ -126,8 +176,21 @@ namespace Roguelike
             return true;
         }
 
+        // Who they are in party games, whatever they were last time.
+        PartyState Partygoer()
+        {
+            var heroes = config.campaign.heroes;
+            string hero = config.campaign.Hero(GameSettings.PartyHero)?.id ?? "", name = GameSettings.PartyName;
+            return new PartyState { hero = hero, name = PlayerLook.Clean(string.IsNullOrWhiteSpace(name) ? config.campaign.Hero(hero)?.displayName : name) };
+        }
+
         PlayerLook Me()
         {
+            if (forParty)
+            {
+                var me = GameSession.Party ?? Partygoer();
+                return new PlayerLook { name = me.name, hero = me.hero, opening = me.armed ? OpeningStep.Joined : OpeningStep.Start, build = me.build.Clone() };
+            }
             var c = GameSession.Campaign.Character;
             return PlayerLook.Of(c, config.campaign.Hero(c.heroId)?.displayName ?? c.displayName);
         }
@@ -150,6 +213,7 @@ namespace Roguelike
         // The creatures: ours for everybody, or the host's for us.
         void ShareHerd()
         {
+            if (run != null) run.Horde.MeOut = false;
             herdHost?.Dispose();
             herdGuest?.Dispose();
             fightHost?.Dispose();
@@ -174,7 +238,7 @@ namespace Roguelike
         {
             way = null;
             if (session == null) return;
-            bool visiting = !session.Hosting && session.In;
+            bool visiting = !session.Hosting && session.In && !forParty;
             Stop();
             if (visiting) GoHome();
         }
@@ -190,6 +254,9 @@ namespace Roguelike
             (wasHelping, ToHelp, Helper) = (false, null, null);
             Listen(null);
             for (int i = friends.Count - 1; i >= 0; i--) Remove(friends[i]);
+            foreach (var b in bots) b.Dispose();
+            bots.Clear();
+            (mixed, forParty) = (null, false);
             robot?.Dispose();
             (robot, pretend) = (null, null);
             session?.Dispose();
@@ -211,9 +278,10 @@ namespace Roguelike
 
         void OnEnded(string why)
         {
-            bool visiting = GameSession.Campaign is { Visiting: true };
+            bool visiting = GameSession.Campaign is { Visiting: true } && !forParty, partying = forParty && GameSession.Mode == GameMode.Party;
             Stop();
             Tell(why);
+            if (partying) { thrownOut?.Invoke(why); return; }
             if (!visiting) return;
             GoHome();
             thrownOut?.Invoke(why);
@@ -222,6 +290,12 @@ namespace Roguelike
         // Host: what a new guest gets.
         Welcome Greet()
         {
+            if (forParty)
+            {
+                // The rules say where they'll be, as soon as they've heard them.
+                if (run == null || PartySite.Current is not { } site || GameSession.Mode != GameMode.Party) return null;
+                return new Welcome { world = new WorldRecord { worldId = "party" }, at = site.Middle, party = site.Sim.Game };
+            }
             if (run == null || run.Player == null || GameSession.Mode != GameMode.Campaign || GameSession.InPractice || GameMenu.InMenuScene) return null;
             var t = run.Player.transform;
             Vector3 at = t.position;
@@ -240,6 +314,24 @@ namespace Roguelike
         // Guest: into the host's world, as ourselves.
         void OnWelcomed(Welcome w)
         {
+            if (w.party is { } game)
+            {
+                // Whichever menu they came by. Their campaign's put away as it is.
+                if (!forParty) GameSession.Campaign?.Save();
+                forParty = true;
+                GameSession.EndPractice(resume: false);
+                GameSession.Party = Partygoer();
+                (GameSession.Party.game, GameSession.Party.hosting) = (game, false);
+                GameSession.Mode = GameMode.Party;
+                enter?.Invoke();
+                return;
+            }
+            if (forParty)
+            {
+                // Not from inside the message that says so.
+                refused = "That's somebody's campaign. Join it from the Campaign menu, with a character of your own.";
+                return;
+            }
             var mine = GameSession.Campaign;
             GameSession.EndPractice(resume: false);
             GameSession.Campaign = mine.Visit(w.world);
@@ -253,13 +345,15 @@ namespace Roguelike
         public void Bind(RunController controller, Transform parent)
         {
             friends.Clear();   // they went with the old one
+            foreach (var b in bots) b.Dispose();
+            bots.Clear();
             (run, world) = (controller, parent);
             ShareHerd();
             if (robot != null && run != null) CallRobot();   // it goes by the old world's ground
             (down, wasHelping, ToHelp, Helper) = (null, false, null, null);
             if (run == null) return;
             down = new DownSim(cfg, run.PlayerHealth);
-            run.PlayerHealth.Spared = AnybodyStanding;
+            run.PlayerHealth.Spared = () => (PartySite.Current == null || PartySite.Current.CanBeHelped) && AnybodyStanding();
             run.Sim.Gun.Fired += () => Shoot(run.Sim.Gun.TimedShot);
             run.Sim.SporeFeed.Thrown += () => Shoot(false);
             if (session == null) return;
@@ -293,12 +387,20 @@ namespace Roguelike
             if (way is { IsCompleted: true } found)
             {
                 way = null;
-                if (GameSession.Campaign != null) Knock(found.Status == TaskStatus.RanToCompletion ? $"{found.Result}:{wayPort}" : "");
+                if (forParty || GameSession.Campaign != null) Knock(found.Status == TaskStatus.RanToCompletion ? $"{found.Result}:{wayPort}" : "");
             }
             if (session == null) return;
+            if (refused != null)
+            {
+                string why = refused;
+                refused = null;
+                Leave();
+                Tell(why);
+                return;
+            }
             // Somebody pressed New campaign, or the test character came or went.
-            if (GameSession.Campaign == null || GameSession.Mode != GameMode.Campaign && session.In) { Leave(); return; }
-            Listen(GameSession.Campaign);
+            if (forParty ? GameSession.Mode != GameMode.Party && session.In : GameSession.Campaign == null || GameSession.Mode != GameMode.Campaign && session.In) { Leave(); return; }
+            Listen(forParty ? null : GameSession.Campaign);
             double now = Now;
             session.Tick(now);
             if (session == null) return;   // that ended it
@@ -306,14 +408,17 @@ namespace Roguelike
             if (now >= lookDue) { lookDue = now + cfg.lookSeconds; session.Wear(Me()); }
             var me = MyPose(now);
             if (session.PoseDue) session.Say(me);
-            if (run != null) run.Horde.MeOut = run.PlayerHealth.IsDead;
+            if (run != null) run.Horde.MeOut = run.PlayerHealth.IsDead || PartySite.Current is { Hunted: false };
             herdHost?.Tick(now);
             herdGuest?.Tick(now);
             fightHost?.Tick(now);
             fightGuest?.Tick(now);
             robot?.Tick(now, me);
+            for (int i = 0; i < bots.Count; i++) bots[i].Tick(now);
             foreach (var f in friends) if (f != null) f.Step(now, Time.deltaTime);
         }
+
+        string refused;
 
         bool AnybodyStanding()
         {
@@ -396,6 +501,7 @@ namespace Roguelike
             if (Helping) p.flags |= PoseFlags.Helping;
             if (GameMenu.Current != GameMenu.Screen.Playing) p.flags |= PoseFlags.Busy;
             if (run.Flask is { Drinking: true }) p.flags |= PoseFlags.Drinking;
+            if (PartySite.Current is { Floored: true }) p.flags |= PoseFlags.Floored;
             return p;
         }
 

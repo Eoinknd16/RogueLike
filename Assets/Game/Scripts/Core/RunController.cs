@@ -383,6 +383,7 @@ namespace Roguelike
             // Shooting plants the feet a bit: it's damage or distance, not both.
             if (GunInput.trigger) player.Motor.Pace = Mathf.Min(player.Motor.Pace, player.FiringPace);
             if (Burden < 1f) player.Motor.Pace = Mathf.Min(player.Motor.Pace, Burden);
+            if (Hobble < 1f) player.Motor.Pace = Mathf.Min(player.Motor.Pace, Hobble);
             player.Motor.Pace *= WadePace;
             if (Flask != null)
             {
@@ -606,6 +607,9 @@ namespace Roguelike
         /// <summary>Carrying something in both hands: no shooting, and this share of walking speed. 1: free.</summary>
         public float Burden { get; set; } = 1f;
 
+        /// <summary>Share of walking speed, and no sprinting, but with both hands free. 1: as usual.</summary>
+        public float Hobble { get; set; } = 1f;
+
         /// <summary>A soft puff's colour, for SpawnShard.</summary>
         public int SoftFx(Color color) => fxRenderer.SoftIndex(color);
 
@@ -754,6 +758,8 @@ namespace Roguelike
             return best;
         }
         public float LastKillTime { get; private set; } = -100f;
+        /// <summary>Another player's dead, and it was this one's doing.</summary>
+        public void GotOne() => LastKillTime = Time.time;
         /// <summary>True when the player aims by hand (no autopilot, alive), so the crosshair is drawn.</summary>
         public bool ShowCrosshair => Armed && player.Autopilot == null && !Sim.Health.IsDead && !(Sim.Gun.AutoAim && Sim.Gun.AutoFire);
         float aimFaceLeft;

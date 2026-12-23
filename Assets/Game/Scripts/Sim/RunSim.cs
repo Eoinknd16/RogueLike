@@ -246,6 +246,10 @@ namespace Roguelike
             if (!keepHunger) Hunger = null;
         }
 
+        /// <summary>Another player's hurt the one here (party games). It counts with this step's bites, so shells and dodges work on it.</summary>
+        public void Strike(Vector3 from, float damage) => struck.Add((from, damage));
+        readonly List<(Vector3 from, float damage)> struck = new();
+
         /// <summary>Something's been shot at somebody, here or on the host's machine. It hurts whoever's in its way on their own.</summary>
         public void Take(HordeSim.Spit s)
         {
@@ -304,6 +308,8 @@ namespace Roguelike
 
             Trials?.Tick(dt, playerFeet);
             float damage = Horde.Tick(dt, player);
+            foreach (var (from, hurt) in struck) if (alive) damage += Horde.ShootPlayer(from, hurt);
+            struck.Clear();
             Strikes.Read(Bullets, dt);
             if (Toad != null) damage += Toad.Tick(dt, player, alive);
             if (Brassback != null) damage += Brassback.Tick(dt, player, alive);
@@ -397,7 +403,7 @@ namespace Roguelike
                 away = away.sqrMagnitude > 1e-4f ? away.normalized : Vector3.zero;
                 total += hit.blast
                     ? away * Config.horde.blastKnockback + Vector3.up * Config.horde.blastKnockbackLift
-                    : away * Config.horde.biteKnockback;
+                    : away * (Config.horde.biteKnockback * (hit.slight ? 0.3f : 1f));
             }
             return total * (1f - Mathf.Clamp01(stats.steadiness));
         }

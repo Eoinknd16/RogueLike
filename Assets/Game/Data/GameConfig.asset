@@ -35,6 +35,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 4e83fbb5088b159418dcb8fc9ba13c67, type: 2}
   map: {fileID: 11400000, guid: 2e809b64e66e5ed4a8953df19c1ed166, type: 2}
   campaign: {fileID: 11400000, guid: 96da480d693898549bdd669b4615f42d, type: 2}
+  party: {fileID: 11400000, guid: 72160545cb0084f449f3772666ba792d, type: 2}
   bot: {fileID: 11400000, guid: 251bba9d5de8bf544bfcd32c49914652, type: 2}
   menu: {fileID: 11400000, guid: 221ddda010d0a5545934858e5114d8ab, type: 2}
   menuStage: {fileID: 11400000, guid: c451b63c86593c14f9592bd3164e6439, type: 2}

@@ -20,6 +20,8 @@ namespace Roguelike
         public Vector3 from;
         public float damage;
         public bool blast;
+        /// <summary>One of many small ones: it hardly pushes.</summary>
+        public bool slight;
     }
 
     /// <summary>
@@ -433,6 +435,7 @@ namespace Roguelike
         {
             if (!pool.IsLive(id) || amount <= 0f) return false;
             var fam = families[Family[id]];
+            if (Rivals.Count > 0 && Rivals.TryGetValue(id, out int rival)) { HitRival(id, rival, amount, byPlayer, flash); return false; }
             if (byPlayer && !Awake[id] && Attacker == 0) amount *= SurpriseMultiplier;
             if (EchoOf[id] >= 0)
             {
@@ -626,7 +629,7 @@ namespace Roguelike
             int fam = Family[id];
             Vector3 pos = Position[id];
             if (EchoOf[id] >= 0) { echoes.Remove(EchoOf[id]); EchoOf[id] = -1; }
-            else if (!Driven[id]) Died?.Invoke(new Departure { id = id, generation = Generation[id], credit = credit, by = Attacker, swallowed = swallowed });
+            else if (!Driven[id]) Died?.Invoke(new Departure { id = id, generation = Generation[id], credit = credit, by = Attacker, swallowed = swallowed, family = fam });
             KillRadius = Radius(id);
             KillElder = Elder[id];
             KillDriven = Driven[id];
@@ -797,7 +800,8 @@ namespace Roguelike
                 {
                     PoisonLeft[id] -= dt;
                     float sting = PoisonDps[id] * Mathf.Min(dt, PoisonLeft[id] + dt) * fam.damageTakenMultiplier;
-                    if (Bodies.TryGetValue(id, out int code)) HitBody(id, code, sting);
+                    if (Rivals.TryGetValue(id, out int rival)) HitRival(id, rival, sting, true, false);
+                    else if (Bodies.TryGetValue(id, out int code)) HitBody(id, code, sting);
                     else Health[id] -= sting;
                     if (Health[id] <= 0f)
                     {
@@ -1104,6 +1108,13 @@ namespace Roguelike
             return damage;
         }
 
+        /// <summary>Another player's hit the one here. In the list with the bites, so whatever stops those stops this.</summary>
+        public float ShootPlayer(Vector3 from, float damage)
+        {
+            if (damage > 0f) PlayerHits.Add(new PlayerHit { id = -1, from = from, damage = damage, slight = true });
+            return damage;
+        }
+
         void TickFlash(int id, float dt) =>
             HitFlash[id] = cfg.hitFlashDuration > 0f ? Mathf.Max(0f, HitFlash[id] - dt / cfg.hitFlashDuration) : 0f;
 
@@ -1214,7 +1225,7 @@ namespace Roguelike
                 for (int k = s; k < e; k++)
                 {
                     int other = grid.Item(k);
-                    if (other == self) continue;
+                    if (other == self || Rivals.Count > 0 && Rivals.ContainsKey(other)) continue;   // it wants to be near those
                     float want = (radius + Radius(other)) * cfg.separationSpacing;
                     Vector3 d = p - Position[other];
                     d.y = 0f;

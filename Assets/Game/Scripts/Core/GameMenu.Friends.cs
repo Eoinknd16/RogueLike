@@ -37,10 +37,13 @@ namespace Roguelike
             return c.Visiting || c.Hosting ? $"Friends   {Colour($"{c.Players} here", cfg.gold)}" : "Play with friends";
         }
 
+        // They've come from a main menu, to go to somebody else's.
+        bool JoiningSomebody => friendsReturn is Screen.Campaign or Screen.Party;
+
         void BuildFriendItems()
         {
             var c = Coop.Current;
-            if (friendsReturn == Screen.Campaign)
+            if (JoiningSomebody)
             {
                 if (c.Knocking) Button("Give up", () => { c.Leave(); Show(Screen.Friends); });
                 else Button("Join", JoinTyped);
@@ -64,17 +67,23 @@ namespace Roguelike
         void JoinTyped()
         {
             GameSettings.LastAddress = typedAddress;
-            Coop.Current.Join(typedAddress);
+            Coop.Current.Join(typedAddress, party: friendsReturn == Screen.Party);
             Show(Screen.Friends);
         }
 
         /// <summary>The campaign's world again, with whoever's in it: for going into a friend's.</summary>
-        public void EnterFriends() => EnterCampaign();
+        public void EnterFriends()
+        {
+            if (!InParty) { EnterCampaign(); return; }
+            previewHero?.Invoke(null);
+            EnterParty();
+        }
 
         /// <summary>The host's gone. Back to the menu, with the reason.</summary>
         public void ThrownOut(string why)
         {
-            friendsReturn = Screen.Campaign;
+            friendsReturn = InParty ? Screen.Party : Screen.Campaign;
+            if (InParty) (GameSession.Mode, GameSession.Party) = (GameMode.Survival, null);
             screen = Screen.Friends;
             restart();
         }
@@ -82,6 +91,7 @@ namespace Roguelike
         void GoToMainMenu()
         {
             Coop.Current?.Leave();
+            if (InParty) (GameSession.Mode, GameSession.Party) = (GameMode.Survival, null);
             GameSession.EndPractice(resume: false);
             screen = Screen.Main;
             restart();
@@ -90,13 +100,13 @@ namespace Roguelike
         float copiedAt = -100f;
 
         // W and S are letters while there's a code to type. The arrows still work.
-        bool TypingLetters => screen == Screen.Friends && friendsReturn == Screen.Campaign && Keyboard.current is { } k
+        bool TypingLetters => screen == Screen.Friends && JoiningSomebody && Keyboard.current is { } k
             && (k.wKey.isPressed || k.aKey.isPressed || k.sKey.isPressed || k.dKey.isPressed);
 
         // True when backspace was for the code, not for the menu.
         bool TypeAddress()
         {
-            if (friendsReturn != Screen.Campaign || Coop.Current.Knocking) return false;
+            if (!JoiningSomebody || Coop.Current.Knocking) return false;
             var keys = Keyboard.current;
             if (keys == null) return false;
             if (keys.ctrlKey.isPressed && keys.vKey.wasPressedThisFrame) foreach (char c in GUIUtility.systemCopyBuffer ?? "") Typed(c);
@@ -115,7 +125,7 @@ namespace Roguelike
         void HearTyping()
         {
             var e = Event.current;
-            if (friendsReturn == Screen.Campaign && e.type == EventType.KeyDown && e.character != 0 && !Coop.Current.Knocking) Typed(e.character);
+            if (JoiningSomebody && e.type == EventType.KeyDown && e.character != 0 && !Coop.Current.Knocking) Typed(e.character);
         }
 
         float DrawFriends(float x, float y, float w)
@@ -132,9 +142,9 @@ namespace Roguelike
                 y += h + 14f;
             }
 
-            if (friendsReturn == Screen.Campaign)
+            if (JoiningSomebody)
             {
-                Line("Type or paste (Ctrl+V) the code your friend's game shows them. You bring your own character, and keep whatever you learn. The world's theirs.", cfg.text);
+                Line("Type or paste (Ctrl+V) the code your friend's game shows them." + (friendsReturn == Screen.Party ? "" : " You bring your own character, and keep whatever you learn. The world's theirs."), cfg.text);
                 var box = new Rect(x, y, 620f, 72f);
                 Fill(box, WithAlpha(cfg.panelBottom, 0.9f));
                 Fill(new Rect(box.x, box.yMax - 3f, box.width, 3f), cfg.gold);

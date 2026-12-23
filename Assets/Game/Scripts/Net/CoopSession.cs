@@ -23,6 +23,8 @@ namespace Roguelike.Net
         public WorldRecord world;
         public Vector3 at;
         public float yaw;
+        /// <summary>The party game they're playing, or null: it's a campaign.</summary>
+        public PartyGame? party;
     }
 
     /// <summary>
@@ -33,7 +35,7 @@ namespace Roguelike.Net
     public sealed class CoopSession : IDisposable
     {
         /// <summary>Goes up whenever a message changes, so two versions that would misunderstand each other don't try.</summary>
-        public const int Protocol = 5;
+        public const int Protocol = 6;
         // Bytes of a world's record, and shots waiting to be shown.
         const int MostWorldText = 60000, MostShots = 64;
 
@@ -312,7 +314,7 @@ namespace Roguelike.Net
             int slot = 1;
             while (Player(slot) != null) slot++;
 
-            pack.Start((byte)Kind.Welcome).Byte(slot).Vector(welcome.at).Angle(welcome.yaw).Text(JsonUtility.ToJson(welcome.world), MostWorldText);
+            pack.Start((byte)Kind.Welcome).Byte(slot).Vector(welcome.at).Angle(welcome.yaw).Byte(welcome.party is { } game ? (int)game + 1 : 0).Text(JsonUtility.ToJson(welcome.world), MostWorldText);
             pack.Byte(others.Count + 1).Byte(0);
             MyLook.Write(pack);
             foreach (var o in others) { pack.Byte(o.Slot); o.Look.Write(pack); }
@@ -338,6 +340,8 @@ namespace Roguelike.Net
             if (In) return;
             Me = u.Byte();
             var welcome = new Welcome { at = u.Vector(), yaw = u.Angle() };
+            int playing = u.Byte();
+            if (playing > 0) welcome.party = (PartyGame)Mathf.Min(playing - 1, 2);
             try { welcome.world = JsonUtility.FromJson<WorldRecord>(u.Text(MostWorldText)); }
             catch (ArgumentException) { throw new BadMessage("a world that can't be read"); }
             if (welcome.world == null) throw new BadMessage("no world");

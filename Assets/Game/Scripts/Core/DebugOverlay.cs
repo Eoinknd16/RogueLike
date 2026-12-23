@@ -65,6 +65,7 @@ namespace Roguelike
             smoothedDelta = Mathf.Lerp(smoothedDelta <= 0f ? Time.unscaledDeltaTime : smoothedDelta, Time.unscaledDeltaTime, 0.05f);
 
             if (input.DebugTogglePressed) visible = !visible;
+            if (GameSession.Mode == GameMode.Party) return;   // the number keys pick cards, and nobody gets free parts
             if (input.DebugSpawnPressed) run.SpawnBurst(BurstSize);
             if (input.DebugTonguePressed) GrantLevel(run.Config.tongue);
             if (input.DebugBombSacsPressed) GrantLevel(run.Config.bombSacs);

@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Roguelike.Net
 {
     /// <summary>What's said about creatures and fights: Did, Holding, Fresh, Struck and Told to the host, and the rest by them.</summary>
-    public enum HerdWord : byte { Seen = 32, Died, Bit, Boom, Did, Holding, Spat, Fight, Fresh, Struck, Told }
+    public enum HerdWord : byte { Seen = 32, Died, Bit, Boom, Did, Holding, Spat, Fight, Fresh, Struck, Told, Party, PartyNews, PartyWants, PartyHurts }
 
     /// <summary>One creature, and one deed, as bytes.</summary>
     public static class HerdWords

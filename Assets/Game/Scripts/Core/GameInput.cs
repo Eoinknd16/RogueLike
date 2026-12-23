@@ -168,6 +168,26 @@ namespace Roguelike
         public Vector2 LookStick => Blocked ? Vector2.zero : lookStick.ReadValue<Vector2>();
         /// <summary>Fire button held (left mouse, right trigger).</summary>
         public bool FireHeld => !Blocked && fire.IsPressed();
+        public bool FirePressed => !Blocked && fire.WasPressedThisFrame();
+        /// <summary>Which of three things to take (party games): 1, 2, 3, or left, up and right on the d-pad. -1: none.</summary>
+        public int CardPressed
+        {
+            get
+            {
+                if (Blocked) return -1;
+                if (Keyboard.current is { } k)
+                {
+                    if (k.digit1Key.wasPressedThisFrame || k.numpad1Key.wasPressedThisFrame) return 0;
+                    if (k.digit2Key.wasPressedThisFrame || k.numpad2Key.wasPressedThisFrame) return 1;
+                    if (k.digit3Key.wasPressedThisFrame || k.numpad3Key.wasPressedThisFrame) return 2;
+                }
+                if (Gamepad.current is not { } g) return -1;
+                return g.dpad.left.wasPressedThisFrame ? 0 : g.dpad.up.wasPressedThisFrame ? 1 : g.dpad.right.wasPressedThisFrame ? 2 : -1;
+            }
+        }
+        /// <summary>Start the match (party games): Enter, or d-pad down.</summary>
+        public bool BeginPressed => !Blocked && (Keyboard.current != null && (Keyboard.current.enterKey.wasPressedThisFrame || Keyboard.current.numpadEnterKey.wasPressedThisFrame)
+            || Gamepad.current != null && Gamepad.current.dpad.down.wasPressedThisFrame);
         public bool JumpPressed => !Blocked && jump.WasPressedThisFrame();
         public bool JumpHeld => !Blocked && jump.IsPressed();
         public bool DashPressed => !Blocked && dash.WasPressedThisFrame();

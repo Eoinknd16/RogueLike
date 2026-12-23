@@ -13,7 +13,7 @@ namespace Roguelike
     /// </summary>
     public partial class GameMenu : MonoBehaviour
     {
-        public enum Screen { Intro, Main, Playing, Paused, Settings, RunOver, Surgery, Campaign, Heroes, Character, Map, Controls, Chapter, Notes, Friends }
+        public enum Screen { Intro, Main, Playing, Paused, Settings, RunOver, Surgery, Campaign, Heroes, Character, Map, Controls, Chapter, Notes, Friends, Party, PartyHost }
 
         /// <summary>True while a menu freezes the run (intro, main menu, pause, settings over either).</summary>
         public static bool Frozen { get; private set; }
@@ -134,7 +134,7 @@ namespace Roguelike
 
         public void ShowMainMenu() => Show(Screen.Main);
 
-        bool OnMainMenu => screen == Screen.Main || screen == Screen.Campaign || screen == Screen.Heroes || (screen == Screen.Settings && settingsReturn == Screen.Main) || (screen == Screen.Friends && friendsReturn == Screen.Campaign);
+        bool OnMainMenu => screen == Screen.Main || screen == Screen.Campaign || screen == Screen.Heroes || OnPartyMenu || (screen == Screen.Settings && settingsReturn == Screen.Main) || (screen == Screen.Friends && JoiningSomebody);
         bool StageUp => (screen == Screen.Intro && afterCutscene == null) || OnMainMenu;
         /// <summary>Set while the cutscene plays in the middle of a game: what happens when it ends.</summary>
         Action afterCutscene;
@@ -161,8 +161,8 @@ namespace Roguelike
             if (stage != null)
             {
                 stage.Show(StageUp, player);
-                if (StageUp) stage.Pose(picking: s == Screen.Heroes);
-                if (s == Screen.Heroes) run.Gun.AimAhead();   // the hips follow the gun, and nothing turns it while frozen
+                if (StageUp) stage.Pose(picking: s == Screen.Heroes || OnPartyMenu);
+                if (s == Screen.Heroes || OnPartyMenu) run.Gun.AimAhead();   // the hips follow the gun, and nothing turns it while frozen
                 if (!StageUp && cam != null) cam.fieldOfView = baseFov;
             }
             // The world isn't seen behind the cutscene, so don't draw it.
@@ -183,7 +183,7 @@ namespace Roguelike
 
         // Not with friends about: it's their time too.
         bool StopsTime => (screen == Screen.Intro || screen == Screen.Main || screen == Screen.Campaign || screen == Screen.Heroes || screen == Screen.Paused || screen == Screen.Surgery
-            || screen == Screen.Character || screen == Screen.Map || screen == Screen.Controls || screen == Screen.Chapter || screen == Screen.Notes || screen == Screen.Friends
+            || screen == Screen.Character || screen == Screen.Map || screen == Screen.Controls || screen == Screen.Chapter || screen == Screen.Notes || screen == Screen.Friends || OnPartyMenu
             || (screen == Screen.Settings && settingsReturn != Screen.RunOver)) && (StageUp || !Coop.Together);
 
         void Freeze(bool on)
@@ -218,6 +218,7 @@ namespace Roguelike
             {
                 case Screen.Main:
                     if (hasCampaign) Button("Campaign", OpenCampaign);
+                    if (HasParty) Button("Multiplayer", OpenParty);
                     Button(hasCampaign ? "Survival" : "New Run", () => StartMode(GameMode.Survival));
                     Button("Settings", () => OpenSettings(Screen.Main));
                     if (intro != null && !string.IsNullOrEmpty(cfg.watchIntroLabel)) Button(cfg.watchIntroLabel, () => Show(Screen.Intro));
@@ -237,6 +238,9 @@ namespace Roguelike
                     }
                     Button("Back", LeaveHeroes);
                     break;
+                case Screen.Party: BuildPartyItems(); break;
+                case Screen.PartyHost: BuildPartyHostItems(); break;
+                case Screen.Paused when InParty: BuildPartyPauseItems(); break;
                 case Screen.Paused:
                     Button("Resume", () => Show(Screen.Playing));
                     if (HasMap) Button("Map", OpenMap);
@@ -369,7 +373,7 @@ namespace Roguelike
                     if (input.CharacterPressed && HasCharacterScreen && (health == null || !health.IsDead)) { Cue?.Invoke(GameAudio.UiCue.Pause); OpenCharacter(Screen.Playing); return; }
                     // Clicking back into the window after alt-tab recaptures the mouse.
                     if (input.ClickPressed && Cursor.lockState != CursorLockMode.Locked) SetCursor(true);
-                    if (health is { IsDead: true, Down: false })
+                    if (health is { IsDead: true, Down: false } && !InParty)   // a party game puts them back itself
                     {
                         input.Blocked = true;
                         deadFor += Time.unscaledDeltaTime;
@@ -389,6 +393,7 @@ namespace Roguelike
                 if (TypeAddress()) return;
                 if (input.PausePressed || input.BackPressed) { Cue?.Invoke(GameAudio.UiCue.Back); LeaveFriends(); return; }
             }
+            if (TypeName()) return;
             if (screen == Screen.Map)
             {
                 if (input.MapKeyPressed || input.PausePressed || input.BackPressed) { Cue?.Invoke(GameAudio.UiCue.Back); Show(Screen.Playing); return; }
@@ -411,10 +416,13 @@ namespace Roguelike
                 if (screen == Screen.Settings) { Show(settingsReturn); return; }
                 if (screen == Screen.Campaign) { Cue?.Invoke(GameAudio.UiCue.Back); LeaveHeroes(); return; }
                 if (screen == Screen.Heroes) { Cue?.Invoke(GameAudio.UiCue.Back); LeaveHeroes(); return; }
+                if (screen == Screen.Party) { Cue?.Invoke(GameAudio.UiCue.Back); LeaveParty(); return; }
+                if (screen == Screen.PartyHost) { Cue?.Invoke(GameAudio.UiCue.Back); Show(Screen.Party); return; }
             }
             if (screen == Screen.Surgery) { UpdateSurgery(); return; }
-            if (!TypingLetters) Navigate();
+            if (!TypingLetters && !TypingName) Navigate();
             if (screen == Screen.Heroes || screen == Screen.Campaign) PreviewSelectedHero();
+            if (OnPartyMenu) PreviewPartyHero();
             if (selected != cueSelected)
             {
                 cueSelected = selected;
@@ -541,8 +549,9 @@ namespace Roguelike
             // How far the screen has come in: drives the title and buttons sliding in.
             float appear = Ease(Mathf.Clamp01(shownFor / cfg.appearTime));
 
-            if (screen == Screen.Main || screen == Screen.Campaign || screen == Screen.Heroes)
+            if (screen == Screen.Main || screen == Screen.Campaign || screen == Screen.Heroes || OnPartyMenu)
             {
+                HearName();
                 DrawMainPanel(w, appear);
                 DrawFade(w);
                 return;
@@ -588,7 +597,7 @@ namespace Roguelike
                     y = Heading(x, y, w, "Settings", appear);
                     break;
                 case Screen.Friends:
-                    y = Heading(x, ReferenceHeight * 0.12f, w, friendsReturn == Screen.Campaign ? "Join a friend" : "Play together", appear);
+                    y = Heading(x, ReferenceHeight * 0.12f, w, JoiningSomebody ? "Join a friend" : "Play together", appear);
                     y = DrawFriends(x, y, w);
                     break;
                 case Screen.RunOver:
@@ -707,6 +716,7 @@ namespace Roguelike
                 }
             }
             GUI.color = old;
+            if (OnPartyMenu) DrawPartyPitch(cx, y + items.Count * cfg.panelRowHeight + 14f, cfg.bannerSize.x, appear);
 
             // Key hints along the bottom of the panel.
             float hy = ReferenceHeight - 64f;

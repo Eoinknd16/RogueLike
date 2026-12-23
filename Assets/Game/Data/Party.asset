@@ -1,0 +1,341 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 716f10ec9136f8144b7fd6c257399864, type: 3}
+  m_Name: Party
+  m_EditorClassIdentifier: Roguelike.Game::Roguelike.PartyConfig
+  hotPip:
+    title: Hot Pip
+    pitch: One gun. Everybody wants him.
+    rules: 'Grab Pip and jam him in your gun. Then everything wants you dead.
+
+      No gun? Click to dive at whoever has him. Three hits and he''s loose.
+
+      He keeps every part he grows, whoever has him. Hold him for 90 seconds to win.'
+    look: {fileID: 11400000, guid: 65af9f4aba53f594d9f479fb473253d6, type: 2}
+    dawnLook: {fileID: 0}
+  organGrinder:
+    title: Organ Grinder
+    pitch: Build a monster out of each other.
+    rules: 'Creatures you kill grow you a part. Each part takes more of them than the last.
+
+      Kill a player, then hold E over the body to rip a part off and wear it.
+
+      Wear 8 parts and live for 20 seconds to win.'
+    look: {fileID: 11400000, guid: f0a2ca9dad9740844b8b9452a6ee7b03, type: 2}
+    dawnLook: {fileID: 0}
+  lastCamp:
+    title: Last Camp
+    pitch: All of you against everything.
+    rules: 'More of them come every night. Something big comes every third.
+
+      Hold E by a friend who''s down to get them up. The fire heals you.
+
+      Take a part or a gun each dawn. How many nights can you last?'
+    look: {fileID: 11400000, guid: 65af9f4aba53f594d9f479fb473253d6, type: 2}
+    dawnLook: {fileID: 11400000, guid: 8b8b02da462a2564ba1b4ee4de0357f0, type: 2}
+  marker: The Crown
+  radius: 54
+  startAt: 26
+  creaturesFrom: 50
+  cover:
+  - prefab: {fileID: 919132149155446097, guid: 803fc2f838eacec45993ecc914220a9b, type: 3}
+    at: {x: 5.130302, y: 14.095389}
+    yaw: 0
+    scale: 2.1
+  - prefab: {fileID: 919132149155446097, guid: fca6c903dd096a849adbdd8832358ef2, type: 3}
+    at: {x: 19.424847, y: 10.328375}
+    yaw: 152
+    scale: 1.9
+  - prefab: {fileID: 919132149155446097, guid: fca6c903dd096a849adbdd8832358ef2, type: 3}
+    at: {x: 22.082777, y: 8.037472}
+    yaw: 75
+    scale: 1.7
+  - prefab: {fileID: 919132149155446097, guid: b081b4cf5306b8c4bb4bd92ebb446c4a, type: 3}
+    at: {x: 8.541029, y: 31.875551}
+    yaw: 15
+    scale: 1.9
+  - prefab: {fileID: 919132149155446097, guid: f9e8213d0cd5c7449857c676d2b118f5, type: 3}
+    at: {x: 10.461622, y: 3.399187}
+    yaw: 0
+    scale: 1.7
+  - prefab: {fileID: 919132149155446097, guid: 803fc2f838eacec45993ecc914220a9b, type: 3}
+    at: {x: 14.09539, y: -5.1303024}
+    yaw: 77
+    scale: 2.1
+  - prefab: {fileID: 919132149155446097, guid: fca6c903dd096a849adbdd8832358ef2, type: 3}
+    at: {x: 10.328375, y: -19.424847}
+    yaw: 242
+    scale: 1.9
+  - prefab: {fileID: 919132149155446097, guid: fca6c903dd096a849adbdd8832358ef2, type: 3}
+    at: {x: 8.037475, y: -22.082773}
+    yaw: 165
+    scale: 1.7
+  - prefab: {fileID: 919132149155446097, guid: b081b4cf5306b8c4bb4bd92ebb446c4a, type: 3}
+    at: {x: 31.875551, y: -8.541026}
+    yaw: 105
+    scale: 1.9
+  - prefab: {fileID: 919132149155446097, guid: f9e8213d0cd5c7449857c676d2b118f5, type: 3}
+    at: {x: 3.3991876, y: -10.461622}
+    yaw: 40
+    scale: 1.7
+  - prefab: {fileID: 919132149155446097, guid: 803fc2f838eacec45993ecc914220a9b, type: 3}
+    at: {x: -5.1303024, y: -14.095387}
+    yaw: 154
+    scale: 2.1
+  - prefab: {fileID: 919132149155446097, guid: fca6c903dd096a849adbdd8832358ef2, type: 3}
+    at: {x: -19.424845, y: -10.328375}
+    yaw: 332
+    scale: 1.9
+  - prefab: {fileID: 919132149155446097, guid: fca6c903dd096a849adbdd8832358ef2, type: 3}
+    at: {x: -22.082777, y: -8.037471}
+    yaw: 255
+    scale: 1.7
+  - prefab: {fileID: 919132149155446097, guid: b081b4cf5306b8c4bb4bd92ebb446c4a, type: 3}
+    at: {x: -8.541031, y: -31.875555}
+    yaw: 195
+    scale: 1.9
+  - prefab: {fileID: 919132149155446097, guid: f9e8213d0cd5c7449857c676d2b118f5, type: 3}
+    at: {x: -10.46162, y: -3.3991876}
+    yaw: 80
+    scale: 1.7
+  - prefab: {fileID: 919132149155446097, guid: 803fc2f838eacec45993ecc914220a9b, type: 3}
+    at: {x: -14.09539, y: 5.1303015}
+    yaw: 231
+    scale: 2.1
+  - prefab: {fileID: 919132149155446097, guid: fca6c903dd096a849adbdd8832358ef2, type: 3}
+    at: {x: -10.328373, y: 19.424849}
+    yaw: 422
+    scale: 1.9
+  - prefab: {fileID: 919132149155446097, guid: fca6c903dd096a849adbdd8832358ef2, type: 3}
+    at: {x: -8.037478, y: 22.082775}
+    yaw: 345
+    scale: 1.7
+  - prefab: {fileID: 919132149155446097, guid: b081b4cf5306b8c4bb4bd92ebb446c4a, type: 3}
+    at: {x: -31.875551, y: 8.541028}
+    yaw: 285
+    scale: 1.9
+  - prefab: {fileID: 919132149155446097, guid: f9e8213d0cd5c7449857c676d2b118f5, type: 3}
+    at: {x: -3.3991866, y: 10.461622}
+    yaw: 120
+    scale: 1.7
+  - prefab: {fileID: 919132149155446097, guid: 7da2dfe26f187cd409a154a2ab95989d, type: 3}
+    at: {x: 22.943056, y: 32.766083}
+    yaw: 0
+    scale: 2.4
+  - prefab: {fileID: 919132149155446097, guid: d8e272fa141d7c94dbdd87a0ac0f87c4, type: 3}
+    at: {x: 2.6146724, y: 29.885841}
+    yaw: 0
+    scale: 1.7
+  - prefab: {fileID: 919132149155446097, guid: 803fc2f838eacec45993ecc914220a9b, type: 3}
+    at: {x: 3.243676, y: 46.38673}
+    yaw: 0
+    scale: 2.6
+  - prefab: {fileID: 919132149155446097, guid: 7da2dfe26f187cd409a154a2ab95989d, type: 3}
+    at: {x: 39.84779, y: -3.486228}
+    yaw: 50
+    scale: 2.4
+  - prefab: {fileID: 919132149155446097, guid: d8e272fa141d7c94dbdd87a0ac0f87c4, type: 3}
+    at: {x: 27.189234, y: 12.678546}
+    yaw: 0
+    scale: 1.7
+  - prefab: {fileID: 919132149155446097, guid: 803fc2f838eacec45993ecc914220a9b, type: 3}
+    at: {x: 41.793922, y: 20.384256}
+    yaw: 63
+    scale: 2.6
+  - prefab: {fileID: 919132149155446097, guid: 7da2dfe26f187cd409a154a2ab95989d, type: 3}
+    at: {x: 16.904734, y: -36.25231}
+    yaw: 100
+    scale: 2.4
+  - prefab: {fileID: 919132149155446097, guid: d8e272fa141d7c94dbdd87a0ac0f87c4, type: 3}
+    at: {x: 24.574562, y: -17.207296}
+    yaw: 0
+    scale: 1.7
+  - prefab: {fileID: 919132149155446097, guid: 803fc2f838eacec45993ecc914220a9b, type: 3}
+    at: {x: 38.550247, y: -26.002464}
+    yaw: 126
+    scale: 2.6
+  - prefab: {fileID: 919132149155446097, guid: 7da2dfe26f187cd409a154a2ab95989d, type: 3}
+    at: {x: -22.943056, y: -32.76608}
+    yaw: 150
+    scale: 2.4
+  - prefab: {fileID: 919132149155446097, guid: d8e272fa141d7c94dbdd87a0ac0f87c4, type: 3}
+    at: {x: -2.6146746, y: -29.885841}
+    yaw: 0
+    scale: 1.7
+  - prefab: {fileID: 919132149155446097, guid: 803fc2f838eacec45993ecc914220a9b, type: 3}
+    at: {x: -3.2436728, y: -46.38673}
+    yaw: 189
+    scale: 2.6
+  - prefab: {fileID: 919132149155446097, guid: 7da2dfe26f187cd409a154a2ab95989d, type: 3}
+    at: {x: -39.84779, y: 3.486228}
+    yaw: 200
+    scale: 2.4
+  - prefab: {fileID: 919132149155446097, guid: d8e272fa141d7c94dbdd87a0ac0f87c4, type: 3}
+    at: {x: -27.189234, y: -12.678545}
+    yaw: 0
+    scale: 1.7
+  - prefab: {fileID: 919132149155446097, guid: 803fc2f838eacec45993ecc914220a9b, type: 3}
+    at: {x: -41.793922, y: -20.384249}
+    yaw: 252
+    scale: 2.6
+  - prefab: {fileID: 919132149155446097, guid: 7da2dfe26f187cd409a154a2ab95989d, type: 3}
+    at: {x: -16.90474, y: 36.252308}
+    yaw: 250
+    scale: 2.4
+  - prefab: {fileID: 919132149155446097, guid: d8e272fa141d7c94dbdd87a0ac0f87c4, type: 3}
+    at: {x: -24.574564, y: 17.20729}
+    yaw: 0
+    scale: 1.7
+  - prefab: {fileID: 919132149155446097, guid: 803fc2f838eacec45993ecc914220a9b, type: 3}
+    at: {x: -38.550247, y: 26.00247}
+    yaw: 315
+    scale: 2.6
+  lamps: 12
+  lampColour: {r: 1, g: 0.72, b: 0.4, a: 1}
+  lampRange: 16
+  lampBright: 5
+  gunsHurt: 1.2
+  perGun:
+  - pattern: 
+    times: 1.15
+  - pattern: living_gun
+    times: 1.15
+  - pattern: crab_shotgun
+    times: 0.8
+  - pattern: bone_sniper
+    times: 0.8
+  - pattern: mantis_carbine
+    times: 0.55
+  - pattern: mouth_minigun
+    times: 0.55
+  - pattern: puffer_launcher
+    times: 0.75
+  - pattern: spore_thrower
+    times: 0.9
+  - pattern: squid_cannon
+    times: 1
+  hitsPerSecond: 12
+  mostAtOnce: 60
+  bodyRadius: 0.78
+  mealHeals: 4
+  creditFor: 7
+  safeFor: 1.6
+  diveSpeed: 13.5
+  diveLift: 3.6
+  diveSeconds: 0.42
+  diveEvery: 1.1
+  diveReach: 1.55
+  diveHurts: 34
+  diveThrows: 9
+  diveLifts: 5
+  floorSeconds: 0.85
+  floorAgain: 1.5
+  readySeconds: 3.5
+  holdToWin: 90
+  pipMatch: 330
+  lastSeconds: 60
+  lastTimes: 2
+  jamSeconds: 1.1
+  pipBack: 4
+  pipWeighs: 0.98
+  grabReach: 2.3
+  grabTouch: 1.05
+  pipScared: 9
+  pipHop: 2.5
+  pipHopSeconds: 0.34
+  pipHopRest: 0.13
+  pipHopHigh: 0.55
+  pipPuff: 7
+  pipPuffed: 1.25
+  tossFar: 7
+  tossHigh: 4.5
+  tossSeconds: 0.95
+  tossSafe: 1.25
+  pipGrowsOn: 3
+  pipGrowsMore: 0.5
+  pipGunEvery: 3
+  monsterParts: 8
+  monsterSeconds: 20
+  organMatch: 480
+  organBack: 6
+  killsForPart: 2
+  killsMore: 0.8
+  ripSeconds: 0.9
+  ripReach: 2.6
+  newGunAt: 0300000006000000i
+  firstNight: 12
+  eachNight: 6
+  perPlayer: 0.6
+  nightArrives: 32
+  nightLasts: 60
+  restSeconds: 18
+  fireHeals: 5
+  fireReach: 5.5
+  fireAfter: 3
+  tougherNightly: 0.09
+  bigEvery: 3
+  moreBigEvery: 6
+  bigHealth: 0.4
+  mostAtOnceAlive: 70
+  gunsEvery: 3
+  fewAbout: 9
+  manyAbout: 24
+  morePerPlayer: 4
+  comeEvery: 0.55
+  busyBy: 200
+  nightWorth: 22
+  notWithin: 15
+  creatures:
+  - family: {fileID: 11400000, guid: 3691ef4e252046f78bf3abfe9befc632, type: 2}
+    weight: 5
+    after: 0
+  - family: {fileID: 11400000, guid: 7b22e9036df54ac59eef30c44a8f646a, type: 2}
+    weight: 3
+    after: 0
+  - family: {fileID: 11400000, guid: 39f60a2f687e4de4ebfa7f45eaa6c3ab, type: 2}
+    weight: 2
+    after: 1
+  - family: {fileID: 11400000, guid: 3218f2b6f563421c89ec87a90b2e69aa, type: 2}
+    weight: 2
+    after: 2
+  - family: {fileID: 11400000, guid: 274fba8355c61044f81e7430e7b75a5e, type: 2}
+    weight: 2
+    after: 3
+  - family: {fileID: 11400000, guid: 57f7a6d1d0aa21041afe194ec3f57f9e, type: 2}
+    weight: 1.6
+    after: 4
+  - family: {fileID: 11400000, guid: c1f44e6cb8e33e6488c136cb09102341, type: 2}
+    weight: 1.6
+    after: 5
+  - family: {fileID: 11400000, guid: b4e9616082b70ba4c8be9c2a0d7fcc07, type: 2}
+    weight: 1.6
+    after: 5
+  - family: {fileID: 11400000, guid: 4898d2663c1028b48b179905c67e53de, type: 2}
+    weight: 1.4
+    after: 6
+  - family: {fileID: 11400000, guid: 52cae8b3fae977c4ca6708fa84d65bad, type: 2}
+    weight: 1.2
+    after: 7
+  - family: {fileID: 11400000, guid: ed26d8b79d4ee8d43a8a8277ee95347b, type: 2}
+    weight: 1
+    after: 8
+  practiseWith: 3
+  robotNames:
+  - Bolt
+  - Sprocket
+  - Gasket
+  robotRuns: 6.1
+  robotSprints: 7.6
+  robotAim: 0.42
+  robotThinks: 0.35
+  robotDives: 3.4
+  robotShoots: 17

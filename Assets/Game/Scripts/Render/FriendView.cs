@@ -35,7 +35,7 @@ namespace Roguelike
         public bool Here => shown != null && shown.activeSelf;
         public Color Colour => cfg.Colour(Who.Slot);
         public GunController Gun => gun;
-        public bool Fallen => Pose.Is(PoseFlags.Dead);
+        public bool Fallen => Pose.Is(PoseFlags.Dead) || Pose.Is(PoseFlags.Floored);
         public bool Kneeling => Pose.Is(PoseFlags.Helping);
         public bool Drinking => Pose.Is(PoseFlags.Drinking);
         CharacterAnimator motion;
@@ -143,11 +143,15 @@ namespace Roguelike
             run.FriendFired(sim.Config, gun.MuzzlePosition, shot.at);
             // As loud as anybody's. Only the host's creatures have ears.
             if (config.territory != null) run.Horde.Noise(transform.position, config.territory.shotNoiseRadius);
+            Shooting = Time.time;
             var sound = !sim.Config.shotSound.IsEmpty ? sim.Config.shotSound : config.sound != null ? config.sound.shot : null;
             if (sound == null) return;
             float far = Vector3.Distance(run.Player.transform.position, transform.position) / cfg.halfHeardAt;
             play?.Invoke(sound, transform.position, cfg.shotVolume / (1f + far * far));
         }
+
+        /// <summary>When they last fired.</summary>
+        public float Shooting { get; private set; } = -100f;
 
         /// <summary>Somewhere over their head, for a name.</summary>
         public Vector3 Over => transform.position + Vector3.up * (Fallen ? 0.95f : body.capsuleHeight + 0.35f);

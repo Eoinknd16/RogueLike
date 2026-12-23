@@ -23,7 +23,7 @@ namespace Roguelike
         float bannerUntil;
         float hurtUntil;
 
-        public void Init(PlayerHealth playerHealth, PlayerController controller, RunController runController, CampaignSite campaignSite = null, CampaignConfig campaignConfig = null)
+        public void Init(PlayerHealth playerHealth, PlayerController controller, RunController runController, CampaignSite campaignSite = null, CampaignConfig campaignConfig = null, PartySite partySite = null)
         {
             health = playerHealth;
             player = controller;
@@ -34,6 +34,7 @@ namespace Roguelike
             health.Damaged += OnDamaged;
             run.Bled += OnBled;
             InitCampaign(campaignSite, campaignConfig);
+            InitParty(partySite);
         }
 
         void OnDamaged(float taken)
@@ -48,7 +49,7 @@ namespace Roguelike
 
         void OnLevelChanged(int mutation, int level)
         {
-            if (level <= 0 || run.Quiet) return;
+            if (level <= 0 || run.Quiet || party != null) return;
             var c = run.Mutations.Config(mutation);
             bannerText = level == 1 ? $"{c.displayName}!" : $"{c.displayName} level {level}!";
             bannerSub = null;
@@ -93,13 +94,15 @@ namespace Roguelike
             float listTop = y;
             // Shade behind the list, as tall as it was a moment ago, so it reads on bright sand.
             if (listHeight > 0f) Fill(new Rect(0f, listTop - 26f, 540f, listHeight + 52f), Faded(look.panelBottom, 0.62f), shadeTex);
-            if (site != null) DrawCampaignLines(ref y);
+            if (party != null) DrawScores(ref y);
+            else if (site != null) DrawCampaignLines(ref y);
             else DrawEaten(ref y);
             if (hunger != null) DrawHunger(ref y);
             if (Event.current.type == EventType.Repaint) listHeight = y - listTop;
 
             if (site != null) DrawCampaignWorld(w, s);
             if (site != null) DrawFriends(w);
+            if (party != null) DrawParty(w);
             if (run.Sim.Toad is { Joined: true } toad) DrawWardenBar(w, toad);
             else if (run.Sim.Brassback is { Joined: true } brassback)
                 DrawFoeBar(w, brassback.Config.displayName, brassback.Health01, new Color(0.2f, 0.75f, 0.68f), brassback.Config.cracksAt, brassback.Cracked,

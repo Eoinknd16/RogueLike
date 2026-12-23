@@ -45,6 +45,7 @@ namespace Roguelike
                 menu = gameObject.AddComponent<GameMenu>();
                 menu.Init(config.menu, input, Restart, config.campaign != null && config.campaign.map != null);
                 menu.SetCampaign(config.campaign, PreviewHero);
+                menu.SetParty(config.party);
             }
             if (config.sound != null)
             {
@@ -97,9 +98,11 @@ namespace Roguelike
 
             // Player: a CharacterController with a capsule body and a nose block that shows facing.
             bool campaign = GameSession.Mode == GameMode.Campaign && config.campaign != null;
-            // The campaign has its own movement and camera; survival keeps its own.
-            var pc = campaign && config.campaign.player != null ? config.campaign.player : config.player;
-            var camCfg = campaign && config.campaign.camera != null ? config.campaign.camera : config.camera;
+            var party = GameSession.Mode == GameMode.Party && config.party != null && config.campaign != null ? GameSession.Party : null;
+            // The campaign has its own movement and camera, and party games are played with them; survival keeps its own.
+            bool modern = campaign || party != null;
+            var pc = modern && config.campaign.player != null ? config.campaign.player : config.player;
+            var camCfg = modern && config.campaign.camera != null ? config.campaign.camera : config.camera;
             var playerGo = new GameObject("Player");
             playerGo.transform.SetParent(world, false);
             if (here != null) playerGo.transform.SetPositionAndRotation(here.Spawn, Quaternion.Euler(0f, here.SpawnYaw, 0f));
@@ -119,10 +122,10 @@ namespace Roguelike
             controller.skinWidth = pc.capsuleRadius * 0.1f;
 
             var hero = config.campaign == null ? null : !string.IsNullOrEmpty(previewHero) ? config.campaign.Hero(previewHero)
-                     : campaign ? config.campaign.Hero(GameSession.Campaign.Character.heroId) : null;
+                     : campaign ? config.campaign.Hero(GameSession.Campaign.Character.heroId) : party != null ? config.campaign.Hero(party.hero) : null;
             bodyConfig = pc;
             var bodyModel = SpawnBody(hero, playerGo.transform, out var bodyAnimator);
-            var worn = campaign ? WornParts.On(bodyModel, ModelOf(hero), materials, config.gore, config.gun.pipBody) : null;
+            var worn = modern ? WornParts.On(bodyModel, ModelOf(hero), materials, config.gore, config.gun.pipBody) : null;
             if (bodyModel == null)
             {
                 var body = materials.Primitive(PrimitiveType.Capsule, pc.color, playerGo.transform, "Body", keepCollider: false).transform;
@@ -154,7 +157,7 @@ namespace Roguelike
             camGo.AddComponent<AudioListener>();
             var follow = camGo.AddComponent<ThirdPersonCamera>();
 
-            playerController.Init(pc, input, follow, campaign);
+            playerController.Init(pc, input, follow, modern);
             follow.Init(camCfg, input, playerGo.transform);
             playerHealth.Died += () => follow.Mourning = true;
             eye = follow;
@@ -163,7 +166,9 @@ namespace Roguelike
             var runGo = new GameObject("Run");
             runGo.transform.SetParent(world, false);
             var run = runGo.AddComponent<RunController>();
-            run.Init(config, playerController, playerHealth, cam, materials, here?.Ground, territories: !practice, visiting: campaign && !practice && GameSession.Campaign.Visiting);
+            // A party game's host has no dens. Its guests have only what the host's got.
+            run.Init(config, playerController, playerHealth, cam, materials, here?.Ground, territories: !practice && party is not { hosting: true },
+                visiting: party is { hosting: false } || campaign && !practice && GameSession.Campaign.Visiting);
             run.Map = here;
             run.Worn = worn;
             CampaignSite site = null;
@@ -185,9 +190,19 @@ namespace Roguelike
                 if (resume != null) playerHealth.Restore(resume.health);   // now that the character's own health counts
             }
 
+            PartySite arena = null;
+            if (party != null)
+            {
+                run.Sim.Waves = false;
+                var motor = playerController.Motor;
+                run.Sim.UseCampaignRules(false, config.campaign.threat, here != null && here.TryMarker(config.party.marker, out var ring) ? ring : Vector3.zero);
+                arena = PartySite.Build(config.party, run, input, materials, world, party, sound);
+                run.Sim.PlayerEvading = () => motor.Invulnerable || Coop.JustUp || arena.Untouchable;
+            }
+
             var hud = new GameObject("HUD").AddComponent<Hud>();
             hud.transform.SetParent(world, false);
-            hud.Init(playerHealth, playerController, run, site, config.campaign);
+            hud.Init(playerHealth, playerController, run, site, config.campaign, arena);
 
             bodyRun = run;
             var animator = Animate(bodyModel);
@@ -209,7 +224,7 @@ namespace Roguelike
                 menu.MakeSurgery = campaign && config.campaign.surgery != null
                     ? () => SurgeryStage.Build(config.campaign, run, materials, hero, world) : null;
             if (menu != null) menu.Site = site;
-            if (coop != null) coop.Bind(campaign && !practice ? run : null, world);
+            if (coop != null) coop.Bind(campaign && !practice || party != null ? run : null, world);
             if (menu != null) menu.Bind(run, playerHealth, follow, playerGo.transform, stage);
         }
 

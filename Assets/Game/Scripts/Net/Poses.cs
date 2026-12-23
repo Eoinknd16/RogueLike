@@ -20,6 +20,8 @@ namespace Roguelike.Net
         Down = 256,
         /// <summary>Getting somebody up.</summary>
         Helping = 512,
+        /// <summary>Knocked flat by somebody, for a moment.</summary>
+        Floored = 1024,
     }
 
     /// <summary>Where somebody is and what they're up to, a few times a second.</summary>

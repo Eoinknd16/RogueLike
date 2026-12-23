@@ -29,6 +29,8 @@ namespace Roguelike
         public MapConfig map;
         [Tooltip("The campaign mode. Optional: without it the menu only offers survival.")]
         public CampaignConfig campaign;
+        [Tooltip("Optional. The party games (Multiplayer on the main menu). They need the campaign's config too, for its parts and characters.")]
+        public PartyConfig party;
         [Tooltip("Optional. Settings for the pacing bot and the F11 debug autopilot.")]
         public BotConfig bot;
         [Tooltip("Optional. Main menu, pause menu, settings and run-over screen. Empty = straight into the run, R restarts.")]

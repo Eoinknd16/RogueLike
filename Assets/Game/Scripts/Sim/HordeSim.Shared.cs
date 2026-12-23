@@ -32,7 +32,7 @@ namespace Roguelike
     /// <summary>One that died: who had a hand in it (a bit for each slot), and whether it was swallowed, and by whom.</summary>
     public struct Departure
     {
-        public int id, generation, credit, by;
+        public int id, generation, credit, by, family;
         public bool swallowed;
     }
 

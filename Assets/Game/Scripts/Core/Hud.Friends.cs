@@ -41,6 +41,21 @@ namespace Roguelike
             Write(new Rect(middle - 500f, y + 70f, 1000f, 34f), d.Giving > 0.02f ? $"Giving up  {Mathf.RoundToInt(d.Giving * 100f)}%" : $"{Mathf.CeilToInt(d.Left)}      Hold E to give up", friendStyle, Faded(look.cream, 0.85f));
         }
 
+        // Somewhere out of sight: on the edge of the screen, the way you'd turn.
+        void Beyond(Camera cam, float w, Vector3 goal, string text, Color colour)
+        {
+            Vector3 to = cam.transform.InverseTransformPoint(goal);
+            var way = new Vector2(to.x, -to.y);
+            if (to.z < 0f) way.y = Mathf.Abs(way.y) + 0.35f * Mathf.Abs(to.z);   // behind you is down
+            if (way.sqrMagnitude < 1e-4f) way = Vector2.up;
+            way.Normalize();
+            Vector2 middle = new(w * 0.5f, ReferenceHeight * 0.5f), room = middle - new Vector2(EdgeIn, EdgeIn);
+            Vector2 at = middle + way * Mathf.Min(room.x / Mathf.Max(1e-3f, Mathf.Abs(way.x)), room.y / Mathf.Max(1e-3f, Mathf.Abs(way.y)));
+            Diamond(at.x, at.y, 30f, look.goldDark);
+            Diamond(at.x, at.y, 20f, colour);
+            WriteOutlined(new Rect(at.x - 100f, at.y - 48f, 200f, 28f), text, friendStyle, look.cream);
+        }
+
         void DrawFriend(Camera cam, float w, FriendView f, float nameWithin)
         {
             float far = Vector3.Distance(player.transform.position, f.transform.position);
@@ -62,17 +77,7 @@ namespace Roguelike
                 Diamond(x, y, 14f, f.Colour);
                 return;
             }
-            // Out of sight: on the edge of the screen, the way you'd turn.
-            Vector3 to = cam.transform.InverseTransformPoint(f.Over);
-            var way = new Vector2(to.x, -to.y);
-            if (to.z < 0f) way.y = Mathf.Abs(way.y) + 0.35f * Mathf.Abs(to.z);   // behind you is down
-            if (way.sqrMagnitude < 1e-4f) way = Vector2.up;
-            way.Normalize();
-            Vector2 middle = new(w * 0.5f, ReferenceHeight * 0.5f), room = middle - new Vector2(EdgeIn, EdgeIn);
-            Vector2 at = middle + way * Mathf.Min(room.x / Mathf.Max(1e-3f, Mathf.Abs(way.x)), room.y / Mathf.Max(1e-3f, Mathf.Abs(way.y)));
-            Diamond(at.x, at.y, 30f, look.goldDark);
-            Diamond(at.x, at.y, 20f, f.Colour);
-            WriteOutlined(new Rect(at.x - 100f, at.y - 48f, 200f, 28f), savable ? $"Down!  {Mathf.RoundToInt(far)} m" : $"{Mathf.RoundToInt(far)} m", friendStyle, look.cream);
+            Beyond(cam, w, f.Over, savable ? $"Down!  {Mathf.RoundToInt(far)} m" : $"{Mathf.RoundToInt(far)} m", f.Colour);
         }
     }
 }
