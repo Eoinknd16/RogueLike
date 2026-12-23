@@ -86,8 +86,32 @@ namespace Roguelike
             }
         }
 
-        public void Render(float time)
+        readonly Plane[] view = new Plane[6];
+        Vector3 eye;
+        bool culls;
+
+        // Worth drawing: near enough to make out, and on screen, or close enough for its shadow to fall there.
+        bool Seen(int id)
         {
+            if (!culls) return true;
+            Vector3 at = horde.Position[id];
+            float r = horde.Radius(id), far = cfg.drawDistance * Mathf.Max(1f, horde.Scale[id]), sq = (at - eye).sqrMagnitude;
+            if (sq > far * far) return false;
+            if (sq < 28f * 28f) return true;
+            at.y += r;
+            for (int i = 0; i < view.Length; i++) if (view[i].GetDistanceToPoint(at) < -(r * 2f + cfg.shadowMargin)) return false;
+            return true;
+        }
+
+        /// <param name="viewer">Creatures this camera can't see aren't drawn. Null: draws them all.</param>
+        public void Render(float time, Camera viewer = null)
+        {
+            culls = viewer != null && cfg.drawDistance > 0f;
+            if (culls)
+            {
+                GeometryUtility.CalculateFrustumPlanes(viewer, view);
+                eye = viewer.transform.position;
+            }
             foreach (var family in batches)
                 foreach (var b in family) b.Clear();
             poisonBatch?.Clear();
@@ -103,6 +127,12 @@ namespace Roguelike
             {
                 int id = live[k];
                 if (horde.Driven[id]) continue;   // a warden draws herself
+                if (!Seen(id))
+                {
+                    // So it doesn't look like it leapt when it's back in view.
+                    prevPos[id] = horde.Position[id];
+                    continue;
+                }
                 int f = horde.Family[id];
                 var fam = horde.FamilyConfig(f);
 

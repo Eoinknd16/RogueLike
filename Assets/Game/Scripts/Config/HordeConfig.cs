@@ -77,6 +77,10 @@ namespace Roguelike
         [Header("Mutation reactions (look)")]
         [Tooltip("A stunned creature buzzes in place by this share of its radius.")]
         [Min(0)] public float stunJitter = 0.08f;
+        [Tooltip("Creatures further from the camera than this aren't drawn, metres (big ones are seen from further). 0: all of them always are, which costs a lot.")]
+        [Min(0)] public float drawDistance = 190f;
+        [Tooltip("How far off the screen one is still drawn, for the shadow it throws onto it, metres.")]
+        [Min(0)] public float shadowMargin = 5f;
         [Tooltip("A thrown creature tumbles this many degrees a second.")]
         public float thrownSpin = 720f;
 

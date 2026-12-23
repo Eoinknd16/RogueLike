@@ -813,7 +813,7 @@ namespace Roguelike
         void LateUpdate()
         {
             if (config == null) return;
-            hordeRenderer.Render(Time.time);
+            hordeRenderer.Render(Time.time, cam);
             morselRenderer?.Render(Time.time);
             if (Sim.Shell != null) shieldRenderer?.Render(player.transform.position, Sim.Shell, !Sim.Health.IsDead, Time.time, Time.deltaTime);
             fxRenderer.Render(Time.time);
