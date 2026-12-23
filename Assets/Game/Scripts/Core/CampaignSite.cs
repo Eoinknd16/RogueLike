@@ -336,6 +336,7 @@ namespace Roguelike
             }
 
             LookAround(feet);
+            Explore(feet);
             if (RipPipOff(feet) || UseVaults(feet)) return;
             if (KeepOnMap(feet) || UpdateOpening(feet) || TakeGun(feet) || UseDoors(feet)) return;
 

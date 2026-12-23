@@ -341,6 +341,54 @@ namespace Roguelike.Campaign
             Save();
         }
 
+        /// <summary>The map is remembered in this many squares.</summary>
+        public const int MapAcross = 64, MapDown = 48;
+
+        int Square(float x, float z, out int cx, out int cz)
+        {
+            var a = cfg.mapArea;
+            cx = (int)Math.Floor((x - a.xMin) / a.width * MapAcross);
+            cz = (int)Math.Floor((z - a.yMin) / a.height * MapDown);
+            return cx < 0 || cz < 0 || cx >= MapAcross || cz >= MapDown ? -1 : cz * MapAcross + cx;
+        }
+
+        /// <summary>The player has seen everything this close to here. Saved with everything else, not by itself.</summary>
+        public void Explore(UnityEngine.Vector3 at, float radius)
+        {
+            var bits = Character.explored;
+            while (bits.Count < MapAcross * MapDown / 32) bits.Add(0);
+            float w = cfg.mapArea.width / MapAcross, h = cfg.mapArea.height / MapDown;
+            for (float dz = -radius; dz <= radius; dz += h * 0.5f)
+                for (float dx = -radius; dx <= radius; dx += w * 0.5f)
+                {
+                    if (dx * dx + dz * dz > radius * radius) continue;
+                    int s = Square(at.x + dx, at.z + dz, out _, out _);
+                    if (s >= 0) bits[s >> 5] |= 1 << (s & 31);
+                }
+        }
+
+        public bool Explored(UnityEngine.Vector3 at)
+        {
+            int s = Square(at.x, at.z, out _, out _);
+            return s >= 0 && s >> 5 < Character.explored.Count && (Character.explored[s >> 5] & 1 << (s & 31)) != 0;
+        }
+
+        /// <summary>Fog to lay over the map's picture: clear where they've been. North at the top, west on the left.</summary>
+        public UnityEngine.Texture2D ExploredPicture()
+        {
+            var tex = new UnityEngine.Texture2D(MapAcross, MapDown, UnityEngine.TextureFormat.RGBA32, false) { wrapMode = UnityEngine.TextureWrapMode.Clamp, filterMode = UnityEngine.FilterMode.Bilinear };
+            for (int cz = 0; cz < MapDown; cz++)
+                for (int cx = 0; cx < MapAcross; cx++)
+                {
+                    int s = cz * MapAcross + cx;
+                    bool seen = s >> 5 < Character.explored.Count && (Character.explored[s >> 5] & 1 << (s & 31)) != 0;
+                    // The picture's rows count up from the bottom, which is south (+Z), and its left is west (+X).
+                    tex.SetPixel(MapAcross - 1 - cx, MapDown - 1 - cz, new UnityEngine.Color(0.17f, 0.1f, 0.2f, seen ? 0f : 0.94f));
+                }
+            tex.Apply();
+            return tex;
+        }
+
         public static string KeepsakeKey(string id) => "keepsake/" + id;
         public bool HasKeepsake(string id) => Character.unlocks.Contains(KeepsakeKey(id));
 

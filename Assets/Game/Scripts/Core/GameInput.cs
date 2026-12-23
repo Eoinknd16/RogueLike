@@ -13,7 +13,7 @@ namespace Roguelike
         readonly InputActionMap map;
         readonly InputAction move, lookMouse, lookStick, fire, jump, dash, slide, restart, debugToggle, nextLook, click;
         readonly InputAction pause, navigate, submit, back;
-        readonly InputAction sprint, sprintToggle, dodge, shoulderSwap, interact, character, flask;
+        readonly InputAction sprint, sprintToggle, dodge, shoulderSwap, interact, character, flask, map_;
         readonly InputAction debugLaps;
         readonly InputAction debugSpawn, debugTongue, debugBombSacs, debugCrabPlates, debugInvincible;
         readonly InputAction debugPuffer, debugShock, debugSpores, debugVenom, debugHunger;
@@ -74,6 +74,10 @@ namespace Roguelike
             character = map.AddAction("Character", InputActionType.Button);
             character.AddBinding("<Keyboard>/tab");
             character.AddBinding("<Gamepad>/dpad/up");
+
+            map_ = map.AddAction("Map", InputActionType.Button);
+            map_.AddBinding("<Keyboard>/m");
+            map_.AddBinding("<Gamepad>/dpad/left");
 
             flask = map.AddAction("Flask", InputActionType.Button);
             flask.AddBinding("<Keyboard>/f");
@@ -166,6 +170,10 @@ namespace Roguelike
         public bool CharacterPressed => character.WasPressedThisFrame();
         /// <summary>The same on the keyboard only, since a pad's up also moves through a menu.</summary>
         public bool CharacterKeyPressed => Keyboard.current != null && Keyboard.current.tabKey.wasPressedThisFrame;
+
+        /// <summary>Opens the map (campaign). On the keyboard it closes it again too.</summary>
+        public bool MapPressed => map_.WasPressedThisFrame();
+        public bool MapKeyPressed => Keyboard.current != null && Keyboard.current.mKey.wasPressedThisFrame;
 
         // Menus and the cursor.
         public bool RestartPressed => restart.WasPressedThisFrame();

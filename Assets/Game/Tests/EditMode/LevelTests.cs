@@ -109,6 +109,30 @@ namespace Roguelike.Tests
         }
 
         [Test]
+        public void TheMapRemembersWhereTheyveBeen()
+        {
+            var store = new SaveStore(root);
+            var s = CampaignSession.LoadOrCreate(store, Cfg);
+            var here = new Vector3(256f, 0f, 0f);
+            Assert.IsFalse(s.Explored(here));
+            s.Explore(here, 85f);
+            s.Save();
+            var back = CampaignSession.LoadOrCreate(store, Cfg);
+            Assert.IsTrue(back.Explored(here));
+            Assert.IsTrue(back.Explored(here + Vector3.forward * 60f));
+            Assert.IsFalse(back.Explored(here + Vector3.forward * 200f));
+            Assert.IsFalse(back.Explored(new Vector3(-256f, 0f, 0f)), "The other side of the map.");
+            Assert.IsFalse(back.Explored(new Vector3(5000f, 0f, 0f)), "Off it altogether.");
+            // West, +X, is on the picture's left, and south, +Z, at its foot.
+            var fog = back.ExploredPicture();
+            var area = Cfg.mapArea;
+            Color At(Vector3 p) => fog.GetPixelBilinear((area.xMax - p.x) / area.width, (area.yMax - p.z) / area.height);
+            Assert.Less(At(here).a, 0.05f);
+            Assert.Greater(At(new Vector3(-256f, 0f, 0f)).a, 0.8f);
+            Object.DestroyImmediate(fog);
+        }
+
+        [Test]
         public void LaterPointsCountForLess()
         {
             var l = Cfg.levels;

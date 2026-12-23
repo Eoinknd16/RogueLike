@@ -183,6 +183,10 @@ Eoin's decisions on 2026-12-22:
   - **Moves:** a claw slam ahead of him; a charge that follows you, then runs until something stops him, which flips him onto his back for 4.2 s; bubbles, one in three aimed where you're running. Cracked, he also spins after you in the tub and ends up dizzy.
   - **Numbers:** 2,700 health. A test bot took 130 to 195 s with a bare gun and 60 to 85 s with parts. **Not balanced by a person yet.**
   - **He pays once:** 240 XP, 50 crab research, the Ironjaw frame (also still earned at 120 research) and the guard plate, a keepsake with +20 health.
+- **The map (2026-12-23).** M, left on the pad, or the pause menu. `GameMenu.Map.cs` draws it; what's on it comes from `CampaignSite.Map.cs`.
+  - The picture is the real map from above (`Art/Maps/Canopy/Map_Overview.png`, north at the top, so west, +X, is on the left). If the map changes, bake it again: an orthographic camera at height 700, size 720, with fog, vignette and shadows off and flat blue lakes.
+  - **Fog** clears within 85 m of where the player walks, and is saved with the character in 64 by 48 squares. Tables, doors, places and bosses show once their square is clear. The husk always shows.
+  - **Leads:** the husk, both bosses, the nearest unfinished room, a hint for the next gun, the nearest place not found, and the sockets. Choosing one marks it in the world until the player gets there. Bosses not found yet are only hinted at.
 - **Not built:** two more gun bases, the frames' special rules and looks. Still to come: district events, the pump, the choices at 20 attribute points, and people at the camp.
 - **The Canopy map is in (2026-12-22)** and replaces the Basin copy in `CampaignBasinMap.asset`. Files: `Art/Maps/Canopy/` (six FBXs, two textures) from `Canopy_Campaign_Unity.zip`. Survival keeps the Sunfall map.
   - **Size:** 1,920 x 1,440 m. The original 800 x 640 m Basin is in the middle, with seven regions around it (Root Clinic, Shade Exchange, Bell Quay, Kiln Nine, The Wake, Lantern Hospice, Quiet Scar) and southern ruins.

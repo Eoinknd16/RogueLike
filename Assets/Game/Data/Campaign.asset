@@ -267,6 +267,14 @@ MonoBehaviour:
   flaskHeals: 0.45
   flaskSeconds: 1
   flaskPace: 0.55
+  mapPicture: {fileID: 2800000, guid: 6a6758be351c0e74d879ace7e89294ea, type: 3}
+  mapArea:
+    serializedVersion: 2
+    x: -960
+    y: -720
+    width: 1920
+    height: 1440
+  mapReveal: 85
   toad: {fileID: 11400000, guid: 369db6699eebf004bbaba2d6edf9527b, type: 2}
   brassback: {fileID: 11400000, guid: 8c3df229ba3bba842abe57932b24e529, type: 2}
   socketMarker: Sun Gate

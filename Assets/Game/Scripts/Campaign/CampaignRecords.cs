@@ -46,6 +46,8 @@ namespace Roguelike.Campaign
         public HuskRecord husk = new();
         /// <summary>The table this character last rested at (its marker in the map). Empty: none yet.</summary>
         public string restMarker = "";
+        /// <summary>Where they've been, one bit for each square of the map (CampaignSession.MapAcross by MapDown).</summary>
+        public List<int> explored = new();
         /// <summary>One-time rewards already paid, by key.</summary>
         public List<string> receipts = new();
 

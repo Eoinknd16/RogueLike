@@ -223,6 +223,7 @@ namespace Roguelike
             if (site.InRange || cam == null) return;
             if (site.InOpening) { Marker(cam, w, site.ObjectiveAt + Vector3.up * 1.6f, site.ObjectiveLabel, 8f, float.MaxValue, look.gold); return; }
             Marker(cam, w, site.TablePosition + Vector3.up * 3f, "Surgery table", 8f, campaign.tableMarkerRange, look.gold);
+            if (site.Waypoint is { at: { } goal } way) Marker(cam, w, goal + Vector3.up * 4f, way.title.Split("   ")[0], 7f, float.MaxValue, way.color);
             if (site.HuskAbout && !run.Sim.Husk.Fighting) Marker(cam, w, site.HuskAt + Vector3.up * 2.6f, campaign.husk.displayName, 6f, float.MaxValue, campaign.husk.shot);
         }
 

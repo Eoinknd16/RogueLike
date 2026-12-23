@@ -183,6 +183,14 @@ namespace Roguelike
         [Tooltip("Share of walking speed while drinking.")]
         [Range(0.1f, 1)] public float flaskPace = 0.55f;
 
+        [Header("Map screen")]
+        [Tooltip("The world from above, north (-Z) at the top and west (+X) on the left. Empty: no map screen.")]
+        public Texture2D mapPicture;
+        [Tooltip("What the picture covers (x and z, metres).")]
+        public Rect mapArea = new(-960f, -720f, 1920f, 1440f);
+        [Tooltip("How far round the player the fog clears, metres.")]
+        [Min(1)] public float mapReveal = 85f;
+
         [Header("Wardens")]
         [Tooltip("The Basin's. Empty: none.")]
         public ToadConfig toad;

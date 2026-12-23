@@ -14,6 +14,9 @@ namespace Roguelike
             session.StatsChanged += ApplyStats;
             ApplyStats();
             if (InRange || run.Map == null || cfg.levels == null) return;
+            // Anywhere they'd found before there was a map to draw it on.
+            foreach (var p in cfg.places)
+                if (session.HasReceipt("xp/place/" + p.marker) && run.Map.TryMarker(p.marker, out var seen) && !session.Explored(seen)) session.Explore(seen, cfg.mapReveal);
             foreach (var p in cfg.places)
                 if (!session.HasReceipt("xp/place/" + p.marker) && run.Map.TryMarker(p.marker, out var at)) unfound.Add((p, at));
         }
