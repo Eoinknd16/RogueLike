@@ -86,7 +86,7 @@ Two to four of you in one world, fighting the same creatures. They go for whoeve
 
 **On your own:** press Play, carry on with the campaign, and press **B**. A robot joins as a different character with a different gun. It does what you did a second ago, shoots whatever's close, and gets bitten. B again sends it home. Look at how it moves and shoots, its name and health, the arrow when it's behind you, and the map (M). Then get yourself killed next to it: it'll get you up. It goes down as well, and waits for you.
 
-**With a second PC:** both need the same build of the game (File > Build Profiles > Build). Nobody's made a build of the campaign yet. I've fixed the settings that would have left out the fog, the weather and the glow, but have a look round it by yourself before inviting anybody.
+**With a second PC:** both need the same build of the game (File > Build Profiles > Build). The launcher has one now, v0.2.0. I've fixed the settings that would have left out the fog, the weather and the glow, but have a look round it by yourself before inviting anybody.
 
 1. On the first, pause and choose *Play with friends*, then *Open to friends*. Windows will ask about the firewall the first time: tick both boxes and allow it. It shows a code, and *Copy the code* puts it on the clipboard.
 2. On the second, choose *Campaign*, then *Join a friend*, and type or paste that code. It needs a character of its own first.
