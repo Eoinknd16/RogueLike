@@ -1,0 +1,233 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 00b34c54cb1d7e5449fe532141583a35, type: 3}
+  m_Name: Husk
+  m_EditorClassIdentifier: Roguelike.Game::Roguelike.HuskConfig
+  displayName: Your body
+  family: {fileID: 11400000, guid: 3691ef4e252046f78bf3abfe9befc632, type: 2}
+  scale: 1.5
+  health: 380
+  healthPerLevel: 22
+  healthPerPart: 0.08
+  kneelAt: 0.35
+  kneelSeconds: 5
+  ripReach: 2.6
+  wanderSpeed: 1.3
+  wanderRadius: 9
+  fightSpeed: 4.4
+  sight: 17
+  giveUp: 48
+  screamSeconds: 1.3
+  rollSpeed: 11
+  rollSeconds: 0.34
+  rollEvery: 3.4
+  biteReach: 2.1
+  biteWindup: 0.45
+  biteDamage: 16
+  biteEvery: 1.8
+  fire:
+  - pattern: living_gun
+    windup: 0.5
+    rest: 1.3
+    shots: 4
+    gap: 0.24
+    pellets: 1
+    fan: 0
+    stray: 2.5
+    speed: 18
+    damage: 8
+    radius: 0.17
+    burst: 0
+    distance: {x: 7, y: 12}
+  - pattern: crab_shotgun
+    windup: 0.75
+    rest: 1.6
+    shots: 1
+    gap: 0.1
+    pellets: 7
+    fan: 34
+    stray: 2
+    speed: 16
+    damage: 6
+    radius: 0.14
+    burst: 0
+    distance: {x: 4, y: 8}
+  - pattern: spore_thrower
+    windup: 0.7
+    rest: 1.8
+    shots: 3
+    gap: 0.28
+    pellets: 1
+    fan: 0
+    stray: 14
+    speed: 13
+    damage: 10
+    radius: 0.3
+    burst: 2.3
+    distance: {x: 7, y: 12}
+  - pattern: bone_sniper
+    windup: 1.35
+    rest: 1.7
+    shots: 1
+    gap: 0.1
+    pellets: 1
+    fan: 0
+    stray: 0.4
+    speed: 46
+    damage: 30
+    radius: 0.16
+    burst: 0
+    distance: {x: 13, y: 22}
+  - pattern: mantis_carbine
+    windup: 0.4
+    rest: 1.1
+    shots: 3
+    gap: 0.085
+    pellets: 1
+    fan: 0
+    stray: 1.2
+    speed: 22
+    damage: 9
+    radius: 0.15
+    burst: 0
+    distance: {x: 9, y: 15}
+  - pattern: mouth_minigun
+    windup: 0.9
+    rest: 2
+    shots: 22
+    gap: 0.075
+    pellets: 1
+    fan: 0
+    stray: 6
+    speed: 19
+    damage: 4
+    radius: 0.12
+    burst: 0
+    distance: {x: 8, y: 14}
+  - pattern: puffer_launcher
+    windup: 0.7
+    rest: 2
+    shots: 2
+    gap: 0.5
+    pellets: 1
+    fan: 0
+    stray: 6
+    speed: 12
+    damage: 22
+    radius: 0.34
+    burst: 3
+    distance: {x: 9, y: 15}
+  - pattern: squid_cannon
+    windup: 0.6
+    rest: 1.7
+    shots: 1
+    gap: 0.1
+    pellets: 9
+    fan: 46
+    stray: 4
+    speed: 15
+    damage: 7
+    radius: 0.24
+    burst: 0
+    distance: {x: 4, y: 8}
+  blastParts:
+  - {fileID: 11400000, guid: 4c2e1569a1e402e47a1d6d2bca0f48aa, type: 2}
+  - {fileID: 11400000, guid: c3e5707ed2e454a40b41e0d232c84980, type: 2}
+  blastRadius: 1.6
+  pullParts:
+  - {fileID: 11400000, guid: 30df352bf5d1e6e4da65c9098cf2644b, type: 2}
+  pullEvery: 7
+  pullRange: 14
+  pullSpeed: 17
+  pullWindup: 0.7
+  pullDamage: 6
+  toughParts:
+  - {fileID: 11400000, guid: e58aec8d07c70254c96ee2e06b36876b, type: 2}
+  - {fileID: 11400000, guid: ef56dbfab83c4dd4482c5566910fc0d8, type: 2}
+  - {fileID: 11400000, guid: 94bfffe6ff1ab9941af559672ace2ad8, type: 2}
+  - {fileID: 11400000, guid: 80a796810e414d04bbb0a44222055252, type: 2}
+  - {fileID: 11400000, guid: e1c1b00fcb331984db0899fa539145c0, type: 2}
+  tough: 0.72
+  shot: {r: 1, g: 0.25, b: 0.55, a: 1}
+  callAfter: 2
+  pipScale: 1.9
+  pipAt: {x: 0, y: 0.13, z: -0.01}
+  pipTurn: {x: 0, y: 0, z: 0}
+  armsOut: 62
+  wokeTitle: That's your body
+  wokeLine: Pip is wearing it
+  backTitle: Pip is back
+  backLine: Everything you'd fitted came with him
+  scream:
+    clips:
+    - {fileID: 8300000, guid: 4ee10f1a16fe7a24489973cb1849db19, type: 3}
+    - {fileID: 8300000, guid: 668f3e4026a159e4d9de48be48f8a8b2, type: 3}
+    - {fileID: 8300000, guid: 3437a2e159ef346418753a54dd304dd1, type: 3}
+    - {fileID: 8300000, guid: 896c846bac405f64899a31c6740d7dc0, type: 3}
+    - {fileID: 8300000, guid: e65508254b278694d840552fd8518283, type: 3}
+    volume: 1
+    pitchJitter: 0.06
+    pitch: 0.55
+    spatial: 0
+    minGap: 0.04
+    maxVoices: 4
+  shoot:
+    clips:
+    - {fileID: 8300000, guid: 21289d0681238914eac897cafc5adf17, type: 3}
+    - {fileID: 8300000, guid: 763793dcf09f43044a92fae7cce17b72, type: 3}
+    - {fileID: 8300000, guid: 4520da82a594dcd4da9964697ed8f12c, type: 3}
+    - {fileID: 8300000, guid: d02994141d32c254e91518562fd35f71, type: 3}
+    - {fileID: 8300000, guid: dfbc798ec8bccde4b8d239f673fa4278, type: 3}
+    volume: 0.9
+    pitchJitter: 0.06
+    pitch: 0.7
+    spatial: 1
+    minGap: 0.04
+    maxVoices: 4
+  bite:
+    clips:
+    - {fileID: 8300000, guid: f2fd4a46411c28b4699d073615c8f482, type: 3}
+    - {fileID: 8300000, guid: 714cabcdd02203a468652aca01cd6c91, type: 3}
+    - {fileID: 8300000, guid: 23fc5b4e28fccbe488842e92ae385a8e, type: 3}
+    - {fileID: 8300000, guid: ed82f011561f57c499758122effeef30, type: 3}
+    - {fileID: 8300000, guid: 540373e1f0ab36c4097e4a97f99d932f, type: 3}
+    volume: 1
+    pitchJitter: 0.06
+    pitch: 0.7
+    spatial: 1
+    minGap: 0.04
+    maxVoices: 4
+  kneel:
+    clips:
+    - {fileID: 8300000, guid: ab5f2349603a4494a872303dc5427d8f, type: 3}
+    - {fileID: 8300000, guid: 110973fce5283134b9fe5523ff957cb4, type: 3}
+    - {fileID: 8300000, guid: 739101b050ac3c340a78f077bb967008, type: 3}
+    - {fileID: 8300000, guid: f3bfbee011c48f249a613545932cc5a2, type: 3}
+    - {fileID: 8300000, guid: cd2d4aef92f1c9c49ae797fd460ea519, type: 3}
+    volume: 1
+    pitchJitter: 0.06
+    pitch: 0.7
+    spatial: 0
+    minGap: 0.04
+    maxVoices: 4
+  rip:
+    clips:
+    - {fileID: 8300000, guid: 158f2711e5e41c343a58ae6fd5216887, type: 3}
+    - {fileID: 8300000, guid: 3bd4c2b01d094034c9f227fcaa9130c2, type: 3}
+    - {fileID: 8300000, guid: 9acec520dd88c164fa20f8553547ba75, type: 3}
+    - {fileID: 8300000, guid: 2b0fedc73cd41fb4d8d01c0f79e1f77b, type: 3}
+    volume: 1
+    pitchJitter: 0.06
+    pitch: 0.6
+    spatial: 1
+    minGap: 0.04
+    maxVoices: 4

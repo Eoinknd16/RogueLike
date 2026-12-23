@@ -261,6 +261,12 @@ MonoBehaviour:
   - marker: Pilgrim Crossing
     radius: 30
     line: Many feet wore these steps down
+  husk: {fileID: 11400000, guid: 1d8c07eb454e7744eac3b0e9ede37820, type: 2}
+  wakeDistance: 2.6
+  flaskSwigs: 2
+  flaskHeals: 0.45
+  flaskSeconds: 1
+  flaskPace: 0.55
   toad: {fileID: 11400000, guid: 369db6699eebf004bbaba2d6edf9527b, type: 2}
   socketMarker: Sun Gate
   socket:

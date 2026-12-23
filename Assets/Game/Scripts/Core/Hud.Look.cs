@@ -158,6 +158,18 @@ namespace Roguelike
                 Diamond(14f, 28f * ready - 14f, 28f, Faded(look.gold, 0.55f));
                 GUI.EndClip();
             }
+            // The flask: a drop for each swig.
+            if (run.Flask is { Most: > 0 } flask)
+            {
+                float fx = dx + 46f;
+                for (int i = 0; i < flask.Most; i++, fx += 27f)
+                {
+                    Diamond(fx, dy, 32f, look.goldDark);
+                    Diamond(fx, dy, 25f, look.panelBottom);
+                    if (i < flask.Left) Diamond(fx, dy, 19f, new Color(0.4f, 0.95f, 0.45f));
+                }
+                if (flask.Left > 0 && full < 0.6f) WriteOutlined(new Rect(fx - 8f, dy - 16f, 40f, 32f), "F", small, look.cream);
+            }
             y += 42f;
 
             var motor = player.Motor;

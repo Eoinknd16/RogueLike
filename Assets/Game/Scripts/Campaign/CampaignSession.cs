@@ -105,7 +105,7 @@ namespace Roguelike.Campaign
             eatenSeen = new int[families.Count];
             horde.Killed += (family, at, byPlayer) =>
             {
-                if (!byPlayer) return;
+                if (!byPlayer || horde.KillDriven) return;   // wardens and husks pay their own way
                 bool lucky = cfg.levels != null && luck.NextDouble() < Levels.Total(Character, AttributeEffect.ResearchLuck, cfg.levels);
                 Gain(family, cfg.researchPerKill * (lucky ? 2 : 1));
                 if (cfg.levels == null || family < 0 || family >= families.Count) return;
@@ -293,6 +293,52 @@ namespace Roguelike.Campaign
                 Character.unlocks.Remove(key);
                 return false;
             }
+        }
+
+        /// <summary>
+        /// The character died. If they had anything fitted, Pip walks off with the lot from here, and they're left with
+        /// a bare gun. If he's already out there, that's one more time they've failed to get it back.
+        /// </summary>
+        public void Fall(UnityEngine.Vector3 at)
+        {
+            var c = Character;
+            if (cfg.husk == null || c.opening != OpeningStep.Joined) return;
+            if (c.husk.active) c.husk.losses++;
+            else if (c.build.fitted.Count > 0 || !string.IsNullOrEmpty(c.build.pattern) && c.build.pattern != cfg.patterns[0].id)
+            {
+                c.husk = new HuskRecord { active = true, build = c.build, x = at.x, y = at.y, z = at.z };
+                // The frame is only metal: there's always another.
+                c.build = new BuildRecord { frame = c.husk.build.frame };
+                c.hasPreviousBuild = false;
+                c.previousBuild = new BuildRecord();
+                c.buildRevision++;
+            }
+            else return;
+            Save();
+        }
+
+        /// <summary>Gives back everything the husk was wearing. What was fitted meanwhile can still be put back with an undo.</summary>
+        public bool RecoverHusk()
+        {
+            var c = Character;
+            if (!c.husk.active) return false;
+            c.previousBuild = c.build;
+            c.hasPreviousBuild = true;
+            c.build = c.husk.build;
+            c.buildRevision++;
+            c.husk = new HuskRecord();
+            Save();
+            return true;
+        }
+
+        /// <summary>They've lost to him often enough that he'll come when he's called.</summary>
+        public bool CanCallHusk => cfg.husk != null && Character.husk.active && Character.husk.losses >= cfg.husk.callAfter;
+
+        /// <summary>Where they wake if they die.</summary>
+        public void RestAt(string marker)
+        {
+            Character.restMarker = marker ?? "";
+            Save();
         }
 
         const string WardenRegion = "warden";

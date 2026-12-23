@@ -168,6 +168,10 @@ namespace Roguelike
             horde.Killed += (family, at, byPlayer) => Play(cfg.enemyDeath, at);
             horde.Exploded += (at, radius) => Play(cfg.explosion, at);
             if (sim.Toad != null) sim.Toad.Sounded += (set, at) => Play(set, at);
+            if (sim.Husk != null) sim.Husk.Sounded += (set, at) => Play(set, at);
+            if (sim.Husk != null) sim.Husk.Died += () => Play(sim.Husk.Config.rip, sim.Husk.Position);
+            if (sim.Shots != null) sim.Shots.Ended += (at, burst, color) => Play(burst > 0f ? cfg.spineBurst : cfg.wallHit, at);
+            if (run.Flask != null) run.Flask.Drunk += () => Play(cfg.swallow);
             horde.SlamStarted += (id, radius, windup) => Play(cfg.elderSlam, horde.Position[id]);
         }
 

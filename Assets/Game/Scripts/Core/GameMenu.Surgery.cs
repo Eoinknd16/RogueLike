@@ -78,6 +78,7 @@ namespace Roguelike
             }
             bool body = surgery != null && surgery.Mode == SurgeryStage.Patient.Body;
             Button(body ? "Operate on Pip" : "Operate on yourself", SwitchPatient);
+            if (!Testing && Session.CanCallHusk) Button("Call him home", CallHome);
             if (!body) items.Add(new Item { label = "Frame", value = FrameName, press = () => CycleFrame(1), cycle = CycleFrame });
             if (!body && campaignCfg.patterns.Count > 1) items.Add(new Item { label = "Gun", value = PatternName, press = () => CyclePattern(1), cycle = CyclePattern });
             foreach (var mount in campaignCfg.mounts)
@@ -102,6 +103,14 @@ namespace Roguelike
                 Button("Make it real and leave", KeepTest);
                 Button("Leave without changes", LeaveRange);
             }
+        }
+
+        // He's beaten them often enough. He comes when he's called, looking sorry, and the world is built again without him in it.
+        void CallHome()
+        {
+            if (surgery.Busy || surgery.Holding || !Session.RecoverHusk()) return;
+            screen = Screen.Playing;
+            restart();
         }
 
         void SwitchPatient()
@@ -224,6 +233,11 @@ namespace Roguelike
                     if (string.IsNullOrEmpty(surgeryNote)) Note(p.hint, true);
                     continue;
                 }
+                if (!Testing && Surgery.OnHusk(Session.Character, p, campaignCfg))
+                {
+                    if (string.IsNullOrEmpty(surgeryNote)) Note(Explain(SurgeryResult.OnTheHusk), true);
+                    continue;
+                }
                 var next = NowFitted.Clone();
                 next.pattern = p.id;
                 surgery.Rehouse(() => Commit(next));
@@ -320,6 +334,7 @@ namespace Roguelike
             SurgeryResult.PatternLocked => "You haven't found that gun yet.",
             SurgeryResult.WrongMount => "A part doesn't fit its mount.",
             SurgeryResult.SaveFailed => "The save couldn't be written, so nothing was changed.",
+            SurgeryResult.OnTheHusk => "Pip walked off wearing that. Get your body back first.",
             _ => "",
         };
 
@@ -558,17 +573,18 @@ namespace Roguelike
             Fill(new Rect(r.x - 3f, r.y - 3f, r.width + 6f, r.height + 6f), WithAlpha(edge, edge.a * appear));
             Fill(r, new Color(0.1f, 0.06f, 0.09f, appear));
             var old = GUI.color;
-            float dim = gone ? 0.22f : owned > 0 ? 1f : 0.35f;
+            float dim = gone ? 0.22f : !Testing && Surgery.OnHusk(Session.Character, graft.id) ? 0.3f : owned > 0 ? 1f : 0.35f;
             GUI.color = new Color(dim, dim, dim, appear);
             if (surgery.Icon(graft) is { } picture) GUI.DrawTexture(r, picture, ScaleMode.ScaleAndCrop);
             GUI.color = old;
             float nameTall = cardStyle.CalcHeight(new GUIContent(graft.displayName), r.width - 2f);
             Fill(new Rect(r.x, r.yMax - nameTall - 2f, r.width, nameTall + 2f), new Color(0.05f, 0.02f, 0.04f, 0.72f * appear));
             Plain(new Rect(r.x + 1f, r.yMax - nameTall - 1f, r.width - 2f, nameTall), graft.displayName, cardStyle, WithAlpha(owned > 0 ? cfg.text : cfg.dimText, appear));
-            string corner = fitted ? "FITTED " + Roman(NowFitted.Get(graft.mount).rank)
+            bool onHim = !Testing && Surgery.OnHusk(Session.Character, graft.id);
+            string corner = onHim ? "ON HIM" : fitted ? "FITTED " + Roman(NowFitted.Get(graft.mount).rank)
                 : owned > 0 ? Roman(owned)
                 : $"{Session.Character.Research(CampaignSession.SpeciesOf(graft.species))}/{campaignCfg.researchForRank[0]}";
-            Plain(new Rect(r.x + 5f, r.y + 2f, r.width - 8f, 24f), corner, new GUIStyle(cardStyle) { alignment = TextAnchor.UpperLeft }, WithAlpha(fitted ? BadColour : cfg.accent, appear));
+            Plain(new Rect(r.x + 5f, r.y + 2f, r.width - 8f, 24f), corner, new GUIStyle(cardStyle) { alignment = TextAnchor.UpperLeft }, WithAlpha(fitted || onHim ? BadColour : cfg.accent, appear));
         }
 
         GUIStyle rowStyle, lineStyle, noteStyle, cardStyle;

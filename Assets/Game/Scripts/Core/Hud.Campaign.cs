@@ -221,15 +221,22 @@ namespace Roguelike
             var cam = Camera.main;
             if (cam != null && Event.current.type == EventType.Repaint) DrawSensed(cam, w);
             if (site.InRange || cam == null) return;
-            Vector3 goal = site.InOpening ? site.ObjectiveAt : site.TablePosition;
-            Vector3 table = goal + Vector3.up * (site.InOpening ? 1.6f : 3f);
+            if (site.InOpening) { Marker(cam, w, site.ObjectiveAt + Vector3.up * 1.6f, site.ObjectiveLabel, 8f, float.MaxValue, look.gold); return; }
+            Marker(cam, w, site.TablePosition + Vector3.up * 3f, "Surgery table", 8f, campaign.tableMarkerRange, look.gold);
+            if (site.HuskAbout && !run.Sim.Husk.Fighting) Marker(cam, w, site.HuskAt + Vector3.up * 2.6f, campaign.husk.displayName, 6f, float.MaxValue, campaign.husk.shot);
+        }
+
+        // Words and a diamond over somewhere to go, with how far it is. Hidden from nearer or further than these.
+        void Marker(Camera cam, float w, Vector3 goal, string text, float near, float far, Color color)
+        {
             float distance = Vector3.Distance(player.transform.position, goal);
-            Vector3 v = cam.WorldToViewportPoint(table);
-            if (distance < 8f || (!site.InOpening && distance > campaign.tableMarkerRange) || v.z <= 0f || v.x < 0f || v.x > 1f || v.y < 0f || v.y > 1f) return;
+            Vector3 v = cam.WorldToViewportPoint(goal);
+            if (distance < near || distance > far || v.z <= 0f || v.x < 0f || v.x > 1f || v.y < 0f || v.y > 1f) return;
             var at = new Rect(v.x * w - 200f, (1f - v.y) * ReferenceHeight - 20f, 400f, 40f);
-            WriteOutlined(at, $"{(site.InOpening ? site.ObjectiveLabel : "Surgery table")}  {Mathf.RoundToInt(distance)} m", markerStyle, look.cream);
+            if (at.center.x < 520f && at.y < listHeight + 170f) return;   // it would sit on the list
+            WriteOutlined(at, $"{text}  {Mathf.RoundToInt(distance)} m", markerStyle, look.cream);
             Diamond(at.center.x, at.yMax + 6f, 22f, look.goldDark);
-            Diamond(at.center.x, at.yMax + 6f, 14f, look.gold);
+            Diamond(at.center.x, at.yMax + 6f, 14f, color);
         }
     }
 }

@@ -171,6 +171,18 @@ namespace Roguelike
         [Tooltip("Places on the map (its markers) that count as found when the player gets this close, metres.")]
         public List<Place> places = new();
 
+        [Header("Dying and resting")]
+        [Tooltip("What walks off when the player dies. Empty: dying only sends them back to the last table.")]
+        public HuskConfig husk;
+        [Tooltip("How far in front of the last table they wake, metres.")]
+        [Min(0)] public float wakeDistance = 2.6f;
+        [Tooltip("Swigs in the healing flask, the share of full health each gives back, and how long it takes.")]
+        [Min(0)] public int flaskSwigs = 2;
+        [Range(0, 1)] public float flaskHeals = 0.45f;
+        [Min(0.05f)] public float flaskSeconds = 1f;
+        [Tooltip("Share of walking speed while drinking.")]
+        [Range(0.1f, 1)] public float flaskPace = 0.55f;
+
         [Header("Wardens")]
         [Tooltip("The Basin's. Empty: none.")]
         public ToadConfig toad;

@@ -1,0 +1,55 @@
+using System;
+using UnityEngine;
+
+namespace Roguelike
+{
+    /// <summary>The healing flask (campaign): a few swigs between tables. Drinking takes a moment, and slows you down while it does.</summary>
+    public sealed class FlaskSim
+    {
+        readonly PlayerHealth health;
+        readonly float share, seconds;
+        float left;
+
+        public int Most { get; private set; }
+        public int Left { get; private set; }
+        public bool Drinking => left > 0f;
+        /// <summary>A swig was taken.</summary>
+        public event Action Drunk;
+
+        /// <param name="shareHealed">Of full health, from each swig.</param>
+        public FlaskSim(PlayerHealth playerHealth, int swigs, float shareHealed, float drinkSeconds)
+        {
+            health = playerHealth;
+            Most = Left = Mathf.Max(0, swigs);
+            share = shareHealed;
+            seconds = Mathf.Max(0.05f, drinkSeconds);
+        }
+
+        public void Fill() => Left = Most;
+
+        /// <summary>A bigger flask. The new room comes full.</summary>
+        public void Hold(int swigs)
+        {
+            Left = Mathf.Clamp(Left + swigs - Most, 0, swigs);
+            Most = swigs;
+        }
+
+        /// <summary>Starts a swig. False with none left, already drinking, dead or in no need of it.</summary>
+        public bool Drink()
+        {
+            if (Left <= 0 || Drinking || health.IsDead || health.Current >= health.Max - 0.01f) return false;
+            Left--;
+            left = seconds;
+            Drunk?.Invoke();
+            return true;
+        }
+
+        public void Tick(float dt)
+        {
+            if (!Drinking) return;
+            float step = Mathf.Min(dt, left);
+            left -= step;
+            health.Heal(health.Max * share * step / seconds);
+        }
+    }
+}

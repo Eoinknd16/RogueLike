@@ -94,6 +94,7 @@ namespace Roguelike
 
             if (site != null) DrawCampaignWorld(w, s);
             if (run.Sim.Toad is { Fighting: true } toad) DrawWardenBar(w, toad);
+            else if (run.Sim.Husk is { Fighting: true } husk) DrawHuskBar(w, husk);
             else if (run.BossBarElder >= 0) DrawBossBar(w, run.BossBarElder);
 
             if (Time.time < bannerUntil && !string.IsNullOrEmpty(bannerText))
@@ -182,6 +183,18 @@ namespace Roguelike
             if (toad.Open) WriteOutlined(new Rect(0f, 112f, w, 34f), "Her throat is open. Shoot it!", number, look.gold);
         }
         float wardenShown;
+
+        void DrawHuskBar(float w, HuskSim husk)
+        {
+            var bar = new Rect((w - 640f) * 0.5f, 78f, 640f, 24f);
+            Write(new Rect(0f, 28f, w, 42f), husk.Config.displayName.ToUpperInvariant(), bossName, look.cream, 2f);
+            bool down = husk.Move == HuskMove.Kneeling;
+            Bar(bar, husk.Health01, down ? Color.Lerp(look.gold, Color.white, 0.4f + 0.4f * Mathf.Sin(Time.time * 12f)) : husk.Config.shot);
+            float notch = bar.x + bar.width * husk.Config.kneelAt;
+            Diamond(notch, bar.center.y, 20f, look.goldDark);
+            Diamond(notch, bar.center.y, 12f, husk.Health01 > husk.Config.kneelAt ? look.gold : look.panelBottom);
+            if (down) WriteOutlined(new Rect(0f, 108f, w, 34f), "He's down. Get close and rip Pip off!", number, look.gold);
+        }
 
         void DrawBossBar(float w, int id)
         {

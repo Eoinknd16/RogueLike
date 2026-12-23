@@ -103,11 +103,14 @@ namespace Roguelike
             if (here != null) playerGo.transform.SetPositionAndRotation(here.Spawn, Quaternion.Euler(0f, here.SpawnYaw, 0f));
             var resume = campaign && !practice ? GameSession.Resume : null;
             GameSession.Resume = null;
+            if (campaign) GameSession.Campaign ??= CampaignSession.LoadOrCreate(SaveStore.Default(config.campaign.saveFolder), config.campaign);
+            // Back to the last table they rested at.
+            if (campaign && !practice && resume == null && CampaignSite.Bed(config.campaign, here, GameSession.Campaign.Character) is { } bed)
+                playerGo.transform.SetPositionAndRotation(bed.at, Quaternion.Euler(0f, bed.yaw, 0f));
             if (resume != null) playerGo.transform.SetPositionAndRotation(resume.position, Quaternion.Euler(0f, resume.yaw, 0f));
             var controller = playerGo.AddComponent<CharacterController>();
             controller.skinWidth = pc.capsuleRadius * 0.1f;
 
-            if (campaign) GameSession.Campaign ??= CampaignSession.LoadOrCreate(SaveStore.Default(config.campaign.saveFolder), config.campaign);
             var hero = config.campaign == null ? null : !string.IsNullOrEmpty(previewHero) ? config.campaign.Hero(previewHero)
                      : campaign ? config.campaign.Hero(GameSession.Campaign.Character.heroId) : null;
             bodyConfig = pc;
@@ -164,6 +167,7 @@ namespace Roguelike
                 run.ApplyBuild(practice ? GameSession.Practice.draft : GameSession.Campaign.Character.build, config.campaign);
                 site = new GameObject("Campaign Site").AddComponent<CampaignSite>();
                 site.transform.SetParent(world, false);
+                site.HeroModel = ModelOf(hero);
                 site.Init(config.campaign, run, input, GameSession.Campaign, materials, () => { if (menu != null) menu.OpenSurgery(); }, practice);
                 if (resume != null) playerHealth.Restore(resume.health);   // now that the character's own health counts
             }

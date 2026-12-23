@@ -349,6 +349,21 @@ namespace Roguelike
             zoomLeft = drawing ? b.zoomStays : b == null ? 0f : zoomLeft - dt;
             var heavy = GunInUse.spin;
             player.Motor.Pace = drawing ? b.pace : heavy != null ? Mathf.Lerp(1f, Eased(heavy.pace), Sim.Gun.Spin.Speed) : GunInUse.payload != null && aimFaceLeft > 0f ? Eased(GunInUse.payload.pace) : 1f;
+            if (Flask != null)
+            {
+                Flask.Tick(dt);
+                if (player.ControlEnabled && player.Input != null && player.Input.FlaskPressed && Flask.Drink()) gun.Gulp(1.1f, 0.5f, true);
+                if (Flask.Drinking)
+                {
+                    player.Motor.Pace = Mathf.Min(player.Motor.Pace, FlaskPace);
+                    // Something green and warm going down.
+                    if ((float)fxRng.NextDouble() < dt * 22f)
+                    {
+                        float a = (float)fxRng.NextDouble() * Mathf.PI * 2f;
+                        Fx.SpawnShard(player.transform.position + new Vector3(Mathf.Cos(a) * 0.45f, 0.3f + 0.8f * (float)fxRng.NextDouble(), Mathf.Sin(a) * 0.45f), Vector3.up * 1.4f, 0f, 0.09f, 0.7f, fxRenderer.LiquidIndex(new Color(0.45f, 1f, 0.5f)));
+                    }
+                }
+            }
             if (follow == null) return;
             follow.ZoomTo = zoomLeft > 0f ? b.zoom : 1f;
             if (b != null) follow.ZoomSharpness = b.zoomSharpness;
@@ -521,6 +536,33 @@ namespace Roguelike
                     vacuumFxIn = 0.3f;
                 }
             }
+        }
+
+        readonly List<GroundWarning> warnings = new();
+        HostileShotRenderer hostileRenderer;
+
+        void OnHostileShot(Vector3 at, float burst, Color color)
+        {
+            int c = fxRenderer.ColorIndex(color);
+            if (burst <= 0f) { Fx.Spawn(at, 0.15f, 0.7f, 0.18f, c); return; }
+            Fx.Spawn(at + Vector3.up * 0.3f, burst * 0.5f, burst * 2f, 0.3f, fxRenderer.SoftIndex(color));
+            for (int i = 0; i < 10; i++)
+            {
+                float a = (i + (float)fxRng.NextDouble()) * Mathf.PI * 0.2f;
+                Fx.SpawnShard(at + Vector3.up * 0.2f, new Vector3(Mathf.Cos(a), 0.9f, Mathf.Sin(a)) * (burst * 2.4f), 14f, 0.1f + 0.08f * (float)fxRng.NextDouble(), 0.5f, c);
+            }
+            ShakeForExplosion(at, burst);
+        }
+
+        /// <summary>The healing flask (campaign). Null without one.</summary>
+        public FlaskSim Flask { get; set; }
+        /// <summary>Share of walking speed while drinking from it.</summary>
+        public float FlaskPace { get; set; } = 1f;
+
+        /// <summary>A few drops of blood from somewhere. Looks only.</summary>
+        public void Drip(Vector3 at, int drops)
+        {
+            if (GameSettings.Gore && gore != null) gore.Spray(at, Vector3.up * 0.2f, drops, 1.2f, 0.8f, 0.7f);
         }
 
         /// <summary>Slows time for a moment, in real seconds.</summary>
@@ -752,7 +794,19 @@ namespace Roguelike
             payloadRenderer.Render(Time.time, player.transform.position);
             boltRenderer?.Render();
             DrawMines();
-            slamWarnings?.Render(Time.time, Sim.Toad?.Warnings);
+            warnings.Clear();
+            if (Sim.Toad != null) warnings.AddRange(Sim.Toad.Warnings);
+            if (Sim.Shots != null)
+            {
+                if (hostileRenderer == null)
+                {
+                    hostileRenderer = new HostileShotRenderer(Sim.Shots, materials);
+                    Sim.Shots.Ended += OnHostileShot;
+                }
+                warnings.AddRange(Sim.Shots.Warnings);
+                hostileRenderer.Render(Time.time);
+            }
+            slamWarnings?.Render(Time.time, warnings);
             UpdateTongueVisual();
         }
 

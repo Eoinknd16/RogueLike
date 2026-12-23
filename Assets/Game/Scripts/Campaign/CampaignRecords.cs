@@ -20,7 +20,7 @@ namespace Roguelike.Campaign
     [Serializable]
     public class CharacterRecord
     {
-        public const int CurrentVersion = 4;
+        public const int CurrentVersion = 5;
 
         public int schemaVersion = CurrentVersion;
         public string characterId;
@@ -42,6 +42,10 @@ namespace Roguelike.Campaign
         public bool hasPreviousBuild;
         /// <summary>Goes up with every surgery, so a draft based on an older build is spotted.</summary>
         public int buildRevision;
+        /// <summary>The body Pip walked off in, from version 5 on. One at most.</summary>
+        public HuskRecord husk = new();
+        /// <summary>The table this character last rested at (its marker in the map). Empty: none yet.</summary>
+        public string restMarker = "";
         /// <summary>One-time rewards already paid, by key.</summary>
         public List<string> receipts = new();
 
@@ -81,6 +85,17 @@ namespace Roguelike.Campaign
     {
         public string id;
         public int points;
+    }
+
+    /// <summary>What walked off when the character died: the whole build, and where it is.</summary>
+    [Serializable]
+    public class HuskRecord
+    {
+        public bool active;
+        public BuildRecord build = new();
+        public float x, y, z;
+        /// <summary>Times the character has died since, without getting it back.</summary>
+        public int losses;
     }
 
     /// <summary>One fitted graft: which mount, which graft, at what rank.</summary>

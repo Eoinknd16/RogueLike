@@ -221,13 +221,13 @@ namespace Roguelike
                 case Screen.Paused:
                     Button("Resume", () => Show(Screen.Playing));
                     if (HasCharacterScreen) Button(CharacterLabel(), () => OpenCharacter(Screen.Paused));
-                    Button("Restart run", () => { screen = Screen.Playing; restart(); });
+                    Button(GameSession.Mode == GameMode.Campaign ? "Back to the last table" : "Restart run", () => { screen = Screen.Playing; restart(); });
                     Button("Settings", () => OpenSettings(Screen.Paused));
                     Button("Main menu", () => { GameSession.EndPractice(resume: false); screen = Screen.Main; restart(); });
                     Button("Quit to desktop", Quit);
                     break;
                 case Screen.RunOver:
-                    Button("Try again", () => { screen = Screen.Playing; restart(); });
+                    Button(GameSession.Mode == GameMode.Campaign ? "Wake up" : "Try again", () => { screen = Screen.Playing; restart(); });
                     Button("Main menu", () => { GameSession.EndPractice(resume: false); screen = Screen.Main; restart(); });
                     Button("Quit to desktop", Quit);
                     break;
@@ -387,7 +387,7 @@ namespace Roguelike
             var ms = run.Mutations;
             for (int m = 0; m < ms.Count; m++)
                 if (ms.Level(m) > 0) mutationLines.Add($"{ms.Config(m).displayName} {ms.Level(m)}");
-            newBest = runTime > GameSettings.BestTime;
+            newBest = GameSession.Mode == GameMode.Survival && runTime > GameSettings.BestTime;
             if (newBest) GameSettings.BestTime = runTime;
             Show(Screen.RunOver);
         }
@@ -863,6 +863,22 @@ namespace Roguelike
         float DrawRunOver(float x, float y, float w)
         {
             y = Heading(x, y - 40f, w, "You died", 1f);
+            if (GameSession.Mode == GameMode.Campaign && Session != null)
+            {
+                // What became of the body matters more than the score.
+                var lost = Session.Character.husk;
+                string what = !lost.active ? "You had nothing on you worth taking."
+                    : lost.losses == 0 ? "Your body got up without you. Pip is wearing it, and everything you'd fitted."
+                    : Session.CanCallHusk ? "He's still out there in your body. He might come home if you call him from a surgery table."
+                    : "He's still out there in your body.";
+                string next = lost.active ? "You'll wake at the last table you used, with a bare gun. A marker shows where he is." : "You'll wake at the last table you used.";
+                float wide = Mathf.Min(760f, w - x - 40f), tall = statStyle.CalcHeight(new GUIContent(what), wide);
+                Plain(new Rect(x + 4, y, wide, tall), what, statStyle, cfg.text);
+                y += tall + 10f;
+                tall = subStyle.CalcHeight(new GUIContent(next), wide);
+                Plain(new Rect(x + 4, y, wide, tall), next, subStyle, cfg.dimText);
+                return y + tall + 34f;
+            }
             string best = newBest ? Colour("  New best!", cfg.gold) : Colour($"  Best {Clock(GameSettings.BestTime)}", cfg.dimText);
             Plain(new Rect(x + 4, y, w, 48), Colour($"Survived {Clock(runTime)}", cfg.text) + best, statStyle, cfg.text);
             y += 56;
@@ -981,7 +997,7 @@ namespace Roguelike
             subStyle = new GUIStyle(GUI.skin.label) { fontSize = cfg.smallSize + 4, richText = true, wordWrap = true, font = cfg.bodyFont };
             itemStyle = new GUIStyle(GUI.skin.label) { fontSize = cfg.itemSize, richText = true, font = cfg.bodyFont };
             smallStyle = new GUIStyle(GUI.skin.label) { fontSize = cfg.smallSize, richText = true, font = cfg.bodyFont };
-            statStyle = new GUIStyle(GUI.skin.label) { fontSize = cfg.itemSize + 4, richText = true, font = cfg.bodyFont, fontStyle = cfg.bodyFont != null ? FontStyle.Normal : FontStyle.Bold };
+            statStyle = new GUIStyle(GUI.skin.label) { fontSize = cfg.itemSize + 4, richText = true, wordWrap = true, font = cfg.bodyFont, fontStyle = cfg.bodyFont != null ? FontStyle.Normal : FontStyle.Bold };
         }
 
         void OnDestroy()

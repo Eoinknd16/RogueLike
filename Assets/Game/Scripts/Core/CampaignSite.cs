@@ -31,7 +31,7 @@ namespace Roguelike
         Action openCrackedGround;
         Bounds crackedBounds;
         int crackColor;
-        List<(Vector3 at, float yaw)> tables = new();
+        readonly List<(Vector3 at, float yaw, string marker)> tables = new();
         Vector3 vaultAt;
         float respawnIn;
 
@@ -57,7 +57,7 @@ namespace Roguelike
             {
                 Vector3 feet = run.Player.transform.position, best = feet;
                 float bestSq = float.MaxValue;
-                foreach (var (at, _) in tables)
+                foreach (var (at, _, _) in tables)
                     if ((at - feet).sqrMagnitude < bestSq) { bestSq = (at - feet).sqrMagnitude; best = at; }
                 return best;
             }
@@ -69,7 +69,7 @@ namespace Roguelike
         public static void PrepareTerritory(CampaignConfig cfg, RunSim sim, MapInstance map)
         {
             if (sim.Territory == null) return;
-            foreach (var (at, _) in Tables(cfg, map)) sim.Territory.KeepClear.Add((at, cfg.tableClearRadius));
+            foreach (var (at, _, _) in Tables(cfg, map)) sim.Territory.KeepClear.Add((at, cfg.tableClearRadius));
             sim.Territory.KeepClear.Add((Vault(cfg, map), cfg.vaultSize + 4f));
             if (cfg.toad != null && map != null && map.TryMarker(cfg.toad.marker, out var lair)) sim.Territory.KeepClear.Add((lair, cfg.toad.leaveRange * 0.8f));
             if (cfg.denArea.width > 0f && cfg.denArea.height > 0f) sim.Territory.Area = cfg.denArea;
@@ -82,13 +82,13 @@ namespace Roguelike
         }
 
         // The map's own table markers, or the config's position on a map with none.
-        static List<(Vector3 at, float yaw)> Tables(CampaignConfig cfg, MapInstance map)
+        static List<(Vector3 at, float yaw, string marker)> Tables(CampaignConfig cfg, MapInstance map)
         {
-            var found = new List<(Vector3, float)>();
+            var found = new List<(Vector3, float, string)>();
             if (map != null && !string.IsNullOrEmpty(cfg.tableMarker))
                 foreach (var m in map.Markers)
-                    if (m.name.StartsWith(cfg.tableMarker, StringComparison.Ordinal)) found.Add((m.position, m.yaw));
-            if (found.Count == 0) found.Add((cfg.tablePosition, cfg.tableYaw));
+                    if (m.name.StartsWith(cfg.tableMarker, StringComparison.Ordinal)) found.Add((m.position, m.yaw, m.name));
+            if (found.Count == 0) found.Add((cfg.tablePosition, cfg.tableYaw, ""));
             return found;
         }
 
@@ -115,7 +115,7 @@ namespace Roguelike
                 return;
             }
             ground = run.Map?.Ground;
-            foreach (var (at, yaw) in Tables(cfg, run.Map)) BuildTable(OnGround(at), yaw);
+            foreach (var (at, yaw, marker) in Tables(cfg, run.Map)) BuildTable(OnGround(at), yaw, marker);
             vaultAt = Vault(cfg, run.Map);
             BuildVault();
             FindDoors();
@@ -123,6 +123,9 @@ namespace Roguelike
             safeYaw = run.Player.transform.eulerAngles.y;
             LayOutGuns();
             InitWarden();
+            run.FlaskPace = cfg.flaskPace;
+            run.Flask = new FlaskSim(run.PlayerHealth, cfg.flaskSwigs, cfg.flaskHeals, cfg.flaskSeconds);
+            InitHusk();
             InitOpening();
             run.Horde.Exploded += OnExploded;
             run.Bullets.HitWall += OnBulletWall;
@@ -154,9 +157,9 @@ namespace Roguelike
             return go;
         }
 
-        void BuildTable(Vector3 tableAt, float yaw)
+        void BuildTable(Vector3 tableAt, float yaw, string marker)
         {
-            tables.Add((tableAt, yaw));
+            tables.Add((tableAt, yaw, marker));
             var root = new GameObject("Surgery Table").transform;
             root.SetParent(transform, false);
             root.SetPositionAndRotation(tableAt, Quaternion.Euler(0f, yaw, 0f));
@@ -329,6 +332,7 @@ namespace Roguelike
             }
 
             LookAround(feet);
+            if (RipPipOff(feet)) return;
             if (KeepOnMap(feet) || UpdateOpening(feet) || TakeGun(feet) || UseDoors(feet)) return;
 
             Vector3 tableAt = TablePosition;
@@ -347,7 +351,9 @@ namespace Roguelike
                 return;
             }
             Prompt = step == OpeningStep.FoundPip ? "Lift Pip onto the table" : "Surgery table";
-            if (input.InteractPressed) openTable();
+            if (!input.InteractPressed) return;
+            foreach (var (at, _, marker) in tables) if (at == tableAt) Rest(marker);
+            openTable();
         }
 
         void FindDoors()

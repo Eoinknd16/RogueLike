@@ -43,6 +43,10 @@ namespace Roguelike
         public JetSim Jet { get; }
         /// <summary>The Basin's warden, while she's alive on this map (campaign).</summary>
         public ToadSim Toad { get; set; }
+        /// <summary>The player's own body, walking about with Pip on its neck (campaign).</summary>
+        public HuskSim Husk { get; set; }
+        /// <summary>Shots in the air that hurt the player. Null until something can fire them.</summary>
+        public HostileShots Shots { get; set; }
         Vector3 recoil;
 
         /// <summary>The kick of the player's own gun since this was last asked, for the view to apply.</summary>
@@ -226,6 +230,8 @@ namespace Roguelike
 
             float damage = Horde.Tick(dt, player);
             if (Toad != null) damage += Toad.Tick(dt, player, alive);
+            if (Husk != null) damage += Husk.Tick(dt, player, alive);
+            if (Shots != null) damage += Shots.Tick(dt, player, alive);
             // A dodge's opening: the hits miss entirely (no damage, no shield loss, no shove).
             if (PlayerEvading != null && PlayerEvading())
             {
@@ -314,6 +320,7 @@ namespace Roguelike
             Kills++;
             Body?.Killed(Horde.KillPoisoned);
             if (Horde.KillElder >= 0) EldersSlain++;
+            if (Horde.KillDriven) return;   // nothing to eat, or too much
             // Swallowed whole by the tongue, or no morsels in this config: eaten now. Otherwise it
             // drops a morsel the gun has to go and slurp up.
             int levels = Horde.KillElder >= 0 && Territory != null ? Config.territory.elders[Horde.KillElder].levelsGranted : 0;

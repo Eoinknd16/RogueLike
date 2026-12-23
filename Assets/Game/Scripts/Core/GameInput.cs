@@ -13,7 +13,7 @@ namespace Roguelike
         readonly InputActionMap map;
         readonly InputAction move, lookMouse, lookStick, fire, jump, dash, slide, restart, debugToggle, nextLook, click;
         readonly InputAction pause, navigate, submit, back;
-        readonly InputAction sprint, sprintToggle, dodge, shoulderSwap, interact, character;
+        readonly InputAction sprint, sprintToggle, dodge, shoulderSwap, interact, character, flask;
         readonly InputAction debugLaps;
         readonly InputAction debugSpawn, debugTongue, debugBombSacs, debugCrabPlates, debugInvincible;
         readonly InputAction debugPuffer, debugShock, debugSpores, debugVenom, debugHunger;
@@ -74,6 +74,10 @@ namespace Roguelike
             character = map.AddAction("Character", InputActionType.Button);
             character.AddBinding("<Keyboard>/tab");
             character.AddBinding("<Gamepad>/dpad/up");
+
+            flask = map.AddAction("Flask", InputActionType.Button);
+            flask.AddBinding("<Keyboard>/f");
+            flask.AddBinding("<Gamepad>/dpad/down");
 
             // Quick retry on the run-over screen.
             restart = map.AddAction("Restart", InputActionType.Button, "<Keyboard>/r");
@@ -155,6 +159,8 @@ namespace Roguelike
         public bool DodgePressed => !Blocked && dodge.WasPressedThisFrame();
         public bool ShoulderSwapPressed => !Blocked && shoulderSwap.WasPressedThisFrame();
         public bool InteractPressed => !Blocked && interact.WasPressedThisFrame();
+        /// <summary>A swig from the healing flask (campaign).</summary>
+        public bool FlaskPressed => !Blocked && flask.WasPressedThisFrame();
 
         /// <summary>Opens and closes the character screen. Never blocked: it has to close what it opened.</summary>
         public bool CharacterPressed => character.WasPressedThisFrame();

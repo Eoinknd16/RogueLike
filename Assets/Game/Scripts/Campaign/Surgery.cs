@@ -22,6 +22,8 @@ namespace Roguelike.Campaign
         FrameLocked,
         /// <summary>The gun hasn't been found yet, or this version doesn't know it.</summary>
         PatternLocked,
+        /// <summary>Pip is out there wearing it.</summary>
+        OnTheHusk,
     }
 
     /// <summary>The rules of the surgery table, as plain functions over the records and the catalogue.</summary>
@@ -34,6 +36,18 @@ namespace Roguelike.Campaign
             p != null && (cfg.patterns.Count > 0 && cfg.patterns[0] == p || c.unlocks.Contains(PatternKey(p.id)));
 
         public static string PatternKey(string id) => "pattern/" + id;
+
+        /// <summary>The part is on the body Pip walked off in.</summary>
+        public static bool OnHusk(CharacterRecord c, string graftId)
+        {
+            if (c.husk == null || !c.husk.active) return false;
+            foreach (var f in c.husk.build.fitted) if (f.graftId == graftId) return true;
+            return false;
+        }
+
+        /// <summary>The gun is in that body's hands. There's always another of the first one.</summary>
+        public static bool OnHusk(CharacterRecord c, GunPattern p, CampaignConfig cfg) =>
+            p != null && c.husk != null && c.husk.active && c.husk.build.pattern == p.id && !(cfg.patterns.Count > 0 && cfg.patterns[0] == p);
 
         /// <summary>The highest rank this much research has unlocked.</summary>
         public static int RankFor(int research, int[] thresholds)
@@ -81,10 +95,12 @@ namespace Roguelike.Campaign
             // Whatever is already fitted may stay, even if the rules moved on.
             if ((build.frame ?? "") != (c.build.frame ?? "") && !FrameOwned(c, frame)) return SurgeryResult.FrameLocked;
             if ((build.pattern ?? "") != (c.build.pattern ?? "") && !PatternOwned(c, cfg.Pattern(build.pattern), cfg)) return SurgeryResult.PatternLocked;
+            if ((build.pattern ?? "") != (c.build.pattern ?? "") && OnHusk(c, cfg.Pattern(build.pattern), cfg)) return SurgeryResult.OnTheHusk;
             foreach (var f in build.fitted)
             {
                 problem = f.mount;
                 var graft = cfg.Graft(f.graftId);
+                if (OnHusk(c, f.graftId)) return SurgeryResult.OnTheHusk;
                 // A part from another version that's already fitted may stay; it just can't be newly fitted.
                 var fitted = c.build.Get(f.mount);
                 if (graft == null && fitted != null && fitted.graftId == f.graftId && fitted.rank == f.rank) continue;

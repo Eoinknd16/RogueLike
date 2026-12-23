@@ -163,6 +163,14 @@ Eoin's decisions on 2026-12-22:
   - **It pays once:** 480 XP, 50 frog research and a lit socket at the Sun Gate (`CampaignSession.BeatWarden`, world flags `warden/...`). Her crown stays in the arena.
   - **Not built from the plan:** the arena's water level, the egg conveyor, the Brood Reel grapple, and choosing what happens to the eggs.
   - **Attack warnings are red and white dashes now,** for elders too, because salmon didn't show on orange sand.
+- **Dying, the husk, resting and the flask (2026-12-23).** `Data/Husk.asset` (`HuskConfig`) and `Campaign.asset` > Dying and resting.
+  - **Dying:** if anything was fitted, Pip walks off in the player's body with the whole build (`CharacterRecord.husk`, save version 5) and the player wakes at the last table they used with a bare gun. Research, levels, guns and unlocks are kept. Parts and the gun he's wearing can't be fitted until they're back, but any others can. There's only ever one husk; dying again leaves him where he is.
+  - **The husk** (`HuskSim`, `HuskView`): the hero's own model with Pip where the head was, wearing what was sewn on. He fights with their gun (`Fire`, one entry for each pattern) and a few of their parts: Bomb Sacs or Puffer Spikes make his shots burst, Frog Tongue lets him pull, shells and plates make him tougher. At 35% health he kneels for 5 s and can have Pip ripped off with E. Beating him either way gives everything back and heals. After two more deaths a table offers *Call him home*.
+  - **He gets up** where the player fell, but outside a warden's arena, and outside the door of a vault room. A marker shows him.
+  - **Resting:** using a surgery table heals, fills the flask, and sets where the player wakes (also after *Continue* and *Back to the last table*).
+  - **Flask:** F, or down on the pad. Two swigs of 45% health, a second each, at 55% walking speed. It's the only healing besides parts and tables.
+  - **`HostileShots`** is there for anything that shoots at the player: straight shots, or lobbed ones with a warning ring.
+  - **Changed from the plan:** no 20-second rescue window or self-revive, no salvage to lose, and he doesn't grow. **Not balanced by a person yet.**
 - **Not built:** two more gun bases, the frames' special rules and looks. Still to come: district events, vault puzzles and rewards, the pump, bosses, Toad and the husk.
 - **The Canopy map is in (2026-12-22)** and replaces the Basin copy in `CampaignBasinMap.asset`. Files: `Art/Maps/Canopy/` (six FBXs, two textures) from `Canopy_Campaign_Unity.zip`. Survival keeps the Sunfall map.
   - **Size:** 1,920 x 1,440 m. The original 800 x 640 m Basin is in the middle, with seven regions around it (Root Clinic, Shade Exchange, Bell Quay, Kiln Nine, The Wake, Lantern Hospice, Quiet Scar) and southern ruins.
