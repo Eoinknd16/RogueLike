@@ -17,6 +17,31 @@ namespace Roguelike
         /// <summary>Damage actually taken, after multipliers.</summary>
         public event Action<float> Damaged;
         public event Action Died;
+        /// <summary>Asked as they'd be killed: true if somebody could still get them up.</summary>
+        public Func<bool> Spared { get; set; }
+        /// <summary>On the ground with nothing left, but not dead yet. Everything treats them as dead meanwhile.</summary>
+        public bool Down { get; private set; }
+        public event Action WentDown, GotUp;
+
+        /// <summary>Somebody's got them up, with this share of their health.</summary>
+        public void GetUp(float share)
+        {
+            if (!Down) return;
+            Down = false;
+            Current = Mathf.Clamp(Max * share, 1f, Max);
+            GotUp?.Invoke();
+        }
+
+        /// <summary>Nobody did.</summary>
+        public void GiveUp()
+        {
+            if (!Down) return;
+            Down = false;
+            Died?.Invoke();
+        }
+
+        /// <summary>Woken somewhere else, whole again.</summary>
+        public void Wake() => (Down, Current) = (false, Max);
 
         public void Init(float maxHealth)
         {
@@ -47,7 +72,13 @@ namespace Roguelike
             float taken = Mathf.Min(Current, amount * DamageMultiplier);
             Current -= taken;
             Damaged?.Invoke(taken);
-            if (IsDead) Died?.Invoke();
+            if (!IsDead) return;
+            if (Spared != null && Spared())
+            {
+                Down = true;
+                WentDown?.Invoke();
+            }
+            else Died?.Invoke();
         }
     }
 }

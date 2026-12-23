@@ -81,6 +81,8 @@ namespace Roguelike
         [Tooltip("How far over they end up, degrees, and how high the middle of the body lies, metres: it's as thick as it is.")]
         public float fallTilt = 84f;
         [Min(0)] public float fallRaise = 0.27f;
+        [Tooltip("Degrees they lean over somebody they're getting up.")]
+        public float tendLean = 20f;
         [Tooltip("Degrees it bounces when it lands, and how hard one leg kicks afterwards.")]
         public float fallBounce = 9f, fallKick = 62f;
         [Tooltip("The gun, out of their hand: how fast it goes (right, up, forward), m/s, how high above the ground it lies, metres, and how it lies, degrees.")]

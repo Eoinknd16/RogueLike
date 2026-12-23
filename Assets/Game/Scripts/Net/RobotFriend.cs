@@ -27,7 +27,8 @@ namespace Roguelike.Net
         readonly Queue<Step> path = new();
         double shootAt, lastAt;
         int world = -1;
-        float health = 1f;
+        float health = 1f, left, helped;
+        Pose lay;
 
         public RobotFriend(ILink link, CoopConfig config, PlayerLook look, string version, RunController controller)
         {
@@ -40,7 +41,7 @@ namespace Roguelike.Net
                 if (word is HerdWord.Seen or HerdWord.Bit) world = u.Byte();
                 if (word != HerdWord.Bit) return;
                 u.UShort(); u.Byte(); u.Vector();
-                health = Mathf.Max(0.05f, health - u.Float() / Mathf.Max(1f, controller.Config.player.maxHealth));
+                health = Mathf.Max(0f, health - u.Float() / Mathf.Max(1f, controller.Config.player.maxHealth));
             };
         }
 
@@ -77,12 +78,38 @@ namespace Roguelike.Net
 
             Vector3 chest = p.at + Vector3.up * 1.1f;
             int prey = run.Armed ? run.Horde.FindNearest(p.at, cfg.robotShoots, awakeOnly: true) : -1;
-            p.flags &= ~(PoseFlags.Aiming | PoseFlags.Busy);
+            p.flags &= ~(PoseFlags.Aiming | PoseFlags.Busy | PoseFlags.Dead | PoseFlags.Down | PoseFlags.Helping | PoseFlags.Drinking);
             p.time = now + ClockIsOut;
-            if (lastAt > 0.0) health = Mathf.Min(1f, health + (float)(now - lastAt) * cfg.robotHeals);
+            float dt = lastAt > 0.0 ? (float)(now - lastAt) : 0f;
             lastAt = now;
+            // It goes down like anybody, and waits for you. Given up on, it picks itself up.
+            if (health <= 0f)
+            {
+                if (left <= 0f) (left, helped, lay) = (cfg.downSeconds, 0f, p);
+                bool here = you.Is(PoseFlags.Helping) && (you.at - lay.at).sqrMagnitude < cfg.helpReach * cfg.helpReach * 1.5f;
+                if (here) helped += dt / cfg.helpSeconds;
+                else left -= dt;
+                (p.at, p.yaw, p.velocity, p.health, p.charge) = (lay.at, lay.yaw, Vector3.zero, helped, left / cfg.downSeconds);
+                p.flags = PoseFlags.Dead | PoseFlags.Down;
+                if (session.PoseDue) session.Say(p);
+                if (helped >= 1f) health = cfg.helpedHealth;
+                else if (left <= 0f) health = 1f;
+                if (health > 0f) left = 0f;
+                return;
+            }
+            health = Mathf.Min(1f, health + dt * cfg.robotHeals);
             p.health = health;
             p.charge = 0f;
+            // It comes over and gets you up.
+            if (you.Is(PoseFlags.Down) && (p.at - you.at).sqrMagnitude < cfg.helpReach * cfg.helpReach)
+            {
+                p.flags |= PoseFlags.Helping;
+                Vector3 to = you.at - p.at;
+                p.yaw = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg;
+                (p.aimPitch, p.aimYaw) = (25f, p.yaw);
+                if (session.PoseDue) session.Say(p);
+                return;
+            }
             Vector3 target = default;
             if (prey >= 0)
             {

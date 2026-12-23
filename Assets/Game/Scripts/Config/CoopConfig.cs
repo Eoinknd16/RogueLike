@@ -52,6 +52,22 @@ namespace Roguelike
         [Tooltip("How often a boss goes for somebody who isn't the nearest.")]
         [Range(0, 1)] public float bossStrays = 0.3f;
 
+        [Header("Getting each other up")]
+        [Tooltip("Seconds there is to get to somebody who's gone down. Each time they go down again soon after it's this much less, but never less than the last.")]
+        [Min(1)] public float downSeconds = 30f;
+        [Min(0)] public float downShorter = 8f;
+        [Min(1)] public float downLeast = 10f;
+        [Tooltip("On their feet for this long, that's forgotten. Seconds.")]
+        [Min(0)] public float downForgets = 90f;
+        [Tooltip("Seconds of holding interact it takes, from this close, metres. Two of you are half as quick again.")]
+        [Min(0.1f)] public float helpSeconds = 3f;
+        [Min(0.5f)] public float helpReach = 2.6f;
+        [Tooltip("Share of their health they get up with, and seconds nothing hurts them.")]
+        [Range(0.05f, 1)] public float helpedHealth = 0.4f;
+        [Min(0)] public float helpedSafe = 2f;
+        [Tooltip("Seconds of holding interact to give up on being helped.")]
+        [Min(0.1f)] public float giveUpSeconds = 1.2f;
+
         [Header("Friends")]
         [Tooltip("One each, in the order people join. Their name, their marker and their arrow on the map.")]
         public Color[] colours = { new(1f, 0.72f, 0.3f), new(0.35f, 0.9f, 0.95f), new(1f, 0.45f, 0.7f), new(0.65f, 0.95f, 0.4f) };

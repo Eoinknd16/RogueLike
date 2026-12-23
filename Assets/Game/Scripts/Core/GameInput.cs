@@ -177,6 +177,7 @@ namespace Roguelike
         public bool DodgePressed => !Blocked && dodge.WasPressedThisFrame();
         public bool ShoulderSwapPressed => !Blocked && shoulderSwap.WasPressedThisFrame();
         public bool InteractPressed => !Blocked && interact.WasPressedThisFrame();
+        public bool InteractHeld => !Blocked && interact.IsPressed();
         /// <summary>A swig from the healing flask (campaign).</summary>
         public bool FlaskPressed => !Blocked && flask.WasPressedThisFrame();
         /// <summary>Take hold of a ring (campaign, once there's something to do it with).</summary>

@@ -342,6 +342,9 @@ namespace Roguelike
                 return;
             }
 
+            // Before anything else there is to press it for.
+            if (Coop.Current != null && Coop.Current.ToHelp is { } friend) { Prompt = $"Hold to get {friend.Who.Look.name} up"; return; }
+
             foreach (var s in specimens)
             {
                 if (!s.visual.gameObject.activeSelf) continue;

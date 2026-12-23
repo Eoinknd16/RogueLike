@@ -76,6 +76,7 @@ namespace Roguelike
             Sim.Eating.Eaten += (family, count) => { if (feel != null) gun.Gulp(feel.gulpScale, feel.gulpDuration); };
             Sim.Health.Damaged += taken => gun.Flinch();
             Sim.Health.Died += Slump;
+            Sim.Health.WentDown += Slump;
             for (int m = 0; m < Mutations.Count; m++) maxTotalLevels += Mutations.Config(m).MaxLevel;
             fxRenderer = new FxRenderer(Bullets, config.gun.bulletColor, config.gun.bulletCapacity, Fx, FxCapacity, mats, config.horde.effectOpacity);
             deathPopColor = new int[config.families.Count];

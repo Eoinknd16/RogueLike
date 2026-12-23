@@ -6,7 +6,7 @@ using UnityEngine;
 namespace Roguelike.Net
 {
     [Flags]
-    public enum PoseFlags : byte
+    public enum PoseFlags : ushort
     {
         None = 0,
         Airborne = 1, Aiming = 2, Sliding = 4, Dashing = 8, Dead = 16,
@@ -15,6 +15,11 @@ namespace Roguelike.Net
         /// <summary>At the surgery table, or in some other menu.</summary>
         Busy = 64,
         Drinking = 128,
+        /// <summary>Dead as far as anything else goes, but there's still time to get them up. Then their health is how far
+        /// along that is, and their charge how much time there is.</summary>
+        Down = 256,
+        /// <summary>Getting somebody up.</summary>
+        Helping = 512,
     }
 
     /// <summary>Where somebody is and what they're up to, a few times a second.</summary>
@@ -35,7 +40,7 @@ namespace Roguelike.Net
 
         public void Write(Packer p) => p.UInt((uint)(long)(time * 1000.0)).Vector(at)
             .Short(velocity.x * 100f).Short(velocity.y * 100f).Short(velocity.z * 100f)
-            .Angle(yaw).Angle(aimYaw).Angle(aimPitch).Share(health).Share(charge).Byte((byte)flags);
+            .Angle(yaw).Angle(aimYaw).Angle(aimPitch).Share(health).Share(charge).UShort((ushort)flags);
 
         public static Pose Read(Unpacker u) => new()
         {
@@ -47,7 +52,7 @@ namespace Roguelike.Net
             aimPitch = u.Angle(),
             health = u.Share(),
             charge = u.Share(),
-            flags = (PoseFlags)u.Byte(),
+            flags = (PoseFlags)u.UShort(),
         };
     }
 

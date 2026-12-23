@@ -139,7 +139,10 @@ namespace Roguelike
             if (resume != null) playerHealth.Restore(resume.health);
             playerController = playerGo.AddComponent<PlayerController>();
             playerController.Animator = bodyAnimator;
-            playerHealth.Died += () => playerController.ControlEnabled = !(playerController.Fallen = true);
+            void Drop() => playerController.ControlEnabled = !(playerController.Fallen = true);
+            playerHealth.Died += Drop;
+            playerHealth.WentDown += Drop;
+            playerHealth.GotUp += () => playerController.ControlEnabled = !(playerController.Fallen = false);
 
             // Camera.
             var camGo = new GameObject("Main Camera") { tag = "MainCamera" };
@@ -154,6 +157,7 @@ namespace Roguelike
             playerController.Init(pc, input, follow, campaign);
             follow.Init(camCfg, input, playerGo.transform);
             playerHealth.Died += () => follow.Mourning = true;
+            eye = follow;
 
             // The run: enemies, spawner, gun, bullets, eating.
             var runGo = new GameObject("Run");
@@ -168,7 +172,7 @@ namespace Roguelike
                 run.Sim.Waves = config.campaign.waves;
                 var motor = playerController.Motor;
                 // With friends about nothing stops for an operation, so nothing bites during one either.
-                run.Sim.PlayerEvading = () => motor.Invulnerable || GameMenu.Current is GameMenu.Screen.Surgery or GameMenu.Screen.Intro;
+                run.Sim.PlayerEvading = () => motor.Invulnerable || Coop.JustUp || GameMenu.Current is GameMenu.Screen.Surgery or GameMenu.Screen.Intro;
                 // The range pays nothing: no research, no loot.
                 if (!practice) GameSession.Campaign.Bind(run.Sim, config.families);
                 run.Sim.UseCampaignRules(config.campaign.survivalHunger, config.campaign.threat, here != null ? here.Spawn : Vector3.zero);
@@ -196,7 +200,8 @@ namespace Roguelike
             debug.transform.SetParent(world, false);
             debug.Init(input, run);
 
-            MenuStage stage = null;
+            stage = null;
+            bodySite = site;
             if (menu != null && config.menuStage != null)
                 stage = MenuStage.Build(config.menuStage, materials, world, playerGo.transform.position, playerGo.transform.eulerAngles.y);
 
@@ -210,6 +215,9 @@ namespace Roguelike
 
         // ---- the player's body ----
 
+        CampaignSite bodySite;
+        ThirdPersonCamera eye;
+        MenuStage stage;
         PlayerConfig bodyConfig;
         RunController bodyRun;
         GameObject body;
@@ -258,10 +266,22 @@ namespace Roguelike
         void Restart()
         {
             GameSession.Campaign?.Save();
+            // It's their friends' world as well. They wake up in it as it is.
+            if (Coop.Together && bodySite != null && playerHealth.IsDead && GameSession.Mode == GameMode.Campaign && !GameSession.InPractice) { Wake(); return; }
             // Destroy is deferred to end of frame, so detach first to keep this frame's lookups clean.
             world.gameObject.SetActive(false);
             Destroy(world.gameObject);
             BuildWorld();
+        }
+
+        void Wake()
+        {
+            var (at, yaw) = CampaignSite.Bed(config.campaign, map, GameSession.Campaign.Character) ?? (map.Spawn, map.SpawnYaw);
+            playerController.Warp(at, yaw);
+            playerHealth.Wake();
+            playerController.ControlEnabled = !(playerController.Fallen = false);
+            bodySite.WakeUp();
+            if (menu != null) menu.Bind(bodyRun, playerHealth, eye, playerController.transform, stage);
         }
 
         void Update()

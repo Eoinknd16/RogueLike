@@ -121,7 +121,7 @@ namespace Roguelike
             if (soleL == null || soleR == null || !thighL.Valid || !thighR.Valid) return;
             thighL.t.localPosition = hipAtL;
             thighR.t.localPosition = hipAtR;
-            float w = cfg.footPlant * (1f - airBlend) * (1f - slideBlend) * (1f - dashBlend) * (1f - fall), follow = 1f - Mathf.Exp(-cfg.footFollow * dt);
+            float w = cfg.footPlant * (1f - airBlend) * (1f - slideBlend) * (1f - dashBlend) * (1f - fall) * (1f - tend), follow = 1f - Mathf.Exp(-cfg.footFollow * dt);
             footL = Mathf.Lerp(footL, Under(soleL.position, out var underL) * w, follow);
             footR = Mathf.Lerp(footR, Under(soleR.position, out var underR) * w, follow);
             groundL = Vector3.Slerp(groundL, Vector3.Slerp(Vector3.up, underL, w), follow);
@@ -245,6 +245,7 @@ namespace Roguelike
         // ---------- falling down dead ----------
 
         float fall, over, kneel, down;   // 0 to 1: how far down, how far over, how much on the knees. Seconds since.
+        float tend;                      // 0 to 1: down on the knees over somebody else
         bool dropped;
         Vector3 dropAt, dropGoes;
         Quaternion dropLies = Quaternion.identity;
@@ -263,7 +264,8 @@ namespace Roguelike
             float knees = Mathf.Clamp01(fall / cfg.fallKnees);
             over = Mathf.Clamp01((fall - cfg.fallKnees * 0.8f) / (1f - cfg.fallKnees * 0.8f));
             over *= over;   // slowly, and then all at once
-            kneel = Mathf.SmoothStep(0f, 1f, knees) * (1f - over);
+            tend = Mathf.MoveTowards(tend, player.Kneeling && !fallen ? 1f : 0f, dt * 5f);
+            kneel = Mathf.Max(Mathf.SmoothStep(0f, 1f, knees) * (1f - over), Mathf.SmoothStep(0f, 1f, tend));
             if (fallen && down >= cfg.fallSeconds && down - dt < cfg.fallSeconds) squashVel -= cfg.landSquashPerSpeed * 5f;
         }
 
@@ -296,6 +298,8 @@ namespace Roguelike
                 }
                 dropSpin = Mathf.MoveTowards(dropSpin, 0f, dt * 0.5f);
             }
+            // They've woken somewhere else altogether.
+            if (!player.Fallen && (dropAt - held).sqrMagnitude > 36f) (dropAt, dropLies) = (held + Vector3.down * 0.5f, aimed);
             // Helped up, it's back in the hand by the time they're standing.
             float back = player.Fallen ? 0f : 1f - fall;
             Quaternion lies = Quaternion.AngleAxis(dropSpin * down * 700f, dropLies * Vector3.right) * dropLies;
@@ -380,9 +384,10 @@ namespace Roguelike
             model.localPosition = modelBasePos + Vector3.up * (hop - cfg.slideDrop * slideBlend);
             // Lean and roll stay in the movement frame; the hips turn inside it.
             model.localRotation = Quaternion.Inverse(transform.rotation) * leaning * transform.rotation * Quaternion.Euler(0f, 0f, roll) * HipRot * modelBaseRot;
-            if (fall > 0f)
+            if (fall > 0f || tend > 0f)
             {
-                var tip = Quaternion.AngleAxis(cfg.fallTilt * over - cfg.fallBounce * Settling(0f, 13f) - 10f * kneel, BodyRight);
+                float busy = tend * (1f + 0.35f * Mathf.Sin(time * 9f));
+                var tip = Quaternion.AngleAxis(cfg.fallTilt * over - cfg.fallBounce * Settling(0f, 13f) - 10f * kneel * (1f - tend) + cfg.tendLean * busy, BodyRight);
                 model.rotation = tip * model.rotation;
                 model.position = transform.position + tip * (model.position - transform.position) + Vector3.up * (cfg.fallRaise * over - cfg.fallKneel * kneel);
             }
@@ -420,11 +425,11 @@ namespace Roguelike
             swingL = Mathf.Lerp(swingL, cfg.slideTuckThigh, slideBlend);
             kneeL = Mathf.Lerp(kneeL, cfg.slideTuckShin, slideBlend);
 
-            if (fall > 0f)
+            if (fall > 0f || tend > 0f)
             {
-                float kick = cfg.fallKick * Settling(0.25f, 9f);
-                (swingL, swingR) = (Mathf.Lerp(swingL, 14f * kneel, fall), Mathf.Lerp(swingR, -6f * kneel - 10f * over, fall));
-                (kneeL, kneeR) = (Mathf.Lerp(kneeL, 96f * kneel + 8f * over, fall), Mathf.Lerp(kneeR, 96f * kneel + 22f * over + kick, fall));
+                float kick = cfg.fallKick * Settling(0.25f, 9f), much = Mathf.Max(fall, tend);
+                (swingL, swingR) = (Mathf.Lerp(swingL, 14f * kneel, much), Mathf.Lerp(swingR, -6f * kneel - 10f * over, much));
+                (kneeL, kneeR) = (Mathf.Lerp(kneeL, 96f * kneel + 8f * over, much), Mathf.Lerp(kneeR, 96f * kneel + 22f * over + kick, much));
             }
             Swing(thighL, swingL); Bend(shinL, kneeL);
             Swing(thighR, swingR); Bend(shinR, kneeR);

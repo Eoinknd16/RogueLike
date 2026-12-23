@@ -354,13 +354,13 @@ namespace Roguelike
             switch (screen)
             {
                 case Screen.Playing:
-                    if (input.PausePressed && (health == null || !health.IsDead)) { Show(Screen.Paused); return; }
+                    if (input.PausePressed && (health == null || !health.IsDead || health.Down)) { Show(Screen.Paused); return; }
                     if (input.MapPressed && HasMap && (health == null || !health.IsDead)) { Cue?.Invoke(GameAudio.UiCue.Pause); OpenMap(); return; }
                     if (input.NotesPressed && HasNotes && (health == null || !health.IsDead)) { Cue?.Invoke(GameAudio.UiCue.Pause); OpenNotes(Screen.Playing); return; }
                     if (input.CharacterPressed && HasCharacterScreen && (health == null || !health.IsDead)) { Cue?.Invoke(GameAudio.UiCue.Pause); OpenCharacter(Screen.Playing); return; }
                     // Clicking back into the window after alt-tab recaptures the mouse.
                     if (input.ClickPressed && Cursor.lockState != CursorLockMode.Locked) SetCursor(true);
-                    if (health != null && health.IsDead)
+                    if (health is { IsDead: true, Down: false })
                     {
                         input.Blocked = true;
                         deadFor += Time.unscaledDeltaTime;

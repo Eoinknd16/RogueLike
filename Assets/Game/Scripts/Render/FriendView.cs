@@ -36,6 +36,7 @@ namespace Roguelike
         public Color Colour => cfg.Colour(Who.Slot);
         public GunController Gun => gun;
         public bool Fallen => Pose.Is(PoseFlags.Dead);
+        public bool Kneeling => Pose.Is(PoseFlags.Helping);
 
         /// <param name="sound">Plays one, somewhere, this loud.</param>
         public static FriendView Build(CoopPlayer who, RunController run, CoopConfig coop, MaterialFactory mats, Transform parent, Action<SoundSet, Vector3, float> sound)

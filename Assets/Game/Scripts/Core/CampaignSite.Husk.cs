@@ -11,6 +11,7 @@ namespace Roguelike
     public partial class CampaignSite
     {
         HuskSim husk;
+        HuskView huskView;
         PrefabModel heroModel;
         /// <summary>The model of whoever's being played. Set before Init.</summary>
         public PrefabModel HeroModel { set => heroModel = value; }
@@ -39,7 +40,7 @@ namespace Roguelike
             run.Sim.Husk = husk;
             husk.Woke += () => Announced?.Invoke(c.wokeTitle, c.wokeLine);
             husk.Pulled += pull => { if (run.Player.ControlEnabled) run.Player.Motor?.Push(pull); };
-            HuskView.Build(husk, run, mats, heroModel.IsSet ? heroModel : run.Config.player.model, cfg.Pattern(h.build.pattern)?.gun ?? run.Config.gun, cfg, transform, TakeBack);
+            huskView = HuskView.Build(husk, run, mats, heroModel.IsSet ? heroModel : run.Config.player.model, cfg.Pattern(h.build.pattern)?.gun ?? run.Config.gun, cfg, transform, TakeBack);
         }
 
         // Beaten, or Pip was ripped off him: the build he was wearing goes straight back on.
@@ -92,6 +93,33 @@ namespace Roguelike
             MakeHusk(run.Player.transform.position, ahead);
             // He's got something to say about it, and he says it to whoever's watching.
             if (husk != null && Camera.main is { } eye) husk.LooksTo = Vector3.ProjectOnPlane(eye.transform.position - husk.Position, Vector3.up).normalized;
+        }
+
+        /// <summary>They've woken at a table, in a world that never stopped: friends are in it.</summary>
+        public void WakeUp()
+        {
+            StopAllCoroutines();
+            GettingUp = false;
+            if (BodyMotion != null) BodyMotion.GunTaken = null;
+            if (run.Worn != null) run.Worn.gameObject.SetActive(true);
+            run.Gun.gameObject.SetActive(true);
+            // One that got up just now goes to wherever it's been written down that he is.
+            var h = session.Character.husk;
+            bool there = husk != null && husk.Alive && h.active && (husk.Position - new Vector3(h.x, h.y, h.z)).sqrMagnitude < 60f * 60f;
+            if (!there)
+            {
+                husk?.Vanish();
+                if (huskView != null) Destroy(huskView.gameObject);
+                (husk, huskView) = (null, null);
+                MakeHusk(new Vector3(h.x, h.y, h.z), null);
+                if (husk == null) run.Sim.Husk = null;
+            }
+            run.ApplyBuild(session.Character.build, cfg);
+            ApplyStats();
+            run.PlayerHealth.Heal(run.PlayerHealth.Max);
+            run.Flask?.Fill();
+            safeSpot = run.Player.transform.position;
+            safeYaw = run.Player.transform.eulerAngles.y;
         }
 
         // Where he gets up: where the player fell, unless that's a warden's arena, a room behind a door or a hole.

@@ -19,6 +19,15 @@ namespace Roguelike
         /// <summary>Somebody else is in this world, so nothing may stop time.</summary>
         public static bool Together => Current != null && Current.session != null && Current.session.Others.Count > 0;
 
+        /// <summary>This player's just been got up, so nothing lands for a moment.</summary>
+        public static bool JustUp => Current != null && Current.down is { Safe: > 0f };
+        /// <summary>The state this player's in when they're on the ground, or null.</summary>
+        public DownSim Down => run != null && run.PlayerHealth.Down ? down : null;
+        /// <summary>A friend who's down, near enough to be got up.</summary>
+        public FriendView ToHelp { get; private set; }
+        /// <summary>Whoever's getting this player up, or null.</summary>
+        public FriendView Helper { get; private set; }
+
         GameConfig config;
         CoopConfig cfg;
         MaterialFactory mats;
@@ -38,6 +47,7 @@ namespace Roguelike
         FightHost fightHost;
         FightGuest fightGuest;
         static int worlds;
+        DownSim down;
         bool ranInBackground;
         double lookDue;
 
@@ -171,6 +181,13 @@ namespace Roguelike
 
         void Stop()
         {
+            // Nobody's coming now, and there's nobody to help.
+            if (run != null)
+            {
+                run.PlayerHealth.GiveUp();
+                if (wasHelping && !run.PlayerHealth.IsDead) run.Player.ControlEnabled = !(run.Player.Kneeling = false);
+            }
+            (wasHelping, ToHelp, Helper) = (false, null, null);
             Listen(null);
             for (int i = friends.Count - 1; i >= 0; i--) Remove(friends[i]);
             robot?.Dispose();
@@ -239,7 +256,10 @@ namespace Roguelike
             (run, world) = (controller, parent);
             ShareHerd();
             if (robot != null && run != null) CallRobot();   // it goes by the old world's ground
+            (down, wasHelping, ToHelp, Helper) = (null, false, null, null);
             if (run == null) return;
+            down = new DownSim(cfg, run.PlayerHealth);
+            run.PlayerHealth.Spared = AnybodyStanding;
             run.Sim.Gun.Fired += () => Shoot(run.Sim.Gun.TimedShot);
             run.Sim.SporeFeed.Thrown += () => Shoot(false);
             if (session == null) return;
@@ -282,6 +302,7 @@ namespace Roguelike
             double now = Now;
             session.Tick(now);
             if (session == null) return;   // that ended it
+            if (run != null) Help(Time.deltaTime);
             if (now >= lookDue) { lookDue = now + cfg.lookSeconds; session.Wear(Me()); }
             var me = MyPose(now);
             if (session.PoseDue) session.Say(me);
@@ -294,6 +315,47 @@ namespace Roguelike
             foreach (var f in friends) if (f != null) f.Step(now, Time.deltaTime);
         }
 
+        bool AnybodyStanding()
+        {
+            if (session != null) foreach (var p in session.Others) if (Standing(p)) return true;
+            return false;
+        }
+
+        static bool Standing(CoopPlayer p) => p.Track.Any && !p.Track.Newest.Is(PoseFlags.Away) && !p.Track.Newest.Is(PoseFlags.Dead);
+
+        // Who's down, who's near enough to do something about it, and whether they are.
+        void Help(float dt)
+        {
+            (ToHelp, Helper) = (null, null);
+            var health = run.PlayerHealth;
+            Vector3 me = run.Player.transform.position;
+            float best = cfg.helpReach * cfg.helpReach;
+            int helpers = 0;
+            bool anybody = false;
+            foreach (var p in session.Others) anybody |= Standing(p);
+            foreach (var f in friends)
+            {
+                if (f == null || !f.Here) continue;
+                float far = (f.transform.position - me).sqrMagnitude;
+                if (health.Down)
+                {
+                    // A little further than it says, since nobody's quite where they look.
+                    if (!f.Pose.Is(PoseFlags.Helping) || f.Pose.Is(PoseFlags.Dead) || far > cfg.helpReach * cfg.helpReach * 1.6f) continue;
+                    helpers++;
+                    Helper = f;
+                }
+                else if (!health.IsDead && f.Pose.Is(PoseFlags.Down) && far < best) (ToHelp, best) = (f, far);
+            }
+            // Both hands, and all your attention.
+            if (Helping != wasHelping)
+            {
+                wasHelping = Helping;
+                run.Player.Kneeling = Helping;
+                if (!health.IsDead) run.Player.ControlEnabled = !Helping;
+            }
+            down?.Tick(dt, helpers, anybody, health.Down && GameMenu.Current == GameMenu.Screen.Playing && run.Player.Input is { InteractHeld: true });
+        }
+
         // Passes on what changes in the world here.
         void Listen(CampaignSession to)
         {
@@ -304,6 +366,10 @@ namespace Roguelike
         }
 
         void SayFlag(string key, int state) => session?.Say(key, state);
+
+        bool wasHelping;
+        /// <summary>This player's getting somebody up.</summary>
+        public bool Helping => ToHelp != null && GameMenu.Current == GameMenu.Screen.Playing && run != null && run.Player.Input is { InteractHeld: true };
 
         Pose MyPose(double now)
         {
@@ -322,6 +388,12 @@ namespace Roguelike
             if (motor.State == MoveState.Dash) p.flags |= PoseFlags.Dashing;
             if (gun.AimAtCrosshair) p.flags |= PoseFlags.Aiming;
             if (run.PlayerHealth.IsDead) p.flags |= PoseFlags.Dead;
+            if (Down != null)
+            {
+                p.flags |= PoseFlags.Down;
+                (p.health, p.charge) = (down.Helped, down.Left01);
+            }
+            if (Helping) p.flags |= PoseFlags.Helping;
             if (GameMenu.Current != GameMenu.Screen.Playing) p.flags |= PoseFlags.Busy;
             if (run.Flask is { Drinking: true }) p.flags |= PoseFlags.Drinking;
             return p;

@@ -128,6 +128,13 @@ namespace Roguelike
             return true;
         }
 
+        /// <summary>He isn't here any more, and nobody beat him.</summary>
+        public void Vanish()
+        {
+            if (Alive) horde.Remove(id);
+            Move = HuskMove.Gone;
+        }
+
         public bool CanRip(Vector3 by) => Alive && Move == HuskMove.Kneeling && (by - Position).sqrMagnitude <= cfg.ripReach * cfg.ripReach;
 
         /// <summary>One step. Returns the damage his bite did; his shots are counted by whoever ticks those.</summary>
