@@ -794,10 +794,12 @@ namespace Roguelike
         void MakePanelArt()
         {
             if (panelTex != null) return;
-            kickerStyle = new GUIStyle(GUI.skin.label) { fontSize = cfg.kickerSize, font = cfg.titleFont, alignment = TextAnchor.UpperCenter };
-            panelTitleStyle = new GUIStyle(GUI.skin.label) { fontSize = cfg.panelTitleSize, font = cfg.titleFont, alignment = TextAnchor.UpperCenter };
-            panelItemStyle = new GUIStyle(GUI.skin.label) { fontSize = cfg.panelItemSize, font = cfg.bodyFont, alignment = TextAnchor.MiddleCenter };
-            keyStyle = new GUIStyle(GUI.skin.label) { fontSize = 17, font = cfg.bodyFont, alignment = TextAnchor.MiddleCenter };
+            // One line each, whatever size they measure: letters are a hair wider at some resolutions, and the last would wrap out of sight.
+            GUIStyle OneLine(Font font, int size, TextAnchor anchor) => new(GUI.skin.label) { fontSize = size, font = font, alignment = anchor, wordWrap = false, clipping = TextClipping.Overflow };
+            kickerStyle = OneLine(cfg.titleFont, cfg.kickerSize, TextAnchor.UpperCenter);
+            panelTitleStyle = OneLine(cfg.titleFont, cfg.panelTitleSize, TextAnchor.UpperCenter);
+            panelItemStyle = OneLine(cfg.bodyFont, cfg.panelItemSize, TextAnchor.MiddleCenter);
+            keyStyle = OneLine(cfg.bodyFont, 17, TextAnchor.MiddleCenter);
 
             // Panel: a vertical gradient whose left edge bows out at the middle, trimmed with a gold line
             // and a thinner one just inside it.
