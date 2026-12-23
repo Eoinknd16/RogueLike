@@ -1,12 +1,10 @@
 # What's new, and how to try it
 
-Built overnight, 22 to 23 December 2026. Everything is committed and pushed. All 423 tests pass, unattended soak tests and a script mashing random keys gave no errors, and rebuilding the world a dozen times leaks nothing, but **no person has played any of this yet**, so treat every difficulty number as a first guess.
-
-**Restart Unity before anything else.** It's been open since the 21st, and after a night of my recompiling it's holding about 22 GB of memory.
+Built on 22 and 23 December 2026. Everything is committed and pushed, and all 452 tests pass, but **no person has played any of this yet**, so treat every difficulty number as a first guess.
 
 ## Your first real playtest
 
-1. **Restart Unity**, open the project and press Play.
+1. Open the project and press Play. If Unity feels slow, restart it first: it holds more memory every time I recompile.
 2. Choose *Campaign*, then *New campaign*. Your old save stays on disk, but *Continue* picks whichever character was played last, so copy the save folder first if you want it back easily: `%USERPROFILE%\AppData\LocalLow\DefaultCompany\RogueLike\campaign`.
 3. Play it straight for half an hour. No debug keys. Find the chassis, find Pip, do the surgery, then hunt what's near the camp until you can fit a part.
 4. Write down three things as they happen: **where you died and whether you saw it coming**, **anywhere you didn't know what to do**, and **anything that looked or sounded wrong**.
@@ -35,8 +33,15 @@ What to expect, going by a bot that plays like an average person: one den costs 
 
 Claw marks round the crosshair show where a hit came from, and a faint tick warns of something behind you.
 
+## Dying
+
+You'll do it a lot, so it's worth watching now. You go down on your knees, then on your face, and the gun lets go of you. If you had a part fitted, stay and watch: Pip goes for the neck, gets up in what's left, and tells you about it. **Enter** skips it. You wake lying by the last table you used.
+
 ## Also polished
 
+- **Hits knock you back,** drinking uses an actual flask, and a hand goes out when you press E.
+- **The red flash when you're hurt is round the edges now,** so you can still see what's biting you.
+- **Doors fade to black** and back, and things you pick up fly into the bag.
 - **Lamps along the roads at night:** jars of fireflies. Follow them and you'll get somewhere.
 - **With your back to a wall** you see past your gun instead of through a ghost of yourself.
 - **Jumping on the run is a proper leap.**
@@ -56,9 +61,14 @@ The campaign now starts at night, in Midnight Carnival, and stays there until Pi
 
 ## Playing together
 
-Two to four of you in one world, fighting the same creatures. They go for whoever's nearest, and everybody who helps kill one gets the research and the food. **Bosses, road events and vault puzzles aren't shared yet:** each of you has your own, so you won't see each other hurting the same boss.
+Two to four of you in one world, fighting the same creatures. They go for whoever's nearest, and everybody who helps kill one gets the research and the food.
 
-**On your own:** press Play, carry on with the campaign, and press **B**. A robot joins as a different character with a different gun. It does what you did a second ago, shoots whatever's close, and gets bitten. B again sends it home. Look at how it moves and shoots, its name and health, the arrow when it's behind you, and the map (M).
+- **Bosses are one fight.** You all see the same one, it picks who to go for, and it has 60% more health for each friend. Everybody gets paid when it dies.
+- **Go down and a friend can get you up:** they stand over you and hold **E** for three seconds. You've 30 seconds, and less if you go down again soon after. Hold E yourself to give up. Your friends' world carries on, and you wake in it.
+- **What one of you opens or finishes is done for everybody:** rooms, road events, the water in the Crown.
+- **Not shared yet:** the creatures in road events and the inside of vault puzzles. Each of you has your own until somebody finishes it.
+
+**On your own:** press Play, carry on with the campaign, and press **B**. A robot joins as a different character with a different gun. It does what you did a second ago, shoots whatever's close, and gets bitten. B again sends it home. Look at how it moves and shoots, its name and health, the arrow when it's behind you, and the map (M). Then get yourself killed next to it: it'll get you up. It goes down as well, and waits for you.
 
 **With a second PC:** both need the same build of the game (File > Build Profiles > Build).
 

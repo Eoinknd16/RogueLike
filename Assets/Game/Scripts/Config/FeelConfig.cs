@@ -53,6 +53,9 @@ namespace Roguelike
         [Header("Hurt flash")]
         public Color hurtFlashColor = new(0.9f, 0.05f, 0.05f, 0.35f);
         [Min(0.01f)] public float hurtFlashDuration = 0.25f;
+        [Tooltip("How strong it is round the edges of the screen, and over the middle of it, against that colour's own strength.")]
+        [Range(0, 4)] public float hurtFlashEdge = 2.4f;
+        [Range(0, 1)] public float hurtFlashMiddle = 0.2f;
         [Tooltip("Claw marks round the crosshair, on the side a hit came from: how long they last, and how far out, in 1080p pixels.")]
         [Min(0.05f)] public float scratchSeconds = 1.3f;
         [Min(0)] public float scratchRing = 150f;

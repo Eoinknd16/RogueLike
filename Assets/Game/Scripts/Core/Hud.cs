@@ -39,7 +39,11 @@ namespace Roguelike
         void OnDamaged(float taken)
         {
             Scratched(taken);
-            if (run.Config.feel != null) hurtUntil = Time.time + run.Config.feel.hurtFlashDuration;
+            if (run.Config.feel != null)
+            {
+                hurtHard = Mathf.Max(Time.time < hurtUntil ? hurtHard : 0f, Mathf.Clamp01(taken / Mathf.Max(1f, health.Max) * 4f));
+                hurtUntil = Time.time + run.Config.feel.hurtFlashDuration;
+            }
         }
 
         void OnLevelChanged(int mutation, int level)
@@ -485,9 +489,33 @@ namespace Roguelike
             float k = (hurtUntil - Time.time) / feel.hurtFlashDuration;   // 1 at the hit, fading to 0
             var prev = GUI.color;
             var c = feel.hurtFlashColor;
-            GUI.color = new Color(c.r, c.g, c.b, c.a * k);
-            GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture);
+            // Round the edges, and only a breath of it over what's trying to kill you.
+            if (hurtEdge == null) hurtEdge = Edge();
+            float hard = Mathf.Lerp(0.55f, 1f, hurtHard);
+            var all = new Rect(0, 0, Screen.width, Screen.height);
+            GUI.color = new Color(c.r, c.g, c.b, Mathf.Clamp01(c.a * feel.hurtFlashEdge) * k * hard);
+            GUI.DrawTexture(all, hurtEdge);
+            GUI.color = new Color(c.r, c.g, c.b, c.a * feel.hurtFlashMiddle * k * hard);
+            GUI.DrawTexture(all, Texture2D.whiteTexture);
             GUI.color = prev;
+        }
+
+        float hurtHard;
+        static Texture2D hurtEdge;
+
+        // White, clear in the middle and solid in the corners.
+        static Texture2D Edge()
+        {
+            const int n = 64;
+            var tex = new Texture2D(n, n, TextureFormat.RGBA32, false) { hideFlags = HideFlags.HideAndDontSave, wrapMode = TextureWrapMode.Clamp };
+            for (int y = 0; y < n; y++)
+            for (int x = 0; x < n; x++)
+            {
+                float r = new Vector2((x + 0.5f) / n * 2f - 1f, (y + 0.5f) / n * 2f - 1f).magnitude;
+                tex.SetPixel(x, y, new Color(1f, 1f, 1f, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.55f, 1.3f, r))));
+            }
+            tex.Apply();
+            return tex;
         }
     }
 }
