@@ -1,0 +1,56 @@
+# What's new, and how to try it
+
+Built overnight, 22 to 23 December 2026. Everything is committed and pushed. All tests pass and an unattended soak test gave no errors, but **no person has played any of this yet**, so treat every difficulty number as a first guess.
+
+Press Play, choose *Campaign*, and carry on or start a new one. North is the way you face when you start. M opens the map, and *Leads* on it can mark the way to most of these.
+
+## Bosses
+
+| Who | Where | How it starts |
+|---|---|---|
+| **The Mother Toad** | The Crown, the big arena north of the Sun Gate | Walk up to her |
+| **The Brassback** | Springwell, west of the Sun Gate | Walk up to his bath |
+| **The Pack Thief** | At the foot of the Sun Gate's north steps | Press E at the pack lying in the sand |
+
+- **Pack Thief:** let him hit you with the lunge once, with a part fitted. He should have it in his teeth, the HUD should say *stolen*, and it should fly back when you hurt him. Then dodge one: his drill sticks and the pack is wide open. You can also shoot the lump he makes under the sand.
+- **Mother Toad:** when she's dead, go to one of the eggs that didn't hatch and press E. Then look in the pen at the camp.
+
+## On the roads
+
+| What | Road | Try |
+|---|---|---|
+| A bell and some frogs | Trailhead to Sun Gate | Shoot the bell |
+| Something under the sand | Trailhead to Rib Flats (east) | Keep to the stones, or stand by the cart until it comes for you |
+| Five springy mushrooms | Spore Hollow to Sun Gate | Run into the first one and don't touch anything |
+| Bombs on parade | Rib Flats to Bloom Mesa | Shoot a red pod as they pass under it |
+| Two caches | Rib Flats to Sun Gate | Shoot one, then stand well back |
+| A very large puffer | Sun Gate to Bloom Mesa | Hide behind a millstone, shoot when it's flat |
+| A choir | Sun Gate to the Crown | Cross in the rests. Or shoot them |
+| A crab with a manhole cover | High Aqueduct (north-west) | Get behind him, or press E with Frog Tongue fitted |
+
+## The camp
+
+It keeps what you've done: a rack for every gun you've found, the toad's crown, the thief's pack, the Brassback's bath (E to get in), and the pen.
+
+## Your character
+
+- **Tab:** levels, eight attributes, and at 20 points in any of them a choice of two, on the right.
+- **Frames look different now.** At a surgery table, change *Frame* to Scout or Ironjaw (they need 60 and 120 research, or a boss).
+- **F** drinks from the flask. A table fills it, and so does the pump once it's running.
+- **Dying:** Pip walks off in your body with your parts on. Go and take them back.
+
+## Rooms behind doors
+
+Each of the eight has a puzzle or a gun, and solving it opens a ladder to another district. The nearest is the Nursery, north-west of the camp.
+
+## Also
+
+- **F2** and **Shift+F2** flip through the ten looks. I still need your pick. Saturday Cartoon is the default until then.
+- **Pip before the surgery** is a real model now, from the cutscene. Start a new campaign to meet him.
+- Survival mode was checked and has none of this in it.
+
+## Things I'd like you to judge
+
+1. Difficulty of the three bosses. A test bot takes one to three minutes with parts fitted and two to five with a bare gun.
+2. Whether the roads are too busy. Any of them can be removed from the list in `Data/Roads.asset`.
+3. The sounds. Everything new uses existing clips at other pitches.
