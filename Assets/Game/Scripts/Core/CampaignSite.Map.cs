@@ -58,6 +58,7 @@ namespace Roguelike
                 bool found = session.HasReceipt("xp/place/" + p.marker);
                 if (found || Explored(at)) marks.Add(new MapMark { at = at, label = found ? p.marker : "", kind = found ? MapMarkKind.Place : MapMarkKind.Unknown });
             }
+            foreach (var r in run.Sim.Roads) if (!r.Done && Explored(r.At)) marks.Add(new MapMark { at = r.At, label = "", kind = MapMarkKind.Unknown });
             foreach (var (at, _, _) in tables) if (Explored(at)) marks.Add(new MapMark { at = at, kind = MapMarkKind.Table });
             foreach (var d in doors)
             {
@@ -127,6 +128,19 @@ namespace Roguelike
                 if (next == null || (d.front - feet).sqrMagnitude < (next.front - feet).sqrMagnitude) next = d;
             }
             if (all > 0) leads.Add(new Lead { title = $"Rooms behind doors   {open} / {all}", line = next != null ? $"The nearest is {next.def.displayName}" : "Every one of them is finished", done = next == null, at = next?.front, color = new Color(1f, 0.55f, 0.75f) });
+
+            // The roads: the nearest thing on one that nobody's had the better of.
+            if (run.Sim.Roads.Count > 0)
+            {
+                int met = 0;
+                RoadSim ahead = null;
+                foreach (var r in run.Sim.Roads)
+                {
+                    if (r.Done) met++;
+                    else if (ahead == null || (r.At - feet).sqrMagnitude < (ahead.At - feet).sqrMagnitude) ahead = r;
+                }
+                leads.Add(new Lead { title = $"On the roads   {met} / {run.Sim.Roads.Count}", line = ahead != null ? "Something's up between here and there" : "Nothing left in the way", done = ahead == null, at = ahead?.At, color = new Color(1f, 0.6f, 0.3f) });
+            }
 
             // Guns: what's said about the next one.
             int have = 0;

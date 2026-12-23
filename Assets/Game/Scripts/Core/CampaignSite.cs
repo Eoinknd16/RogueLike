@@ -73,6 +73,7 @@ namespace Roguelike
             sim.Territory.KeepClear.Add((Vault(cfg, map), cfg.vaultSize + 4f));
             if (cfg.toad != null && map != null && map.TryMarker(cfg.toad.marker, out var lair)) sim.Territory.KeepClear.Add((lair, cfg.toad.leaveRange * 0.8f));
             if (cfg.brassback != null && map != null && map.TryMarker(cfg.brassback.marker, out var bath)) sim.Territory.KeepClear.Add((bath, cfg.brassback.leaveRange * 0.8f));
+            ClearRoads(cfg, sim);
             if (ThiefAt(cfg, map) is { } bait) sim.Territory.KeepClear.Add((bait, cfg.thief.leaveRange * 0.7f));
             if (cfg.denArea.width > 0f && cfg.denArea.height > 0f) sim.Territory.Area = cfg.denArea;
             foreach (var den in cfg.starterDens)
@@ -127,6 +128,7 @@ namespace Roguelike
             InitWarden();
             InitBrassback();
             InitThief();
+            InitRoads();
 
             run.Flask = new FlaskSim(run.PlayerHealth, cfg.flaskSwigs, cfg.flaskHeals, cfg.flaskSeconds);
             InitHusk();
@@ -338,6 +340,7 @@ namespace Roguelike
             }
 
             LookAround(feet);
+            LookAhead(feet);
             Explore(feet);
             if (RipPipOff(feet) || UseVaults(feet) || LookInPack(feet)) return;
             if (KeepOnMap(feet) || UpdateOpening(feet) || TakeGun(feet) || UseDoors(feet)) return;

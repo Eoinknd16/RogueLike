@@ -47,6 +47,8 @@ namespace Roguelike
         public BrassbackSim Brassback { get; set; }
         /// <summary>The worm under the plaza, while he's alive on this map (campaign).</summary>
         public PackThiefSim Thief { get; set; }
+        /// <summary>Things to meet on the roads (campaign).</summary>
+        public readonly List<RoadSim> Roads = new();
         /// <summary>The player's own body, walking about with Pip on its neck (campaign).</summary>
         public HuskSim Husk { get; set; }
         /// <summary>Shots in the air that hurt the player. Null until something can fire them.</summary>
@@ -256,10 +258,11 @@ namespace Roguelike
             if (Thief != null) damage += Thief.Tick(dt, player, alive);
             if (Husk != null) damage += Husk.Tick(dt, player, alive);
             if (Shots != null) damage += Shots.Tick(dt, player, alive);
-            if (Vaults.Count > 0)
+            if (Vaults.Count + Roads.Count > 0)
             {
                 var step = new VaultStep { dt = dt, player = player, alive = alive, strikes = Strikes, horde = Horde };
                 foreach (var v in Vaults) damage += v.Tick(step);
+                foreach (var r in Roads) damage += r.Tick(step);
             }
             Strikes.Clear();
             // A dodge's opening: the hits miss entirely (no damage, no shield loss, no shove).

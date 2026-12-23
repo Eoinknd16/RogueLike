@@ -222,7 +222,14 @@ namespace Roguelike
 
             UpdateStamina(dt, input, grounded);
 
-            switch (State)
+            if (flungLeft > 0f)
+            {
+                flungLeft -= dt;
+                flungFor += dt;
+                if (State == MoveState.Dash || grounded && flungFor > 0.15f) flungLeft = 0f;
+                else Planar = flung;
+            }
+            if (flungLeft <= 0f) switch (State)
             {
                 case MoveState.Dash: UpdateDash(dt); break;
                 case MoveState.Slide: UpdateSlide(dt, input.wishDir); break;
@@ -241,11 +248,28 @@ namespace Roguelike
             if (State == MoveState.Slide) State = MoveState.Run;
         }
 
+        /// <summary>Thrown: goes exactly this way for this long, unless they land or dodge out of it.</summary>
+        public void Fling(Vector3 velocity, float seconds)
+        {
+            Vertical = velocity.y;
+            flung = Planar = new Vector3(velocity.x, 0f, velocity.z);
+            flungLeft = seconds;
+            flungFor = 0f;
+            State = MoveState.Run;
+            timeSinceGrounded = float.MaxValue;   // no jumping out of it
+            airJumpsLeft = AirJumps;
+            airDashesLeft = AirDashes;
+            dashCooldownLeft = 0f;
+        }
+        Vector3 flung;
+        float flungLeft, flungFor;
+
         /// <summary>Stops dead, for being moved somewhere else.</summary>
         public void Halt()
         {
             Planar = Vector3.zero;
             Vertical = 0f;
+            flungLeft = 0f;
             if (State != MoveState.Run) State = MoveState.Run;
         }
 

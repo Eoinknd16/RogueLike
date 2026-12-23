@@ -215,6 +215,8 @@ namespace Roguelike
         public BrassbackConfig brassback;
         [Tooltip("The one under the plaza. He only comes if somebody reaches for his bait. Empty: none.")]
         public PackThiefConfig thief;
+        [Tooltip("What there is on the roads between districts. Empty: nothing.")]
+        public RoadConfig roads;
         [Tooltip("Where the sockets stand: one lights for every warden beaten.")]
         public string socketMarker = "Sun Gate";
         public PrefabModel socket;

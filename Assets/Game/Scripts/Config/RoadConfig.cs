@@ -1,0 +1,110 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Roguelike
+{
+    public enum RoadKind { Bell, Convoy, Caps, Twins, Puffer }
+
+    /// <summary>One thing to meet on a road between districts.</summary>
+    [Serializable]
+    public class RoadDef
+    {
+        [Tooltip("Stable save ID. Never change it once saves exist.")]
+        public string id;
+        public RoadKind kind;
+        [Tooltip("Where, in the map's metres (x and z). Height comes from the ground.")]
+        public Vector2 at;
+        [Tooltip("Which way it faces, degrees.")]
+        public float yaw;
+        [Tooltip("Convoy: the way they march. Caps: a landing place, then every cap, then the other landing place.")]
+        public List<Vector2> path = new();
+        [Tooltip("Shown the first time it's near, in a few words.")]
+        public string hint;
+        public string doneTitle, doneLine;
+    }
+
+    /// <summary>The Basin's roads: what's on them and every number in it.</summary>
+    [CreateAssetMenu(menuName = "Roguelike/Roads")]
+    public class RoadConfig : ScriptableObject
+    {
+        public List<RoadDef> sights = new();
+        [Tooltip("Within this far of the player a sight is awake, metres. Left alone this long, it goes back to how it was.")]
+        [Min(1)] public float wakeRange = 55f, resetSeconds = 12f;
+        [Tooltip("How near the hint shows, metres.")]
+        [Min(1)] public float hintRange = 17f;
+        [Tooltip("Pays the first time only.")]
+        [Min(0)] public int xp = 25;
+
+        [Header("The fallen bell")]
+        public PrefabModel bell;
+        [Min(0.1f)] public float bellRadius = 1.5f;
+        [Tooltip("Struck, everything this near stands stunned this long. It can ring again after so many seconds.")]
+        [Min(0)] public float bellReach = 24f, bellStuns = 2.8f, bellRests = 6f;
+        public EnemyFamilyConfig bellGuards;
+        [Min(0)] public int bellGuardCount = 4;
+        [Tooltip("Creatures caught by one ring for it to count.")]
+        [Min(1)] public int bellCatch = 3;
+
+        [Header("The bomb convoy")]
+        public EnemyFamilyConfig marchers;
+        [Min(1)] public int marcherCount = 11;
+        [Min(0.1f)] public float marchGap = 1.9f, marchPace = 2.1f;
+        [Tooltip("How far to each side of the way they keep, so they pass each other at the ends.")]
+        [Min(0)] public float marchSide = 1f;
+        [Tooltip("One going off: seconds after it dies, how wide, and what it does to creatures and to the player.")]
+        [Min(0)] public float marchFuse = 0.12f, marchBlast = 3.1f, marchDamage = 60f, marchHurts = 18f;
+        [Tooltip("This near, they break ranks and come for you.")]
+        [Min(0)] public float marchNotices = 7f;
+        [Tooltip("How many in one go for it to count, and the seconds they've got.")]
+        [Min(1)] public int marchTogether = 7;
+        [Min(0.1f)] public float marchWithin = 3f;
+        public PrefabModel pod;
+        [Tooltip("What a pod hangs from: stands at the roadside (x = 0) and reaches over it.")]
+        public PrefabModel podStalk;
+        [Min(0)] public float podStalkReach = 3.4f;
+        [Tooltip("Pods hang this high over the way. Shot, they drop and burst.")]
+        [Min(0)] public float podHeight = 5.2f, podRadius = 0.75f, podFall = 0.4f, podBlast = 4.2f, podGrows = 25f;
+        [Range(0, 6)] public int pods = 3;
+
+        [Header("Spring caps")]
+        public PrefabModel cap;
+        [Min(0.1f)] public float capRadius = 1.9f, capHeight = 1.05f;
+        [Tooltip("How far over the higher end of a hop you go, metres.")]
+        [Min(0.5f)] public float capRise = 8.5f;
+        [Tooltip("Creatures that step on one go this fast, any way at all, and land this hard.")]
+        [Min(0)] public float capThrows = 15f, capThrowDamage = 14f;
+
+        [Header("The two caches")]
+        public EnemyFamilyConfig twins;
+        [Min(1)] public float twinScale = 2.6f, twinHealth = 420f;
+        [Tooltip("How far apart they stand.")]
+        [Min(2)] public float twinGap = 17f;
+        [Range(0, 1)] public float twinShut = 0.08f;
+        [Tooltip("Seconds to work one up, how much quicker each time, and the shortest.")]
+        [Min(0)] public float twinWindup = 0.85f, twinQuicker = 0.84f, twinShortest = 0.28f;
+        [Min(1)] public float twinSpitSpeed = 15f;
+        [Min(0)] public float twinSpitRadius = 0.75f, twinSpitHurts = 22f;
+        [Tooltip("Spits one of them can take.")]
+        [Min(1)] public int twinTakes = 4;
+        public Color twinSpit = new(0.75f, 0.95f, 0.35f);
+
+        [Header("The puffer")]
+        public EnemyFamilyConfig puffer;
+        [Min(1)] public float pufferScale = 3.3f, pufferHealth = 460f;
+        [Min(0)] public float pufferSees = 25f, pufferBreath = 1.5f, pufferFlat = 2.6f;
+        [Min(1)] public int pufferRings = 3, pufferSpines = 22;
+        [Min(0)] public float pufferRingGap = 0.28f, pufferSpineSpeed = 11f, pufferSpineHurts = 11f;
+        [Tooltip("What gets through while it's round, and while it's flat.")]
+        [Min(0)] public float pufferRound = 0.15f, pufferSoft = 2f;
+        public Color pufferSpine = new(1f, 0.72f, 0.25f);
+        [Tooltip("Something to stand behind, and where (metres from it).")]
+        public PrefabModel wheel;
+        public List<Vector2> wheels = new();
+        [Min(0)] public float wheelHeight = 2.3f;
+
+        [Header("Sounds")]
+        public SoundSet ring;
+        public SoundSet done, podDrop, bounce, spit, spitHit, inhale, volley, sigh, march;
+    }
+}

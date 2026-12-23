@@ -60,6 +60,7 @@ namespace Roguelike
             var sim = run.Sim;
             bool boss = sim.Toad is { Fighting: true } || sim.Brassback is { Fighting: true } || sim.Thief is { Fighting: true } || sim.Husk is { Fighting: true };
             if (health.Current < health.Max * 0.55f && !health.IsDead && run.Flask is { Left: > 0 }) Tip("flask", "F", "Drink from your flask. A table fills it again");
+            if (site.RoadHint is { } road) Tip("road/" + road.id, "!", road.text);
             if (boss) Tip("dodge", "Alt", "Dodge. Nothing lands at the start of one");
             if (armedFor > 6f) Tip("map", "M", "The map, and what there is to do");
             if (armedFor > 40f && player.Motor.Speed > 2f) Tip("sprint", "Shift", "Sprint. It costs stamina, and so does dodging");

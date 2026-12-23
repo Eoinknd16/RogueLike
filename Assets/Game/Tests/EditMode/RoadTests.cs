@@ -1,0 +1,181 @@
+using System.Linq;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+
+namespace Roguelike.Tests
+{
+    /// <summary>What's on the roads, without graphics.</summary>
+    public class RoadTests
+    {
+        const float Dt = 1f / 60f;
+        GameConfig config;
+        RoadConfig cfg;
+        RunSim run;
+
+        [SetUp]
+        public void SetUp()
+        {
+            config = AssetDatabase.LoadAssetAtPath<GameConfig>("Assets/Game/Data/GameConfig.asset");
+            cfg = config.campaign.roads;
+            run = new RunSim(config, territories: false) { Waves = false };
+            run.UseCampaignRules(false);
+            run.Shots = new HostileShots(run.Horde);
+        }
+
+        T Make<T>() where T : RoadSim
+        {
+            var kind = typeof(T) == typeof(BellRoad) ? RoadKind.Bell : typeof(T) == typeof(ConvoyRoad) ? RoadKind.Convoy : typeof(T) == typeof(CapsRoad) ? RoadKind.Caps : typeof(T) == typeof(TwinsRoad) ? RoadKind.Twins : RoadKind.Puffer;
+            // The same sight round the middle of the test arena.
+            var real = cfg.sights.First(s => s.kind == kind);
+            var here = new RoadDef { id = real.id, kind = kind, yaw = real.yaw, path = real.path.Select(p => p - real.at).ToList() };
+            var road = (T)RoadSim.Make(cfg, here, run.Horde, run.Shots, config.families, done: false);
+            run.Roads.Add(road);
+            return road;
+        }
+
+        void Step(Vector3 at, float seconds = Dt)
+        {
+            for (float t = 0f; t < seconds; t += Dt) { run.Health.Heal(200f); run.Tick(Dt, at, at + Vector3.up, null); }
+        }
+
+        [Test]
+        public void EverySightHasAnIdAndSomethingToSay()
+        {
+            Assert.AreEqual(cfg.sights.Count, cfg.sights.Select(s => s.id).Distinct().Count());
+            foreach (var s in cfg.sights)
+            {
+                Assert.IsNotEmpty(s.id);
+                Assert.IsNotEmpty(s.hint, s.id);
+                Assert.IsNotEmpty(s.doneTitle, s.id);
+            }
+        }
+
+        [Test]
+        public void TheBellStunsWhateverHearsItAndNeedsAMomentAfter()
+        {
+            var bell = Make<BellRoad>();
+            Vector3 at = bell.At + Vector3.forward * 12f;
+            Step(at);
+            Assert.AreEqual(cfg.bellGuardCount, run.Horde.Count);
+            int rings = 0;
+            bell.Rang += _ => rings++;
+            run.Strikes.At(bell.Middle, 0.3f);
+            Step(at);
+            Assert.AreEqual(1, rings);
+            Assert.IsTrue(bell.Done);
+            for (int k = 0; k < run.Horde.Count; k++) Assert.Greater(run.Horde.StunLeft[run.Horde.Live[k]], 1f);
+            run.Strikes.At(bell.Middle, 0.3f);
+            Step(at);
+            Assert.AreEqual(1, rings, "Still humming");
+        }
+
+        [Test]
+        public void OnePodTakesTheWholeConvoy()
+        {
+            var convoy = Make<ConvoyRoad>();
+            Vector3 at = convoy.At + Vector3.right * 20f;
+            Step(at);
+            Assert.AreEqual(cfg.marcherCount, convoy.Marching);
+            // Until the middle of the line is under a pod.
+            bool shot = false;
+            for (float t = 0f; t < 60f && !shot; t += Dt)
+            {
+                Step(at);
+                int under = 0;
+                for (int k = 0; k < run.Horde.Count; k++) if ((run.Horde.Position[run.Horde.Live[k]] - convoy.Pods[1].ground).magnitude < 3f) under++;
+                if (under < 2) continue;
+                run.Strikes.At(convoy.Pods[1].at, 0.3f);
+                shot = true;
+            }
+            Assert.IsTrue(shot);
+            Step(at, 6f);
+            Assert.AreEqual(0, convoy.Marching);
+            Assert.IsTrue(convoy.Done);
+        }
+
+        [Test]
+        public void TooCloseAndTheyBreakRanks()
+        {
+            var convoy = Make<ConvoyRoad>();
+            Step(convoy.At + Vector3.right * 20f);
+            bool broke = false;
+            convoy.Broke += () => broke = true;
+            Step(run.Horde.Position[run.Horde.Live[0]] + Vector3.right * 2f, 0.1f);
+            Assert.IsTrue(broke);
+            Assert.AreEqual(0, convoy.Marching);
+            for (int k = 0; k < run.Horde.Count; k++) Assert.IsFalse(run.Horde.Led[run.Horde.Live[k]]);
+            Assert.IsTrue(run.Horde.Awake[run.Horde.Live[0]]);
+        }
+
+        [Test]
+        public void GoneLongEnoughTheyMarchAgain()
+        {
+            var convoy = Make<ConvoyRoad>();
+            Vector3 near = convoy.At + Vector3.right * 20f, far = convoy.At + Vector3.right * 400f;
+            Step(near);
+            Step(far, cfg.resetSeconds + 1f);
+            Assert.AreEqual(0, run.Horde.Count, "Nobody there to see them");
+            Step(near);
+            Assert.AreEqual(cfg.marcherCount, convoy.Marching);
+        }
+
+        [Test]
+        public void ACapThrowsYouOntoTheNext()
+        {
+            var caps = Make<CapsRoad>();
+            var player = AssetDatabase.LoadAssetAtPath<PlayerConfig>("Assets/Game/Data/CampaignPlayer.asset");
+            caps.Gravity = player.gravity;
+            var motor = new PlayerMotor(player);
+            caps.Flung += (speed, seconds) => motor.Fling(speed, seconds);
+            Vector3 way = (caps.Cap(1) - caps.Cap(0)).normalized, at = caps.Cap(0) - way * 4f;
+            bool grounded = true;
+            int landed = 0;
+            for (float t = 0f; t < 20f && landed < caps.Count; t += Dt)
+            {
+                motor.Tick(Dt, new MotorInput { wishDir = grounded ? way : Vector3.zero }, grounded, way);
+                at += motor.Velocity * Dt;
+                grounded = at.y <= 0f;
+                if (grounded) at.y = 0f;
+                Step(at);
+                for (int i = 0; i < caps.Count; i++) if (i == landed && caps.Sprung[i] < Dt * 0.5f) landed++;
+            }
+            Assert.AreEqual(caps.Count, landed, "Every cap in turn, without touching the ground");
+            Assert.IsTrue(caps.Done);
+        }
+
+        [Test]
+        public void HitOneCacheAndTheyFinishItThemselves()
+        {
+            var twins = Make<TwinsRoad>();
+            Vector3 at = twins.At + twins.Forward * 14f;
+            Step(at, 2f);
+            Assert.IsFalse(twins.Angry, "They only look at each other");
+            run.Horde.Damage(twins.Pair[0].id, 5f, byPlayer: true);
+            Step(at, 30f);
+            Assert.IsTrue(twins.Done);
+            Assert.AreNotEqual(twins.Alive(0), twins.Alive(1), "One of them's left");
+        }
+
+        [Test]
+        public void ThePufferIsOnlySoftWhenItsEmpty()
+        {
+            var puffer = Make<PufferRoad>();
+            Vector3 at = puffer.At + Vector3.forward * 15f;
+            Step(at);
+            Step(at);
+            Assert.AreEqual(PufferRoad.Phase.Filling, puffer.Now);
+            int id = run.Horde.Live[0];
+            Assert.AreEqual(cfg.pufferRound, run.Horde.Softness[id] * cfg.puffer.damageTakenMultiplier, 0.01f);
+            int volleys = 0;
+            puffer.Volleyed += () => volleys++;
+            for (float t = 0f; t < 6f && puffer.Now != PufferRoad.Phase.Flat; t += Dt) Step(at);
+            Assert.AreEqual(cfg.pufferRings, volleys);
+            Step(at);
+            Assert.AreEqual(cfg.pufferSoft, run.Horde.Softness[id] * cfg.puffer.damageTakenMultiplier, 0.01f);
+            run.Horde.Damage(id, 1e6f, byPlayer: true);
+            Step(at);
+            Assert.IsTrue(puffer.Done);
+        }
+    }
+}

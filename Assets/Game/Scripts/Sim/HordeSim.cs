@@ -79,6 +79,8 @@ namespace Roguelike
         public readonly bool[] Lurking;
         /// <summary>Moved and fought by something else (a warden). The horde only lets it be hit.</summary>
         public readonly bool[] Driven;
+        /// <summary>An ordinary creature that something else is walking about for now: drawn, hurt, eaten and paid for like any other.</summary>
+        public readonly bool[] Led;
         /// <summary>Share of damage that gets through right now, on top of its family's. 1 for everything but a warden.</summary>
         public readonly float[] Softness;
         /// <summary>Share of the player's blasts that gets through, as well. They're made for crowds, so a warden shrugs most of one off.</summary>
@@ -174,6 +176,7 @@ namespace Roguelike
             Lurking = new bool[n];
             SpawnHealth = new float[n];
             Driven = new bool[n];
+            Led = new bool[n];
             Softness = new float[n];
             BlastShare = new float[n];
             hover = new float[n];
@@ -240,7 +243,7 @@ namespace Roguelike
             Burrow[id] = fam.burrows ? 1f : 0f;
             Lurking[id] = fam.ambushRange > 0f;
             SpawnHealth[id] = Health[id];
-            Driven[id] = false;
+            Driven[id] = Led[id] = false;
             Softness[id] = BlastShare[id] = 1f;
             hover[id] = fam.floatHeight;
             if (fam.movement == EnemyMovement.Float) Position[id].y += fam.floatHeight;
@@ -291,6 +294,39 @@ namespace Roguelike
             maxRadius = Mathf.Max(maxRadius, Radius(id));
             return id;
         }
+
+        /// <summary>Spawns an ordinary creature to be led: it goes where Lead puts it until LetGo.</summary>
+        public int SpawnLed(int familyIndex, Vector3 feet)
+        {
+            int id = Spawn(familyIndex, feet);
+            if (id < 0) return -1;
+            Led[id] = true;
+            Awake[id] = false;   // minding its own business
+            Burrow[id] = 0f;
+            Lurking[id] = false;
+            return id;
+        }
+
+        public void Lead(int id, Vector3 at, Vector3 facing)
+        {
+            if (!pool.IsLive(id) || !Led[id]) return;
+            Position[id] = at;
+            if (facing.sqrMagnitude > 1e-4f) Facing[id] = facing;
+        }
+
+        /// <summary>It's on its own again, and it's seen the player.</summary>
+        public void LetGo(int id)
+        {
+            if (!pool.IsLive(id) || !Led[id]) return;
+            Led[id] = false;
+            Home[id] = new Vector3(Position[id].x, 0f, Position[id].z);
+            HomeRadius[id] = 6f;
+            Awake[id] = false;
+            WakeUp(id);
+        }
+
+        /// <summary>Takes something away without killing it: nobody was looking.</summary>
+        public void Remove(int id) { if (pool.IsLive(id)) pool.Release(id); }
 
         /// <summary>Puts a driven body somewhere.</summary>
         public void Place(int id, Vector3 at, Vector3 facing)
@@ -660,7 +696,7 @@ namespace Roguelike
                     }
                 }
 
-                if (Driven[id]) { TickFlash(id, dt); continue; }
+                if (Driven[id] || Led[id] && !Flying[id]) { TickFlash(id, dt); continue; }
 
                 if (Flying[id])
                 {

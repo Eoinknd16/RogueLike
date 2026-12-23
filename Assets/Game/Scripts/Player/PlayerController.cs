@@ -12,6 +12,7 @@ namespace Roguelike
     public class PlayerController : MonoBehaviour
     {
         PlayerConfig cfg;
+        public float Gravity => cfg != null ? cfg.gravity : 32f;
         GameInput input;
         ThirdPersonCamera cam;
         CharacterController cc;

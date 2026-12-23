@@ -295,6 +295,7 @@ MonoBehaviour:
   toad: {fileID: 11400000, guid: 369db6699eebf004bbaba2d6edf9527b, type: 2}
   brassback: {fileID: 11400000, guid: 8c3df229ba3bba842abe57932b24e529, type: 2}
   thief: {fileID: 11400000, guid: 09d2bab699e433f47bf5e4c8f1ff65a0, type: 2}
+  roads: {fileID: 11400000, guid: ce509d29852070740a80f694932d2a49, type: 2}
   socketMarker: Sun Gate
   socket:
     prefab: {fileID: 3422764535430178715, guid: 86c4b42a0c47839468f3def0b8227edd, type: 3}

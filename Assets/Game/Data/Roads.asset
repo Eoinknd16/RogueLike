@@ -1,0 +1,285 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 270ec1dcf513ad742afdbbdbbf9eda20, type: 3}
+  m_Name: Roads
+  m_EditorClassIdentifier: Roguelike.Game::Roguelike.RoadConfig
+  sights:
+  - id: bell
+    kind: 0
+    at: {x: 14, y: 116}
+    yaw: 200
+    path: []
+    hint: There's a bell under those frogs
+    doneTitle: Ding
+    doneLine: Whatever hears that bell stands still for a while
+  - id: convoy
+    kind: 1
+    at: {x: -206, y: 84}
+    yaw: 180
+    path:
+    - {x: -215, y: 128}
+    - {x: -207, y: 110}
+    - {x: -205, y: 92}
+    - {x: -207, y: 74}
+    - {x: -214, y: 57}
+    - {x: -224, y: 42}
+    hint: Nose to tail, and lit
+    doneTitle: All of them at once
+    doneLine: Nobody will march down this road for a bit
+  - id: caps
+    kind: 2
+    at: {x: 148, y: 115}
+    yaw: 0
+    path:
+    - {x: 219, y: 161}
+    - {x: 193, y: 144}
+    - {x: 166, y: 127}
+    - {x: 139, y: 109}
+    - {x: 112, y: 91}
+    - {x: 86, y: 73}
+    - {x: 62, y: 53}
+    hint: That mushroom's got a lot of give in it
+    doneTitle: Up
+    doneLine: Land on the next one to keep going. It works both ways
+  - id: twins
+    kind: 3
+    at: {x: -128, y: 70}
+    yaw: 128
+    path: []
+    hint: Two caches, facing each other. Neither one's locked
+    doneTitle: They'd known each other for years
+    doneLine: All that, over something you did
+  - id: puffer
+    kind: 4
+    at: {x: -150, y: -27}
+    yaw: 90
+    path: []
+    hint: It's empty just after it lets go
+    doneTitle: The road to Bloom Mesa is clear
+    doneLine: And quite sticky
+  wakeRange: 55
+  resetSeconds: 12
+  hintRange: 17
+  xp: 25
+  bell:
+    prefab: {fileID: 5167474166368779217, guid: c14da8c815c4cad478dea304467edb97, type: 3}
+    scale: 2.1
+    offset: {x: 0, y: 1.16, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  bellRadius: 1.5
+  bellReach: 24
+  bellStuns: 2.8
+  bellRests: 6
+  bellGuards: {fileID: 11400000, guid: 3691ef4e252046f78bf3abfe9befc632, type: 2}
+  bellGuardCount: 4
+  bellCatch: 3
+  marchers: {fileID: 11400000, guid: 7b22e9036df54ac59eef30c44a8f646a, type: 2}
+  marcherCount: 11
+  marchGap: 1.9
+  marchPace: 2.1
+  marchSide: 1
+  marchFuse: 0.12
+  marchBlast: 3.1
+  marchDamage: 60
+  marchHurts: 18
+  marchNotices: 7
+  marchTogether: 7
+  marchWithin: 3
+  pod:
+    prefab: {fileID: 1662548477993572245, guid: 2b8176b49ccf04f4e93f85f141eb0b80, type: 3}
+    scale: 1.15
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  podStalk:
+    prefab: {fileID: 980951553472665011, guid: 7104dbb394af3544bb52e4fc76ee3788, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  podStalkReach: 3.4
+  podHeight: 5.2
+  podRadius: 0.75
+  podFall: 0.4
+  podBlast: 4.2
+  podGrows: 25
+  pods: 3
+  cap:
+    prefab: {fileID: 8880353038453068481, guid: b642527ad416a2045aaf032d0ada1626, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  capRadius: 1.9
+  capHeight: 1.05
+  capRise: 8.5
+  capThrows: 15
+  capThrowDamage: 14
+  twins: {fileID: 11400000, guid: 6f986795ffd904949aa70f834e055693, type: 2}
+  twinScale: 3.2
+  twinHealth: 420
+  twinGap: 17
+  twinShut: 0.08
+  twinWindup: 0.75
+  twinQuicker: 0.84
+  twinShortest: 0.28
+  twinSpitSpeed: 20
+  twinSpitRadius: 0.85
+  twinSpitHurts: 22
+  twinTakes: 3
+  twinSpit: {r: 0.75, g: 0.95, b: 0.35, a: 1}
+  puffer: {fileID: 11400000, guid: 39f60a2f687e4de4ebfa7f45eaa6c3ab, type: 2}
+  pufferScale: 3.3
+  pufferHealth: 460
+  pufferSees: 25
+  pufferBreath: 1.5
+  pufferFlat: 2.6
+  pufferRings: 3
+  pufferSpines: 22
+  pufferRingGap: 0.28
+  pufferSpineSpeed: 11
+  pufferSpineHurts: 11
+  pufferRound: 0.15
+  pufferSoft: 2
+  pufferSpine: {r: 1, g: 0.72, b: 0.25, a: 1}
+  wheel:
+    prefab: {fileID: 32825288492870663, guid: c0768d29aab0d234894cc5e13fd2aa3f, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  wheels:
+  - {x: 3.5, y: 9}
+  - {x: -4, y: 11.5}
+  - {x: 4, y: -9}
+  - {x: -3.5, y: -12}
+  - {x: 0, y: 18}
+  wheelHeight: 2.3
+  ring:
+    clips:
+    - {fileID: 8300000, guid: 299da12b57f82ec4e98b258fc31de99d, type: 3}
+    - {fileID: 8300000, guid: 96389e75003a8314ab0d244fc4f45e88, type: 3}
+    - {fileID: 8300000, guid: caa6d7f08c715084c830f1e0cd9e60f3, type: 3}
+    - {fileID: 8300000, guid: 9be1781544a503f4bbf1068a9c65b8d4, type: 3}
+    volume: 1
+    pitchJitter: 0.05
+    pitch: 0.42
+    spatial: 0
+    minGap: 0.05
+    maxVoices: 4
+  done:
+    clips:
+    - {fileID: 8300000, guid: cd1bf13c6d15a494486e5b046a9b3791, type: 3}
+    - {fileID: 8300000, guid: 79b8215eb7fc9fa43948b49216cc2fea, type: 3}
+    volume: 0.9
+    pitchJitter: 0.05
+    pitch: 1
+    spatial: 0
+    minGap: 0.05
+    maxVoices: 4
+  podDrop:
+    clips:
+    - {fileID: 8300000, guid: 4dcbc6bcce85c19448acfcf5a8a0adc9, type: 3}
+    - {fileID: 8300000, guid: 583b16fbb9fb76549abc9678e37a3b19, type: 3}
+    - {fileID: 8300000, guid: 7b34214417ce5494e927bc005755ac83, type: 3}
+    - {fileID: 8300000, guid: 26f5384c04a545a4887fadc9625f0fb5, type: 3}
+    volume: 0.9
+    pitchJitter: 0.05
+    pitch: 0.5
+    spatial: 1
+    minGap: 0.05
+    maxVoices: 4
+  bounce:
+    clips:
+    - {fileID: 8300000, guid: 31a28e6648296e74f9ec4b37f1b35faa, type: 3}
+    - {fileID: 8300000, guid: 8ea055954d47ba44485eb831432be337, type: 3}
+    - {fileID: 8300000, guid: 463e08753408ba74084f24512b608c96, type: 3}
+    - {fileID: 8300000, guid: 70798dd01ee472a48a1a959b85939563, type: 3}
+    volume: 1
+    pitchJitter: 0.05
+    pitch: 0.55
+    spatial: 0
+    minGap: 0.05
+    maxVoices: 4
+  spit:
+    clips:
+    - {fileID: 8300000, guid: 00ecfe4fe352b4141a7d2076c579eb10, type: 3}
+    - {fileID: 8300000, guid: 758b1ba7af589ee41a473bbfcd83d65d, type: 3}
+    - {fileID: 8300000, guid: 332a6ffd01e943945a4fde25adc47552, type: 3}
+    - {fileID: 8300000, guid: 62b064df794b78e4f8e8ae5304c7d41d, type: 3}
+    volume: 1
+    pitchJitter: 0.05
+    pitch: 0.6
+    spatial: 1
+    minGap: 0.05
+    maxVoices: 4
+  spitHit:
+    clips:
+    - {fileID: 8300000, guid: c5e41681f211e294fb7c35a8988f725c, type: 3}
+    - {fileID: 8300000, guid: b725f019861c9e34594eb6019b5851d0, type: 3}
+    - {fileID: 8300000, guid: eb90bf9aa89152b408df124d1d25a944, type: 3}
+    - {fileID: 8300000, guid: cb2c009d03c5df34b82497e89ccaba0e, type: 3}
+    volume: 1
+    pitchJitter: 0.05
+    pitch: 0.6
+    spatial: 1
+    minGap: 0.05
+    maxVoices: 4
+  inhale:
+    clips:
+    - {fileID: 8300000, guid: a3214979f95e2fd41b0555cf76c60eba, type: 3}
+    - {fileID: 8300000, guid: 202d8dbff5aa08d42810b53d2b41bbca, type: 3}
+    - {fileID: 8300000, guid: 575bedaa26d93bb4699bc3b8848377f0, type: 3}
+    - {fileID: 8300000, guid: 46c2392794a990e498982436eae7d37d, type: 3}
+    volume: 1
+    pitchJitter: 0.05
+    pitch: 0.55
+    spatial: 0
+    minGap: 0.05
+    maxVoices: 4
+  volley:
+    clips:
+    - {fileID: 8300000, guid: b4371c6711adeb14186ac4b78d362e78, type: 3}
+    - {fileID: 8300000, guid: dc671cd3850ae1f48a7eb4c63fce6068, type: 3}
+    - {fileID: 8300000, guid: 4388c63e0ddd23442a1891a6449b241f, type: 3}
+    - {fileID: 8300000, guid: a4ef6cbe19756f64f83d603be379c7b9, type: 3}
+    volume: 1
+    pitchJitter: 0.05
+    pitch: 0.65
+    spatial: 0
+    minGap: 0.05
+    maxVoices: 4
+  sigh:
+    clips:
+    - {fileID: 8300000, guid: e03f9bdc05fe71648bc046813e980b97, type: 3}
+    - {fileID: 8300000, guid: 630797135941faa4fb9c87ba485b5401, type: 3}
+    - {fileID: 8300000, guid: e37b2ef06ce667249857a2ea3d12b51a, type: 3}
+    - {fileID: 8300000, guid: 4a6dabca7d8f11b478b0654f15cb1502, type: 3}
+    volume: 0.8
+    pitchJitter: 0.05
+    pitch: 0.5
+    spatial: 1
+    minGap: 0.05
+    maxVoices: 4
+  march:
+    clips:
+    - {fileID: 8300000, guid: c8e716c14cc8c9b4baa60b831653e240, type: 3}
+    - {fileID: 8300000, guid: 86a06ce0732983a47bd7591eff49f84b, type: 3}
+    - {fileID: 8300000, guid: 8fcd2e4ac3b3e5043a24360798f42abf, type: 3}
+    - {fileID: 8300000, guid: e9f9739bb48de6642b04f04afc4ff582, type: 3}
+    volume: 0.5
+    pitchJitter: 0.05
+    pitch: 0.7
+    spatial: 1
+    minGap: 0.05
+    maxVoices: 4

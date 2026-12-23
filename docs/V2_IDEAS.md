@@ -104,3 +104,11 @@ The exact mutated gun becomes a boss in a later run, with the old scavenger's bo
 ### Visual benchmark
 
 Use the original concept art in `docs/concept/` as the visual benchmark. *Already the rule in HANDOFF.*
+
+## Small things on the roads
+
+*Claude's ideas while building the plan's road encounters (2026-12-23). Not in the plan, not built.*
+
+- **A shooting gallery:** somebody has lined jugs up on a wall. Break all of them in ten seconds. The models are there already (what the Pack Thief throws).
+- **A frog with a bucket on its head,** walking into things. Shoot the bucket off. It looks at you, and then it screams.
+- **A picnic:** creatures round a small fire who run when they see you. There's soup left, and it fills the flask. They were having a nice time.
