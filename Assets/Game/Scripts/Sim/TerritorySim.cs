@@ -66,6 +66,11 @@ namespace Roguelike
             {
                 Vector3 d = den.center - playerFeet; d.y = 0f;
                 bool away = d.sqrMagnitude >= minSq;
+                foreach (var q in horde.Quarries)
+                {
+                    Vector3 theirs = den.center - q.target.position; theirs.y = 0f;
+                    away &= theirs.sqrMagnitude >= minSq;
+                }
                 for (int i = 0; i < den.ids.Length; i++)
                 {
                     if (Alive(den, i)) continue;

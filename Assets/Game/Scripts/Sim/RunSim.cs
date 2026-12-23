@@ -106,7 +106,8 @@ namespace Roguelike
         /// <param name="seed">Overrides the horde's random seed, so runs can differ.</param>
         /// <param name="ground">The map's walkable ground. Null plays on the flat square arena.</param>
         /// <param name="territories">Use the config's territories (main mode). The headless pacing bot turns this off: it plays the flat arena.</param>
-        public RunSim(GameConfig config, PlayerHealth health = null, int? seed = null, GroundMap ground = null, bool territories = true)
+        /// <param name="visiting">In a friend's world: the dens are theirs, and so is everything living in them.</param>
+        public RunSim(GameConfig config, PlayerHealth health = null, int? seed = null, GroundMap ground = null, bool territories = true, bool visiting = false)
         {
             Config = config;
             float half = ground != null ? ground.MaxExtent : config.arena.size * 0.5f;
@@ -122,7 +123,8 @@ namespace Roguelike
             if (territories && config.territory != null)
             {
                 Horde.Territory = config.territory;
-                Territory = new TerritorySim(config.territory, Horde, config.families, half);
+                Horde.Visiting = visiting;
+                if (!visiting) Territory = new TerritorySim(config.territory, Horde, config.families, half);
                 Spawner.RateScale = config.territory.hunterRateScale;
             }
             Eating = new EatingTracker(config.families.Count);

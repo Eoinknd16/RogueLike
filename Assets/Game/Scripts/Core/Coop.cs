@@ -32,6 +32,9 @@ namespace Roguelike
         RunController run;
         Transform world;
         readonly List<FriendView> friends = new();
+        HerdHost herdHost;
+        HerdGuest herdGuest;
+        static int worlds;
         bool ranInBackground;
         double lookDue;
 
@@ -113,6 +116,18 @@ namespace Roguelike
             session.SkyHeard += sky => GameSession.Campaign?.Sky?.Adopt(sky);
             session.FlagHeard += (key, state) => GameSession.Campaign?.HearFlag(key, state);
             session.Ended += OnEnded;
+            ShareHerd();
+        }
+
+        // The creatures: ours for everybody, or the host's for us.
+        void ShareHerd()
+        {
+            herdHost?.Dispose();
+            herdGuest?.Dispose();
+            (herdHost, herdGuest) = (null, null);
+            if (session == null || run == null || run.Sim == null) return;
+            if (session.Hosting) herdHost = new HerdHost(session, run.Horde, cfg, run.Sim.PlayerAt, ++worlds);
+            else if (session.In && run.Horde.Visiting) herdGuest = new HerdGuest(session, run.Horde, cfg);
         }
 
         /// <summary>Goes home, or shuts the door. Everybody's character is saved.</summary>
@@ -132,6 +147,7 @@ namespace Roguelike
             (robot, pretend) = (null, null);
             session?.Dispose();
             session = null;
+            ShareHerd();
             Application.runInBackground = ranInBackground;
         }
 
@@ -189,6 +205,7 @@ namespace Roguelike
         {
             friends.Clear();   // they went with the old one
             (run, world) = (controller, parent);
+            ShareHerd();
             if (robot != null && run != null) CallRobot();   // it goes by the old world's ground
             if (run == null) return;
             run.Sim.Gun.Fired += () => Shoot(run.Sim.Gun.TimedShot);
@@ -231,6 +248,9 @@ namespace Roguelike
             if (now >= lookDue) { lookDue = now + cfg.lookSeconds; session.Wear(Me()); }
             var me = MyPose(now);
             if (session.PoseDue) session.Say(me);
+            if (run != null) run.Horde.MeOut = run.PlayerHealth.IsDead;
+            herdHost?.Tick(now);
+            herdGuest?.Tick(now);
             robot?.Tick(now, me);
             foreach (var f in friends) if (f != null) f.Step(now, Time.deltaTime);
         }

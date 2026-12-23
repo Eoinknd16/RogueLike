@@ -25,13 +25,23 @@ namespace Roguelike.Net
         readonly RunController run;
         readonly GunConfig gun;
         readonly Queue<Step> path = new();
-        double shootAt;
+        double shootAt, lastAt;
+        int world = -1;
+        float health = 1f;
 
         public RobotFriend(ILink link, CoopConfig config, PlayerLook look, string version, RunController controller)
         {
             (cfg, run) = (config, controller);
             session = new CoopSession(link, config, look, version);
             gun = controller.Config.campaign.Pattern(look.build.pattern)?.gun ?? controller.Config.gun;
+            // It doesn't keep creatures of its own: it can see yours. It only needs to know which world they're in, and what's biting it.
+            session.HerdHeard += (_, word, u) =>
+            {
+                if (word is HerdWord.Seen or HerdWord.Bit) world = u.Byte();
+                if (word != HerdWord.Bit) return;
+                u.UShort(); u.Byte(); u.Vector();
+                health = Mathf.Max(0.05f, health - u.Float() / Mathf.Max(1f, controller.Config.player.maxHealth));
+            };
         }
 
         /// <summary>A different one each time: the next hero, with the next gun and something in its mouth.</summary>
@@ -69,7 +79,9 @@ namespace Roguelike.Net
             int prey = run.Armed ? run.Horde.FindNearest(p.at, cfg.robotShoots, awakeOnly: true) : -1;
             p.flags &= ~(PoseFlags.Aiming | PoseFlags.Busy);
             p.time = now + ClockIsOut;
-            p.health = 1f;
+            if (lastAt > 0.0) health = Mathf.Min(1f, health + (float)(now - lastAt) * cfg.robotHeals);
+            lastAt = now;
+            p.health = health;
             p.charge = 0f;
             Vector3 target = default;
             if (prey >= 0)
@@ -84,6 +96,14 @@ namespace Roguelike.Net
             if (prey < 0 || now < shootAt || p.Is(PoseFlags.Dead)) return;
             shootAt = now + Mathf.Max(0.12f, gun.fireInterval * 1.4f);
             session.Say(new Shot { time = p.time, at = target });
+            if (world < 0) return;
+            // It never misses, but it's told to go easy.
+            HerdWords.Write(session.Word(HerdWord.Did).Byte(world), new Claim
+            {
+                deed = Deed.Damage, id = prey, generation = run.Horde.Generation[prey], byPlayer = true, flash = true,
+                a = Mathf.Max(1f, gun.bulletDamage * Mathf.Max(1, gun.pellets)) * cfg.robotHurts,
+            });
+            session.Post(session.Player(0), sure: true);
         }
 
         public void Dispose() => session.Dispose();

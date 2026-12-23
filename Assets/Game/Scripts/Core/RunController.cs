@@ -57,7 +57,7 @@ namespace Roguelike
         /// <summary>The map this run is on (null on the plain arena).</summary>
         public MapInstance Map { get; set; }
 
-        public void Init(GameConfig gameConfig, PlayerController playerController, PlayerHealth health, Camera camera, MaterialFactory mats, GroundMap ground = null, bool territories = true)
+        public void Init(GameConfig gameConfig, PlayerController playerController, PlayerHealth health, Camera camera, MaterialFactory mats, GroundMap ground = null, bool territories = true, bool visiting = false)
         {
             config = gameConfig;
             materials = mats;
@@ -66,7 +66,7 @@ namespace Roguelike
             isVisible = IsOnScreen;
             baseHealth = health.Max;
 
-            Sim = new RunSim(config, health, ground: ground, territories: territories);
+            Sim = new RunSim(config, health, ground: ground, territories: territories, visiting: visiting);
             Fx = new FxSim(FxCapacity) { Ground = Horde.Ground };
 
             // Visuals.
@@ -701,15 +701,16 @@ namespace Roguelike
 
         int FindBossBarElder()
         {
-            var t = Sim.Territory;
-            if (t == null) return -1;
+            if (Horde.Territory == null) return -1;
             int best = -1; float bestSq = config.territory.elderBarRange * config.territory.elderBarRange;
-            foreach (int id in t.ElderIds)
+            void Look(int id)
             {
-                if (!Horde.IsElder(id) || !Horde.Awake[id]) continue;
+                if (!Horde.IsAlive(id) || Horde.Elder[id] < 0 || !Horde.Awake[id]) return;
                 float sq = (Horde.Position[id] - player.transform.position).sqrMagnitude;
                 if (sq < bestSq) { bestSq = sq; best = id; }
             }
+            if (Sim.Territory != null) foreach (int id in Sim.Territory.ElderIds) Look(id);
+            else for (int k = 0; k < Horde.Count; k++) Look(Horde.Live[k]);   // the host's, as they come into sight
             return best;
         }
         public float LastKillTime { get; private set; } = -100f;

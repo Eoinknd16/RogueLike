@@ -27,7 +27,7 @@ namespace Roguelike
     /// no physics: steering toward the player, separation through a spatial grid, hops,
     /// fuses and contact damage. Rendering reads these arrays; it never writes them.
     /// </summary>
-    public sealed class HordeSim
+    public sealed partial class HordeSim
     {
         public readonly Vector3[] Position;     // feet
         public readonly Vector3[] Facing;       // unit, XZ
@@ -108,7 +108,7 @@ namespace Roguelike
         readonly List<int> pendingSlam = new();
         readonly List<int> pendingCharmEnd = new();
         readonly List<int> pendingLanding = new();
-        readonly List<(int target, float damage)> pendingAllyHits = new();
+        readonly List<(int target, float damage, int by)> pendingAllyHits = new();
         readonly List<int> stateScratch = new();
         List<Vector3> pendingAlerts = new(), alertsNow = new();
         float elapsed;
@@ -189,6 +189,7 @@ namespace Roguelike
             upFor = new float[n];
             caught = new bool[n];
             charging = new bool[n];
+            MakeShared(n);
 
             pool = new SlotPool(n);
             arenaHalf = arenaHalfExtent;
@@ -229,7 +230,17 @@ namespace Roguelike
             at.y = GroundHeight(at);
             Position[id] = at;
             Facing[id] = Vector3.forward;
-            Health[id] = fam.maxHealth * healthMultiplier;
+            Clean(id, fam);
+            Health[id] = SpawnHealth[id] = fam.maxHealth * healthMultiplier;
+            if (fam.movement == EnemyMovement.Float) Position[id].y += fam.floatHeight;
+            Generation[id]++;
+            return id;
+        }
+
+        // As it is before anything's happened to it, whatever had this slot last.
+        void Clean(int id, EnemyFamilyConfig fam)
+        {
+            ResetShared(id);
             HopTime[id] = -1f;
             RestTime[id] = fam.hopInterval * NextRandom();   // stagger so hoppers don't sync up
             FuseLeft[id] = -1f;
@@ -251,15 +262,11 @@ namespace Roguelike
             AttackLeft[id] = -1f;
             Burrow[id] = fam.burrows ? 1f : 0f;
             Lurking[id] = fam.ambushRange > 0f;
-            SpawnHealth[id] = Health[id];
             Driven[id] = Led[id] = false;
             Softness[id] = BlastShare[id] = 1f;
             hover[id] = fam.floatHeight;
             upFor[id] = fam.burrows ? 0f : 1e3f;
             caught[id] = charging[id] = false;
-            if (fam.movement == EnemyMovement.Float) Position[id].y += fam.floatHeight;
-            Generation[id]++;
-            return id;
         }
 
         /// <summary>
@@ -345,7 +352,7 @@ namespace Roguelike
         }
 
         /// <summary>Takes something away without killing it: nobody was looking.</summary>
-        public void Remove(int id) { if (pool.IsLive(id)) pool.Release(id); }
+        public void Remove(int id) { if (pool.IsLive(id) && EchoOf[id] < 0) pool.Release(id); }
 
         /// <summary>Puts a driven body somewhere.</summary>
         public void Place(int id, Vector3 at, Vector3 facing)
@@ -383,7 +390,7 @@ namespace Roguelike
         /// <summary>Wakes a calm creature. It wakes its calm neighbours next tick, and they theirs.</summary>
         public void WakeUp(int id)
         {
-            if (Peaceful || !pool.IsLive(id) || Awake[id]) return;
+            if (Peaceful || !pool.IsLive(id) || Awake[id] || EchoOf[id] >= 0) return;
             Awake[id] = true;
             lostFor[id] = 0f;
             pendingAlerts.Add(Position[id]);
@@ -424,7 +431,16 @@ namespace Roguelike
         {
             if (!pool.IsLive(id) || amount <= 0f) return false;
             var fam = families[Family[id]];
-            if (byPlayer && !Awake[id]) amount *= SurpriseMultiplier;
+            if (byPlayer && !Awake[id] && Attacker == 0) amount *= SurpriseMultiplier;
+            if (EchoOf[id] >= 0)
+            {
+                Ask(id, new Claim { deed = Deed.Damage, a = amount, byPlayer = byPlayer, flash = flash, pastArmour = pastArmour });
+                if (flash) HitFlash[id] = 1f;
+                // Near enough for a health bar, until the host says.
+                Health[id] = Mathf.Max(0.01f, Health[id] - amount * fam.damageTakenMultiplier);
+                return false;
+            }
+            if (byPlayer) helped[id] |= 1 << Attacker;
             amount *= Softness[id];
             Health[id] -= amount * (pastArmour ? Mathf.Max(1f, fam.damageTakenMultiplier) : fam.damageTakenMultiplier);
             if (flash) HitFlash[id] = 1f;
@@ -441,6 +457,8 @@ namespace Roguelike
         {
             duration *= StatusTime;
             if (!pool.IsLive(id) || damagePerSecond <= 0f || duration <= 0f) return;
+            if (Ask(id, new Claim { deed = Deed.Poison, a = damagePerSecond, b = duration })) return;
+            helped[id] |= 1 << Attacker;
             PoisonDps[id] = PoisonLeft[id] > 0f ? Mathf.Max(PoisonDps[id], damagePerSecond) : damagePerSecond;
             PoisonLeft[id] = Mathf.Max(PoisonLeft[id], duration);
         }
@@ -455,6 +473,7 @@ namespace Roguelike
         public void Nudge(int id, Vector3 delta)
         {
             if (!pool.IsLive(id) || Flying[id] || Grabbed[id] || Driven[id]) return;
+            if (Ask(id, new Claim { deed = Deed.Nudge, v = delta })) return;
             Vector3 from = Position[id];
             Vector3 to = from + new Vector3(delta.x, 0f, delta.z);
             to = ClampToArena(to, Radius(id));
@@ -471,6 +490,7 @@ namespace Roguelike
         {
             seconds *= StatusTime;
             if (!pool.IsLive(id) || seconds <= 0f || Driven[id]) return;
+            if (Ask(id, new Claim { deed = Deed.Stun, a = seconds })) return;
             StunLeft[id] = Mathf.Max(StunLeft[id], seconds);
         }
 
@@ -479,6 +499,7 @@ namespace Roguelike
         {
             seconds *= StatusTime;
             if (!pool.IsLive(id) || seconds <= 0f || Driven[id]) return;
+            if (Ask(id, new Claim { deed = Deed.Slow, a = pace, b = seconds })) return;
             slowPace[id] = slowLeft[id] > 0f ? Mathf.Min(slowPace[id], pace) : pace;
             slowLeft[id] = Mathf.Max(slowLeft[id], seconds);
         }
@@ -494,6 +515,9 @@ namespace Roguelike
         public void Charm(int id, float seconds, float bite, bool burstAtEnd)
         {
             if (!pool.IsLive(id) || seconds <= 0f || IsElder(id)) return;
+            if (Ask(id, new Claim { deed = Deed.Charm, a = seconds, b = bite, flash = burstAtEnd })) return;
+            helped[id] |= 1 << Attacker;
+            charmedBy[id] = Attacker;
             CharmLeft[id] = seconds;
             charmBite[id] = bite;
             charmBurst[id] = burstAtEnd;
@@ -513,6 +537,9 @@ namespace Roguelike
         {
             if (!pool.IsLive(id) || Driven[id]) return;
             Grabbed[id] = false;
+            if (Ask(id, new Claim { deed = Deed.Throw, v = velocity, a = impactDamage, b = impactRadius, c = gravity })) return;
+            heldBy[id] = 0;
+            thrownBy[id] = Attacker;
             Flying[id] = true;
             flyVelocity[id] = velocity;
             flyDamage[id] = impactDamage;
@@ -530,6 +557,7 @@ namespace Roguelike
         public void Blast(Vector3 center, float radius, float damage, List<Vector3> killedAt)
         {
             Exploded?.Invoke(center, radius);
+            Boomed?.Invoke(center, radius, 0f, BlastIsSlam);
             if (damage <= 0f) return;
             QueryRadius(center, radius, queryScratch);
             foreach (int id in queryScratch)
@@ -569,8 +597,24 @@ namespace Roguelike
         public void Kill(int id, bool byPlayer, bool swallowed = false)
         {
             if (!pool.IsLive(id)) return;
+            if (Ask(id, new Claim { deed = Deed.Kill, byPlayer = byPlayer, swallowed = swallowed }))
+            {
+                // It's gone as far as this player's concerned, and the host will find out in a moment.
+                buried[(EchoOf[id], echoGeneration[id])] = elapsed;
+                helped[id] = byPlayer ? 1 : 0;
+            }
+            else if (byPlayer) helped[id] |= 1 << Attacker;
+            Die(id, byPlayer ? helped[id] : 0, swallowed);
+        }
+
+        // Whoever had a hand in it: a bit for each slot, and the player here is the first.
+        void Die(int id, int credit, bool swallowed)
+        {
+            bool byPlayer = (credit & 1) != 0;
             int fam = Family[id];
             Vector3 pos = Position[id];
+            if (EchoOf[id] >= 0) { echoes.Remove(EchoOf[id]); EchoOf[id] = -1; }
+            else if (!Driven[id]) Died?.Invoke(new Departure { id = id, generation = Generation[id], credit = credit, by = Attacker, swallowed = swallowed });
             KillRadius = Radius(id);
             KillElder = Elder[id];
             KillDriven = Driven[id];
@@ -698,7 +742,8 @@ namespace Roguelike
         }
 
         /// <summary>Advances every enemy. Returns damage dealt to the player this tick.</summary>
-        public float Tick(float dt, in PlayerTarget player)
+        /// <param name="me">The player at this machine. With friends about, each creature goes for whoever's nearest it.</param>
+        public float Tick(float dt, in PlayerTarget me)
         {
             int[] live = pool.Live;
             int count = pool.Count;
@@ -707,9 +752,11 @@ namespace Roguelike
             elapsed += dt;
             float damageToPlayer = 0f;
             PlayerHits.Clear();
+            FriendHits.Clear();
             if (flow != null && (flowTimer -= dt) <= 0f)
             {
-                flow.Build(player.position);
+                flow.Build(me.position);
+                BuildFriendFlow();
                 flowTimer = cfg.flowFieldRefresh;
             }
             pendingExplode.Clear();
@@ -725,7 +772,8 @@ namespace Roguelike
             {
                 int id = live[k];
                 var fam = families[Family[id]];
-                if (Grabbed[id])
+                if (EchoOf[id] >= 0) { Echo(id, dt); continue; }
+                if (Grabbed[id] && StillHeld(id, dt))
                 {
                     // The tongue moves it; it only keeps its hit flash ticking.
                     HitFlash[id] = cfg.hitFlashDuration > 0f ? Mathf.Max(0f, HitFlash[id] - dt / cfg.hitFlashDuration) : 0f;
@@ -769,21 +817,25 @@ namespace Roguelike
                         CharmLeft[id] = 0f;
                         if (charmBurst[id]) pendingCharmEnd.Add(id);
                     }
-                    else Ally(id, fam, dt, player);
+                    else Ally(id, fam, dt, me);
                     TickFlash(id, dt);
                     continue;
                 }
 
                 Vector3 p = Position[id];
 
+                var player = me;
+                int whose = Nearest(p, ref player);
+                // Hiding and passing for a rock are the player here's own tricks.
+                float sight = whose == 0 ? PlayerSight : 1f, forgets = whose == 0 ? PlayerForgetSeconds : 0f;
                 Vector3 toPlayer = player.position - p;
                 toPlayer.y = 0f;
                 float dist = toPlayer.magnitude;
                 Vector3 dir = dist > 1e-4f ? toPlayer / dist : Vector3.zero;
                 // On a map, follow the path around rocks until close; outside the field, head straight in.
-                if (flow != null && dist > cfg.flowDirectRange)
+                if (dist > cfg.flowDirectRange && FlowTo(whose) is { } way)
                 {
-                    Vector3 path = flow.Direction(p);
+                    Vector3 path = way.Direction(p);
                     if (path != Vector3.zero) dir = path;
                 }
 
@@ -798,7 +850,7 @@ namespace Roguelike
                 }
                 if (terr != null)
                 {
-                    if (!Awake[id] && dist <= terr.sightRange * PlayerSight && CanSee(p, player.position)) WakeUp(id);
+                    if (!Awake[id] && dist <= terr.sightRange * sight && CanSee(p, player.position)) WakeUp(id);
                     if (!Awake[id])
                     {
                         dir = Wander(id, p, dt);
@@ -807,9 +859,9 @@ namespace Roguelike
                     else if (HomeRadius[id] > 0f)
                     {
                         // Lost from far away, or from anywhere but right beside it while the player passes for a rock.
-                        bool hidden = PlayerForgetSeconds > 0f && dist > terr.sightRange * PlayerSight;
+                        bool hidden = forgets > 0f && dist > terr.sightRange * sight;
                         lostFor[id] = dist > terr.loseRange || hidden ? lostFor[id] + dt : 0f;
-                        if (lostFor[id] >= (hidden ? PlayerForgetSeconds : terr.loseSeconds))
+                        if (lostFor[id] >= (hidden ? forgets : terr.loseSeconds))
                         {
                             Awake[id] = false;
                             wanderTarget[id] = Home[id];
@@ -949,7 +1001,7 @@ namespace Roguelike
                     if (AttackLeft[id] < 0f)
                     {
                         AttackLeft[id] = -1f;
-                        if (!playerAbove && pd <= touch + cfg.contactReach + cfg.attackLunge) damageToPlayer += HitPlayer(id, p, bite, false);
+                        if (!playerAbove && pd <= touch + cfg.contactReach + cfg.attackLunge) damageToPlayer += Bite(whose, id, p, bite);
                         ContactCooldown[id] = fam.contactCooldown;
                     }
                 }
@@ -958,7 +1010,7 @@ namespace Roguelike
                     if (fam.attackWindup > 0f) AttackLeft[id] = fam.attackWindup;
                     else
                     {
-                        damageToPlayer += HitPlayer(id, p, bite, false);
+                        damageToPlayer += Bite(whose, id, p, bite);
                         ContactCooldown[id] = fam.contactCooldown;
                     }
                 }
@@ -977,18 +1029,24 @@ namespace Roguelike
                 HitFlash[id] = cfg.hitFlashDuration > 0f ? Mathf.Max(0f, HitFlash[id] - dt / cfg.hitFlashDuration) : 0f;
             }
 
-            foreach (int id in pendingPoisonKill) Kill(id, byPlayer: true);
+            damageToPlayer += TakeEchoes(me);
+            foreach (int id in pendingPoisonKill) if (pool.IsLive(id)) Die(id, helped[id], false);
 
             // Allies' bites, thrown creatures crashing down, and allies whose time ran out bursting.
-            foreach (var (target, bite) in pendingAllyHits)
+            foreach (var (target, bite, by) in pendingAllyHits)
+            {
+                Attacker = by;
                 if (pool.IsLive(target) && Hostile(target)) Damage(target, bite, byPlayer: true);
+            }
             foreach (int id in pendingLanding)
             {
                 if (!pool.IsLive(id)) continue;
+                Attacker = thrownBy[id];
                 Blast(Position[id] + Vector3.up * Radius(id), flyRadius[id], flyDamage[id], null);
             }
+            Attacker = 0;
             foreach (int id in pendingCharmEnd)
-                if (pool.IsLive(id) && CharmLeft[id] <= 0f) Kill(id, byPlayer: true);
+                if (pool.IsLive(id) && CharmLeft[id] <= 0f) Die(id, helped[id], false);
 
             // Elder slams land: they hurt the player only, so the elder doesn't flatten its own kin.
             foreach (int id in pendingSlam)
@@ -996,7 +1054,8 @@ namespace Roguelike
                 if (!pool.IsLive(id) || Elder[id] < 0 || Territory == null) continue;
                 var ed = Territory.elders[Elder[id]];
                 BlastIsSlam = families[Family[id]].explosionRadius <= 0f;   // a bomb slams with a bang
-                damageToPlayer += HitPlayer(id, Position[id], Explode(Position[id], ed.slamRadius, 0f, ed.slamDamage, false, player), true);
+                damageToPlayer += HitPlayer(id, Position[id], Explode(Position[id], ed.slamRadius, 0f, ed.slamDamage, false, me), true);
+                Boomed?.Invoke(Position[id], ed.slamRadius, ed.slamDamage, BlastIsSlam);
                 BlastIsSlam = false;
             }
 
@@ -1009,7 +1068,8 @@ namespace Roguelike
                 int which = Family[id];
                 Kill(id, byPlayer: false);
                 int before = deaths;
-                damageToPlayer += HitPlayer(-1, at, Explode(at, fam.explosionRadius, fam.explosionEnemyDamage, fam.explosionPlayerDamage, false, player), true);
+                damageToPlayer += HitPlayer(-1, at, Explode(at, fam.explosionRadius, fam.explosionEnemyDamage, fam.explosionPlayerDamage, false, me), true);
+                Boomed?.Invoke(at, fam.explosionRadius, fam.explosionPlayerDamage, false);
                 WentOff?.Invoke(which, deaths - before);
             }
 
@@ -1085,7 +1145,7 @@ namespace Roguelike
             ContactCooldown[id] = Mathf.Max(0f, ContactCooldown[id] - dt);
             if (target >= 0 && d <= reach && ContactCooldown[id] <= 0f)
             {
-                pendingAllyHits.Add((target, charmBite[id]));
+                pendingAllyHits.Add((target, charmBite[id], charmedBy[id]));
                 ContactCooldown[id] = cfg.allyBiteInterval;
             }
         }

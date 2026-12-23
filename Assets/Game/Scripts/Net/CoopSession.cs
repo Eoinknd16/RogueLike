@@ -33,7 +33,7 @@ namespace Roguelike.Net
     public sealed class CoopSession : IDisposable
     {
         /// <summary>Goes up whenever a message changes, so two versions that would misunderstand each other don't try.</summary>
-        public const int Protocol = 1;
+        public const int Protocol = 2;
         // Bytes of a world's record, and shots waiting to be shown.
         const int MostWorldText = 60000, MostShots = 64;
 
@@ -70,6 +70,8 @@ namespace Roguelike.Net
         public event Action<SkyRecord> SkyHeard;
         /// <summary>Something in the world changed on somebody else's machine: its key and its state.</summary>
         public event Action<string, int> FlagHeard;
+        /// <summary>Something about the creatures (HerdHost and HerdGuest know what it means). A guest only hears it from the host.</summary>
+        public event Action<CoopPlayer, HerdWord, Unpacker> HerdHeard;
         /// <summary>It's finished, and why. Not raised by Dispose.</summary>
         public event Action<string> Ended;
 
@@ -144,6 +146,10 @@ namespace Roguelike.Net
             ToAll(sure: true);
         }
 
+        /// <summary>Starts a message about the creatures. Write the rest, then Post it before anything else is said.</summary>
+        public Packer Word(HerdWord word) => pack.Start((byte)word);
+        public void Post(CoopPlayer to, bool sure) => link.Send(Hosting ? to.link : 0, pack.Message, sure);
+
         void SendSky(SkyRecord sky)
         {
             skyDue = now + cfg.skySeconds;
@@ -214,7 +220,14 @@ namespace Roguelike.Net
 
         void Read(ulong from, Unpacker u)
         {
-            var kind = (Kind)u.Byte();
+            byte first = u.Byte();
+            if (first >= (byte)HerdWord.Seen)
+            {
+                var teller = Hosting ? others.Find(o => o.link == from) : Player(0);
+                if (In && teller != null) HerdHeard?.Invoke(teller, (HerdWord)first, u);
+                return;
+            }
+            var kind = (Kind)first;
             if (Hosting)
             {
                 if (kind == Kind.Hello) { Meet(from, u); return; }

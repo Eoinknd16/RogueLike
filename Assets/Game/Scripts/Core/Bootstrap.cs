@@ -158,7 +158,7 @@ namespace Roguelike
             var runGo = new GameObject("Run");
             runGo.transform.SetParent(world, false);
             var run = runGo.AddComponent<RunController>();
-            run.Init(config, playerController, playerHealth, cam, materials, here?.Ground, territories: !practice);
+            run.Init(config, playerController, playerHealth, cam, materials, here?.Ground, territories: !practice, visiting: campaign && !practice && GameSession.Campaign.Visiting);
             run.Map = here;
             run.Worn = worn;
             CampaignSite site = null;

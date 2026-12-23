@@ -470,7 +470,7 @@ namespace Roguelike
             {
                 float a = i * Mathf.PI * 2f / cfg.bellGuardCount + 0.6f;
                 Vector3 at = Ground(At + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * (cfg.bellRadius + 2.2f));
-                int id = horde.SpawnResident(family, at, At, 5f);
+                int id = horde.Visiting ? -1 : horde.SpawnResident(family, at, At, 5f);   // the host's are here already
                 if (id >= 0) guards.Add((id, horde.Generation[id]));
             }
         }

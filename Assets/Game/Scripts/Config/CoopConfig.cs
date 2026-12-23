@@ -28,6 +28,17 @@ namespace Roguelike
         [Tooltip("Seconds between the host telling everybody the time and the weather.")]
         [Min(0.5f)] public float skySeconds = 4f;
 
+        [Header("Creatures (the host's)")]
+        [Tooltip("Times a second everybody's told where the creatures near them are, and what they've done to them is passed on.")]
+        [Range(4, 30)] public int herdsPerSecond = 12, claimsPerSecond = 25;
+        [Tooltip("Told about creatures this close, every time within the second and one time in so many past it. Metres.")]
+        [Min(10)] public float herdWithin = 115f, herdNear = 45f;
+        [Min(1)] public int herdFarEvery = 3;
+        [Tooltip("A creature on a friend's tongue is let go if they stop saying they have it for this long.")]
+        [Min(0.1f)] public float heldSeconds = 0.4f;
+        [Tooltip("The most damage a friend can say they did in one go.")]
+        [Min(1)] public float mostDamage = 3000f;
+
         [Header("Friends")]
         [Tooltip("One each, in the order people join. Their name, their marker and their arrow on the map.")]
         public Color[] colours = { new(1f, 0.72f, 0.3f), new(0.35f, 0.9f, 0.95f), new(1f, 0.45f, 0.7f), new(0.65f, 0.95f, 0.4f) };
@@ -48,6 +59,8 @@ namespace Roguelike
         [Tooltip("The pretend connection: seconds each way, how much more it can be, and the share of messages lost.")]
         [Range(0, 0.5f)] public float robotLag = 0.05f, robotUneven = 0.02f;
         [Range(0, 0.5f)] public float robotLoss = 0.02f;
+        [Tooltip("Share of its gun's damage it does, and share of its health it gets back a second.")]
+        [Range(0, 1)] public float robotHurts = 0.5f, robotHeals = 0.06f;
 
         public Color Colour(int slot) => colours == null || colours.Length == 0 ? Color.white : colours[Mathf.Abs(slot) % colours.Length];
     }
