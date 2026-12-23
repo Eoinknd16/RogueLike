@@ -182,6 +182,7 @@ namespace Roguelike
         void MatchGun()
         {
             pip.Use(run.GunInUse);
+            pip.Dress(run.FrameInUse);
             Seat();
         }
 

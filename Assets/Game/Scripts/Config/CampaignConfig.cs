@@ -15,6 +15,25 @@ namespace Roguelike
         public bool body;
     }
 
+    /// <summary>One of the metals and leathers every gun's made of, by its material's name, and its colour on a frame.</summary>
+    [Serializable]
+    public struct FramePaint
+    {
+        public string material;
+        public Color color;
+    }
+
+    /// <summary>Something bolted to a frame.</summary>
+    [Serializable]
+    public struct FramePiece
+    {
+        public PrefabModel model;
+        [Tooltip("From the middle of the barrel, metres: X out to the side, Y up, Z towards the muzzle.")]
+        public Vector3 at;
+        [Tooltip("The same again on the other side.")]
+        public bool bothSides;
+    }
+
     /// <summary>A gun frame: which mounts Pip has and how much he can carry.</summary>
     [Serializable]
     public class GunFrame
@@ -41,6 +60,9 @@ namespace Roguelike
         [Tooltip("Snap: how close to Pip's mouth, metres, and seconds stunned.")]
         [Min(0)] public float ruleReach = 2.4f;
         [Min(0)] public float ruleStun = 1.3f;
+        [Tooltip("What it's painted, on any gun. Empty: as it was made.")]
+        public List<FramePaint> paint = new();
+        public List<FramePiece> pieces = new();
     }
 
     /// <summary>A gun Pip can be put in: how it looks and fires, and where it's found.</summary>

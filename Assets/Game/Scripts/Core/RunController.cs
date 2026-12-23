@@ -288,6 +288,8 @@ namespace Roguelike
 
         /// <summary>The gun Pip is in.</summary>
         public GunConfig GunInUse { get; private set; }
+        /// <summary>The frame it's in (campaign). Null: none.</summary>
+        public GunFrame FrameInUse { get; private set; }
 
         SporeRenderer sporeRenderer;
         PayloadRenderer payloadRenderer;
@@ -430,6 +432,8 @@ namespace Roguelike
             {
                 UseGun(campaign.Pattern(build.pattern)?.gun ?? config.gun);
                 Sim.Frame.Use(campaign.Frame(build.frame));
+                gun.Dress(campaign.Frame(build.frame));
+                FrameInUse = campaign.Frame(build.frame);
                 foreach (var id in Campaign.Surgery.Apply(build, Sim, campaign))
                     Debug.LogWarning($"The save has a graft this version doesn't know: {id}. It's kept in the save but not fitted.");
                 ApplyWings();

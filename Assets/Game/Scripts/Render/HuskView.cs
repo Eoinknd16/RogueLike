@@ -92,6 +92,14 @@ namespace Roguelike
             pip.localScale = new Vector3(cfg.pipScale / Mathf.Max(1e-4f, lossy.x), cfg.pipScale / Mathf.Max(1e-4f, lossy.y), cfg.pipScale / Mathf.Max(1e-4f, lossy.z));
             if (gunModel != null)
             {
+                if (campaign.Frame(sim.Build.frame) is { } frame)
+                {
+                    GunController.Paint(gunModel, gun, frame, mats, new Dictionary<Renderer, Material[]>());
+                    var hand = new GameObject("Frame").transform;
+                    hand.SetParent(pip, false);
+                    foreach (var t in gunModel.GetComponentsInChildren<Transform>(true)) if (t.name == "Socket_Grip") { hand.position = t.position; break; }
+                    GunController.Bolt(frame, hand, mats, null);
+                }
                 // A gun's origin is where it's held, so its grip goes down the neck.
                 pip.position = neck + transform.rotation * cfg.pipAt;
                 Stump(neck, mats);

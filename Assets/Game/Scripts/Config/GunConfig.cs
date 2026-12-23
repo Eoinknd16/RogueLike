@@ -116,6 +116,8 @@ namespace Roguelike
         public List<string> chassisModules = new();
         [Tooltip("Bits of those parts that only make sense with a creature in the way, like the iron ball behind Pip's eye. Anything wholly inside one of these goes when the chassis is empty.")]
         public List<BareGap> bareGaps = new();
+        [Tooltip("Metals a frame doesn't paint on this gun, because some of Pip is made of them.")]
+        public List<string> unpainted = new();
         [Tooltip("Parts that only change the look, shown as Pip's mutation levels add up.")]
         public List<GrowthModule> growthModules = new();
         [Tooltip("The grip is part of the model, so Pip grows around the hand instead of sliding away from it.")]

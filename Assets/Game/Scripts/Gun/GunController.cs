@@ -56,6 +56,7 @@ namespace Roguelike
             foreach (var m in spikeMeshes.Values) Destroy(m);
             gripParts.Clear(); spikeMeshes.Clear(); sockets.Clear(); modules.Clear(); optionalModules.Clear();
             liveParts.Clear(); mutationParts.Clear(); boneRest.Clear();
+            framePieces.Clear(); bareMetal.Clear();   // they went with the body
             shownLevels = null;
             sac = null;
             rotor = null;
@@ -74,6 +75,62 @@ namespace Roguelike
         }
 
         readonly List<GameObject> gripParts = new();
+
+        // ---------- the frame ----------
+
+        // The middle of the barrel from the hand, which is the same on every gun.
+        static readonly Vector3 Barrel = new(0f, 0.145f, 0.157f);
+        GunFrame frame;
+        readonly List<GameObject> framePieces = new();
+        readonly Dictionary<Renderer, Material[]> bareMetal = new();
+
+        /// <summary>Puts the gun in a frame: its paint, and whatever's bolted on. Null: as it was made.</summary>
+        public void Dress(GunFrame now)
+        {
+            frame = now;
+            foreach (var piece in framePieces) if (piece != null) Destroy(piece);
+            framePieces.Clear();
+            if (bodyModel == null) return;
+            Paint(bodyModel, cfg, frame, materials, bareMetal);
+            if (frame != null) Bolt(frame, growth, materials, framePieces);
+        }
+
+        /// <summary>Paints a gun's metal for a frame. Gives back what it was first, so painting again starts from that.</summary>
+        public static void Paint(GameObject model, GunConfig gun, GunFrame frame, MaterialFactory mats, Dictionary<Renderer, Material[]> bare)
+        {
+            foreach (var r in model.GetComponentsInChildren<Renderer>(true))
+            {
+                if (ShortName(gun, r.name) is not { } part || !gun.chassisModules.Contains(part)) continue;
+                if (!bare.TryGetValue(r, out var was)) bare[r] = was = r.sharedMaterials;
+                var now = (Material[])was.Clone();
+                if (frame != null)
+                    for (int i = 0; i < now.Length; i++)
+                    {
+                        if (now[i] == null) continue;
+                        string metal = now[i].name;
+                        int cut = metal.IndexOf(" (", System.StringComparison.Ordinal);
+                        if (cut > 0) metal = metal[..cut];
+                        if (gun.unpainted.Contains(metal)) continue;
+                        foreach (var p in frame.paint) if (p.material == metal) { now[i] = mats.Painted(was[i], p.color); break; }
+                    }
+                r.sharedMaterials = now;
+            }
+        }
+
+        /// <summary>Bolts a frame's pieces onto a gun whose hand is at this transform's origin.</summary>
+        public static void Bolt(GunFrame frame, Transform gun, MaterialFactory mats, List<GameObject> made)
+        {
+            foreach (var piece in frame.pieces)
+                for (int side = 1; side >= (piece.bothSides ? -1 : 1); side -= 2)
+                {
+                    var root = new GameObject("Frame Piece").transform;
+                    root.SetParent(gun, false);
+                    root.localPosition = Barrel + new Vector3(piece.at.x * side, piece.at.y, piece.at.z);
+                    root.localScale = new Vector3(side, 1f, 1f);
+                    mats.Convert(piece.model.Spawn(root, "Model"));
+                    made?.Add(root.gameObject);
+                }
+        }
 
         void Assemble()
         {

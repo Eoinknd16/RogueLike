@@ -89,6 +89,18 @@ namespace Roguelike
             return shinyCache[(color, strength, size)] = mat;
         }
 
+        /// <summary>A converted material in another colour.</summary>
+        public Material Painted(Material toon, Color color)
+        {
+            if (toon == null) return null;
+            if (paintCache.TryGetValue((toon, color), out var mat)) return mat;
+            mat = new Material(toon) { name = toon.name };   // still known by its name
+            mat.SetColor(BaseColorId, color);
+            extra.Add(mat);
+            return paintCache[(toon, color)] = mat;
+        }
+        readonly Dictionary<(Material, Color), Material> paintCache = new();
+
         /// <summary>An opaque flat colour, toon-shaded when toon shading is on.</summary>
         public Material Get(Color color)
         {
