@@ -118,6 +118,8 @@ namespace Roguelike
         public Vector3 wheelAt = new(0f, 1.35f, 0.45f);
         [Min(0.5f)] public float sluiceReach = 2.6f;
         public Material water;
+        [Tooltip("The foam round things standing in it, metres of depth. Any more than a fifth of the water's depth and the whole pool froths at once, being the same depth all over.")]
+        [Min(0.01f)] public float foam = 0.065f;
         public string sluiceDry, sluiceIn, sluiceOut, sluiceBusy, floodTitle, floodLine, drainTitle, drainLine;
         public SoundSet gush, wash, raftBreaks;
 

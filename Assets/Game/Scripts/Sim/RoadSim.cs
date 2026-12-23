@@ -283,7 +283,7 @@ namespace Roguelike
             switch (Now)
             {
                 case Phase.Circling:
-                    if (T >= 1f && s.alive && !horde.Peaceful) { Target = s.player.position; Play(cfg.vainCalls, real.at); Go(Phase.Rearing, cfg.vainRears); }
+                    if (T >= 1f && s.alive && !horde.Peaceful && Flat(s.player.position, At) < cfg.vainMinds) { Target = s.player.position; Play(cfg.vainCalls, real.at); Go(Phase.Rearing, cfg.vainRears); }
                     break;
                 case Phase.Rearing:
                     if (T < cfg.vainFollows) Target = Ground(s.player.position);

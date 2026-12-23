@@ -143,6 +143,20 @@ namespace Roguelike.Tests
         }
 
         [Test]
+        public void TheBirdsLetYouGo()
+        {
+            var road = Make<MirrorRoad>();
+            Step(road.At);
+            Vector3 far = road.At + Vector3.right * (cfg.vainMinds + 8f);
+            while (road.Now != MirrorRoad.Phase.Circling) Step(far);
+            for (float t = 0f; t < cfg.vainCircles.y + 2f; t += Dt)
+            {
+                Step(far);
+                Assert.AreEqual(MirrorRoad.Phase.Circling, road.Now);
+            }
+        }
+
+        [Test]
         public void AGrateThrowsYouOverTheSporesAndShutItDoesnt()
         {
             var road = Make<PlumeRoad>();

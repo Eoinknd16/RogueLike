@@ -102,6 +102,8 @@ namespace Roguelike
         [Tooltip("Share of the warning they still follow you for.")]
         [Range(0, 1)] public float vainFollows = 0.7f;
         [Min(0)] public float vainHurts = 16f, vainReach = 1.5f;
+        [Tooltip("Nobody further than this from the middle is worth diving at, metres.")]
+        [Min(1)] public float vainMinds = 26f;
         public PrefabModel mirrorFrame, mirrorGlass;
         [Tooltip("Where they stand from the middle (across, and along the road). Each turns to face it.")]
         public List<Vector2> mirrors = new();

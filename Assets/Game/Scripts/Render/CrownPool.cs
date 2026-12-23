@@ -66,6 +66,7 @@ namespace Roguelike
             surface.AddComponent<MeshFilter>().sharedMesh = disc;
             var look = surface.AddComponent<MeshRenderer>();
             look.sharedMaterial = mats.Water(cfg.water);
+            if (look.sharedMaterial.HasProperty("_FoamWidth")) look.sharedMaterial.SetFloat("_FoamWidth", cfg.foam);
             look.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             water = surface.transform;
 
@@ -116,7 +117,18 @@ namespace Roguelike
             toad.Splashed -= OnSplashed;
         }
 
-        float Top => middle.y + cfg.waterDepth * Level;
+        // It runs in from the spout and spreads, at nearly its full depth: any shallower and it'd be all foam.
+        float Top => middle.y + cfg.waterDepth * Mathf.Lerp(0.72f, 1f, Level);
+
+        void Spread()
+        {
+            float share = Mathf.Sin(Mathf.Clamp01(Level * 1.15f) * Mathf.PI * 0.5f), whole = cfg.poolRadius - 0.2f;
+            Vector3 from = spout.position - middle;
+            from.y = 0f;
+            Vector3 at = middle + from.normalized * (whole * (1f - share));
+            water.position = new Vector3(at.x, Top, at.z);
+            water.localScale = new Vector3(share, 1f, share);
+        }
 
         /// <summary>Is somebody standing here up to their knees in it?</summary>
         public bool Wet(Vector3 feet) =>
@@ -153,7 +165,7 @@ namespace Roguelike
             Level = Mathf.MoveTowards(Level, Full ? 1f : 0f, dt / Mathf.Max(0.1f, cfg.fillSeconds));
             bool any = Level > 0.02f, moving = Mathf.Abs(Level - was) > 1e-6f;
             if (water.gameObject.activeSelf != any) water.gameObject.SetActive(any);
-            water.position = new Vector3(middle.x, Top, middle.z);
+            Spread();
             if (moving)
             {
                 wheel.Rotate(0f, 0f, (Full ? 260f : -260f) * dt, Space.Self);
