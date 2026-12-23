@@ -36,6 +36,17 @@ namespace Roguelike
         /// <summary>Whoever's on the poster they took, and where that is. Null: no poster, or not there yet.</summary>
         public Vector3? WantedAt => wanted >= 0 && run.Horde.IsAlive(wanted) ? run.Horde.Position[wanted] + Vector3.up * (run.Horde.Radius(wanted) * 2.4f) : null;
         public ContractRecord Contract => session.Character.contract;
+        /// <summary>They're near, awake and wanted: a name, how much is left of them, and their species. Null: no such luck.</summary>
+        public (string who, float health01, EnemyFamilyConfig species)? WantedFight
+        {
+            get
+            {
+                var horde = run.Horde;
+                if (wanted < 0 || !Contract.Active || !horde.IsAlive(wanted) || !horde.Awake[wanted] || horde.Generation[wanted] != wantedGeneration) return null;
+                if ((horde.Position[wanted] - run.Player.transform.position).sqrMagnitude > 34f * 34f) return null;
+                return (Contract.who, Mathf.Clamp01(horde.Health[wanted] / Mathf.Max(1f, horde.SpawnHealth[wanted])), horde.FamilyConfig(horde.Family[wanted]));
+            }
+        }
 
         void InitHunts()
         {

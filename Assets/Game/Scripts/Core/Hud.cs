@@ -102,6 +102,7 @@ namespace Roguelike
                     thief.Open || thief.Loot != null, thief.Move == ThiefMove.Stuck ? "His drill's stuck. Shoot the pack!" : thief.Open ? "He's dizzy. Shoot the pack!" : $"He's got {thief.Loot}. Hurt him to get it back!");
             else if (run.Sim.Husk is { Fighting: true } husk) DrawHuskBar(w, husk);
             else if (run.BossBarElder >= 0) DrawBossBar(w, run.BossBarElder);
+            else if (site != null && site.WantedFight is { } fight) DrawWantedBar(w, fight.who, fight.health01, fight.species.uiColor);
 
             if (Time.time < bannerUntil && !string.IsNullOrEmpty(bannerText))
             {
@@ -204,6 +205,12 @@ namespace Roguelike
             Diamond(notch, bar.center.y, 20f, look.goldDark);
             Diamond(notch, bar.center.y, 12f, husk.Health01 > husk.Config.kneelAt ? look.gold : look.panelBottom);
             if (down) WriteOutlined(new Rect(0f, 108f, w, 34f), "He's down. Get close and rip Pip off!", number, look.gold);
+        }
+
+        void DrawWantedBar(float w, string who, float health01, Color color)
+        {
+            Write(new Rect(0f, 30f, w, 40f), who.ToUpperInvariant(), bossName, look.cream, 2f);
+            Bar(new Rect((w - 420f) * 0.5f, 78f, 420f, 20f), health01, color);
         }
 
         void DrawBossBar(float w, int id)
