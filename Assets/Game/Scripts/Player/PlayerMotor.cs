@@ -164,6 +164,18 @@ namespace Roguelike
                 flightLeft = FlightSeconds;
             }
             wasGrounded = grounded;
+            if (pull is { } along)
+            {
+                pull = null;
+                Planar = new Vector3(along.x, 0f, along.z);
+                Vertical = along.y;
+                lastVertical = 0f;
+                flungLeft = 0f;
+                timeSinceGrounded = cfg.coyoteTime + dt;
+                Flying = Sprinting = false;
+                State = MoveState.Run;
+                return;
+            }
             dashCooldownLeft = Mathf.Max(0f, dashCooldownLeft - dt);
             slideBoostCooldownLeft = Mathf.Max(0f, slideBoostCooldownLeft - dt);
             timeSinceGrounded = grounded ? 0f : timeSinceGrounded + dt;
@@ -270,6 +282,10 @@ namespace Roguelike
         }
         Vector3 flung;
         float flungLeft, flungFor;
+
+        /// <summary>Hauled along by something: for this frame, exactly this way, with nothing to say about it.</summary>
+        public void Pull(Vector3 velocity) => pull = velocity;
+        Vector3? pull;
 
         /// <summary>Stops dead, for being moved somewhere else.</summary>
         public void Halt()

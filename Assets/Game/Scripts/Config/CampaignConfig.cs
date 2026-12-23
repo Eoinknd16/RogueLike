@@ -15,6 +15,42 @@ namespace Roguelike
         public bool body;
     }
 
+    /// <summary>Somewhere flat on top of a rock: a ring hangs off its edge, and there's a chest on it.</summary>
+    [Serializable]
+    public class LedgeDef
+    {
+        [Tooltip("Stable save ID. Never change it once saves exist.")]
+        public string id;
+        [Tooltip("The middle of it, in the map's metres (x and z), and which edge the ring hangs over, degrees. Height and the edge's place are worked out.")]
+        public Vector2 at;
+        public float yaw;
+        public string title, line;
+    }
+
+    /// <summary>The Mother Toad's prize: Pip's tongue takes hold of a ring and pulls them both up to it.</summary>
+    [Serializable]
+    public class GrappleConfig
+    {
+        [Tooltip("The keepsake it comes as (its ID in Levels).")]
+        public string keepsake = "brood_reel";
+        public string title, line;
+        public List<LedgeDef> ledges = new();
+        [Tooltip("How far a ring can be, and how far off the middle of the screen, degrees.")]
+        [Min(1)] public float reach = 36f, aim = 20f;
+        [Tooltip("Seconds for the tongue to get there, how fast it pulls, and how near is there.")]
+        [Min(0)] public float shootSeconds = 0.16f, speed = 24f, letGo = 1.7f, mostSeconds = 2.6f;
+        [Tooltip("Let go: how fast on, and how fast up.")]
+        [Min(0)] public float carry = 8.5f, hop = 11f;
+        [Min(0.01f)] public float tongueWidth = 0.16f;
+        public PrefabModel post, chest, chestOpen;
+        [Tooltip("How far back from the edge the post stands, and where its ring is from its foot.")]
+        [Min(0)] public float postBack = 0.7f;
+        public Vector3 ringAt = new(0f, 3.1f, 1.9f);
+        [Min(0.5f)] public float chestReach = 2.4f;
+        [Min(0)] public int xp = 40, research = 10;
+        public SoundSet shoot, latch, opened;
+    }
+
     /// <summary>A second way through a vault room, once its puzzle's solved: a ladder in the room and a hatch in a district.</summary>
     [Serializable]
     public class Shortcut
@@ -287,6 +323,7 @@ namespace Roguelike
         [Tooltip("The one under the plaza. He only comes if somebody reaches for his bait. Empty: none.")]
         public PackThiefConfig thief;
         public CampConfig camp = new();
+        public GrappleConfig grapple = new();
         [Header("Shortcuts through the rooms")]
         public List<Shortcut> shortcuts = new();
         public PrefabModel ladder, hatch;

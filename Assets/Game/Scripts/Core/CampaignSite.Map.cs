@@ -120,6 +120,19 @@ namespace Roguelike
                     leads.Add(new Lead { title = done || ThiefMet ? cfg.thief.displayName : "Somebody's pack", line = done ? "Dead. Everybody's things are still lying there" : ThiefMet ? "Under the plaza, waiting for you to reach for it again" : "At the foot of the plaza steps, with nobody near it", done = done, at = pack, color = new Color(0.95f, 0.5f, 0.3f) });
             }
 
+            if (HasReel && ledges.Count > 0)
+            {
+                int opened = 0;
+                Ledge up = null;
+                Vector3 me = run.Player.transform.position;
+                foreach (var l in ledges)
+                {
+                    if (!l.closed.gameObject.activeSelf) opened++;
+                    else if (up == null || (l.ring - me).sqrMagnitude < (up.ring - me).sqrMagnitude) up = l;
+                }
+                leads.Add(new Lead { title = $"Up on the rocks   {opened} / {ledges.Count}", line = up != null ? "There's a ring to hold on to, and something by it" : "You've been up all of them", done = up == null, at = up?.ring, color = new Color(0.72f, 0.45f, 1f) });
+            }
+
             // Rooms: the nearest one that isn't finished.
             int open = 0, all = 0;
             Door next = null;

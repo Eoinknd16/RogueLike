@@ -292,6 +292,11 @@ MonoBehaviour:
     line: The flask is quick to reach now, and hardly slows you down
     effect: 13
     amount: 0.6
+  - id: brood_reel
+    displayName: the Brood Reel
+    line: G takes hold of a ring and pulls you up to it
+    effect: 0
+    amount: 0
   chassis: 100
   foundPip: 200
   joined: 300

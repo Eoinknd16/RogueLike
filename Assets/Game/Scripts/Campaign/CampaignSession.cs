@@ -499,6 +499,24 @@ namespace Roguelike.Campaign
             Award(key, xp, name);
         }
 
+        /// <summary>Teaches a bit about the species they know least of, out of those that can teach them a part. Gives its ID, or null if they know them all.</summary>
+        public string LearnWhatTheyKnowLeast(int points)
+        {
+            string least = null;
+            int fewest = int.MaxValue;
+            foreach (var g in cfg.grafts)
+            {
+                string id = SpeciesOf(g.species);
+                if (string.IsNullOrEmpty(id) || Character.Research(id) >= fewest) continue;
+                (least, fewest) = (id, Character.Research(id));
+            }
+            if (least == null || points <= 0 || (cfg.researchForRank.Length > 0 && fewest >= cfg.researchForRank[^1])) return null;
+            Character.AddResearch(least, points);
+            ResearchGained?.Invoke(least, points);
+            Save();
+            return least;
+        }
+
         /// <summary>
         /// A surgeon's kit, once per key: brings the species they know best, of those short of the second rank, up to it.
         /// Gives its ID, or null if there wasn't one (or they've had this kit).

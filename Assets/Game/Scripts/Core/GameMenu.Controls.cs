@@ -23,6 +23,7 @@ namespace Roguelike
             ("Swap shoulder", "Q", "Click right stick"),
             ("Use, take, open, rip", "E", "Y"),
             ("Drink from the flask", "F", "D-pad down"),
+            ("Take hold of a ring", "G", "LB"),
             ("Map and leads", "M", "D-pad left"),
             ("Character: spend points", "Tab", "D-pad up"),
         };

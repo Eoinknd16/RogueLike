@@ -14,6 +14,7 @@ Press Play, choose *Campaign*, and carry on or start a new one. North is the way
 
 - **Pack Thief:** let him hit you with the lunge once, with a part fitted. He should have it in his teeth, the HUD should say *stolen*, and it should fly back when you hurt him. Then dodge one: his drill sticks and the pack is wide open. You can also shoot the lump he makes under the sand.
 - **Mother Toad:** when she's dead, go to one of the eggs that didn't hatch and press E. Then look in the pen at the camp.
+- **Her prize is a grapple.** There are ten brass rings on posts up on the rocks. Look at one from below and press **G** (LB on a pad). There's a chest at the top of each. The nearest to try is the one over the bell, on the road from Trailhead to the Sun Gate.
 
 ## On the roads
 

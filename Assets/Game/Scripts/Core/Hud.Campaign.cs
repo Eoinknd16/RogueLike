@@ -60,6 +60,7 @@ namespace Roguelike
             var sim = run.Sim;
             bool boss = sim.Toad is { Fighting: true } || sim.Brassback is { Fighting: true } || sim.Thief is { Fighting: true } || sim.Husk is { Fighting: true };
             if (health.Current < health.Max * 0.55f && !health.IsDead && run.Flask is { Left: > 0 }) Tip("flask", "F", "Drink from your flask. A table fills it again");
+            if (site.RingOutOfReach) Tip("ring", "!", "There's a ring up there. Something could hold on to that, if it had the reach");
             if (site.EliteHint is { } elite) Tip(elite.id, "!", elite.text);
             if (site.RoadHint is { } road) Tip("road/" + road.id, "!", road.text);
             if (boss) Tip("dodge", "Alt", "Dodge. Nothing lands at the start of one");
@@ -263,6 +264,11 @@ namespace Roguelike
             var cam = Camera.main;
             if (cam != null && Event.current.type == EventType.Repaint) DrawSensed(cam, w);
             if (site.InRange || cam == null) return;
+            if (site.RingAt is { } ring && Event.current.type == EventType.Repaint)
+            {
+                Vector3 v = cam.WorldToViewportPoint(ring);
+                if (v.z > 0f) Key(v.x * w - 18f, (1f - v.y) * ReferenceHeight - 18f, "G", 1f);
+            }
             if (site.InOpening) { Marker(cam, w, site.ObjectiveAt + Vector3.up * 1.6f, site.ObjectiveLabel, 8f, float.MaxValue, look.gold); return; }
             Marker(cam, w, site.TablePosition + Vector3.up * 3f, "Surgery table", 8f, campaign.tableMarkerRange, look.gold);
             if (site.Waypoint is { at: { } goal } way) Marker(cam, w, goal + Vector3.up * 4f, way.title.Split("   ")[0], 7f, float.MaxValue, way.color);

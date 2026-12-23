@@ -356,6 +356,129 @@ MonoBehaviour:
       maxVoices: 3
     packAt: {x: 5.4, y: 10.2}
     reach: 2.8
+  grapple:
+    keepsake: brood_reel
+    title: The Brood Reel
+    line: 'G: Pip takes hold of a ring, and you both go up'
+    ledges:
+    - id: ribs_gate
+      at: {x: -95, y: 80}
+      yaw: 202.5
+      title: Somebody's lookout
+      line: They could see you coming
+    - id: trailhead
+      at: {x: 70, y: 210}
+      yaw: 22.5
+      title: Over the camp
+      line: You can see your own tent from here
+    - id: bell
+      at: {x: 45, y: 110}
+      yaw: 270
+      title: Above the bell
+      line: Whoever dropped it stood here
+    - id: spring_gate
+      at: {x: 145, y: 55}
+      yaw: 180
+      title: The long way up
+      line: It's quicker by tongue
+    - id: mesa
+      at: {x: -140, y: -60}
+      yaw: 157.5
+      title: Nobody's garden
+      line: Something was living up here
+    - id: crown_west
+      at: {x: 95, y: -130}
+      yaw: 157.5
+      title: The cheap seats
+      line: You can see right into the Crown
+    - id: glass
+      at: {x: -95, y: -190}
+      yaw: 0
+      title: The back row
+      line: And you can hear it too
+    - id: ribs
+      at: {x: -170, y: 190}
+      yaw: 337.5
+      title: Over the bones
+      line: It looks bigger from up here
+    - id: hollow
+      at: {x: 190, y: 190}
+      yaw: 22.5
+      title: Above the mushrooms
+      line: They're all turned this way
+    - id: aqueduct
+      at: {x: 195, y: -85}
+      yaw: 90
+      title: Top of the pipes
+      line: It goes on for miles
+    reach: 36
+    aim: 20
+    shootSeconds: 0.16
+    speed: 24
+    letGo: 1.7
+    mostSeconds: 2.6
+    carry: 8.5
+    hop: 11
+    tongueWidth: 0.16
+    post:
+      prefab: {fileID: 5011080484809003881, guid: b6110ba105230a645b520a5637b324e5, type: 3}
+      scale: 1
+      offset: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: 0, z: 0}
+      mirror: 0
+    chest:
+      prefab: {fileID: 5893893264602108049, guid: dc4cf1747d94b694185a5ef1a12eed66, type: 3}
+      scale: 1
+      offset: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: 0, z: 0}
+      mirror: 0
+    chestOpen:
+      prefab: {fileID: 78013715384113859, guid: 3a5b902d5029bce43aa980a3c71222bf, type: 3}
+      scale: 1
+      offset: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: 0, z: 0}
+      mirror: 0
+    postBack: 0.7
+    ringAt: {x: 0, y: 3.1, z: 1.9}
+    chestReach: 2.4
+    xp: 40
+    research: 10
+    shoot:
+      clips:
+      - {fileID: 8300000, guid: ba83b54c1c1700545bd147f837dd07c5, type: 3}
+      - {fileID: 8300000, guid: ccb6d9dfa64010943a0bfed0acd58df3, type: 3}
+      - {fileID: 8300000, guid: 2a11ed1de191db24a86abad1c5ed570b, type: 3}
+      - {fileID: 8300000, guid: ddee5611ad3a59243be99ad472666de4, type: 3}
+      - {fileID: 8300000, guid: 2c95c4f89c148104eb4dab41033bd2a8, type: 3}
+      volume: 1
+      pitchJitter: 0.05
+      pitch: 0.8
+      spatial: 0
+      minGap: 0.04
+      maxVoices: 3
+    latch:
+      clips:
+      - {fileID: 8300000, guid: 667df2cd3b208844c8710988a148f629, type: 3}
+      - {fileID: 8300000, guid: 74121e5a17d966c42ab4a82b660c672a, type: 3}
+      - {fileID: 8300000, guid: 043642ae20859cc4982c703cb934c4f8, type: 3}
+      - {fileID: 8300000, guid: e71f870b0b8058448a5cd717740d6c0c, type: 3}
+      - {fileID: 8300000, guid: 9ac8e3ea95bb9a647a3fed948b3474a2, type: 3}
+      volume: 1
+      pitchJitter: 0.05
+      pitch: 0.8
+      spatial: 0
+      minGap: 0.04
+      maxVoices: 3
+    opened:
+      clips:
+      - {fileID: 8300000, guid: cd1bf13c6d15a494486e5b046a9b3791, type: 3}
+      - {fileID: 8300000, guid: 79b8215eb7fc9fa43948b49216cc2fea, type: 3}
+      volume: 0.9
+      pitchJitter: 0.05
+      pitch: 1
+      spatial: 0
+      minGap: 0.04
+      maxVoices: 3
   shortcuts:
   - room: Way_0
     marker: Spore Hollow

@@ -13,7 +13,7 @@ namespace Roguelike
         readonly InputActionMap map;
         readonly InputAction move, lookMouse, lookStick, fire, jump, dash, slide, restart, debugToggle, nextLook, click;
         readonly InputAction pause, navigate, submit, back;
-        readonly InputAction sprint, sprintToggle, dodge, shoulderSwap, interact, character, flask, map_;
+        readonly InputAction sprint, sprintToggle, dodge, shoulderSwap, interact, character, flask, grapple, map_;
         readonly InputAction debugLaps;
         readonly InputAction debugSpawn, debugTongue, debugBombSacs, debugCrabPlates, debugInvincible;
         readonly InputAction debugPuffer, debugShock, debugSpores, debugVenom, debugHunger;
@@ -82,6 +82,10 @@ namespace Roguelike
             flask = map.AddAction("Flask", InputActionType.Button);
             flask.AddBinding("<Keyboard>/f");
             flask.AddBinding("<Gamepad>/dpad/down");
+
+            grapple = map.AddAction("Grapple", InputActionType.Button);
+            grapple.AddBinding("<Keyboard>/g");
+            grapple.AddBinding("<Gamepad>/leftShoulder");
 
             // Quick retry on the run-over screen.
             restart = map.AddAction("Restart", InputActionType.Button, "<Keyboard>/r");
@@ -165,6 +169,8 @@ namespace Roguelike
         public bool InteractPressed => !Blocked && interact.WasPressedThisFrame();
         /// <summary>A swig from the healing flask (campaign).</summary>
         public bool FlaskPressed => !Blocked && flask.WasPressedThisFrame();
+        /// <summary>Take hold of a ring (campaign, once there's something to do it with).</summary>
+        public bool GrapplePressed => !Blocked && grapple.WasPressedThisFrame();
 
         /// <summary>Opens and closes the character screen. Never blocked: it has to close what it opened.</summary>
         public bool CharacterPressed => character.WasPressedThisFrame();

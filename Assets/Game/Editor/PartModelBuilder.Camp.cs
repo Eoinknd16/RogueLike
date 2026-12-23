@@ -34,6 +34,9 @@ namespace Roguelike.EditorTools
                 var stone = Paint("Camp_stone", "D9A56C");
                 var dark = Paint("Camp_dark", "1A0E1C");
                 var light = Paint("Camp_lampGlow", "FFD36B");
+                Save("Reel_Post", RingPost(), wood, woodDark, iron, gold, cloth);
+                Save("Reel_Chest", TreasureChest(false), wood, woodDark, gold, dark);
+                Save("Reel_ChestOpen", TreasureChest(true), wood, woodDark, gold, dark);
                 Save("Camp_Hatch", Hatch(), stone, woodDark, wood, iron, dark, light, cloth);
                 Save("Camp_Ladder", Ladder(), wood, woodDark, rope, light, iron);
             }
@@ -128,6 +131,66 @@ namespace Roguelike.EditorTools
             // A dish of water.
             Pipe(shape, dark, new[] { new Vector3(1.4f, -0.02f, 0.5f), new(1.4f, 0.1f, 0.5f) }, new[] { 0.3f, 0.38f }, 12);
             Pipe(shape, water, new[] { new Vector3(1.4f, 0.1f, 0.5f), new(1.4f, 0.106f, 0.5f) }, new[] { 0.33f, 0.32f }, 12);
+            return shape.Build();
+        }
+
+        // A gallows with a ring on it, reaching out along +Z: the ring's middle is at (0, 3.1, 1.9).
+        static Mesh RingPost()
+        {
+            const int wood = 0, dark = 1, iron = 2, gold = 3, cloth = 4;
+            var shape = new Shape(5);
+            Beam(shape, wood, new Vector3(0f, -0.4f, 0f), new Vector3(0f, 4.2f, 0f), 0.24f, 0.24f, Vector3.forward);
+            Beam(shape, wood, new Vector3(0f, 4.02f, -0.5f), new Vector3(0f, 4.02f, 2.25f), 0.2f, 0.2f, Vector3.up);
+            Beam(shape, dark, new Vector3(0f, 2.9f, 0.05f), new Vector3(0f, 3.95f, 1.1f), 0.13f, 0.13f, Vector3.right);
+            Beam(shape, dark, new Vector3(0f, 0.02f, -1.1f), new Vector3(0f, 1.6f, -0.05f), 0.13f, 0.13f, Vector3.right);
+            foreach (float y in new[] { 0.5f, 3.6f }) Beam(shape, iron, new Vector3(0f, y - 0.08f, 0f), new Vector3(0f, y + 0.08f, 0f), 0.28f, 0.28f, Vector3.forward);
+            Pipe(shape, iron, new[] { new Vector3(0f, 3.95f, 1.9f), new(0f, 3.62f, 1.9f) }, new[] { 0.035f, 0.035f }, 6);
+            var ring = new List<Vector3>();
+            for (int i = 0; i <= 24; i++) { float a = i * Mathf.PI * 2f / 24f; ring.Add(new Vector3(Mathf.Cos(a) * 0.5f, 3.1f + Mathf.Sin(a) * 0.5f, 1.9f)); }
+            Pipe(shape, gold, ring.ToArray(), ring.ConvertAll(_ => 0.085f).ToArray(), 8);
+            // Ribbons, to be seen from the road.
+            foreach (float s in new[] { -1f, 1f })
+                for (int i = 0; i < 4; i++)
+                {
+                    Vector3 F(float t, float d) => new(s * (0.1f + 0.05f * d), 3.92f - 1.3f * t, 0.45f + 0.24f * d + 0.12f * Mathf.Sin(t * 5f + s));
+                    float a = i / 4f, b = (i + 1f) / 4f;
+                    shape.Quad(cloth, F(a, 0f), F(b, 0f), F(b, 1f), F(a, 1f));
+                    shape.Quad(cloth, F(b, 0f), F(a, 0f), F(a, 1f), F(b, 1f));
+                }
+            return shape.Build();
+        }
+
+        // A chest a metre wide, facing +Z. Open, its lid's back and there's gold in it.
+        static Mesh TreasureChest(bool open)
+        {
+            const int wood = 0, dark = 1, gold = 2, black = 3;
+            var shape = new Shape(4);
+            Beam(shape, wood, new Vector3(-0.55f, 0.28f, 0f), new Vector3(0.55f, 0.28f, 0f), 0.68f, 0.56f, Vector3.up);
+            foreach (float x in new[] { -0.46f, 0f, 0.46f }) Beam(shape, gold, new Vector3(x - 0.05f, 0.28f, 0f), new Vector3(x + 0.05f, 0.28f, 0f), 0.73f, 0.6f, Vector3.up);
+            var lid = open ? Quaternion.Euler(-108f, 0f, 0f) : Quaternion.identity;
+            Vector3 hinge = new(0f, 0.56f, -0.34f);
+            Vector3 L(float x, float a, float r) => hinge + lid * new Vector3(x, Mathf.Sin(a) * r * 0.86f, 0.34f - Mathf.Cos(a) * r);
+            for (int i = 0; i < 8; i++)
+            {
+                float a = Mathf.PI * i / 8f, b = Mathf.PI * (i + 1) / 8f;
+                foreach (var (x0, x1, r, m) in new[] { (-0.55f, 0.55f, 0.34f, i % 2 == 0 ? wood : dark), (-0.51f, -0.41f, 0.37f, gold), (-0.05f, 0.05f, 0.37f, gold), (0.41f, 0.51f, 0.37f, gold) })
+                {
+                    shape.Quad(m, L(x0, a, r), L(x0, b, r), L(x1, b, r), L(x1, a, r));
+                    if (open) shape.Quad(black, L(x1, a, r - 0.05f), L(x1, b, r - 0.05f), L(x0, b, r - 0.05f), L(x0, a, r - 0.05f));
+                }
+                shape.Tri(dark, L(-0.55f, a, 0.34f), hinge + lid * new Vector3(-0.55f, 0f, 0.34f), L(-0.55f, b, 0.34f));
+                shape.Tri(dark, L(0.55f, b, 0.34f), hinge + lid * new Vector3(0.55f, 0f, 0.34f), L(0.55f, a, 0.34f));
+            }
+            Blob(shape, gold, new Vector3(0f, 0.53f, 0.37f), n => new Vector3(n.x * 0.09f, n.y * 0.11f, n.z * 0.05f), 5, 8);
+            if (!open) return shape.Build();
+            Beam(shape, black, new Vector3(-0.5f, 0.565f, 0f), new Vector3(0.5f, 0.565f, 0f), 0.58f, 0.03f, Vector3.up);
+            var rng = new System.Random(8);
+            for (int i = 0; i < 26; i++)
+            {
+                Vector3 at = new(-0.42f + 0.84f * (float)rng.NextDouble(), 0.58f + 0.09f * (float)rng.NextDouble(), -0.24f + 0.48f * (float)rng.NextDouble());
+                var lie = Quaternion.Euler(60f * (float)rng.NextDouble() - 30f, i * 50f, 60f * (float)rng.NextDouble() - 30f);
+                Pipe(shape, gold, new[] { at, at + lie * Vector3.up * 0.025f }, new[] { 0.08f, 0.08f }, 8);
+            }
             return shape.Build();
         }
 
