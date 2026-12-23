@@ -2,7 +2,13 @@
 
 Built overnight, 22 to 23 December 2026. Everything is committed and pushed. All tests pass and an unattended soak test gave no errors, but **no person has played any of this yet**, so treat every difficulty number as a first guess.
 
-Press Play, choose *Campaign*, and carry on or start a new one. North is the way you face when you start. M opens the map, and *Leads* on it can mark the way to most of these.
+## The quick way round
+
+1. Press Play, choose *Campaign*, and carry on with your own save.
+2. Press **Home**. That swaps to a test character at level 10 with every gun, part, frame and the grapple, and the pump already running. It has its own save folder, so yours isn't touched. Home again goes back.
+3. Press **Page Down** to jump to the next thing to try, all 36 of them in turn, and **Page Up** for the one before. **F6** makes you invincible.
+
+These keys only work in the editor and development builds. To find things properly instead: north is the way you face when you start, M opens the map, and *Leads* on it can mark the way to most of these.
 
 ## Bosses
 
@@ -68,6 +74,7 @@ Each of the eight has a puzzle or a gun, and solving it opens a ladder to anothe
 - **Pip before the surgery** is a real model now, from the cutscene. Start a new campaign to meet him.
 - Survival mode was checked and has none of this in it.
 
+- **Fixed: F2 was also spawning 100 enemies.** The key for changing looks was still the old debug key for a horde, so every press in the editor did both. The horde's on **Insert** now.
 - **Fixed:** a lot of the props I made last night were built inside out, so they looked hollow and washed out. They're solid now.
 - **Fixed:** the map's arrow, the hit marker and the shotgun's crosshair were in the wrong place on any screen that isn't 1080 pixels tall.
 

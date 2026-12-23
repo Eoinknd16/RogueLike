@@ -46,9 +46,13 @@ namespace Roguelike
         {
             GameSession.Campaign?.Save();
             GameSession.EndPractice(resume: false);
+            GameSession.Testing = false;
             GameSession.Campaign = CampaignSession.Create(SaveStore.Default(campaignCfg.saveFolder), campaignCfg, heroId);
             EnterCampaign();
         }
+
+        /// <summary>For testing: the world again, with whatever campaign is in use now.</summary>
+        public void Reenter() => EnterCampaign();
 
         // Always a fresh world: the character on show may not be the one it was built with.
         void EnterCampaign()

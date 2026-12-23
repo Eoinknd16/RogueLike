@@ -22,6 +22,8 @@ namespace Roguelike
         public static GameMode Mode { get; set; } = GameMode.Survival;
         /// <summary>The loaded campaign, once the campaign has been entered this session.</summary>
         public static CampaignSession Campaign { get; set; }
+        /// <summary>The campaign in use is a test character's, in a folder of its own. The real save isn't open.</summary>
+        public static bool Testing { get; set; }
         /// <summary>Set while in the practice range.</summary>
         public static PracticeState Practice { get; set; }
         /// <summary>Set for one world build after the range: where the player was.</summary>
@@ -41,6 +43,7 @@ namespace Roguelike
         {
             Mode = GameMode.Survival;
             Campaign = null;
+            Testing = false;
             Practice = null;
             Resume = null;
         }

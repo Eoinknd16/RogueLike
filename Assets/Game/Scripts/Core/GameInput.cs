@@ -121,7 +121,10 @@ namespace Roguelike
             back.AddBinding("<Gamepad>/buttonEast");
 
             // Debug keys (stage 1 testing). Only live in the editor and development builds.
-            debugSpawn = map.AddAction("DebugSpawn100", InputActionType.Button, "<Keyboard>/f2");
+            debugSpawn = map.AddAction("DebugSpawn100", InputActionType.Button, "<Keyboard>/insert");   // F2 is the looks
+            debugNextStop = map.AddAction("DebugNextStop", InputActionType.Button, "<Keyboard>/pageDown");
+            debugLastStop = map.AddAction("DebugLastStop", InputActionType.Button, "<Keyboard>/pageUp");
+            debugTester = map.AddAction("DebugTester", InputActionType.Button, "<Keyboard>/home");
             debugTongue = map.AddAction("DebugGrantTongue", InputActionType.Button, "<Keyboard>/f3");
             debugBombSacs = map.AddAction("DebugGrantBombSacs", InputActionType.Button, "<Keyboard>/f4");
             debugCrabPlates = map.AddAction("DebugGrantCrabPlates", InputActionType.Button, "<Keyboard>/f5");
@@ -194,6 +197,12 @@ namespace Roguelike
         /// <summary>Flips to the next look style.</summary>
         public bool NextLookPressed => nextLook.WasPressedThisFrame();
         public bool DebugSpawnPressed => DebugKey(debugSpawn);
+        readonly InputAction debugNextStop, debugLastStop, debugTester;
+        /// <summary>Jump to the next thing worth testing (campaign), or the one before.</summary>
+        public bool DebugNextStopPressed => DebugKey(debugNextStop);
+        public bool DebugLastStopPressed => DebugKey(debugLastStop);
+        /// <summary>Swap between the real save and a test character with everything.</summary>
+        public bool DebugTesterPressed => DebugKey(debugTester);
         public bool DebugTonguePressed => DebugKey(debugTongue);
         public bool DebugBombSacsPressed => DebugKey(debugBombSacs);
         public bool DebugCrabPlatesPressed => DebugKey(debugCrabPlates);

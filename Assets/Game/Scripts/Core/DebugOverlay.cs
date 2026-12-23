@@ -1,3 +1,4 @@
+using Roguelike.Campaign;
 using UnityEngine;
 
 namespace Roguelike
@@ -81,6 +82,56 @@ namespace Roguelike
             if (input.DebugLapsPressed && GameSession.Mode == GameMode.Campaign && !GameSession.InPractice && laps == null) laps = RouteLapper.Begin(run);
             if (input.DebugHungerPressed && run.Sim.Hunger != null) run.Sim.Hunger.ForceStage((run.Sim.Hunger.StageIndex + 1) % run.Sim.Hunger.Config.stages.Count);
             if (input.DebugAutopilotPressed) CycleAutopilot();
+            if (GameSession.Mode != GameMode.Campaign) return;
+            if (input.DebugNextStopPressed) Visit(1);
+            if (input.DebugLastStopPressed) Visit(-1);
+            if (input.DebugTesterPressed) SwapTester();
+        }
+
+        // Static so stepping carries on where it was after dying or starting again.
+        static int stop = -1;
+        string stopName;
+        float stopUntil;
+
+        // Straight to the next thing there is to try.
+        void Visit(int step)
+        {
+            var site = FindAnyObjectByType<CampaignSite>();
+            if (site == null || site.InRange || site.InOpening) return;
+            var stops = site.Stops();
+            if (stops.Count == 0) return;
+            stop = ((stop + step) % stops.Count + stops.Count) % stops.Count;
+            var (at, yaw) = stops[stop].where();
+            run.Player.Warp(at + Vector3.up * 0.1f, yaw);
+            var follow = FindAnyObjectByType<ThirdPersonCamera>();
+            if (follow != null) follow.Warp(yaw);
+            stopName = $"{stops[stop].name}   {stop + 1} / {stops.Count}";
+            stopUntil = Time.time + 4f;
+        }
+
+        // A character with everything to try things with, in a folder of its own. Pressed again, back to the real one.
+        void SwapTester()
+        {
+            var cfg = run.Config.campaign;
+            var menu = FindAnyObjectByType<GameMenu>();
+            if (cfg == null || menu == null || GameSession.InPractice) return;
+            GameSession.Campaign?.Save();
+            GameSession.Testing = !GameSession.Testing;
+            GameSession.Campaign = null;   // the real one's loaded again
+            if (GameSession.Testing)
+            {
+                var c = GameSession.Campaign = CampaignSession.Create(SaveStore.Default(cfg.saveFolder + "_test"), cfg, "");
+                for (var s = OpeningStep.HasChassis; s <= OpeningStep.Joined; s++) c.AdvanceOpening(s);
+                foreach (var f in run.Config.families) c.Character.AddResearch(CampaignSession.SpeciesOf(f), cfg.researchForRank.Length > 0 ? cfg.researchForRank[^1] : 75);
+                foreach (var p in cfg.patterns) c.UnlockPattern(p.id);
+                foreach (var f in cfg.frames) if (!c.Character.unlocks.Contains(Surgery.FrameKey(f.id))) c.Character.unlocks.Add(Surgery.FrameKey(f.id));
+                if (cfg.grapple != null) c.TakeKeepsake(cfg.grapple.keepsake);
+                // The pump's going, so the arena can be filled.
+                if (cfg.roads != null) foreach (var r in cfg.roads.sights) if (r.kind == RoadKind.Pump) c.Award("road/" + r.id, cfg.roads.plugXp, r.doneTitle);
+                if (cfg.levels != null) c.Award("debug/tester", Mathf.Max(1, Levels.XpAt(10, cfg.levels) - c.Character.xp), "Testing");
+                c.Save();
+            }
+            menu.Reenter();
         }
 
         RouteLapper laps;
@@ -108,12 +159,18 @@ namespace Roguelike
                 GUI.Label(new Rect(0, 14, Screen.width / s, 40), $"<color=#ffd84a>AUTOPILOT: {style}</color>  (F11)", autopilotLabel);
             }
 
+            autopilotLabel ??= new GUIStyle(GUI.skin.label) { fontSize = 26, fontStyle = FontStyle.Bold, alignment = TextAnchor.UpperCenter, richText = true };
+            if (GameSession.Testing && GameSession.Mode == GameMode.Campaign)
+                GUI.Label(new Rect(0, 44, Screen.width / s, 40), "<color=#8affc0>TEST CHARACTER</color>  (Home: your own save)", autopilotLabel);
+            if (Time.time < stopUntil)
+                GUI.Label(new Rect(0, 78, Screen.width / s, 40), $"<color=#ffd84a>{stopName}</color>  (Page Up / Page Down)", autopilotLabel);
+
             if (!visible) return;
             label ??= new GUIStyle(GUI.skin.label) { fontSize = 20, richText = true };
             float x = Screen.width / s - PanelWidth - 20f;
             float y = 20f;
 
-            int lines = 15 + run.Eating.FamilyCount + run.Mutations.Count + (run.TongueBombComboActive ? 1 : 0);
+            int lines = 17 + run.Eating.FamilyCount + run.Mutations.Count + (run.TongueBombComboActive ? 1 : 0);
             GUI.Box(new Rect(x - 10, 10, PanelWidth + 20, lines * 26 + 40), GUIContent.none);
 
             float fps = smoothedDelta > 0f ? 1f / smoothedDelta : 0f;
@@ -155,7 +212,9 @@ namespace Roguelike
 
             y += 8;
             Line("<b>Keys</b>");
-            Line($"  F2 spawn {BurstSize}   F6 invincible");
+            Line($"  Insert spawn {BurstSize}   F6 invincible");
+            if (campaign != null) Line("  Page Down / Page Up: go to the next thing to try");
+            if (campaign != null) Line("  Home: a test character with everything, and back");
             Line("  F3 tongue   F4 bomb sacs   F5 crab plates");
             Line("  F7 puffer   F8 shock   F9 spores   F10 venom");
             Line("  1 shell   2 wings   3 thorns   4 jaws   5 plates");
