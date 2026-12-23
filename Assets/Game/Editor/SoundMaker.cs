@@ -62,7 +62,6 @@ namespace Roguelike.EditorTools
             Directory.CreateDirectory(Out);
             Takes("Rain", 1, (r, i) => Rain(r, 9.0));
             Takes("Wind", 1, (r, i) => Wind(r, 12.0));
-            Takes("Crickets", 1, (r, i) => Crickets(r, 12.0));
             Takes("Thunder", 3, (r, i) => Thunder(r, 4.2 + 0.4 * i));
         }
 
@@ -125,23 +124,6 @@ namespace Roguelike.EditorTools
             Add(x, Band(Noise(r, whole), 1100, 1900), 0.55, t => Math.Pow(Gust(t), 4));
             Add(x, Band(Noise(r, whole), 2500, 8000), 0.16, t => Math.Pow(Gust(t + 0.4), 3));   // sand
             return Looped(x, seconds, 0.75);
-        }
-
-        // Three of them that can't agree on the time, and something further off.
-        static double[] Crickets(System.Random r, double seconds)
-        {
-            var x = New(seconds);
-            foreach (var (pitch, every, pulses, loud, late) in new[] { (4300.0, 1.0, 4, 0.5, 0.1), (3850.0, 1.5, 3, 0.32, 0.55), (4700.0, 0.75, 2, 0.16, 0.3), (3300.0, 3.0, 9, 0.1, 1.2) })
-                for (double at = late; at < seconds - 0.4; at += every)
-                {
-                    // Now and then one of them forgets.
-                    if (r.NextDouble() < 0.18) continue;
-                    double f = pitch * (1 + 0.006 * (r.NextDouble() - 0.5)), a = loud * (0.75 + 0.25 * r.NextDouble());
-                    for (int p = 0; p < pulses; p++)
-                        Grain(x, at + p * 0.034, 0.026, t => a * Hump(t / 0.026) * (Math.Sin(Tau * f * t) + 0.25 * Math.Sin(Tau * f * 2.01 * t)));
-                }
-            Add(x, Band(Noise(r, seconds), 2800, 5200), 0.02, t => 1);
-            return Looped(x, seconds, 0.5);
         }
 
         // It breaks, breaks again, and rolls away round the canyon.

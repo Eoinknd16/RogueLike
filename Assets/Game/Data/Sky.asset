@@ -196,5 +196,5 @@ MonoBehaviour:
     spatial: 0
     minGap: 0.2
     maxVoices: 2
-  nightLoop: {fileID: 8300000, guid: d1eec11168dba214a91340f84a3f9a0d, type: 3}
+  nightLoop: {fileID: 0}
   nightVolume: 0.35
