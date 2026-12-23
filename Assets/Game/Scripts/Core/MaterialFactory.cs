@@ -76,7 +76,7 @@ namespace Roguelike
             mat.EnableKeyword("_EMISSION");
             mat.SetColor(EmissionId, color * (look != null ? look.glowIntensity : 1.5f));
             extra.Add(mat);
-            return glowCache[color] = mat;
+            return glowCache[color] = Vital(mat);   // shots and warnings have to be seen in every look
         }
 
         /// <summary>The same as Get, with a wet or polished highlight. Its own material, so the plain colour stays plain.</summary>
@@ -188,6 +188,7 @@ namespace Roguelike
                 mat.SetTextureScale(BaseMapId, source.GetTextureScale(BaseMapId));
                 mat.SetTextureOffset(BaseMapId, source.GetTextureOffset(BaseMapId));
             }
+            if (!scenery) mat.SetFloat(VitalId, HasKey(source.name, look.eyeNameKeys) ? 1f : HasKey(source.name, look.vitalNameKeys) || IsGlow(source.name) ? Flesh : 0f);
             if (IsGlow(source.name))
                 mat.SetColor(EmissionId, color * look.glowIntensity);
             else if (source.IsKeywordEnabled("_EMISSION") && source.HasProperty(EmissionId))
@@ -270,6 +271,25 @@ namespace Roguelike
             skyMat = new Material(look.skyShader) { name = "Sky" };
             extra.Add(skyMat);
             return skyMat;
+        }
+
+        static readonly int VitalId = Shader.PropertyToID("_Vital");
+
+        // What the shader reads as wet flesh. Eyes are 1, and shine in the dark as well.
+        const float Flesh = 0.5f;
+
+        /// <summary>Marks a material of its own as blood or a tongue: it keeps its colour when a look drains the rest.</summary>
+        public static Material Vital(Material mat)
+        {
+            if (mat != null && mat.HasProperty(VitalId)) mat.SetFloat(VitalId, Flesh);
+            return mat;
+        }
+
+        static bool HasKey(string materialName, List<string> keys)
+        {
+            foreach (var key in keys)
+                if (!string.IsNullOrEmpty(key) && materialName.IndexOf(key, StringComparison.OrdinalIgnoreCase) >= 0) return true;
+            return false;
         }
 
         bool IsGlow(string materialName)

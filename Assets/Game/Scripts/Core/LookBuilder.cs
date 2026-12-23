@@ -28,6 +28,7 @@ namespace Roguelike
         static readonly int OutlineNormalId = Shader.PropertyToID("_OutlineNormalThreshold");
         static readonly int OutlineFadeStartId = Shader.PropertyToID("_OutlineFadeStart");
         static readonly int OutlineFadeEndId = Shader.PropertyToID("_OutlineFadeEnd");
+        static readonly int OutlineHandId = Shader.PropertyToID("_OutlineHand");
         static readonly int HeightFogId = Shader.PropertyToID("_HeightFog");
         static readonly int HeightFogColorId = Shader.PropertyToID("_HeightFogColor");
         static readonly int CloudColorId = Shader.PropertyToID("_CloudColor");
@@ -64,6 +65,7 @@ namespace Roguelike
             Shader.SetGlobalColor(OutlineColorId, style != null ? style.inkColor : look.outlineColor);
             Shader.SetGlobalFloat(OutlineDepthId, look.outlineDepthThreshold);
             Shader.SetGlobalFloat(OutlineNormalId, style != null ? style.inkCreases : look.outlineNormalThreshold);
+            Shader.SetGlobalVector(OutlineHandId, style != null ? new Vector4(style.inkWander, style.inkRedraw, style.inkUneven, 0f) : Vector4.zero);
             Shader.SetGlobalFloat(OutlineFadeStartId, style != null ? style.inkFade.x : look.outlineFade.x);
             Shader.SetGlobalFloat(OutlineFadeEndId, style != null ? style.inkFade.y : look.outlineFade.y);
         }
@@ -80,6 +82,7 @@ namespace Roguelike
                 sky.SetColor(BottomId, style != null ? style.skyBelow : mapped ? map.skyBelowHorizon : look.skyBelowHorizon);
                 sky.SetFloat(SharpnessId, style != null ? style.skySharpness : look.horizonSharpness);
                 sky.SetColor(SunColorId, style != null ? style.sunDisc : look.sunDiscColor);
+                sky.SetFloat(SunSizeId, style != null ? style.sunSize : look.sunDiscSize);
                 sky.SetFloat(SunGlowStrengthId, style != null ? style.sunGlow : look.sunGlowStrength);
                 sky.SetColor(CloudColorId, style != null ? style.cloudLit : look.cloudColor);
                 sky.SetColor(CloudShadeId, style != null ? style.cloudShade : look.cloudShade);

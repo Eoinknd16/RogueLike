@@ -38,6 +38,7 @@ Shader "Roguelike/Toon"
         _Cracks ("Cracks (thin dark lines)", Range(0, 1)) = 0
         _CrackColor ("Crack Color", Color) = (0.35, 0.2, 0.22, 1)
         _Ripples ("Sand Ripples", Range(0, 1)) = 0
+        [HideInInspector] _Vital ("Blood, eyes, tongues: keeps its colour when a look drains the rest", Range(0, 1)) = 0
         _RippleSpacing ("Ripple Spacing (m)", Float) = 0.7
     }
 
@@ -77,6 +78,7 @@ Shader "Roguelike/Toon"
             float4 _CrackColor;
             float _Ripples;
             float _RippleSpacing;
+            float _Vital;
         CBUFFER_END
 
         // Global low-lying haze, set by LookBuilder: x = base height, y = falloff per metre, z = density, w = max opacity.
@@ -94,6 +96,12 @@ Shader "Roguelike/Toon"
         float4 _StyleRim2;      // x: narrowness, y: softness, z: share of it scenery gets, w: velvet glow round the edges of models
         float4 _StyleStone;     // rgb: what stone and sand are multiplied by, a: how much of the shade's colour models keep out of
         float4 _StyleSpec;      // x: highlight size, y: highlight strength, z: soft gloss, w: wash of the shade's colour on stone
+
+        float4 _StyleMono;      // rgb: what grey becomes, a: how much colour is drained
+        float4 _StylePrint;     // x: comic dots, y: hatching, z: their spacing in pixels at 1080p, w: how far they reach into the light
+        float4 _StylePrintInk;  // rgb: what the print multiplies by, a: how far everything is lifted to paper white first
+        float4 _StylePaint;     // x: how far scenery's colours are softened to pastel, y: how much of the print lands on characters, z: how much of the paper white does
+        float4 _StyleWorld;     // xy: cosine and sine of the turn in stone, sand and plants' hue, z: strength of lamps and glowing things, w: glow of eyes
 
         // Low-poly models carry a rounded normal beside their flat one (SmoothMeshes), marked by w = 2.
         float3 Rounded(float3 flatNormal, float4 tangentOS)
@@ -240,6 +248,46 @@ Shader "Roguelike/Toon"
                 return max(0.0, lerp(grey.xxx, c, 1.0 + amount * saturate(1.0 - 1.05 * (hi - lo) / (hi + 1e-4))));
             }
 
+            // Turns a colour round the wheel, keeping how light it is.
+            float3 Turned(float3 c, float2 turn)
+            {
+                float3 k = 0.57735.xxx;
+                return max(0.0, c * turn.x + cross(k, c) * turn.y + k * dot(k, c) * (1.0 - turn.x));
+            }
+
+            // Towards white without getting darker, so magenta turns candy pink.
+            float3 Pastel(float3 c, float amount) { return lerp(c, max(c.r, max(c.g, c.b)).xxx, amount); }
+
+            // Shade drawn with a pen: comic dots that swell in the dark, or strokes that cross in the darkest places.
+            float Printed(float dark, float2 pixel)
+            {
+                float2 p = pixel * (1080.0 / _ScreenParams.y);
+                float cell = max(2.0, _StylePrint.z), soft = 1.1 / cell * (1080.0 / _ScreenParams.y);
+                float ink = 0;
+                if (_StylePrint.x > 0)
+                {
+                    float2 q = float2(p.x + p.y, p.y - p.x) * (0.70711 / cell);
+                    float r = length(frac(q) - 0.5), size = sqrt(saturate(dark)) * 0.72;
+                    ink = smoothstep(size + soft, size - soft, r) * step(0.02, dark) * _StylePrint.x;
+                }
+                if (_StylePrint.y > 0)
+                {
+                    // Three passes of the pen, each a bit wavy, each only where it's darker still.
+                    // The hand presses harder in some patches than others, so big shadows aren't one even screen of lines.
+                    float wave = ValueNoise(p * 0.013) * 5.0 + ValueNoise(p * 0.05 + 40.0) * 0.8, lines = 0;
+                    float press = 0.25 + 0.95 * smoothstep(0.2, 0.8, ValueNoise(p * 0.006 + 70.0));
+                    const float2 way[3] = { float2(0.8, 0.6), float2(0.75, -0.66), float2(0.1, 0.995) };
+                    for (int k = 0; k < 3; k++)
+                    {
+                        float need = 0.12 + k * 0.29, thick = saturate((dark - need) * 1.7) * 0.62 * press;
+                        float d = abs(frac(dot(p, way[k]) / cell + wave * (k + 1) * 0.21) - 0.5) * 2.0;
+                        lines = max(lines, smoothstep(thick + soft * 1.6, thick - soft * 1.6, d) * step(need, dark));
+                    }
+                    ink = max(ink, lines * _StylePrint.y);
+                }
+                return ink;
+            }
+
             // Everything the sun and sky do in a look style.
             float3 Styled(float3 albedo, float3 p, float3 n, float3 v, Light sun, float2 screenUV, out float lit)
             {
@@ -289,6 +337,7 @@ Shader "Roguelike/Toon"
                 float grazing = saturate(1.0 - dot(n, v)), share = model ? 1.0 : _StyleRim2.z;
                 if (model) color += Vivid(albedo, 0.5) * (grazing * grazing * _StyleRim2.w * (0.4 + 0.6 * lit) * power);
                 float rim = smoothstep(0.5 - _StyleRim2.y, 0.5 + _StyleRim2.y, pow(grazing, _StyleRim2.x)) * _StyleRim.a * share;
+                rim *= 1.0 - 0.9 * saturate(1.0 - abs(_Vital * 2.0 - 1.0));   // a pool of blood lies flat, so it would be all rim
                 color += _StyleRim.rgb * (rim * (0.3 + 0.7 * lit) * saturate(n.y * 0.6 + 0.6));
 
                 if (_SpecStrength > 0)
@@ -332,6 +381,13 @@ Shader "Roguelike/Toon"
                     albedo *= 1.0 + (crest * 0.35 - trough * 0.1) * _Ripples * fade * flatMask;
                 }
 
+                bool styled = _StyleOn > 0.5;
+                if (styled)
+                {
+                    // Models are the ones with a rim. The world's colours can be turned; theirs are left alone.
+                    if (_RimStrength <= 0) albedo = Pastel(Turned(albedo, _StyleWorld.xy), _StylePaint.x);
+                    albedo = lerp(albedo, 1.0, _StylePrintInk.a * (1.0 - saturate(_Vital * 2.0)) * (_RimStrength > 0 ? _StylePaint.z : 1.0));
+                }
                 Light sun = GetMainLight(TransformWorldToShadowCoord(i.positionWS));
                 float lit;
                 float3 color;
@@ -364,17 +420,18 @@ Shader "Roguelike/Toon"
                     InputData inputData = (InputData)0;
                     inputData.positionWS = i.positionWS;
                     inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(i.positionCS);
+                    float lampPower = styled ? _StyleWorld.z : 1.0;
                     uint lampCount = GetAdditionalLightsCount();
                     LIGHT_LOOP_BEGIN(lampCount)
                         Light lamp = GetAdditionalLight(lightIndex, i.positionWS, half4(1, 1, 1, 1));
                         float lampLambert = dot(n, lamp.direction) * 0.5 + 0.5;
                         float lampLit = smoothstep(_ShadeThreshold - _ShadeSoftness, _ShadeThreshold + _ShadeSoftness, lampLambert);
-                        float reach = saturate(lamp.distanceAttenuation) * smoothstep(0.4, 0.6, lamp.shadowAttenuation);
+                        float reach = lampPower * saturate(lamp.distanceAttenuation) * smoothstep(0.4, 0.6, lamp.shadowAttenuation);
                         color += albedo * lamp.color * lampLit * reach;
                         if (_SpecStrength > 0)
                         {
                             float lampNh = saturate(dot(n, normalize(lamp.direction + v)));
-                            color += lamp.color * smoothstep(1.0 - _SpecSize - 0.01, 1.0 - _SpecSize + 0.01, lampNh) * _SpecStrength * lampLit * reach;
+                            color += lamp.color * smoothstep(1.0 - _SpecSize - 0.01, 1.0 - _SpecSize + 0.01, lampNh) * _SpecStrength * lampLit * reach / max(1.0, lampPower);
                         }
                     LIGHT_LOOP_END
                 }
@@ -396,7 +453,24 @@ Shader "Roguelike/Toon"
                 color += _RimColor.rgb * rim * (0.35 + 0.65 * lit);
                 }
 
-                color += _EmissionColor.rgb;
+                color += _EmissionColor.rgb * (styled ? _StyleWorld.z : 1.0);
+                if (styled)
+                {
+                    // Half is blood and tongues, whole is eyes. Both keep their colour, only eyes shine in the dark.
+                    float keeps = saturate(_Vital * 2.0), eye = saturate(_Vital * 2.0 - 1.0);
+                    color += albedo * (_StyleWorld.w * lerp(0.1 * keeps, 1.0, eye));
+                    // Drained of colour, all but what's vital.
+                    float grey = dot(color, float3(0.299, 0.587, 0.114));
+                    color = lerp(color, grey * _StyleMono.rgb, _StyleMono.a * (1.0 - keeps));
+                    if (_StylePrint.x + _StylePrint.y > 0)
+                    {
+                        // How lit it is for what it is, so white snow and black iron both get their shade drawn.
+                        float light01 = dot(color, float3(0.299, 0.587, 0.114)) / max(0.02, dot(albedo, float3(0.299, 0.587, 0.114)));
+                        float dark = saturate((_StylePrint.w - light01) / max(0.01, _StylePrint.w));
+                        dark *= (1.0 - 0.6 * keeps) * (_RimStrength > 0 ? _StylePaint.y : 1.0);
+                        color *= lerp(1.0, _StylePrintInk.rgb, Printed(dark, i.positionCS.xy));
+                    }
+                }
                 // Fog per pixel: the ground is one huge slab, and per-vertex fog smeared its far corners over the whole floor.
                 color = MixFog(color, ComputeFogFactor(TransformWorldToHClip(i.positionWS).z));
                 // Low-lying haze: thick on the canyon floor, thinning with height, so depth reads in layers.

@@ -72,7 +72,7 @@ namespace Roguelike
             go.transform.localScale = new Vector3(stain.size.x, 1f, stain.size.y);
             go.AddComponent<MeshFilter>().sharedMesh = GoreRenderer.Stain(i);
             var r = go.AddComponent<MeshRenderer>();
-            r.sharedMaterial = mats.Get(stain.color);
+            r.sharedMaterial = GoreRenderer.Wet(mats, stain.color, 0f);
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
 

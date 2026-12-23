@@ -85,6 +85,10 @@ namespace Roguelike
         public Vector2 outlineFade = new(35f, 80f);
         [Tooltip("Materials whose name contains any of these glow (bomb sacs, fuses, ammo windows).")]
         public List<string> glowNameKeys = new() { "glow", "Glow" };
+        [Tooltip("Materials of characters, creatures and guns whose name contains any of these are eyes: they keep their colour when a look style drains the rest, and glow in the dark ones.")]
+        public List<string> eyeNameKeys = new() { "amber" };
+        [Tooltip("The same for tongues and other wet flesh, which keeps its colour but doesn't glow.")]
+        public List<string> vitalNameKeys = new() { "tongue" };
         [Tooltip("Glow brightness as a multiple of the material colour. Above 1 feeds the bloom.")]
         [Min(0)] public float glowIntensity = 2.5f;
         [Tooltip("Scenery materials with these exact names get a new colour, to retint the kit to the palette.")]

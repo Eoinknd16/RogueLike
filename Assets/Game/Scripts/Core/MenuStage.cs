@@ -23,6 +23,8 @@ namespace Roguelike
         float clock;
 
         public bool Shown { get; private set; }
+        /// <summary>Whether a menu stage is up, for whoever lights the world.</summary>
+        public static bool AnyShown { get; private set; }
 
         public static MenuStage Build(MenuStageConfig cfg, MaterialFactory materials, Transform parent, Vector3 origin, float yaw)
         {
@@ -81,6 +83,7 @@ namespace Roguelike
         {
             if (on == Shown) return;
             Shown = on;
+            AnyShown = on;
             gameObject.SetActive(on);
             if (on)
             {
@@ -125,6 +128,7 @@ namespace Roguelike
 
         void OnDestroy()
         {
+            AnyShown = false;
             foreach (var g in graphs) if (g.IsValid()) g.Destroy();
             graphs.Clear();
         }

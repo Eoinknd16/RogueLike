@@ -46,6 +46,34 @@ namespace Roguelike
         [Tooltip("How much characters and creatures keep their own colours in shade, instead of taking the shade's.")]
         [Range(0, 1)] public float trueColours = 0.6f;
 
+        [Tooltip("Turns the colours of stone, sand and plants round the wheel, degrees. Characters and creatures keep theirs.")]
+        [Range(-180, 180)] public float worldHue = 0f;
+        [Tooltip("Softens those same colours towards white, so rich ones turn to sherbet.")]
+        [Range(0, 1)] public float pastel = 0f;
+        [Tooltip("Drains the colour out of everything but blood, eyes, tongues and fire, leaving this.")]
+        [Range(0, 1)] public float drained = 0f;
+        public Color drainedTo = Color.white;
+        [Tooltip("Strength of lamps and glowing things, and how much eyes glow by themselves.")]
+        [Range(0, 5)] public float lamps = 1f;
+        [Range(0, 5)] public float eyeGlow = 0f;
+        [Tooltip("How much of the lamps' and eyes' strength and of the edge light is left at the surgery table and in the menu, which have strong lamps of their own.")]
+        [Range(0, 1)] public float indoors = 1f;
+
+        [Header("Drawn shade")]
+        [Tooltip("Comic dots, and pen strokes, over the dark parts.")]
+        [Range(0, 1)] public float dots = 0f;
+        [Range(0, 1)] public float hatching = 0f;
+        [Tooltip("Their spacing in pixels at 1080p, and how far they reach into the light.")]
+        [Range(3, 24)] public float printSpacing = 8f;
+        [Range(0.1f, 2)] public float printReach = 0.9f;
+        [Tooltip("What's under them is multiplied by this. And how far everything is lifted to paper white first.")]
+        public Color printInk = new(0.45f, 0.35f, 0.6f);
+        [Tooltip("How much of the print lands on characters, creatures and guns. Less keeps faces readable.")]
+        [Range(0, 1)] public float printOnBodies = 0.6f;
+        [Range(0, 1)] public float paper = 0f;
+        [Tooltip("How much of that lands on characters, creatures and guns. Less keeps them darker than the world, so they stand out.")]
+        [Range(0, 1)] public float paperOnBodies = 0.3f;
+
         [Header("Surfaces")]
         [Tooltip("How round low-poly characters, creatures and guns are shaded. 0: every facet shows.")]
         [Range(0, 1)] public float rounded = 1f;
@@ -77,6 +105,10 @@ namespace Roguelike
         [Tooltip("How sharp a crease has to be to get a line. 2: outlines only.")]
         [Range(0, 2)] public float inkCreases = 1.1f;
         public Vector2 inkFade = new(45f, 110f);
+        [Tooltip("Hand-drawn: how far lines wander, pixels at 1080p, how uneven they are, and how many times a second they're redrawn (0: they hold still).")]
+        [Range(0, 6)] public float inkWander = 0f;
+        [Range(0, 1)] public float inkUneven = 0f;
+        [Range(0, 24)] public float inkRedraw = 0f;
 
         [Header("Sky and air")]
         public Color skyTop = new(0.16f, 0.45f, 0.95f);
@@ -85,6 +117,8 @@ namespace Roguelike
         [Range(0.1f, 8)] public float skySharpness = 2f;
         [ColorUsage(false, true)] public Color sunDisc = new(2.4f, 2f, 1.3f);
         [Range(0, 2)] public float sunGlow = 0.5f;
+        [Range(0.0001f, 0.1f)] public float sunSize = 0.004f;
+        [Range(0, 3)] public float stars = 0f;
         [Range(0, 1)] public float clouds = 0.45f;
         public Color cloudLit = Color.white, cloudShade = new(0.72f, 0.78f, 0.98f);
         [Tooltip("Distance: what far things fade into, and how thickly.")]
@@ -111,5 +145,9 @@ namespace Roguelike
         [Min(0)] public float bloomFrom = 1f;
         [Range(0, 1)] public float bloomSpread = 0.65f;
         [Range(0, 1)] public float vignette = 0.16f;
+        [Tooltip("Film grain, colours printed out of line at the edges, and brightness flickering like an old projector.")]
+        [Range(0, 1)] public float grain = 0f;
+        [Range(0, 1)] public float misprint = 0f;
+        [Range(0, 0.3f)] public float flicker = 0f;
     }
 }

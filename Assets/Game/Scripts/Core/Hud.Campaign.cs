@@ -169,7 +169,7 @@ namespace Roguelike
             Vector3 v = cam.WorldToViewportPoint(table);
             if (distance < 8f || (!site.InOpening && distance > campaign.tableMarkerRange) || v.z <= 0f || v.x < 0f || v.x > 1f || v.y < 0f || v.y > 1f) return;
             var at = new Rect(v.x * w - 200f, (1f - v.y) * ReferenceHeight - 20f, 400f, 40f);
-            Write(at, $"{(site.InOpening ? site.ObjectiveLabel : "Surgery table")}  {Mathf.RoundToInt(distance)} m", markerStyle, look.cream);
+            WriteOutlined(at, $"{(site.InOpening ? site.ObjectiveLabel : "Surgery table")}  {Mathf.RoundToInt(distance)} m", markerStyle, look.cream);
             Diamond(at.center.x, at.yMax + 6f, 22f, look.goldDark);
             Diamond(at.center.x, at.yMax + 6f, 14f, look.gold);
         }

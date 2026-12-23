@@ -32,6 +32,13 @@ Shader "Roguelike/Outline"
             float _OutlineNormalThreshold;
             float _OutlineFadeStart;
             float _OutlineFadeEnd;
+            float4 _OutlineHand;   // x: wander in pixels at 1080p, y: redrawings a second, z: how uneven its width is
+
+            float2 Wander(float2 p)
+            {
+                // Smooth, large, slow waves: a hand, not static.
+                return float2(sin(p.x * 1.7 + p.y * 0.9) + sin(p.y * 2.3 - p.x * 0.6 + 1.3), sin(p.y * 1.9 - p.x * 1.1 + 4.0) + sin(p.x * 2.6 + p.y * 0.4 + 2.1)) * 0.5;
+            }
 
             float InvDepth(float2 uv)
             {
@@ -70,9 +77,19 @@ Shader "Roguelike/Outline"
                 // The same width on any screen, and finer further off.
                 float far = LinearEyeDepth(SampleSceneDepth(uv), _ZBufferParams);
                 float2 px = max(1.0, _OutlineThickness * (_ScreenParams.y / 1080.0) * lerp(1.0, 0.6, saturate(far / max(1.0, _OutlineFadeStart)))) / _ScreenParams.xy;
+                float2 at = uv;
+                if (_OutlineHand.x + _OutlineHand.z > 0)
+                {
+                    // Drawn by hand: the line wanders off the edge, swells and thins, and is drawn afresh a few times a second.
+                    float2 page = input.positionCS.xy / _ScreenParams.y * 1080.0 / 34.0;
+                    float beat = floor(_Time.y * _OutlineHand.y) * 7.31;
+                    at += Wander(page + beat) * _OutlineHand.x * (_ScreenParams.y / 1080.0) / _ScreenParams.xy;
+                    px *= 1.0 + _OutlineHand.z * Wander(page * 0.6 - beat + 20.0).x;
+                    px = max(px, 1.0 / _ScreenParams.xy);
+                }
                 // A real edge is still there a little further out. A hairline gap between two faces isn't, and got inked as specks.
-                float edge = Edge(uv, px);
-                if (edge > 0.01) edge = min(edge, Edge(uv, px * 1.7));
+                float edge = Edge(at, px);
+                if (edge > 0.01) edge = min(edge, Edge(at, px * 1.7));
                 float depth0 = far;
                 // Far edges thin out, so distant scenery doesn't turn into scribble. The sky never gets lines.
                 edge *= 1.0 - smoothstep(_OutlineFadeStart, max(_OutlineFadeStart + 0.01, _OutlineFadeEnd), depth0);

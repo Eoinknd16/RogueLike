@@ -34,6 +34,21 @@ MonoBehaviour:
   stone: {r: 1, g: 0.9411765, b: 0.9019608, a: 1}
   stoneLift: 1.16
   trueColours: 0.75
+  worldHue: 0
+  pastel: 0
+  drained: 0
+  drainedTo: {r: 1, g: 1, b: 1, a: 1}
+  lamps: 1
+  eyeGlow: 0
+  indoors: 1
+  dots: 0
+  hatching: 0
+  printSpacing: 8
+  printReach: 0.9
+  printInk: {r: 0.45, g: 0.35, b: 0.6, a: 1}
+  printOnBodies: 0.6
+  paper: 0
+  paperOnBodies: 0.3
   rounded: 1
   painted: 0
   wear: 0
@@ -52,12 +67,17 @@ MonoBehaviour:
   inkColor: {r: 0.16470589, g: 0.09411765, b: 0.21960784, a: 1}
   inkCreases: 0.95
   inkFade: {x: 55, y: 140}
+  inkWander: 0
+  inkUneven: 0
+  inkRedraw: 0
   skyTop: {r: 0.11764706, g: 0.54901963, b: 1, a: 1}
   skyHorizon: {r: 0.7411765, g: 0.9411765, b: 1, a: 1}
   skyBelow: {r: 0.84705883, g: 0.9098039, b: 0.95686275, a: 1}
   skySharpness: 1.7
   sunDisc: {r: 2.8, g: 2.5, b: 1.6, a: 1}
   sunGlow: 0.25
+  sunSize: 0.004
+  stars: 0
   clouds: 0.44
   cloudLit: {r: 1, g: 1, b: 1, a: 1}
   cloudShade: {r: 0.7490196, g: 0.8627451, b: 1, a: 1}
@@ -81,3 +101,6 @@ MonoBehaviour:
   bloomFrom: 1.1
   bloomSpread: 0.55
   vignette: 0.08
+  grain: 0
+  misprint: 0
+  flicker: 0

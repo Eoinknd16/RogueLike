@@ -78,6 +78,17 @@ namespace Roguelike
             GUI.color = old;
         }
 
+        // For words out in the world with nothing behind them: dark all the way round, so they read on snow and white paper too.
+        void WriteOutlined(Rect r, string text, GUIStyle style, Color color)
+        {
+            var old = GUI.color;
+            GUI.color = Color.white;
+            style.normal.textColor = new Color(0.06f, 0.02f, 0.06f, 0.8f * color.a);
+            for (int i = 0; i < 4; i++) GUI.Label(new Rect(r.x + (i % 2 * 4 - 2) * 0.8f, r.y + (i / 2 * 4 - 2) * 0.8f, r.width, r.height), text, style);
+            GUI.color = old;
+            Write(r, text, style, color);
+        }
+
         // A flat shape with a point at each end, like the menu's buttons.
         void Pointed(Rect r, Color c)
         {

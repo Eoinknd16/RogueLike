@@ -49,6 +49,10 @@ Shader "Roguelike/SkyGradient"
                 float _CloudSpeed;
             CBUFFER_END
 
+            // The look style's: stars, and comic dots down the sky.
+            float _StyleOn, _StyleStars;
+            float4 _StylePrint;
+
             struct Attributes { float4 positionOS : POSITION; };
             struct Varyings { float4 positionCS : SV_POSITION; float3 dir : TEXCOORD0; };
 
@@ -90,6 +94,24 @@ Shader "Roguelike/SkyGradient"
                 float disc = smoothstep(1.0 - _SunSize, 1.0 - _SunSize * 0.6, c);
                 float glow = pow(c, _SunGlow * 8.0) * _SunGlowStrength + pow(c, _SunGlow) * _SunGlowStrength * 0.35;
                 sky += _SunColor.rgb * (disc + glow);
+
+                if (_StyleOn > 0.5 && _StyleStars > 0 && up > 0)
+                {
+                    // Four-pointed cartoon stars, twinkling, thinning out towards the horizon.
+                    float2 g = d.xz / (up + 0.35) * 15.0, cell = floor(g), f = frac(g) - 0.5;
+                    float3 h = frac(sin(float3(dot(cell, float2(127.1, 311.7)), dot(cell, float2(269.5, 183.3)), dot(cell, float2(419.2, 371.9)))) * 43758.5453);
+                    float2 q = abs(f - (h.xy - 0.5) * 0.6);
+                    float size = lerp(0.03, 0.13, h.z * h.z * h.z) * (0.75 + 0.25 * sin(_Time.y * (1.5 + h.x * 3.0) + h.y * 40.0));
+                    float star = saturate(1.0 - (sqrt(q.x) + sqrt(q.y)) / sqrt(size * 1.6)) * 3.0 + smoothstep(size * 0.35, size * 0.12, length(q));
+                    sky += lerp(float3(0.75, 0.88, 1.0), float3(1.0, 0.9, 0.7), h.x) * (saturate(star) * step(0.45, h.y) * smoothstep(0.02, 0.35, up) * _StyleStars);
+                }
+                if (_StyleOn > 0.5 && _StylePrint.x > 0 && up > 0)
+                {
+                    // Comic dots: the horizon's colour, big low down and shrinking as they climb.
+                    float2 p = i.positionCS.xy * (1080.0 / _ScreenParams.y), q = float2(p.x + p.y, p.y - p.x) * (0.70711 / max(3.0, _StylePrint.z * 1.8));
+                    float r = length(frac(q) - 0.5), size = 0.62 * saturate(1.0 - up * 1.9);
+                    sky = lerp(sky, _HorizonColor.rgb * 1.1, smoothstep(size + 0.06, size - 0.06, r) * 0.55 * _StylePrint.x);
+                }
 
                 // Puffy cartoon clouds on a dome above the basin: crisp edges, lit on the sun side, drifting slowly.
                 if (_CloudCoverage > 0 && up > 0)

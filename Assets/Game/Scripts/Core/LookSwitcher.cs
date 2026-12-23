@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 
@@ -13,7 +14,9 @@ namespace Roguelike
     {
         static readonly int OnId = Shader.PropertyToID("_StyleOn"), ShadeId = Shader.PropertyToID("_StyleShade"), GlowId = Shader.PropertyToID("_StyleGlow"),
             BandId = Shader.PropertyToID("_StyleBand"), ColorId = Shader.PropertyToID("_StyleColor"), SurfaceId = Shader.PropertyToID("_StyleSurface"),
-            RimId = Shader.PropertyToID("_StyleRim"), Rim2Id = Shader.PropertyToID("_StyleRim2"), SpecId = Shader.PropertyToID("_StyleSpec"), StoneId = Shader.PropertyToID("_StyleStone");
+            RimId = Shader.PropertyToID("_StyleRim"), Rim2Id = Shader.PropertyToID("_StyleRim2"), SpecId = Shader.PropertyToID("_StyleSpec"), StoneId = Shader.PropertyToID("_StyleStone"),
+            MonoId = Shader.PropertyToID("_StyleMono"), PrintId = Shader.PropertyToID("_StylePrint"), PrintInkId = Shader.PropertyToID("_StylePrintInk"), WorldId = Shader.PropertyToID("_StyleWorld"),
+            StarsId = Shader.PropertyToID("_StyleStars"), PaintId = Shader.PropertyToID("_StylePaint");
         const float NameSeconds = 3.2f;
 
         /// <summary>The one in this game, for Settings.</summary>
@@ -29,7 +32,7 @@ namespace Roguelike
         Volume finish;
         VolumeProfile profile;
         Before before;
-        bool airWaiting;
+        bool airWaiting, indoors;
         float nameUntil;
         GUIStyle title, line;
 
@@ -92,7 +95,10 @@ namespace Roguelike
 
         void Update()
         {
-            if (input != null && input.NextLookPressed) Step(1);
+            if (Style != null && indoors != Indoors) Lamps(Style);
+            if (input != null && input.NextLookPressed) Step(Keyboard.current != null && Keyboard.current.shiftKey.isPressed ? -1 : 1);
+            if (Style != null && Style.flicker > 0f && profile != null && profile.TryGet<ColorAdjustments>(out var light))
+                light.postExposure.Override(Style.exposure + Style.flicker * (Mathf.PerlinNoise(Mathf.Floor(Time.unscaledTime * 14f) * 0.37f, 3f) * 2f - 1f));
             // The operating room has its own light and puts the world's back when you leave. Wait for that.
             if (airWaiting && GameMenu.Current != GameMenu.Screen.Surgery) Air();
         }
@@ -109,16 +115,33 @@ namespace Roguelike
                 Shader.SetGlobalVector(BandId, new Vector4(s.shadeAt, s.shadeSoftness, s.brightFrom, s.brighter));
                 Shader.SetGlobalVector(ColorId, new Vector4(s.vivid, s.lift, s.vividShade, s.fromAbove));
                 Shader.SetGlobalVector(SurfaceId, new Vector4(s.rounded, s.painted, s.wear, s.ragged));
-                Shader.SetGlobalVector(RimId, Linear(s.rim, s.rimStrength));
                 Shader.SetGlobalVector(Rim2Id, new Vector4(s.rimPower, s.rimSoftness, s.rimOnStone, s.velvet));
+                Shader.SetGlobalVector(MonoId, Linear(s.drainedTo, s.drained));
+                Shader.SetGlobalVector(PrintId, new Vector4(s.dots, s.hatching, s.printSpacing, s.printReach));
+                Shader.SetGlobalVector(PrintInkId, Linear(s.printInk, s.paper));
+                Lamps(s);
+                Shader.SetGlobalVector(PaintId, new Vector4(s.pastel, s.printOnBodies, s.paperOnBodies));
+                Shader.SetGlobalFloat(StarsId, s.stars);
                 var stone = Linear(s.stone);
                 Shader.SetGlobalVector(StoneId, new Vector4(stone.x * s.stoneLift, stone.y * s.stoneLift, stone.z * s.stoneLift, s.trueColours));
                 Shader.SetGlobalVector(SpecId, new Vector4(s.highlightSize, s.highlight, s.gloss, s.shadeWash));
             }
+            else Shader.SetGlobalVector(MonoId, Vector4.zero);
             LookBuilder.SetOutlines(look, s);
             mats.TintWater(s);
             Finish();
             if (GameMenu.Current == GameMenu.Screen.Surgery) airWaiting = true; else Air();
+        }
+
+        static bool Indoors => GameMenu.Current == GameMenu.Screen.Surgery || MenuStage.AnyShown;
+
+        // What a night look turns up outside would blind you at the table, so less of it comes indoors.
+        void Lamps(LookStyle s)
+        {
+            indoors = Indoors;
+            float share = indoors ? s.indoors : 1f, hue = s.worldHue * Mathf.Deg2Rad;
+            Shader.SetGlobalVector(RimId, Linear(s.rim, s.rimStrength * share));
+            Shader.SetGlobalVector(WorldId, new Vector4(Mathf.Cos(hue), Mathf.Sin(hue), Mathf.Lerp(1f, s.lamps, share), s.eyeGlow * share));
         }
 
         static Vector4 Linear(Color c, float w = 1f)
@@ -173,6 +196,11 @@ namespace Roguelike
             var vignette = On<Vignette>();
             vignette.intensity.Override(s.vignette);
             vignette.smoothness.Override(0.45f);
+            var grain = On<FilmGrain>();
+            grain.type.Override(FilmGrainLookup.Thin2);
+            grain.intensity.Override(s.grain);
+            grain.response.Override(0.55f);
+            On<ChromaticAberration>().intensity.Override(s.misprint);
             var split = On<SplitToning>();
             split.shadows.Override(s.toneShadows);
             split.highlights.Override(s.toneHighlights);
@@ -185,6 +213,7 @@ namespace Roguelike
         void OnDestroy()
         {
             Shader.SetGlobalFloat(OnId, 0f);
+            Shader.SetGlobalVector(MonoId, Vector4.zero);
             if (profile != null) Destroy(profile);
             if (Current == this) Current = null;
         }
@@ -207,9 +236,12 @@ namespace Roguelike
                 style.normal.textColor = c;
                 GUI.Label(r, text, style);
             }
+            GUI.color = new Color(0.07f, 0.04f, 0.1f, 0.62f * a);
+            GUI.DrawTexture(new Rect(w * 0.5f - 620f, 800f, 1240f, 122f), Texture2D.whiteTexture);
+            GUI.color = Color.white;
             int at = Style == null ? styles.Count + 1 : styles.IndexOf(Style) + 1;
-            Text(new Rect(0f, 800f, w, 70f), StyleName, title, menu != null ? menu.gold : Color.yellow);
-            Text(new Rect(w * 0.5f - 450f, 872f, 900f, 60f), $"{(Style != null ? Style.summary : "The map's own look.")}   {at} of {styles.Count + 1}, F2 for the next", line, menu != null ? menu.cream : Color.white);
+            Text(new Rect(0f, 798f, w, 70f), StyleName, title, menu != null ? menu.gold : Color.yellow);
+            Text(new Rect(w * 0.5f - 600f, 872f, 1200f, 60f), $"{(Style != null ? Style.summary : "The map's own look.")}   {at} of {styles.Count + 1}, F2 for the next, Shift+F2 back", line, menu != null ? menu.cream : Color.white);
         }
     }
 }

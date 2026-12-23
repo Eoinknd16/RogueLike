@@ -17,7 +17,7 @@ namespace Roguelike
         public TongueRenderer(TongueMutationConfig cfg, MaterialFactory mats, int most)
         {
             width = cfg.tongueWidth;
-            look = new RenderParams(mats.Shiny(cfg.tongueColor, cfg.tongueShine, 0.06f))
+            look = new RenderParams(MaterialFactory.Vital(mats.Shiny(cfg.tongueColor, cfg.tongueShine, 0.06f)))
             {
                 shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On,
                 receiveShadows = true,

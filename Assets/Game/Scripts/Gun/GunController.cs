@@ -641,7 +641,7 @@ namespace Roguelike
                 if (System.Array.IndexOf(smr.bones, tongue) >= 0 && ShortName(cfg, smr.name) == cfg.tongueModule) { tongueSkin = smr; break; }
             if (tongueSkin == null) return;
             var color = tongueSkin.sharedMaterial != null && tongueSkin.sharedMaterial.HasProperty(BaseColorId) ? tongueSkin.sharedMaterial.GetColor(BaseColorId) : new Color(0.93f, 0.28f, 0.46f);
-            livingTongue = new LivingTongue(cfg.pipBody, transform, materials.Shiny(color, cfg.pipBody.tongueShine, 0.06f));
+            livingTongue = new LivingTongue(cfg.pipBody, transform, MaterialFactory.Vital(materials.Shiny(color, cfg.pipBody.tongueShine, 0.06f)));
             tongueSkin.enabled = false;
             if (jawLower == null) return;
             // The front edge of the lower jaw, on the jaw, so it goes down when the mouth opens.

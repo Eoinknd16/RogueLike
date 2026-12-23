@@ -27,7 +27,7 @@ namespace Roguelike
         }
 
         /// <summary>The factory's colour with a wet highlight.</summary>
-        public static Material Wet(MaterialFactory mats, Color color, float shine) => mats.Shiny(color, shine, 0.05f);
+        public static Material Wet(MaterialFactory mats, Color color, float shine) => MaterialFactory.Vital(mats.Shiny(color, shine, 0.05f));
 
         /// <summary>One of the ragged flat blots, a metre across.</summary>
         public static Mesh Stain(int i)

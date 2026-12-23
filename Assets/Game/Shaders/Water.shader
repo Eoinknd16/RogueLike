@@ -42,7 +42,7 @@ Shader "Roguelike/Water"
             CBUFFER_END
             float4 _HeightFog, _HeightFogColor;
             float _StyleOn;
-            float4 _StyleShade, _StyleColor;
+            float4 _StyleShade, _StyleColor, _StyleMono;
 
             struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; };
             struct Varyings { float4 positionCS : SV_POSITION; float3 positionWS : TEXCOORD0; float3 normalWS : TEXCOORD1; };
@@ -136,6 +136,7 @@ Shader "Roguelike/Water"
                 float alpha = lerp(0.96, 0.42, shallow * flatness);
                 alpha = saturate(max(alpha, max(foam, webs * 0.4)));
 
+                if (_StyleOn > 0.5) color = lerp(color, dot(color, float3(0.299, 0.587, 0.114)) * _StyleMono.rgb, _StyleMono.a);
                 color = MixFog(color, ComputeFogFactor(TransformWorldToHClip(i.positionWS).z));
                 if (_HeightFog.z > 0)
                 {

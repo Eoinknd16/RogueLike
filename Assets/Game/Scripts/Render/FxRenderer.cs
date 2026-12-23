@@ -46,7 +46,7 @@ namespace Roguelike
         public void SetBullets(Color color, float streakSeconds, int capacity)
         {
             streak = streakSeconds;
-            bulletBatch = new InstancedBatch(MeshLibrary.Get(PrimitiveType.Sphere), mats.Get(color), capacity, castShadows: false);
+            bulletBatch = new InstancedBatch(MeshLibrary.Get(PrimitiveType.Sphere), MaterialFactory.Vital(mats.Shiny(color, 0f, 0.05f)), capacity, castShadows: false);
         }
 
         /// <summary>The same as ColorIndex, for a liquid: its flying bits are drops instead of lumps.</summary>

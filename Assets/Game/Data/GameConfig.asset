@@ -24,8 +24,14 @@ MonoBehaviour:
   gore: {fileID: 11400000, guid: fc99af0a9ff620f45abc9d9af8abb3fa, type: 2}
   visual: {fileID: 11400000, guid: fbc76c5fc802bef4aae5dba70ed10ab8, type: 2}
   looks:
-  - {fileID: 11400000, guid: fa468daa5886eae4383eabc35ed3c4e5, type: 2}
   - {fileID: 11400000, guid: 12a2656b570fefa4c989216b3e457872, type: 2}
+  - {fileID: 11400000, guid: 1126969dff0a22e46b209546855d1083, type: 2}
+  - {fileID: 11400000, guid: fc4fc3266e86f4d489182ab2b9bec7f9, type: 2}
+  - {fileID: 11400000, guid: 65af9f4aba53f594d9f479fb473253d6, type: 2}
+  - {fileID: 11400000, guid: f0a2ca9dad9740844b8b9452a6ee7b03, type: 2}
+  - {fileID: 11400000, guid: b3de94857c47c7b4cad2e9e085e1611c, type: 2}
+  - {fileID: 11400000, guid: 34eeeabf84e2fb64e93860462c0f6a18, type: 2}
+  - {fileID: 11400000, guid: fa468daa5886eae4383eabc35ed3c4e5, type: 2}
   - {fileID: 11400000, guid: 4e83fbb5088b159418dcb8fc9ba13c67, type: 2}
   map: {fileID: 11400000, guid: 2e809b64e66e5ed4a8953df19c1ed166, type: 2}
   campaign: {fileID: 11400000, guid: 96da480d693898549bdd669b4615f42d, type: 2}

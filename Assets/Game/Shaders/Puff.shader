@@ -39,6 +39,8 @@ Shader "Roguelike/Puff"
                 float _Soft;
             CBUFFER_END
 
+            float4 _StyleMono;   // a look that drains colour: rgb what grey becomes, a how much
+
             struct Attributes
             {
                 float4 positionOS : POSITION;
@@ -100,6 +102,10 @@ Shader "Roguelike/Puff"
                 Light sun = GetMainLight();
                 float lit = smoothstep(0.35, 0.65, dot(n, sun.direction) * 0.5 + 0.5 + lumps * 0.5);
                 half3 color = lerp(_ShadeColor.rgb, _BaseColor.rgb, lit) * lerp(half3(1, 1, 1), sun.color, 0.4);
+                // Dust and smoke lose their colour in a drained look. Fire, venom and spores are rich enough to keep it.
+                half hi = max(_BaseColor.r, max(_BaseColor.g, _BaseColor.b)), lo = min(_BaseColor.r, min(_BaseColor.g, _BaseColor.b));
+                half plain = 1.0 - smoothstep(0.6, 0.8, (hi - lo) / (hi + 0.001));
+                color = lerp(color, dot(color, half3(0.299, 0.587, 0.114)) * _StyleMono.rgb, _StyleMono.a * plain);
                 return half4(MixFog(color, i.noiseAt.w), alpha);
             }
             ENDHLSL
