@@ -237,6 +237,7 @@ Eoin's decisions on 2026-12-22:
   - **Live world:** what a friend opens, solves or finishes happens here at once (`CampaignSite.Friends.cs`), and pays this player too.
   - **Down, not dead:** `PlayerHealth.Down` with `DownSim`. Everything treats somebody who's down as dead. Helping is a flag in the helper's pose, and the one who's down counts it on their own machine. Waking with friends about moves you to the table (`Bootstrap.Wake`) and leaves the world alone. Alone, the world's still built again.
   - **Not shared yet, and it shows:** elites' tricks, wanted creatures, and other people's husks. Each machine runs its own.
+  - **Builds (2026-12-23):** *Roguelike > Get Ready For A Build* (`Editor/BuildReady.cs`) keeps the shader kinds, fog and post-processing that this game only switches on as it runs. Unity would have left them out: no fog, no weather, maybe no bloom. A test fails if they go missing. **No build has been made since the campaign started.**
   - **Next:** two real PCs, before anything else is built on this. Steam invites only once the game's registered there.
   - **Testing:** **B** brings a robot friend over a pretend 100 ms connection, with a different hero and gun each time, and B again sends it home.
 - **How hard it is, and how creatures attack (2026-12-23), campaign only.** `Data/Threat.asset` (`ThreatConfig`), rules in `HordeSim.Spring.cs`, tests in `ThreatTests`. Survival has none of it: `HordeSim.Threat` is null there, and they walk up and bite as before.

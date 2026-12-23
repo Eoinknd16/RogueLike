@@ -2,7 +2,9 @@
     "name": "Roguelike.Game.Editor",
     "rootNamespace": "Roguelike.EditorTools",
     "references": [
-        "Roguelike.Game"
+        "Roguelike.Game",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime"
     ],
     "includePlatforms": [
         "Editor"

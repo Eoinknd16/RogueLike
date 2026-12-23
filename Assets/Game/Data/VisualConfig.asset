@@ -273,6 +273,14 @@ MonoBehaviour:
   cloudShade: {r: 0.85, g: 0.66, b: 0.78, a: 1}
   cloudScale: 1.4
   cloudSpeed: 0.004
+  keepForBuilds:
+  - {fileID: 2100000, guid: 7580e94041d3cd54db7f7e0263d02259, type: 2}
+  - {fileID: 2100000, guid: 9a65f963c4d90264790955463510f817, type: 2}
+  - {fileID: 2100000, guid: a2981bb57846e5d44a3d58f95dfe6efd, type: 2}
+  - {fileID: 2100000, guid: 501b60444d92b1342a3b16d5575f6ca3, type: 2}
+  - {fileID: 2100000, guid: 92beb895756ca394dbd790911a1df2d5, type: 2}
+  - {fileID: 2100000, guid: 6a5fe86f72d1e36449b82af23987034c, type: 2}
+  - {fileID: 2100000, guid: 51c6dd277d37a04468a066e40818ec3f, type: 2}
   motesShader: {fileID: 0}
   motesMax: 0
   motesPerSecond: 60

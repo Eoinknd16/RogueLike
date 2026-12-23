@@ -187,6 +187,8 @@ namespace Roguelike
         public Color cloudShade = new(0.85f, 0.66f, 0.78f);
         [Min(0.01f)] public float cloudScale = 1.4f;
         public float cloudSpeed = 0.004f;
+        [Tooltip("Never drawn. A build leaves out any kind of shader it can't see being used, and the game makes its materials as it runs. Roguelike > Get Ready For A Build fills this in.")]
+        public System.Collections.Generic.List<Material> keepForBuilds = new();
         [Tooltip("Drifting dust motes around the camera. Needs a particle shader (URP Particles/Unlit). 0 = off.")]
         public Shader motesShader;
         [Min(0)] public int motesMax = 0;

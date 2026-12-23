@@ -2,6 +2,7 @@
     "name": "Roguelike.Game.Tests",
     "rootNamespace": "Roguelike.Tests",
     "references": [
+        "Roguelike.Game.Editor",
         "Roguelike.Game",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
