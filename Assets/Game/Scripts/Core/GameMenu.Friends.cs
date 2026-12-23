@@ -1,3 +1,4 @@
+using Roguelike.Net;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -12,7 +13,7 @@ namespace Roguelike
         int friendsShown;
 
         // Changes whenever what's on offer here might.
-        int FriendsNow => Coop.Current == null ? 0 : Coop.Current.Players + (Coop.Current.Hosting ? 100 : 0) + (Coop.Current.Knocking ? 200 : 0) + (Coop.Current.Visiting ? 400 : 0);
+        int FriendsNow => Coop.Current == null ? 0 : Coop.Current.Players + (Coop.Current.Hosting ? 100 : 0) + (Coop.Current.Knocking ? 200 : 0) + (Coop.Current.Visiting ? 400 : 0) + (Coop.Current.Door?.Code != null ? 800 : 0);
 
         void Refresh()
         {
@@ -44,7 +45,11 @@ namespace Roguelike
                 if (c.Knocking) Button("Give up", () => { c.Leave(); Show(Screen.Friends); });
                 else Button("Join", JoinTyped);
             }
-            else if (c.Hosting) Button(c.WithRobot ? "Send the robot home" : "Close it to everybody", () => { c.Leave(); Show(Screen.Friends); });
+            else if (c.Hosting)
+            {
+                if (c.Door?.Code is { } code) Button("Copy the code", () => { GUIUtility.systemCopyBuffer = code; copiedAt = Time.unscaledTime; });
+                Button(c.WithRobot ? "Send the robot home" : "Close it to everybody", () => { c.Leave(); Show(Screen.Friends); });
+            }
             else if (c.Visiting) Button("Go home", GoToMainMenu);
             else Button("Open to friends", () => { c.Open(); Show(Screen.Friends); });
             Button("Back", LeaveFriends);
@@ -82,8 +87,13 @@ namespace Roguelike
             restart();
         }
 
-        // Numbers, dots and a colon: all an address needs, and none of it moves the menu about.
-        // True when backspace was for the address, not for the menu.
+        float copiedAt = -100f;
+
+        // W and S are letters while there's a code to type. The arrows still work.
+        bool TypingLetters => screen == Screen.Friends && friendsReturn == Screen.Campaign && Keyboard.current is { } k
+            && (k.wKey.isPressed || k.aKey.isPressed || k.sKey.isPressed || k.dKey.isPressed);
+
+        // True when backspace was for the code, not for the menu.
         bool TypeAddress()
         {
             if (friendsReturn != Screen.Campaign || Coop.Current.Knocking) return false;
@@ -97,7 +107,8 @@ namespace Roguelike
 
         void Typed(char c)
         {
-            if ((char.IsDigit(c) || c == '.' || c == ':') && typedAddress.Length < 21) typedAddress += c;
+            c = char.ToUpperInvariant(c);
+            if ((c is >= '0' and <= '9' or >= 'A' and <= 'Z' or '.' or ':' or '-') && typedAddress.Length < 24) typedAddress += c;
         }
 
         // From OnGUI, which hears characters whatever the keyboard's layout is.
@@ -123,8 +134,8 @@ namespace Roguelike
 
             if (friendsReturn == Screen.Campaign)
             {
-                Line("Type the address your friend's game shows them. You bring your own character, and keep whatever you learn. The world's theirs.", cfg.text);
-                var box = new Rect(x, y, 520f, 72f);
+                Line("Type or paste (Ctrl+V) the code your friend's game shows them. You bring your own character, and keep whatever you learn. The world's theirs.", cfg.text);
+                var box = new Rect(x, y, 620f, 72f);
                 Fill(box, WithAlpha(cfg.panelBottom, 0.9f));
                 Fill(new Rect(box.x, box.yMax - 3f, box.width, 3f), cfg.gold);
                 bool caret = !c.Knocking && Mathf.Repeat(Time.unscaledTime, 1f) < 0.55f;
@@ -138,14 +149,18 @@ namespace Roguelike
             else if (c.WithRobot) Line("A robot's here, for testing.", cfg.text);
             else if (c.Hosting)
             {
-                Line("Your world's open. A friend in the same house can join from Campaign > Join a friend, with this:", cfg.text);
-                for (int i = 0; i < Mathf.Min(3, c.Addresses.Count); i++)
+                Line("Your world's open. Friends join from Campaign > Join a friend, with this code:", cfg.text);
+                var door = c.Door;
+                Shadowed(new Rect(x, y, wide, 60f), door?.Code ?? "Asking the router...", friendBig, cfg.gold);
+                y += 66f;
+                if (Time.unscaledTime - copiedAt < 3f) Line("Copied. Paste it to your friends, and nobody else: it says where your house is on the internet.", cfg.gold);
+                else if (door != null && door.State != FrontDoor.How.Asking) Line(door.State switch
                 {
-                    if (i == 1) Line("Or if they're on the same VPN as you:", cfg.text);
-                    Shadowed(new Rect(x, y, wide, 60f), i == 0 ? c.Addresses[i].address : $"{c.Addresses[i].address}   {Colour(c.Addresses[i].network, cfg.dimText)}", friendBig, cfg.gold);
-                    y += 66f;
-                }
-                Line("Steam invites will do away with all this.", cfg.dimText);
+                    FrontDoor.How.Open => "Your router's letting them in, so it works from anywhere.",
+                    FrontDoor.How.Unsure => $"It works in this house. From anywhere else, only if you've set your router to send port {c.Config.port} (UDP) to this PC, {c.Addresses[0].address}.",
+                    _ => "There's no internet, so it only works in this house.",
+                }, cfg.text);
+                for (int i = 1; i < Mathf.Min(3, c.Addresses.Count); i++) Line($"Or on {c.Addresses[i].network}: {c.Addresses[i].address}", cfg.dimText);
             }
             else
             {

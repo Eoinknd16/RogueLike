@@ -404,7 +404,7 @@ namespace Roguelike
                 if (screen == Screen.Heroes) { Cue?.Invoke(GameAudio.UiCue.Back); LeaveHeroes(); return; }
             }
             if (screen == Screen.Surgery) { UpdateSurgery(); return; }
-            Navigate();
+            if (!TypingLetters) Navigate();
             if (screen == Screen.Heroes || screen == Screen.Campaign) PreviewSelectedHero();
             if (selected != cueSelected)
             {

@@ -1,6 +1,6 @@
 # What's new, and how to try it
 
-Built overnight, 22 to 23 December 2026. Everything is committed and pushed. All 396 tests pass, unattended soak tests and a script mashing random keys gave no errors, and rebuilding the world a dozen times leaks nothing, but **no person has played any of this yet**, so treat every difficulty number as a first guess.
+Built overnight, 22 to 23 December 2026. Everything is committed and pushed. All 415 tests pass, unattended soak tests and a script mashing random keys gave no errors, and rebuilding the world a dozen times leaks nothing, but **no person has played any of this yet**, so treat every difficulty number as a first guess.
 
 **Restart Unity before anything else.** It's been open since the 21st, and after a night of my recompiling it's holding about 22 GB of memory.
 
@@ -31,10 +31,12 @@ Two to four of you in one world, fighting the same creatures. They go for whoeve
 
 **With a second PC:** both need the same build of the game (File > Build Profiles > Build).
 
-1. On the first, pause and choose *Play with friends*, then *Open to friends*. Windows will ask about the firewall the first time: allow it. It shows an address.
-2. On the second, choose *Campaign*, then *Join a friend*, and type that address. It needs a character of its own first.
+1. On the first, pause and choose *Play with friends*, then *Open to friends*. Windows will ask about the firewall the first time: tick both boxes and allow it. It shows a code, and *Copy the code* puts it on the clipboard.
+2. On the second, choose *Campaign*, then *Join a friend*, and type or paste that code. It needs a character of its own first.
 
-If you're both on Radmin VPN the second address works from another house. Steam invites come later.
+From another house, your router has to let them in. The game asks it to, and says on that screen whether it did. If it won't, send **port 7777, UDP** to this PC in the router's settings (it's the same port Misfire used). Failing that, the Radmin VPN address works if you're both on it.
+
+Host from a build, not from the Unity editor: Windows is set to block the editor on this network.
 
 With a friend there, nothing stops while you're in a menu.
 

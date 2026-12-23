@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using Roguelike.Campaign;
 using Roguelike.Net;
 using UnityEngine;
@@ -43,8 +44,12 @@ namespace Roguelike
         public bool Hosting => session is { Hosting: true };
         /// <summary>In somebody else's world.</summary>
         public bool Visiting => session is { Hosting: false, In: true };
-        /// <summary>Waiting to be let in.</summary>
-        public bool Knocking => session is { Hosting: false, In: false };
+        /// <summary>Waiting to be let in, or finding the way there.</summary>
+        public bool Knocking => way != null || session is { Hosting: false, In: false };
+        /// <summary>The code for this game, and whether the router's letting friends in. Null: not open.</summary>
+        public FrontDoor Door { get; private set; }
+        Task<string> way;
+        int wayPort;
         public bool WithRobot => robot != null;
         public int Players => session == null ? 1 : session.Others.Count + 1;
         /// <summary>The last thing that happened, and when (unscaled).</summary>
@@ -79,20 +84,31 @@ namespace Roguelike
             var link = NetcodeLink.Host(cfg, everywhere);
             if (link == null) { Tell($"Couldn't open the game. Something else is using port {cfg.port}."); return false; }
             Addresses = NetcodeLink.Addresses();
+            // Only this machine's allowed in otherwise, so there's nobody to send a code to.
+            if (everywhere) Door = new FrontDoor(Addresses[0].address, cfg.port, cfg.routerHours);
             Begin(link, Me());
             return true;
         }
 
-        /// <summary>Knocks at somebody's address, with the character that was played last.</summary>
-        public bool Join(string address)
+        /// <summary>Goes to somebody's game, with the character that was played last.</summary>
+        /// <param name="typed">Their code, or their address.</param>
+        public bool Join(string typed)
         {
             Leave();
             GameSession.Campaign ??= CampaignSession.Latest(SaveStore.Default(config.campaign.saveFolder)) != null
                 ? CampaignSession.LoadOrCreate(SaveStore.Default(config.campaign.saveFolder), config.campaign) : null;
             if (GameSession.Campaign == null) { Tell("Start a campaign of your own first, so there's somebody to take."); return false; }
             GameSession.Campaign.Save();
+            if (!RoomCode.TryRead(typed, out string outside, out string home, out int port)) return Knock(typed);
+            Tell("Finding the way there...");
+            (way, wayPort) = (FrontDoor.Way(outside, home), port);
+            return true;
+        }
+
+        bool Knock(string address)
+        {
             var link = NetcodeLink.Join(cfg, address);
-            if (link == null) { Tell("That isn't an address. It looks like 192.168.1.20"); return false; }
+            if (link == null) { Tell("That isn't a code. It's sixteen letters and numbers, like ABCD-EFGH-JKLM-NPQR."); return false; }
             Begin(link, Me());
             Tell("Knocking...");
             return true;
@@ -133,6 +149,7 @@ namespace Roguelike
         /// <summary>Goes home, or shuts the door. Everybody's character is saved.</summary>
         public void Leave()
         {
+            way = null;
             if (session == null) return;
             bool visiting = !session.Hosting && session.In;
             Stop();
@@ -147,6 +164,8 @@ namespace Roguelike
             (robot, pretend) = (null, null);
             session?.Dispose();
             session = null;
+            Door?.Shut();
+            Door = null;
             ShareHerd();
             Application.runInBackground = ranInBackground;
         }
@@ -238,6 +257,11 @@ namespace Roguelike
 
         void Update()
         {
+            if (way is { IsCompleted: true } found)
+            {
+                way = null;
+                if (GameSession.Campaign != null) Knock(found.Status == TaskStatus.RanToCompletion ? $"{found.Result}:{wayPort}" : "");
+            }
             if (session == null) return;
             // Somebody pressed New campaign, or the test character came or went.
             if (GameSession.Campaign == null || GameSession.Mode != GameMode.Campaign && session.In) { Leave(); return; }

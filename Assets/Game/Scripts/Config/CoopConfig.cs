@@ -11,6 +11,8 @@ namespace Roguelike
         [Range(2, 8)] public int mostPlayers = 4;
         [Tooltip("The network port the host listens on, for joining by address.")]
         [Range(1024, 65535)] public int port = 7777;
+        [Tooltip("Opening a game asks the router to let friends in, and closing it takes that back. If the game never gets to, the router forgets after this many hours.")]
+        [Range(1, 48)] public int routerHours = 12;
         [Tooltip("Seconds to keep trying to get in, and seconds of silence before somebody's taken to have gone.")]
         [Min(1)] public float knockSeconds = 8f, silentSeconds = 10f;
 
