@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Roguelike
 {
-    public enum RoadKind { Bell, Convoy, Caps, Twins, Puffer, Pump, Choir }
+    public enum RoadKind { Bell, Convoy, Caps, Twins, Puffer, Pump, Choir, Worm }
 
     /// <summary>One thing to meet on a road between districts.</summary>
     [Serializable]
@@ -105,6 +105,24 @@ namespace Roguelike
         public List<Vector2> wheels = new();
         [Min(0)] public float wheelHeight = 2.3f;
 
+        [Header("The worm")]
+        public EnemyFamilyConfig worm;
+        [Min(1)] public float wormScale = 3f, wormHealth = 260f;
+        [Tooltip("How far his sand goes, along the road and across it.")]
+        public Vector2 wormSand = new(26f, 9f);
+        [Tooltip("Faster than a walk and slower than a sprint.")]
+        [Min(0)] public float wormSpeed = 7.6f, wormFar = 1.8f;
+        [Tooltip("Share of the wind-up he keeps after you for. Then he's coming up there, whatever's there.")]
+        [Range(0, 1)] public float wormFollows = 0.25f;
+        [Min(0)] public float wormWindup = 0.7f, wormRadius = 2.6f, wormHurts = 18f, wormUp = 1.5f, wormRests = 1.6f;
+        [Tooltip("Slabs to stand on, from the middle (across, along), and how big each is. He can't feel you on one.")]
+        public List<Vector2> slabs = new();
+        [Min(0.5f)] public float slabSize = 3f;
+        public PrefabModel slab, cart, cartBroken, wormMound, wormHole;
+        [Tooltip("Where the cart's buried (across, along), and how near it he has to come up.")]
+        public Vector2 cartAt = new(4.5f, 3f);
+        [Min(0.5f)] public float cartReach = 3.4f;
+
         [Header("The choir")]
         public EnemyFamilyConfig singers;
         [Min(1)] public float singerScale = 2.3f, singerHealth = 130f;
@@ -149,6 +167,6 @@ namespace Roguelike
         [Header("Sounds")]
         public SoundSet ring;
         public SoundSet done, podDrop, bounce, spit, spitHit, inhale, volley, sigh, march;
-        public SoundSet clang, bash, ram, crash, pull, gush, croak, applause;
+        public SoundSet clang, bash, ram, crash, pull, gush, croak, applause, wormRumble, wormErupt;
     }
 }

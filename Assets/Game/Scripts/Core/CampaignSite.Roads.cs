@@ -38,6 +38,7 @@ namespace Roguelike
                     caps.Flung += (speed, seconds) => { if (run.Player.ControlEnabled) run.Player.Motor?.Fling(speed, seconds); };
                 }
                 if (sight.kind is RoadKind.Puffer) StandWheels(roads, sim);
+                if (sim is WormRoad worm) LaySlabs(roads, worm);
                 if (sim is PumpRoad pump) Block(pump.Pump, 0.9f, 0.9f, pump.Pump.y + 2.4f);
             }
         }
@@ -58,6 +59,28 @@ namespace Roguelike
                 // Its shadow from the puffer, for anything that flies.
                 Vector3 across = wheel.right;
                 Block(at, Mathf.Max(0.35f, Mathf.Abs(across.x) * roads.wheelHeight * 0.45f), Mathf.Max(0.35f, Mathf.Abs(across.z) * roads.wheelHeight * 0.45f), at.y + roads.wheelHeight);
+            }
+        }
+
+        // What's left of the paving. It can be stood on.
+        void LaySlabs(RoadConfig roads, WormRoad worm)
+        {
+            for (int i = 0; i < worm.Slabs.Count; i++)
+            {
+                var slab = new GameObject("Slab").transform;
+                slab.SetParent(transform, false);
+                Vector3 at = worm.Slabs[i], n = Vector3.up;
+                if (ground != null)
+                {
+                    // Lies the way the sand does.
+                    Vector3 a = OnGround(at + worm.Side) - OnGround(at - worm.Side), b = OnGround(at + worm.Forward) - OnGround(at - worm.Forward);
+                    n = Vector3.Cross(b, a).normalized;
+                }
+                slab.SetPositionAndRotation(at, Quaternion.FromToRotation(Vector3.up, n) * Quaternion.LookRotation(worm.Forward) * Quaternion.Euler(0f, i % 2 * 180f, 0f));
+                slab.localScale = new Vector3(roads.slabSize / 3f, 1f, roads.slabSize / 3f);
+                mats.Convert(roads.slab.Spawn(slab, "Model"));
+                var solid = slab.gameObject.AddComponent<BoxCollider>();
+                (solid.center, solid.size) = (Vector3.up * 0.02f, new Vector3(3f, 0.36f, 3f));
             }
         }
 
@@ -110,7 +133,7 @@ namespace Roguelike
         {
             if (cfg.roads == null) return;
             foreach (var s in cfg.roads.sights)
-                if (s.kind is RoadKind.Twins or RoadKind.Puffer or RoadKind.Convoy or RoadKind.Pump or RoadKind.Choir) sim.Territory.KeepClear.Add((new Vector3(s.at.x, 0f, s.at.y), s.kind == RoadKind.Convoy ? 26f : 18f));
+                if (s.kind is RoadKind.Twins or RoadKind.Puffer or RoadKind.Convoy or RoadKind.Pump or RoadKind.Choir or RoadKind.Worm) sim.Territory.KeepClear.Add((new Vector3(s.at.x, 0f, s.at.y), s.kind is RoadKind.Convoy or RoadKind.Worm ? 28f : 18f));
         }
     }
 }

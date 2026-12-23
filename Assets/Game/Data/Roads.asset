@@ -76,6 +76,16 @@ MonoBehaviour:
     doneLine: Fill your flask here whenever you like
     otherTitle: 
     otherLine: 
+  - id: worm
+    kind: 7
+    at: {x: -114, y: 241}
+    yaw: 264
+    path: []
+    hint: Something under there can feel you walking. It can't feel you on the stones
+    doneTitle: He didn't want the cart
+    doneLine: But he's wearing it now, and you've got what was in it
+    otherTitle: Dug up
+    otherLine: There was a cart under all that
   - id: choir
     kind: 6
     at: {x: -17, y: -100}
@@ -195,6 +205,57 @@ MonoBehaviour:
   - {x: -3.5, y: -12}
   - {x: 0, y: 18}
   wheelHeight: 2.3
+  worm: {fileID: 11400000, guid: ed26d8b79d4ee8d43a8a8277ee95347b, type: 2}
+  wormScale: 3
+  wormHealth: 260
+  wormSand: {x: 26, y: 9}
+  wormSpeed: 7.6
+  wormFar: 1.8
+  wormWindup: 0.7
+  wormRadius: 2.6
+  wormHurts: 18
+  wormUp: 1.5
+  wormRests: 1.6
+  slabs:
+  - {x: 1.5, y: -23}
+  - {x: -2.5, y: -14}
+  - {x: 2, y: -5}
+  - {x: -3, y: 4}
+  - {x: 2, y: 13}
+  - {x: -1.5, y: 22}
+  slabSize: 3
+  slab:
+    prefab: {fileID: 3937101118436473082, guid: 5f87ad58c58e0f74eb95727754fe9bb3, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  cart:
+    prefab: {fileID: 49513665470660192, guid: 6fc34bd27cb7be84ba903ec9c720fbd3, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  cartBroken:
+    prefab: {fileID: 8685425635564666747, guid: f9d0a93ce745c9747a0840e7c001569f, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  wormMound:
+    prefab: {fileID: 5487908349550140712, guid: 39b3f5091c855ca4e816a62e71bea1da, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  wormHole:
+    prefab: {fileID: 3592199582838416416, guid: fe404eea0f667f14f8185dedfc42a34b, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  cartAt: {x: 4.8, y: 4}
+  cartReach: 4.4
   singers: {fileID: 11400000, guid: 3691ef4e252046f78bf3abfe9befc632, type: 2}
   singerScale: 2.3
   singerHealth: 130
@@ -482,5 +543,29 @@ MonoBehaviour:
     pitchJitter: 0.05
     pitch: 1.3
     spatial: 0
+    minGap: 0.05
+    maxVoices: 4
+  wormRumble:
+    clips:
+    - {fileID: 8300000, guid: a1b9ce19a9339ca4f8b45e004b63a8d6, type: 3}
+    - {fileID: 8300000, guid: 641e63a1e1fcd154f8067d186af47658, type: 3}
+    - {fileID: 8300000, guid: f654e1820a1dfec489be9efbf4a6c68b, type: 3}
+    - {fileID: 8300000, guid: b19c04c79d82ce14a9f5289d7aac27ce, type: 3}
+    volume: 0.9
+    pitchJitter: 0.05
+    pitch: 0.42
+    spatial: 1
+    minGap: 0.05
+    maxVoices: 4
+  wormErupt:
+    clips:
+    - {fileID: 8300000, guid: 044982996a2fae742b959ff3aeb70dbd, type: 3}
+    - {fileID: 8300000, guid: 804612fd5930e0647b157f5c8a86927e, type: 3}
+    - {fileID: 8300000, guid: f45f342dc2eea66438a90b8f129c3fda, type: 3}
+    - {fileID: 8300000, guid: 98b780a027995dc4aa28d42fd6a912ce, type: 3}
+    volume: 0.6
+    pitchJitter: 0.05
+    pitch: 0.7
+    spatial: 1
     minGap: 0.05
     maxVoices: 4

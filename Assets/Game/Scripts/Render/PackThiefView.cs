@@ -10,7 +10,7 @@ namespace Roguelike
     /// </summary>
     public sealed class PackThiefView : MonoBehaviour
     {
-        const int Stars = 5, Lumps = 44;
+        const int Stars = 5, Lumps = 44;   // the lumps in his trail
         // In his model's own units: the tip of his drill, where he carries things, and how tall he is.
         static readonly Vector3 Tip = new(0f, 1.17f, 1.2f), Teeth = new(0f, 0.78f, 1.05f);
         const float Height = 1.8f;
@@ -23,10 +23,9 @@ namespace Roguelike
         Transform bait, hole, stars, lead;
         CapsuleCollider bulk;
         Action burst;
-        readonly Transform[] lumps = new Transform[Lumps];
-        readonly float[] lumpAge = new float[Lumps], lumpSize = new float[Lumps];
-        int nextLump, dust, cloth, sand;
-        Vector3 lastLump, squash = Vector3.one, lean;
+        BurrowTrail trail;
+        int dust, cloth, sand;
+        Vector3 squash = Vector3.one, lean;
         float sunk = 1f, holeSize, spin, spinRate, dying = -1f, bit = 10f, fxIn, twitchIn = 2f, twitch;
         Matrix4x4 place = Matrix4x4.identity;
 
@@ -55,12 +54,7 @@ namespace Roguelike
             hole.gameObject.SetActive(false);
             lead = Put(cfg.mound, "Lump");
             lead.gameObject.SetActive(false);
-            for (int i = 0; i < Lumps; i++)
-            {
-                lumps[i] = Put(cfg.mound, "Trail");
-                lumps[i].gameObject.SetActive(false);
-                lumpAge[i] = 99f;
-            }
+            trail = new BurrowTrail(cfg.mound, Lumps, run, mats, transform);
             stars = new GameObject("Stars").transform;
             stars.SetParent(transform, false);
             var gold = mats.Glow(new Color(1f, 0.85f, 0.3f));
@@ -214,7 +208,7 @@ namespace Roguelike
             if (sim == null) return;
             float dt = Time.deltaTime, time = Time.time;
             stars.gameObject.SetActive(false);
-            TickLumps(dt);
+            trail.Tick(dt);
             TickLitter(dt);
             DrawThings(time);
             Carry(dt, time);
@@ -417,35 +411,8 @@ namespace Roguelike
                     else run.Fx.SpawnShard(sim.Position + Quaternion.Euler(0f, UnityEngine.Random.value * 360f, 0f) * Vector3.forward * cfg.riseRadius * 0.6f, Vector3.up * 3f, 15f, 0.2f, 0.6f, sand);
                 }
             }
-            if (!under && move != ThiefMove.Ploughing) { lastLump = sim.Position; return; }
-            Vector3 gone = Vector3.ProjectOnPlane(sim.Position - lastLump, Vector3.up);
-            if (gone.magnitude > 12f) lastLump = sim.Position;   // he was put somewhere
-            for (gone = Vector3.ProjectOnPlane(sim.Position - lastLump, Vector3.up); gone.magnitude > 0.85f; gone = Vector3.ProjectOnPlane(sim.Position - lastLump, Vector3.up))
-            {
-                lastLump += gone.normalized * 0.85f;
-                Vector3 at = lastLump + UnityEngine.Random.insideUnitSphere * 0.25f;
-                if (run.Horde.Ground != null && !run.Horde.Ground.Walkable(at)) continue;   // under a rock
-                var lump = lumps[nextLump];
-                lump.gameObject.SetActive(true);
-                lump.SetPositionAndRotation(OnGround(at) + Vector3.down * 0.1f, Quaternion.Euler(UnityEngine.Random.Range(-9f, 9f), UnityEngine.Random.value * 360f, UnityEngine.Random.Range(-9f, 9f)));
-                lump.localScale = Vector3.zero;
-                lumpAge[nextLump] = 0f;
-                lumpSize[nextLump] = UnityEngine.Random.Range(1.35f, 1.9f);
-                nextLump = (nextLump + 1) % Lumps;
-            }
-        }
-
-        void TickLumps(float dt)
-        {
-            const float stays = 1.6f, sinks = 1.7f;
-            for (int i = 0; i < Lumps; i++)
-            {
-                if (lumpAge[i] > stays + sinks) continue;
-                float age = lumpAge[i] += dt;
-                float up = Mathf.Clamp01(age / 0.1f) * (1f + 0.25f * Mathf.Exp(-age * 8f)), left = 1f - Mathf.Clamp01((age - stays) / sinks);
-                lumps[i].localScale = new Vector3(1f, up * left, 1f) * lumpSize[i];
-                if (age > stays + sinks) lumps[i].gameObject.SetActive(false);
-            }
+            if (under || move == ThiefMove.Ploughing) trail.Dig(sim.Position);
+            else trail.Start(sim.Position);
         }
 
         // ---------- things ----------

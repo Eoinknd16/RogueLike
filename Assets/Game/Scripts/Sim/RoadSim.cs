@@ -51,6 +51,7 @@ namespace Roguelike
                 RoadKind.Twins => new TwinsRoad(cfg, sight, horde, seed, Index(cfg.twins)),
                 RoadKind.Pump => new PumpRoad(cfg, sight, horde, seed, Index(cfg.plug)),
                 RoadKind.Choir => new ChoirRoad(cfg, sight, horde, seed, Index(cfg.singers)),
+                RoadKind.Worm => new WormRoad(cfg, sight, horde, seed, Index(cfg.worm)),
                 _ => new PufferRoad(cfg, sight, horde, seed, Index(cfg.puffer), shots),
             };
             (sim.Done, sim.Otherwise) = (done, otherwise);
@@ -538,6 +539,147 @@ namespace Roguelike
             var t = Pair[i];
             t.whole = Mathf.Max(cfg.twinShortest, cfg.twinWindup * Mathf.Pow(cfg.twinQuicker, Pair[0].taken + Pair[1].taken));
             t.windup = t.whole;
+        }
+    }
+
+    /// <summary>
+    /// A worm under a stretch of loose sand. He feels feet: anyone on the sand is followed, faster than they can walk
+    /// and slower than they can run, and he can't feel them on the old paving. There's a cart buried here, and he'll
+    /// come up through anything.
+    /// </summary>
+    public sealed class WormRoad : RoadSim
+    {
+        public enum Phase { Roaming, Hunting, Rising, Up, Sinking, Gone }
+
+        readonly int family;
+        int id = -1, generation;
+        float length, wander;
+        Vector3 roamTo;
+
+        public Phase Now { get; private set; } = Phase.Roaming;
+        public float Time { get; private set; }
+        public float T => length > 0f ? Mathf.Clamp01(Time / length) : 0f;
+        public Vector3 Position { get; private set; }
+        public Vector3 Facing { get; private set; }
+        public Vector3 Cart { get; }
+        public readonly List<Vector3> Slabs = new();
+        public bool Buried => Now is Phase.Roaming or Phase.Hunting or Phase.Rising;
+        public bool Alive => id >= 0 && horde.IsAlive(id) && horde.Generation[id] == generation;
+        public float HitFlash => Alive ? horde.HitFlash[id] : 0f;
+        public event Action<Vector3> Erupted;
+        public event Action CartBurst;
+        public event Action<Vector3> Fell;
+
+        protected override float Reach => cfg.wormSand.x;
+
+        public WormRoad(RoadConfig c, RoadDef r, HordeSim h, int seed, int wormFamily) : base(c, r, h, seed)
+        {
+            family = wormFamily;
+            Cart = Place(c.cartAt);
+            foreach (var s in c.slabs) Slabs.Add(Place(s));
+            Position = roamTo = Ground(At + Forward * (c.wormSand.x * 0.5f));
+            Facing = Forward;
+        }
+
+        Vector3 Place(Vector2 p) => Ground(At + Side * p.x + Forward * p.y);
+
+        // Loose sand, and not a slab.
+        public bool Feels(Vector3 p)
+        {
+            Vector3 d = p - At;
+            float along = Vector3.Dot(d, Forward) / cfg.wormSand.x, across = Vector3.Dot(d, Side) / cfg.wormSand.y;
+            if (along * along + across * across > 1f || p.y - Ground(p).y > 0.7f) return false;
+            foreach (var s in Slabs) if (Mathf.Abs(Vector3.Dot(p - s, Side)) < cfg.slabSize * 0.5f + 0.2f && Mathf.Abs(Vector3.Dot(p - s, Forward)) < cfg.slabSize * 0.5f + 0.2f) return false;
+            return true;
+        }
+
+        protected override void Arrive()
+        {
+            if (Done || family < 0) { Now = Phase.Gone; return; }
+            if (!Alive)
+            {
+                id = horde.SpawnDriven(family, Position, cfg.wormScale, cfg.wormHealth);
+                generation = id >= 0 ? horde.Generation[id] : 0;
+            }
+            Go(Phase.Roaming, 0f);
+        }
+
+        protected override void Leave()
+        {
+            if (Alive) horde.Remove(id);
+        }
+
+        void Go(Phase phase, float seconds) => (Now, Time, length) = (phase, 0f, seconds);
+
+        protected override float Step(in VaultStep s)
+        {
+            if (Now == Phase.Gone) return 0f;
+            float hurt = 0f;
+            if (!Alive)
+            {
+                // Dead, he comes apart all over it.
+                Fell?.Invoke(Position);
+                CartBurst?.Invoke();
+                Go(Phase.Gone, 0f);
+                Finish(otherwise: true);
+                return 0f;
+            }
+            Time += s.dt;
+            bool feels = s.alive && !horde.Peaceful && Feels(s.player.position);
+            switch (Now)
+            {
+                case Phase.Roaming:
+                    if (feels && Time > cfg.wormRests) { Go(Phase.Hunting, 0f); Play(cfg.wormRumble, Position); break; }
+                    if ((wander -= s.dt) <= 0f || Flat(Position, roamTo) < 1f)
+                    {
+                        wander = 5f;
+                        float a = (float)rng.NextDouble() * Mathf.PI * 2f;
+                        roamTo = Place(new Vector2(Mathf.Cos(a) * cfg.wormSand.y * 0.8f, Mathf.Sin(a) * cfg.wormSand.x * 0.8f));
+                    }
+                    Dig(roamTo, cfg.wormSpeed * 0.45f, s.dt);
+                    break;
+                case Phase.Hunting:
+                    if (!feels) { Go(Phase.Roaming, 0f); break; }
+                    Dig(s.player.position, cfg.wormSpeed, s.dt);
+                    if (Flat(Position, s.player.position) < cfg.wormFar) { Go(Phase.Rising, cfg.wormWindup); Play(cfg.wormRumble, Position, 1.5f); }
+                    break;
+                case Phase.Rising:
+                    if (T < cfg.wormFollows && feels) Dig(s.player.position, cfg.wormSpeed, s.dt);
+                    Warnings.Add(new GroundWarning { at = Position, radius = cfg.wormRadius, t = T });
+                    if (T < 1f) break;
+                    hurt += horde.SlamAt(Position, cfg.wormRadius, cfg.wormHurts, s.player);
+                    Play(cfg.wormErupt, Position);
+                    Erupted?.Invoke(Position);
+                    Go(Phase.Up, cfg.wormUp);
+                    if (Flat(Position, Cart) < cfg.cartReach)
+                    {
+                        // Up through the cart, and off with what's left of it on his head.
+                        CartBurst?.Invoke();
+                        Finish();
+                    }
+                    break;
+                case Phase.Up:
+                    if (T >= 1f) Go(Phase.Sinking, 0.5f);
+                    break;
+                case Phase.Sinking:
+                    if (T < 1f) break;
+                    if (Done) { horde.Remove(id); Go(Phase.Gone, 0f); return hurt; }
+                    Go(Phase.Roaming, 0f);
+                    break;
+            }
+            horde.Place(id, Position, Facing);
+            horde.Burrow[id] = Buried ? 1f : 0f;
+            horde.Awake[id] = Now != Phase.Roaming;
+            return hurt;
+        }
+
+        void Dig(Vector3 to, float speed, float dt)
+        {
+            Vector3 way = to - Position;
+            way.y = 0f;
+            if (way.magnitude < 0.05f) return;
+            Facing = Vector3.RotateTowards(Facing, way.normalized, 7f * dt, 0f);
+            Position = Ground(Vector3.MoveTowards(Position, new Vector3(to.x, Position.y, to.z), speed * dt));
         }
     }
 

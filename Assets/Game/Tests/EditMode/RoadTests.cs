@@ -25,7 +25,7 @@ namespace Roguelike.Tests
 
         T Make<T>() where T : RoadSim
         {
-            var kind = typeof(T) == typeof(BellRoad) ? RoadKind.Bell : typeof(T) == typeof(ConvoyRoad) ? RoadKind.Convoy : typeof(T) == typeof(CapsRoad) ? RoadKind.Caps : typeof(T) == typeof(TwinsRoad) ? RoadKind.Twins : typeof(T) == typeof(PumpRoad) ? RoadKind.Pump : typeof(T) == typeof(ChoirRoad) ? RoadKind.Choir : RoadKind.Puffer;
+            var kind = typeof(T) == typeof(BellRoad) ? RoadKind.Bell : typeof(T) == typeof(ConvoyRoad) ? RoadKind.Convoy : typeof(T) == typeof(CapsRoad) ? RoadKind.Caps : typeof(T) == typeof(TwinsRoad) ? RoadKind.Twins : typeof(T) == typeof(PumpRoad) ? RoadKind.Pump : typeof(T) == typeof(ChoirRoad) ? RoadKind.Choir : typeof(T) == typeof(WormRoad) ? RoadKind.Worm : RoadKind.Puffer;
             // The same sight round the middle of the test arena.
             var real = cfg.sights.First(s => s.kind == kind);
             var here = new RoadDef { id = real.id, kind = kind, yaw = real.yaw, path = real.path.Select(p => p - real.at).ToList() };
@@ -195,6 +195,43 @@ namespace Roguelike.Tests
             }
         }
         float now = Dt;
+
+        [Test]
+        public void TheWormFeelsFeetOnSandButNotOnTheSlabs()
+        {
+            var worm = Make<WormRoad>();
+            Assert.GreaterOrEqual(worm.Slabs.Count, 4);
+            Vector3 slab = worm.Slabs[2];
+            Assert.IsFalse(worm.Feels(slab));
+            Step(slab, 12f);
+            Assert.AreEqual(WormRoad.Phase.Roaming, worm.Now, "Nobody there, as far as he knows");
+            Vector3 sand = slab + worm.Side * 3.2f;
+            Assert.IsTrue(worm.Feels(sand));
+            bool up = false;
+            worm.Erupted += _ => up = true;
+            Step(sand, 12f);
+            Assert.IsTrue(up);
+        }
+
+        [Test]
+        public void TheWormCanBeBaitedThroughTheCart()
+        {
+            var worm = Make<WormRoad>();
+            Assert.IsTrue(worm.Feels(worm.Cart), "It's in his sand");
+            foreach (var s in worm.Slabs) Assert.Greater((s - worm.Cart).magnitude, 2f, "Not under a slab");
+            Step(worm.Cart, 25f);
+            Assert.IsTrue(worm.Done);
+            Assert.IsFalse(worm.Otherwise);
+            Assert.AreEqual(WormRoad.Phase.Gone, worm.Now, "Off with it on his head");
+            Assert.AreEqual(0, run.Horde.Count);
+        }
+
+        [Test]
+        public void ThereIsASlabWithinASprintOfTheNext()
+        {
+            var worm = Make<WormRoad>();
+            for (int i = 1; i < worm.Slabs.Count; i++) Assert.Less((worm.Slabs[i] - worm.Slabs[i - 1]).magnitude, 14f);
+        }
 
         [Test]
         public void OrTheChoirCanBeMadeToStop()

@@ -37,6 +37,13 @@ namespace Roguelike.EditorTools
                 Save("Road_Pod", BurstPod(), pod, podDark, podGlow, leaf);
                 Save("Road_Stalk", PodStalk(), leaf, leafDark);
                 Save("Road_Wheel", Millstone(), stone, stoneDark, iron);
+                Save("Road_Slab", PavingSlab(), stone, stoneDark);
+                var wood = Paint("Road_wood", "A4632F");
+                var woodDark = Paint("Road_woodDark", "6E3A22");
+                var cloth = Paint("Road_cloth", "E8DCC2");
+                var gold = Paint("Road_gold", "FFC23C");
+                Save("Road_Cart", BuriedCart(false), wood, woodDark, iron, cloth, gold);
+                Save("Road_CartBroken", BuriedCart(true), wood, woodDark, iron, cloth, gold);
                 var paint = Paint("Road_pumpPaint", "2FA39A");
                 var paintDark = Paint("Road_pumpDark", "1D6B70");
                 var brass = Paint("Road_brass", "FFC04A");
@@ -130,6 +137,90 @@ namespace Roguelike.EditorTools
             {
                 Vector3 at = points[i], out_ = new Vector3(i % 2 == 0 ? 0.5f : -0.6f, 0.35f, i % 2 == 0 ? 0.7f : -0.6f).normalized;
                 Pipe(shape, 1, new[] { at, at + out_ * 0.35f, at + out_ * 0.7f + Vector3.down * 0.05f, at + out_ * 0.95f + Vector3.down * 0.25f }, new[] { 0.05f, 0.12f, 0.09f, 0.01f }, 5);
+            }
+            return shape.Build();
+        }
+
+        // Three metres of old paving, in five cracked pieces, a hand high.
+        static Mesh PavingSlab()
+        {
+            var shape = new Shape(2);
+            float[] cuts = { -1.5f, -0.45f, 0.6f, 1.5f };
+            for (int x = 0; x < 3; x++)
+                for (int z = 0; z < 3; z++)
+                {
+                    if (x == 2 && z == 0) continue;   // that one's gone
+                    float lift = 0.13f + 0.03f * Mathf.Sin(x * 2.1f + z * 3.7f), gap = 0.035f;
+                    Vector3 a = new(cuts[x] + gap, 0f, cuts[z] + gap), b = new(cuts[x + 1] - gap, 0f, cuts[z + 1] - gap), tip = new(0.02f * Mathf.Sin(x * 5f + z), 0f, 0.02f * Mathf.Cos(z * 4f + x));
+                    Vector3 P(float px, float pz, bool top) => new(px, top ? lift + tip.x * px + tip.z * pz : -0.2f, pz);
+                    float c = 0.07f;
+                    shape.Quad((x + z) % 3 == 0 ? 1 : 0, P(a.x + c, a.z + c, true), P(a.x + c, b.z - c, true), P(b.x - c, b.z - c, true), P(b.x - c, a.z + c, true));
+                    Vector3[] outer = { P(a.x, a.z, false), P(a.x, b.z, false), P(b.x, b.z, false), P(b.x, a.z, false) }, inner = { P(a.x + c, a.z + c, true), P(a.x + c, b.z - c, true), P(b.x - c, b.z - c, true), P(b.x - c, a.z + c, true) };
+                    for (int k = 0; k < 4; k++)
+                    {
+                        int j = (k + 1) % 4;
+                        Vector3 m0 = new(outer[k].x, inner[k].y - 0.06f, outer[k].z), m1 = new(outer[j].x, inner[j].y - 0.06f, outer[j].z);
+                        shape.Quad(1, outer[j], outer[k], m0, m1);
+                        shape.Quad(0, m1, m0, inner[k], inner[j]);
+                    }
+                }
+            return shape.Build();
+        }
+
+        // A trader's cart up to its axles in sand, a cover over hoops and a chest showing. Broken, it's open, and everybody's gold is out.
+        static Mesh BuriedCart(bool broken)
+        {
+            const int wood = 0, dark = 1, iron = 2, cloth = 3, gold = 4;
+            var shape = new Shape(5);
+            for (int i = 0; i < 5; i++)
+            {
+                if (broken && i is 1 or 3 && broken) continue;
+                float x = -0.72f + 0.36f * i;
+                Beam(shape, i % 2 == 0 ? wood : dark, new Vector3(x, 0.32f, -1.35f), new Vector3(x + (broken ? 0.05f * i : 0f), 0.32f + (broken ? 0.12f * (i - 2) : 0f), 1.35f), 0.33f, 0.07f, Vector3.up);
+            }
+            foreach (float s in new[] { -1f, 1f })
+            {
+                if (!broken || s < 0f) for (int k = 0; k < 2; k++) Beam(shape, k == 0 ? wood : dark, new Vector3(s * 0.92f, 0.5f + 0.27f * k, -1.4f), new Vector3(s * 0.98f, 0.5f + 0.27f * k, 1.4f), 0.07f, 0.24f, Vector3.up);
+                // Wheels, half under.
+                var hub = new Vector3(s * 1.14f, 0.16f, -0.75f);
+                var turn = broken && s > 0f ? Quaternion.Euler(0f, 20f, 62f) : Quaternion.identity;
+                if (broken && s > 0f) hub += new Vector3(0.7f, -0.02f, 0.4f);
+                var rim = new List<Vector3>();
+                for (int i = 0; i <= 18; i++) { float a = i * Mathf.PI * 2f / 18f; rim.Add(hub + turn * new Vector3(0f, Mathf.Sin(a) * 0.66f, Mathf.Cos(a) * 0.66f)); }
+                Pipe(shape, dark, rim.ToArray(), rim.Select(_ => 0.065f).ToArray(), 6);
+                for (int i = 0; i < 8; i++) { float a = i * Mathf.PI * 2f / 8f; Pipe(shape, wood, new[] { hub, hub + turn * new Vector3(0f, Mathf.Sin(a) * 0.64f, Mathf.Cos(a) * 0.64f) }, new[] { 0.04f, 0.032f }, 5); }
+                Blob(shape, iron, hub, n => n * 0.11f, 5, 8);
+            }
+            Beam(shape, dark, new Vector3(-0.3f, 0.2f, 1.3f), new Vector3(-0.55f, 0.75f, 2.9f), 0.09f, 0.09f, Vector3.right);
+            Beam(shape, dark, new Vector3(0.3f, 0.2f, 1.3f), new Vector3(0.5f, 0.05f, 2.8f), 0.09f, 0.09f, Vector3.right);
+            if (!broken)
+            {
+                // The cover, over three hoops, sagging.
+                Vector3 On(int i, float z) { float a = Mathf.Lerp(-8f, 188f, i / 12f) * Mathf.Deg2Rad; return new Vector3(Mathf.Cos(a) * 0.98f, 0.95f + Mathf.Sin(a) * (0.95f - 0.09f * Mathf.Abs(Mathf.Sin(z * 2.6f))), z); }
+                float[] zs = { -1.3f, -0.7f, -0.1f, 0.5f, 1.05f };
+                for (int i = 0; i < 12; i++)
+                    for (int k = 0; k + 1 < zs.Length; k++)
+                    {
+                        shape.Quad(cloth, On(i, zs[k]), On(i, zs[k + 1]), On(i + 1, zs[k + 1]), On(i + 1, zs[k]));
+                        shape.Quad(cloth, On(i + 1, zs[k]), On(i + 1, zs[k + 1]), On(i, zs[k + 1]), On(i, zs[k]));
+                    }
+                foreach (float z in new[] { -1.3f, -0.1f, 1.05f }) { var hoop = new List<Vector3>(); for (int i = 0; i <= 12; i++) hoop.Add(On(i, z)); Pipe(shape, dark, hoop.ToArray(), hoop.Select(_ => 0.035f).ToArray(), 5); }
+                Beam(shape, wood, new Vector3(-0.35f, 0.56f, 1.12f), new Vector3(0.35f, 0.56f, 1.12f), 0.42f, 0.4f, Vector3.up);
+                foreach (float x in new[] { -0.28f, 0.28f }) Beam(shape, gold, new Vector3(x, 0.565f, 0.895f), new Vector3(x, 0.565f, 1.345f), 0.06f, 0.42f, Vector3.up);
+            }
+            else
+            {
+                Blob(shape, cloth, new Vector3(-1.5f, 0.1f, 0.4f), n => new Vector3(n.x * 0.7f, n.y * 0.14f + 0.05f * Mathf.Sin(n.x * 9f), n.z * 0.95f), 7, 12);
+                Beam(shape, wood, new Vector3(0.25f, 0.22f, 1.75f), new Vector3(0.95f, 0.22f, 1.95f), 0.42f, 0.36f, Vector3.up);
+                var rng = new System.Random(3);
+                for (int i = 0; i < 34; i++)
+                {
+                    float a = (float)rng.NextDouble() * Mathf.PI * 2f, r = 0.25f + 1.1f * (float)rng.NextDouble();
+                    Vector3 at = new(0.6f + Mathf.Cos(a) * r, 0.05f + 0.35f * Mathf.Max(0f, 0.6f - r), 2f + Mathf.Sin(a) * r);
+                    var lie = Quaternion.Euler(50f * (float)rng.NextDouble() - 25f, i * 40f, 50f * (float)rng.NextDouble() - 25f);
+                    Pipe(shape, gold, new[] { at, at + lie * Vector3.up * 0.025f }, new[] { 0.075f, 0.075f }, 8);
+                }
+                for (int i = 0; i < 5; i++) { float a = i * 1.35f; Vector3 at = new(Mathf.Cos(a) * 1.9f, 0.08f, Mathf.Sin(a) * 1.7f); Beam(shape, i % 2 == 0 ? wood : dark, at, at + new Vector3(Mathf.Sin(a * 2f) * 0.8f, 0.12f, Mathf.Cos(a * 2f) * 0.8f), 0.2f, 0.06f, Vector3.up); }
             }
             return shape.Build();
         }

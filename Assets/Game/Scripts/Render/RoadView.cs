@@ -32,6 +32,7 @@ namespace Roguelike
                 case PufferRoad puffer: view.Puffer(puffer); break;
                 case PumpRoad pump: view.Pump(pump); break;
                 case ChoirRoad choir: view.Choir(choir); break;
+                case WormRoad worm: view.Worm(worm); break;
             }
             return view;
         }
@@ -237,6 +238,95 @@ namespace Roguelike
                 spit.position = twins.Spit;
                 spit.localScale = new Vector3(1f + wob, 1f - wob, 1f) * (cfg.twinSpitRadius * 2f);
                 if (Every(0.03f)) run.Fx.SpawnShard(twins.Spit + UnityEngine.Random.insideUnitSphere * 0.4f, UnityEngine.Random.insideUnitSphere * 1.5f, 9f, 0.2f, 0.6f, slime);
+            };
+        }
+
+        // ---------- the worm ----------
+
+        void Worm(WormRoad worm)
+        {
+            var family = cfg.worm;
+            var rig = new RigDrawer(family.rig, family.anim, hopper: false, mats, 1);
+            float size = cfg.wormScale * family.model.scale, sunk = 1f, wide = 1f, tall = 1f, holeSize = 0f, spin = 0f;
+            const float height = 1.8f;
+            var trail = new BurrowTrail(cfg.wormMound, 26, run, mats, transform);
+            var lead = Model(cfg.wormMound, worm.Position, Quaternion.identity);
+            var hole = Model(cfg.wormHole, worm.Position, Quaternion.identity);
+            hole.gameObject.SetActive(false);
+            Quaternion leaning = Quaternion.LookRotation(worm.Forward) * Quaternion.Euler(-13f, 34f, 9f);
+            var cart = Model(cfg.cart, worm.Cart + Vector3.down * 0.3f, leaning);
+            var broken = Model(cfg.cartBroken, worm.Cart + Vector3.down * 0.15f, leaning);
+            var solid = cart.gameObject.AddComponent<BoxCollider>();
+            (solid.center, solid.size) = (new Vector3(0f, 0.9f, 0f), new Vector3(2.1f, 1.9f, 2.8f));
+            cart.gameObject.SetActive(!worm.Done);
+            broken.gameObject.SetActive(worm.Done);
+            int sand = run.FxColor(new Color(0.82f, 0.42f, 0.13f)), wood = run.FxColor(new Color(0.6f, 0.36f, 0.18f));
+            bool wearing = false;
+            worm.Erupted += at =>
+            {
+                (sunk, wide, tall, spin) = (0.6f, 0.7f, 1.4f, 700f);
+                hole.gameObject.SetActive(true);
+                hole.position = at;
+                for (int i = 0; i < 26; i++)
+                {
+                    Vector3 way = UnityEngine.Random.insideUnitSphere;
+                    way.y = 0.7f + UnityEngine.Random.value * 1.3f;
+                    run.Fx.SpawnShard(at + way * 0.4f, way * (4f + 4f * UnityEngine.Random.value), 15f, 0.12f + 0.25f * UnityEngine.Random.value, 1f, sand);
+                }
+            };
+            worm.CartBurst += () =>
+            {
+                wearing = worm.Alive;
+                cart.gameObject.SetActive(false);
+                broken.gameObject.SetActive(true);
+                Spray(worm.Cart + Vector3.up, 34, 10f, wood, 0.24f);
+                Spray(worm.Cart + Vector3.up, 16, 8f, gold, 0.14f);
+                run.SlowTime(0.35f);
+            };
+            worm.Fell += at => run.BurstOpen(at + Vector3.up * size * 0.8f, size * 0.8f);
+            // What he takes with him.
+            var hat = Model(cfg.wormMound, worm.Cart, Quaternion.identity);
+            foreach (Transform child in hat) Destroy(child.gameObject);
+            for (int i = 0; i < 4; i++)
+            {
+                var plank = mats.Primitive(PrimitiveType.Cube, new Color(0.6f, 0.36f, 0.18f), hat, "Plank", keepCollider: false).transform;
+                plank.localPosition = new Vector3(0.24f * (i - 1.5f), 0.1f + 0.05f * (i % 2), 0f);
+                plank.localRotation = Quaternion.Euler(4f * (i - 1.5f), 6f * (i % 2), 5f * (i - 2f));
+                plank.localScale = new Vector3(0.21f, 0.05f, 1.1f);
+            }
+            hat.gameObject.SetActive(false);
+            draw = () =>
+            {
+                float dt = Time.deltaTime, time = Time.time, t = worm.T;
+                trail.Tick(dt);
+                bool under = worm.Alive && worm.Buried;
+                if (lead.gameObject.activeSelf != under) lead.gameObject.SetActive(under);
+                holeSize = Mathf.MoveTowards(holeSize, worm.Now is WormRoad.Phase.Up or WormRoad.Phase.Sinking ? 1f : 0f, dt * (worm.Now == WormRoad.Phase.Up ? 9f : 1.6f));
+                if (holeSize <= 0f) hole.gameObject.SetActive(false);
+                hole.localScale = new Vector3(holeSize, Mathf.Clamp01(holeSize * 1.5f), holeSize) * (1.32f * size);
+                if (!worm.Alive) { hat.gameObject.SetActive(false); return; }
+                if (under)
+                {
+                    trail.Dig(worm.Position);
+                    float swell = worm.Now == WormRoad.Phase.Rising ? 0.75f + 0.35f * t : worm.Now == WormRoad.Phase.Hunting ? 0.8f : 0.55f;
+                    lead.SetPositionAndRotation(worm.Position + Vector3.down * 0.12f, Quaternion.LookRotation(worm.Facing) * Quaternion.Euler(0f, Mathf.Sin(time * 31f) * 9f, 0f));
+                    lead.localScale = new Vector3(2.1f, 2f * (1f + 0.07f * Mathf.Sin(time * 47f)), 2.1f) * swell;
+                }
+                else trail.Start(worm.Position);
+                float down = worm.Now == WormRoad.Phase.Up ? 0f : worm.Now == WormRoad.Phase.Sinking ? Mathf.Clamp01(t * 1.5f) : 1f, ease = 1f - Mathf.Exp(-14f * dt);
+                sunk = Mathf.Lerp(sunk, down, ease);
+                wide = Mathf.Lerp(wide, 1f, ease * 0.7f);
+                tall = Mathf.Lerp(tall, 1f + 0.03f * Mathf.Sin(time * 5f), ease * 0.7f);
+                spin = Mathf.Lerp(spin, 0f, 1f - Mathf.Exp(-4f * dt));
+                hat.gameObject.SetActive(wearing && sunk < 0.9f);
+                if (sunk > 0.97f) return;
+                var turn = Quaternion.LookRotation(worm.Facing) * Quaternion.Euler(6f * Mathf.Sin(time * 2.3f), spin * 0.4f, 8f * Mathf.Sin(time * 1.7f));
+                var place = Matrix4x4.TRS(worm.Position + Vector3.down * (sunk * height * size), turn, new Vector3(wide, tall, wide) * size);
+                rig.Clear();
+                rig.Add(place, new RigPose { time = time, seed = 0.9f, hop = -1f, awake = true, hit = worm.HitFlash, startle = wearing ? 1f : 0.3f, bite = worm.Now == WormRoad.Phase.Up && worm.Time < 0.3f ? 1f : 0f });
+                rig.Draw();
+                hat.SetPositionAndRotation(place.MultiplyPoint3x4(new Vector3(0f, 1.62f, 0.35f)), turn * Quaternion.Euler(8f, 20f, -9f));
+                hat.localScale = Vector3.one * size;
             };
         }
 
