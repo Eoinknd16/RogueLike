@@ -63,7 +63,8 @@ namespace Roguelike
         /// </summary>
         public float Stride { get; }
 
-        public RigDrawer(CreatureRig rig, CreatureAnim anim, bool hopper, MaterialFactory mats, int capacity)
+        /// <param name="shadows">False for something that isn't really there.</param>
+        public RigDrawer(CreatureRig rig, CreatureAnim anim, bool hopper, MaterialFactory mats, int capacity, bool shadows = true)
         {
             this.rig = rig;
             a = anim;
@@ -114,7 +115,7 @@ namespace Roguelike
                 for (int sm = 0; sm < subs; sm++)
                     renderParams[i][sm] = new RenderParams(mats.Convert(p.materials[sm]))
                     {
-                        shadowCastingMode = ShadowCastingMode.On,
+                        shadowCastingMode = shadows ? ShadowCastingMode.On : ShadowCastingMode.Off,
                         receiveShadows = true,
                         worldBounds = new Bounds(Vector3.zero, Vector3.one * 100000f),
                     };

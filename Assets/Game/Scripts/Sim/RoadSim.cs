@@ -53,6 +53,8 @@ namespace Roguelike
                 RoadKind.Choir => new ChoirRoad(cfg, sight, horde, seed, Index(cfg.singers)),
                 RoadKind.Worm => new WormRoad(cfg, sight, horde, seed, Index(cfg.worm)),
                 RoadKind.Belt => new BeltRoad(cfg, sight, horde, seed),
+                RoadKind.Mirrors => new MirrorRoad(cfg, sight, horde, seed, Index(cfg.vain)),
+                RoadKind.Plume => new PlumeRoad(cfg, sight, horde, seed, shut: done && !otherwise),
                 _ => new PufferRoad(cfg, sight, horde, seed, Index(cfg.puffer), shots),
             };
             (sim.Done, sim.Otherwise) = (done, otherwise);
@@ -104,6 +106,292 @@ namespace Roguelike
         protected abstract float Step(in VaultStep s);
 
         protected static float Flat(Vector3 a, Vector3 b) => new Vector2(a.x - b.x, a.z - b.z).magnitude;
+    }
+
+    /// <summary>
+    /// A bird between some mirrors, and as many reflections of it. They all go round, and they all dive at once, but
+    /// only one of them has a shadow, and only that one hurts or can be hurt. A broken mirror is one reflection less.
+    /// </summary>
+    public sealed class MirrorRoad : RoadSim
+    {
+        public enum Phase { Circling, Rearing, Diving, Climbing, Gone }
+
+        public sealed class Bird
+        {
+            public int id = -1, generation, slot;
+            /// <summary>Its mirror, or -1: the real one.</summary>
+            public int mirror = -1;
+            public Vector3 at, facing = Vector3.forward, from;
+            /// <summary>Seconds since something went through it.</summary>
+            public float through = 10f;
+            public bool Real => mirror < 0;
+        }
+
+        public sealed class Glass
+        {
+            public Vector3 at, middle, facing;
+            public int hits;
+            public float struck = 10f;
+            public bool broken;
+        }
+
+        readonly int family;
+        readonly List<int> slots = new();
+        float length, turn;
+        bool struck;
+
+        public readonly List<Bird> Birds = new();
+        public readonly List<Glass> Mirrors = new();
+        public Phase Now { get; private set; } = Phase.Gone;
+        public float Time { get; private set; }
+        public float T => length > 0f ? Mathf.Clamp01(Time / length) : 0f;
+        public Vector3 Target { get; private set; }
+        public event Action<Glass> Cracked, Shattered;
+        /// <summary>The real one's dead, here.</summary>
+        public event Action<Vector3> Fell;
+
+        public MirrorRoad(RoadConfig c, RoadDef r, HordeSim h, int seed, int vainFamily) : base(c, r, h, seed)
+        {
+            family = vainFamily;
+            foreach (var m in c.mirrors)
+            {
+                Vector3 at = Ground(At + Side * m.x + Forward * m.y), to = At - at;
+                to.y = 0f;
+                Mirrors.Add(new Glass { at = at, middle = at + Vector3.up * c.mirrorHigh, facing = to.sqrMagnitude > 0.01f ? to.normalized : Forward });
+            }
+        }
+
+        bool Alive(Bird b) => b.id >= 0 && horde.IsAlive(b.id) && horde.Generation[b.id] == b.generation;
+
+        protected override void Arrive()
+        {
+            if (Done || family < 0) { Now = Phase.Gone; return; }
+            Clear();
+            foreach (var m in Mirrors) (m.broken, m.hits, m.struck) = (false, 0, 10f);
+            for (int i = -1; i < Mirrors.Count; i++)
+            {
+                var b = new Bird { mirror = i, slot = i + 1 };
+                b.at = Spot(b.slot);
+                b.id = horde.SpawnDriven(family, b.at, cfg.vainScale, cfg.vainHealth);
+                if (b.id < 0) continue;
+                b.generation = horde.Generation[b.id];
+                horde.Softness[b.id] = b.Real ? 1f : 0f;
+                Birds.Add(b);
+            }
+            Shuffle();
+            Go(Phase.Circling, Between(cfg.vainCircles));
+        }
+
+        protected override void Leave() => Clear();
+
+        void Clear()
+        {
+            foreach (var b in Birds) if (Alive(b)) horde.Remove(b.id);
+            Birds.Clear();
+        }
+
+        float Between(Vector2 v) => Mathf.Lerp(v.x, v.y, (float)rng.NextDouble());
+
+        void Go(Phase phase, float seconds)
+        {
+            (Now, Time, length, struck) = (phase, 0f, seconds, false);
+            foreach (var b in Birds) b.from = b.at;
+        }
+
+        // Who's where on the circle next.
+        void Shuffle()
+        {
+            slots.Clear();
+            for (int i = 0; i < Birds.Count; i++) slots.Add(i);
+            foreach (var b in Birds) { int k = rng.Next(slots.Count); b.slot = slots[k]; slots.RemoveAt(k); }
+        }
+
+        Vector3 Spot(int slot)
+        {
+            float a = (turn + slot * 360f / Mathf.Max(1, Birds.Count)) * Mathf.Deg2Rad;
+            Vector3 p = At + new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)) * cfg.vainRing;
+            return Ground(p) + Vector3.up * (cfg.vainHigh + 0.35f * Mathf.Sin(turn * 0.09f + slot * 2f));
+        }
+
+        // Down through the target and up the other side.
+        Vector3 Swoop(Bird b, float t)
+        {
+            Vector3 low = Target + Vector3.up * 0.75f, over = low - b.from;
+            over.y = 0f;
+            Vector3 far = low + over.normalized * Mathf.Max(4f, over.magnitude * 0.9f);
+            far.y = Ground(far).y + cfg.vainHigh * 0.8f;
+            Vector3 bend = low * 2f - (b.from + far) * 0.5f;
+            return Vector3.Lerp(Vector3.Lerp(b.from, bend, t), Vector3.Lerp(bend, far, t), t);
+        }
+
+        protected override float Step(in VaultStep s)
+        {
+            foreach (var m in Mirrors)
+            {
+                m.struck += s.dt;
+                if (m.broken || m.struck < 0.1f || !s.strikes.Touched(m.middle, cfg.mirrorRadius, out _)) continue;
+                m.struck = 0f;
+                m.hits++;
+                if (m.hits < cfg.mirrorHits) { Play(cfg.mirrorTinks, m.middle, 1f + 0.1f * m.hits); Cracked?.Invoke(m); continue; }
+                m.broken = true;
+                Play(cfg.mirrorBreaks, m.middle);
+                Shattered?.Invoke(m);
+                int which = Mirrors.IndexOf(m);
+                foreach (var b in Birds) if (b.mirror == which && Alive(b)) horde.Remove(b.id);
+                Birds.RemoveAll(b => b.mirror == which);
+            }
+            if (Now == Phase.Gone) return 0f;
+
+            var real = Birds.Find(b => b.Real);
+            if (real == null || !Alive(real))
+            {
+                Vector3 at = real != null ? real.at : At;
+                Clear();
+                Now = Phase.Gone;
+                Play(cfg.vainCalls, at, 0.6f);
+                Fell?.Invoke(at);
+                Finish();
+                return 0f;
+            }
+
+            Time += s.dt;
+            float hurt = 0f;
+            if (Now is Phase.Circling or Phase.Climbing) turn += cfg.vainTurns * s.dt;
+            foreach (var b in Birds)
+            {
+                Vector3 was = b.at;
+                switch (Now)
+                {
+                    case Phase.Circling: b.at = Spot(b.slot); break;
+                    case Phase.Climbing: b.at = Vector3.Lerp(b.from, Spot(b.slot), Mathf.SmoothStep(0f, 1f, T)); break;
+                    case Phase.Rearing: b.at = b.from + Vector3.up * (0.7f * Mathf.Sin(T * Mathf.PI * 0.5f)); break;
+                    case Phase.Diving: b.at = Swoop(b, T); break;
+                }
+                Vector3 way = Now == Phase.Rearing ? s.player.position - b.at : b.at - was;
+                way.y = 0f;
+                if (way.sqrMagnitude > 1e-6f) b.facing = Vector3.RotateTowards(b.facing, way.normalized, 9f * s.dt, 0f).normalized;
+                b.through += s.dt;
+                if (!Alive(b)) continue;
+                horde.Place(b.id, b.at, b.facing);
+                horde.Awake[b.id] = true;
+                if (b.Real || horde.HitFlash[b.id] < 0.9f) continue;
+                horde.HitFlash[b.id] = 0f;
+                b.through = 0f;
+                Play(cfg.mirrorTinks, b.at, 1.5f);
+            }
+
+            switch (Now)
+            {
+                case Phase.Circling:
+                    if (T >= 1f && s.alive && !horde.Peaceful) { Target = s.player.position; Play(cfg.vainCalls, real.at); Go(Phase.Rearing, cfg.vainRears); }
+                    break;
+                case Phase.Rearing:
+                    if (T < cfg.vainFollows) Target = Ground(s.player.position);
+                    Warnings.Add(new GroundWarning { at = Target, radius = cfg.vainReach + 0.5f, t = T });
+                    if (T >= 1f) { Play(cfg.vainSwoops, Target); Go(Phase.Diving, cfg.vainDives); }
+                    break;
+                case Phase.Diving:
+                    if (T < 0.5f) Warnings.Add(new GroundWarning { at = Target, radius = cfg.vainReach + 0.5f, t = 1f });
+                    // There's nothing to the others. Out of the ring is out of it.
+                    if (!struck && s.alive && Flat(Target, s.player.position) < cfg.vainReach + 0.5f && (real.at - (s.player.position + Vector3.up * 0.8f)).magnitude < cfg.vainReach)
+                    {
+                        struck = true;
+                        hurt = horde.HurtPlayer(real.id, real.at, cfg.vainHurts, blast: false);
+                    }
+                    if (T >= 1f) { Go(Phase.Climbing, cfg.vainClimbs); Shuffle(); }
+                    break;
+                case Phase.Climbing:
+                    if (T >= 1f) Go(Phase.Circling, Between(cfg.vainCircles));
+                    break;
+            }
+            return hurt;
+        }
+    }
+
+    /// <summary>
+    /// A grate at each end of a gully full of spores, blowing hard enough to throw anybody over the lot. Shut them and the
+    /// spores settle, but then it's a walk.
+    /// </summary>
+    public sealed class PlumeRoad : RoadSim
+    {
+        readonly Vector3[] grates = new Vector3[2];
+        float again, breath;
+
+        public bool Open { get; private set; }
+        /// <summary>Seconds since the lever was last pulled, and since each grate threw somebody.</summary>
+        public float SinceTurned { get; private set; } = 100f;
+        public readonly float[] Blown = { 100f, 100f };
+        public Vector3 Grate(int i) => grates[i];
+        public Vector3 Lever { get; }
+        /// <summary>From the first grate to the second.</summary>
+        public Vector3 Way { get; }
+        public float Length { get; }
+        /// <summary>They're breathing it in.</summary>
+        public bool Choking { get; private set; }
+        public float Gravity { get; set; } = 32f;
+        public event Action<Vector3, float> Flung;
+        public event Action Turned;
+
+        protected override float Reach => Length * 0.5f;
+
+        public PlumeRoad(RoadConfig c, RoadDef r, HordeSim h, int seed, bool shut) : base(c, r, h, seed)
+        {
+            Open = !shut;
+            for (int i = 0; i < 2; i++) grates[i] = i < r.path.Count ? Ground(r.path[i]) : At;
+            Vector3 way = grates[1] - grates[0];
+            way.y = 0f;
+            Length = way.magnitude;
+            Way = Length > 0.1f ? way / Length : Forward;
+            Vector3 across = Vector3.Cross(Vector3.up, Way);
+            Lever = Ground(grates[0] + across * c.leverAt.x - Way * c.leverAt.y);
+        }
+
+        /// <summary>As it was left.</summary>
+        public void Set(bool open) => Open = open;
+
+        public void Pull()
+        {
+            Open = !Open;
+            SinceTurned = 0f;
+            Play(cfg.plumeCloses, Lever, Open ? 1.2f : 0.9f);
+            Turned?.Invoke();
+            if (!Open) Finish();
+        }
+
+        /// <summary>Is this in among the spores?</summary>
+        public bool Among(Vector3 p)
+        {
+            Vector3 to = p - grates[0];
+            float along = Vector3.Dot(to, Way), aside = Mathf.Abs(Vector3.Dot(to, Vector3.Cross(Vector3.up, Way)));
+            return Open && along > cfg.sporeShort && along < Length - cfg.sporeShort && aside < cfg.sporeWide && p.y - Ground(p).y < cfg.sporeTall;
+        }
+
+        protected override float Step(in VaultStep s)
+        {
+            SinceTurned += s.dt;
+            again -= s.dt;
+            for (int i = 0; i < 2; i++)
+            {
+                Blown[i] += s.dt;
+                float high = s.player.position.y - grates[i].y;
+                if (!Open || !s.alive || again > 0f || high < -0.8f || high > 1.2f || Flat(s.player.position, grates[i]) > cfg.plumeRadius) continue;
+                Vector3 to = Ground(grates[1 - i] + Way * (i == 0 ? cfg.plumePast : -cfg.plumePast)), from = s.player.position;
+                float top = Mathf.Max(from.y, to.y) + cfg.plumeRise, up = Mathf.Sqrt(2f * Gravity * (top - from.y)), seconds = up / Gravity + Mathf.Sqrt(2f * (top - to.y) / Gravity);
+                Vector3 flat = to - from;
+                flat.y = 0f;
+                again = seconds + 0.3f;
+                Blown[i] = 0f;
+                Play(cfg.plumeBlows, grates[i]);
+                Flung?.Invoke(flat / seconds + Vector3.up * up, seconds);
+                Finish(otherwise: true);
+            }
+            Choking = s.alive && Among(s.player.position);
+            breath = Choking ? breath + s.dt : 0f;
+            if (breath < cfg.sporeEvery) return 0f;
+            breath -= cfg.sporeEvery;
+            Play(cfg.sporeCough, s.player.position + Vector3.up);
+            return horde.HurtPlayer(-1, s.player.position - Way, cfg.sporeHurts, blast: false);
+        }
     }
 
     /// <summary>

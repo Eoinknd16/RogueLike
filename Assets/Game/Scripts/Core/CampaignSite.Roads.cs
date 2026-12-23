@@ -9,6 +9,8 @@ namespace Roguelike
         /// <summary>A word about whatever's on the road ahead: its ID and the words. Null: nothing new.</summary>
         public (string id, string text)? RoadHint { get; private set; }
 
+        const string PlumeFlag = "plume_open";
+
         bool RoadDone(RoadDef sight) => session.HasReceipt("xp/road/" + sight.id);
 
         void InitRoads()
@@ -26,7 +28,7 @@ namespace Roguelike
                 {
                     session.SetFlag("road", sight.id, sim.Otherwise ? 2 : 1);
                     run.Flask?.Regain();
-                    session.Award("road/" + sight.id, sight.kind == RoadKind.Pump ? roads.plugXp : roads.xp, sight.doneTitle);
+                    session.Award("road/" + sight.id, sight.kind == RoadKind.Pump ? roads.plugXp : roads.xp, sim.Otherwise && !string.IsNullOrEmpty(sight.otherTitle) ? sight.otherTitle : sight.doneTitle);
                     string kit = sight.kind == RoadKind.Pump ? session.UseKit(sight.id) : null;
                     var knows = kit == null ? null : run.Config.families.Find(f => CampaignSession.SpeciesOf(f) == kit);
                     if (sim.Otherwise && !string.IsNullOrEmpty(sight.otherTitle)) Announced?.Invoke(sight.otherTitle, sight.otherLine);
@@ -40,6 +42,15 @@ namespace Roguelike
                 if (sight.kind is RoadKind.Puffer) StandWheels(roads, sim);
                 if (sim is WormRoad worm) LaySlabs(roads, worm);
                 if (sim is PumpRoad pump) Block(pump.Pump, 0.9f, 0.9f, pump.Pump.y + 2.4f);
+                if (sim is MirrorRoad mirrors) foreach (var m in mirrors.Mirrors) Block(m.at, 0.7f, 0.7f, m.at.y + 1f);
+                if (sim is PlumeRoad plume)
+                {
+                    plume.Gravity = run.Player.Gravity;
+                    plume.Flung += (speed, seconds) => { if (run.Player.ControlEnabled) run.Player.Motor?.Fling(speed, seconds); };
+                    int left = session.GetFlag("road", PlumeFlag);
+                    if (left != 0) plume.Set(left == 1);
+                    plume.Turned += () => { session.SetFlag("road", PlumeFlag, plume.Open ? 1 : 2); session.Save(); };
+                }
                 if (sim is BeltRoad belt)
                 {
                     bool along = Mathf.Abs(belt.Side.x) > Mathf.Abs(belt.Side.z);
@@ -102,7 +113,7 @@ namespace Roguelike
             {
                 if (r.Done || string.IsNullOrEmpty(r.Sight.hint)) continue;
                 float reach = cfg.roads.hintRange;
-                Vector3 at = r is CapsRoad caps ? Nearest(caps, feet) : r.At;
+                Vector3 at = r is CapsRoad caps ? Nearest(caps, feet) : r is PlumeRoad plume ? (plume.Grate(0) - feet).sqrMagnitude < (plume.Grate(1) - feet).sqrMagnitude ? plume.Grate(0) : plume.Grate(1) : r.At;
                 if ((at - feet).sqrMagnitude < reach * reach) RoadHint = (r.Sight.id, r.Sight.hint);
             }
         }
@@ -121,6 +132,12 @@ namespace Roguelike
                     session.Save();
                     run.Gun.Gulp(1.2f, 0.4f, true);
                     Announced?.Invoke(cfg.roads.basketTitle, cfg.roads.basketLine);
+                    return true;
+                }
+                if (r is PlumeRoad { Active: true } plume && Near(feet, plume.Lever, cfg.roads.leverReach))
+                {
+                    Prompt = plume.Open ? cfg.roads.plumeShut : cfg.roads.plumeOpen;
+                    if (input.InteractPressed) plume.Pull();
                     return true;
                 }
                 if (r is not PumpRoad pump || !pump.Active) continue;
@@ -154,7 +171,7 @@ namespace Roguelike
         {
             if (cfg.roads == null) return;
             foreach (var s in cfg.roads.sights)
-                if (s.kind is RoadKind.Twins or RoadKind.Puffer or RoadKind.Convoy or RoadKind.Pump or RoadKind.Choir or RoadKind.Worm or RoadKind.Belt) sim.Territory.KeepClear.Add((new Vector3(s.at.x, 0f, s.at.y), s.kind is RoadKind.Convoy or RoadKind.Worm ? 28f : 18f));
+                if (s.kind is RoadKind.Twins or RoadKind.Puffer or RoadKind.Convoy or RoadKind.Pump or RoadKind.Choir or RoadKind.Worm or RoadKind.Belt or RoadKind.Mirrors or RoadKind.Plume) sim.Territory.KeepClear.Add((new Vector3(s.at.x, 0f, s.at.y), s.kind is RoadKind.Convoy or RoadKind.Worm or RoadKind.Plume ? 28f : 18f));
         }
     }
 }

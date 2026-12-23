@@ -40,6 +40,15 @@ namespace Roguelike.EditorTools
                 Save("Belt_Stamp", BeltStamp(), brass, iron, red, black);
                 Save("Belt_Latch", BeltLatch(), iron, red, brass);
                 Save("Belt_Basket", Basket(), straw, dark, red);
+                var silver = Paint("Crown_silver", "BFE8F5");
+                var glint = Paint("Crown_glint", "F4FDFF");
+                var violet = Paint("Crown_violet", "7A3FA8");
+                Save("Mirror_Frame", MirrorFrame(), brass, violet, dark);
+                Save("Mirror_Glass", MirrorGlass(), silver, glint);
+                Save("Plume_Grate", PlumeGrate(), stone, stoneDark, black, iron);
+                Save("Plume_Slat", PlumeSlat(), iron, brass);
+                Save("Plume_Lever", PlumeLever(), stoneDark, iron, brass);
+                Save("Plume_Handle", PlumeHandle(), iron, red);
             }
             finally { outFolder = old; }
             AssetDatabase.SaveAssets();
@@ -236,6 +245,89 @@ namespace Roguelike.EditorTools
             Pipe(shape, red, new[] { new Vector3(0f, 0f, -0.05f), new(0f, 0f, 0.05f) }, new[] { 0.34f, 0.34f }, 18);
             Pipe(shape, brass, new[] { new Vector3(0f, 0f, 0.045f), new(0f, 0f, 0.07f) }, new[] { 0.23f, 0.23f }, 18);
             Pipe(shape, red, new[] { new Vector3(0f, 0f, 0.065f), new(0f, 0f, 0.095f) }, new[] { 0.11f, 0.1f }, 14);
+            return shape.Build();
+        }
+
+        // A dressing mirror three and a half metres tall, facing +Z, on two clawed feet.
+        static Mesh MirrorFrame()
+        {
+            const int brass = 0, violet = 1, dark = 2;
+            var shape = new Shape(3);
+            Beam(shape, dark, new Vector3(0f, 0.36f, -0.1f), new Vector3(0f, 3.2f, -0.1f), 1.9f, 0.06f, Vector3.forward);
+            foreach (float x in new[] { -1f, 1f })
+            {
+                Beam(shape, violet, new Vector3(x, 0.3f, 0f), new Vector3(x, 3.1f, 0f), 0.24f, 0.24f, Vector3.forward);
+                Beam(shape, brass, new Vector3(x * 0.86f, 0.36f, 0.1f), new Vector3(x * 0.86f, 3.06f, 0.1f), 0.06f, 0.08f, Vector3.forward);
+                Blob(shape, brass, new Vector3(x, 3.22f, 0f), n => n * 0.19f, 7, 10);
+                Pipe(shape, brass, new[] { new Vector3(x, 0.42f, 0f), new(x, 0.2f, 0.1f), new(x * 1.06f, 0.02f, 0.42f), new(x * 1.06f, -0.15f, 0.52f) }, new[] { 0.13f, 0.12f, 0.1f, 0.05f }, 8);
+                Pipe(shape, brass, new[] { new Vector3(x, 0.42f, 0f), new(x, 0.2f, -0.1f), new(x * 1.06f, 0.02f, -0.42f), new(x * 1.06f, -0.15f, -0.52f) }, new[] { 0.13f, 0.12f, 0.1f, 0.05f }, 8);
+            }
+            foreach (float y in new[] { 0.34f, 3.08f }) Beam(shape, violet, new Vector3(-1f, y, 0f), new Vector3(1f, y, 0f), 0.22f, 0.22f, Vector3.up);
+            // A crest with an eye in it. Something's always looking.
+            Pipe(shape, violet, new[] { new Vector3(-0.8f, 3.14f, 0f), new(-0.45f, 3.42f, 0f), new(0f, 3.56f, 0f), new(0.45f, 3.42f, 0f), new(0.8f, 3.14f, 0f) }, new[] { 0.08f, 0.13f, 0.16f, 0.13f, 0.08f }, 8);
+            Blob(shape, brass, new Vector3(0f, 3.5f, 0.1f), n => Vector3.Scale(n, new Vector3(0.24f, 0.16f, 0.12f)), 8, 14);
+            Blob(shape, dark, new Vector3(0f, 3.5f, 0.2f), n => Vector3.Scale(n, new Vector3(0.05f, 0.12f, 0.04f)), 6, 8);
+            return shape.Build();
+        }
+
+        static Mesh MirrorGlass()
+        {
+            const int silver = 0, glint = 1;
+            var shape = new Shape(2);
+            Beam(shape, silver, new Vector3(0f, 0.42f, 0f), new Vector3(0f, 3f, 0f), 1.72f, 0.06f, Vector3.forward);
+            // Two bars of light across it, on both faces.
+            foreach (var (low, wide) in new[] { (0.9f, 0.34f), (1.62f, 0.13f) })
+            {
+                Vector3 a = new(-0.82f, low, 0.034f), b = new(0.82f, low + 1.05f, 0.034f), up = Vector3.up * wide;
+                shape.Quad(glint, a, b, b + up, a + up);
+                shape.Quad(glint, a + up, b + up, b, a);
+            }
+            return shape.Build();
+        }
+
+        // A square hole in the road with a stone lip, three metres across.
+        static Mesh PlumeGrate()
+        {
+            const int stone = 0, dark = 1, black = 2, iron = 3;
+            var shape = new Shape(4);
+            foreach (float s in new[] { -1f, 1f })
+            {
+                Beam(shape, stone, new Vector3(-1.95f, 0.02f, s * 1.72f), new Vector3(1.95f, 0.02f, s * 1.72f), 0.46f, 0.3f, Vector3.up);
+                Beam(shape, dark, new Vector3(s * 1.72f, 0.0f, -1.5f), new Vector3(s * 1.72f, 0.0f, 1.5f), 0.46f, 0.28f, Vector3.up);
+                Beam(shape, iron, new Vector3(-1.5f, 0.1f, s * 1.46f), new Vector3(1.5f, 0.1f, s * 1.46f), 0.08f, 0.1f, Vector3.up);
+            }
+            Beam(shape, black, new Vector3(-1.52f, 0.01f, 0f), new Vector3(1.52f, 0.01f, 0f), 3.04f, 0.04f, Vector3.up);
+            return shape.Build();
+        }
+
+        // Turns about X, at its own middle.
+        static Mesh PlumeSlat()
+        {
+            const int iron = 0, brass = 1;
+            var shape = new Shape(2);
+            Beam(shape, iron, new Vector3(-1.44f, 0f, 0f), new Vector3(1.44f, 0f, 0f), 0.4f, 0.045f, Vector3.up);
+            Pipe(shape, brass, new[] { new Vector3(-1.5f, 0f, 0f), new(1.5f, 0f, 0f) }, new[] { 0.035f, 0.035f }, 6);
+            return shape.Build();
+        }
+
+        static Mesh PlumeLever()
+        {
+            const int stone = 0, iron = 1, brass = 2;
+            var shape = new Shape(3);
+            Beam(shape, stone, new Vector3(0f, -0.25f, 0f), new Vector3(0f, 0.32f, 0f), 0.72f, 0.72f, Vector3.forward);
+            Beam(shape, iron, new Vector3(0f, 0.32f, 0f), new Vector3(0f, 0.88f, 0f), 0.34f, 0.46f, Vector3.forward);
+            Pipe(shape, brass, new[] { new Vector3(-0.24f, 0.95f, 0f), new(0.24f, 0.95f, 0f) }, new[] { 0.2f, 0.2f }, 14);
+            Pipe(shape, iron, new[] { new Vector3(-0.29f, 0.95f, 0f), new(0.29f, 0.95f, 0f) }, new[] { 0.08f, 0.08f }, 8);
+            return shape.Build();
+        }
+
+        // Up from its own pivot.
+        static Mesh PlumeHandle()
+        {
+            const int iron = 0, red = 1;
+            var shape = new Shape(2);
+            Pipe(shape, iron, new[] { new Vector3(0f, 0f, 0f), new(0f, 0.95f, 0f) }, new[] { 0.05f, 0.04f }, 8);
+            Blob(shape, red, new Vector3(0f, 1.02f, 0f), n => n * 0.13f, 8, 12);
             return shape.Build();
         }
 

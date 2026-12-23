@@ -31,6 +31,8 @@ Press Play, choose *Campaign*, and carry on or start a new one. North is the way
 | Two caches | Rib Flats to Sun Gate | Shoot one, then stand well back |
 | A very large puffer | Sun Gate to Bloom Mesa | Hide behind a millstone, shoot when it's flat |
 | A choir | Sun Gate to the Crown | Cross in the rests. Or shoot them |
+| Four birds, one shadow | Bloom Mesa to Glass Reach (north-east) | Find the one with the shadow, or break the mirrors |
+| A gully full of spores | Spore Hollow to Springwell (west) | Step on the grate. Then walk back and pull the lever instead |
 | A crab with a manhole cover | High Aqueduct (north-west) | Get behind him, or press E with Frog Tongue fitted |
 
 ## In the dens
@@ -66,6 +68,7 @@ Each of the eight has a puzzle or a gun, and solving it opens a ladder to anothe
 - **Pip before the surgery** is a real model now, from the cutscene. Start a new campaign to meet him.
 - Survival mode was checked and has none of this in it.
 
+- **Fixed:** a lot of the props I made last night were built inside out, so they looked hollow and washed out. They're solid now.
 - **Fixed:** the map's arrow, the hit marker and the shotgun's crosshair were in the wrong place on any screen that isn't 1080 pixels tall.
 
 ## Things I'd like you to judge

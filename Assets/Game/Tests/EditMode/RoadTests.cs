@@ -25,7 +25,7 @@ namespace Roguelike.Tests
 
         T Make<T>() where T : RoadSim
         {
-            var kind = typeof(T) == typeof(BellRoad) ? RoadKind.Bell : typeof(T) == typeof(ConvoyRoad) ? RoadKind.Convoy : typeof(T) == typeof(CapsRoad) ? RoadKind.Caps : typeof(T) == typeof(TwinsRoad) ? RoadKind.Twins : typeof(T) == typeof(PumpRoad) ? RoadKind.Pump : typeof(T) == typeof(ChoirRoad) ? RoadKind.Choir : typeof(T) == typeof(WormRoad) ? RoadKind.Worm : typeof(T) == typeof(BeltRoad) ? RoadKind.Belt : RoadKind.Puffer;
+            var kind = typeof(T) == typeof(BellRoad) ? RoadKind.Bell : typeof(T) == typeof(ConvoyRoad) ? RoadKind.Convoy : typeof(T) == typeof(CapsRoad) ? RoadKind.Caps : typeof(T) == typeof(TwinsRoad) ? RoadKind.Twins : typeof(T) == typeof(PumpRoad) ? RoadKind.Pump : typeof(T) == typeof(ChoirRoad) ? RoadKind.Choir : typeof(T) == typeof(WormRoad) ? RoadKind.Worm : typeof(T) == typeof(BeltRoad) ? RoadKind.Belt : typeof(T) == typeof(MirrorRoad) ? RoadKind.Mirrors : typeof(T) == typeof(PlumeRoad) ? RoadKind.Plume : RoadKind.Puffer;
             // The same sight round the middle of the test arena.
             var real = cfg.sights.First(s => s.kind == kind);
             var here = new RoadDef { id = real.id, kind = kind, yaw = real.yaw, path = real.path.Select(p => p - real.at).ToList() };
@@ -92,6 +92,89 @@ namespace Roguelike.Tests
             float gone = belt.Travelled;
             Step(at, 1f);
             Assert.AreEqual(gone, belt.Travelled, "It stops for good");
+        }
+
+        [Test]
+        public void OnlyOneOfTheBirdsIsThere()
+        {
+            var road = Make<MirrorRoad>();
+            Step(road.At);
+            Assert.AreEqual(cfg.mirrors.Count + 1, road.Birds.Count);
+            foreach (var b in road.Birds.FindAll(b => !b.Real)) run.Horde.Damage(b.id, 1e5f, byPlayer: true);
+            Step(road.At, 0.1f);
+            Assert.AreEqual(cfg.mirrors.Count + 1, road.Birds.Count, "There's nothing there to hurt");
+            Assert.IsFalse(road.Done);
+            run.Horde.Damage(road.Birds.Find(b => b.Real).id, 1e5f, byPlayer: true);
+            Step(road.At, 0.1f);
+            Assert.IsTrue(road.Done);
+            Assert.AreEqual(0, run.Horde.Count);
+        }
+
+        [Test]
+        public void ABrokenMirrorIsOneBirdLess()
+        {
+            var road = Make<MirrorRoad>();
+            Step(road.At);
+            for (int i = 0; i < cfg.mirrorHits; i++) { run.Strikes.At(road.Mirrors[1].middle, 0.2f); Step(road.At, 0.15f); }
+            Assert.IsTrue(road.Mirrors[1].broken);
+            Assert.AreEqual(cfg.mirrors.Count, road.Birds.Count);
+            Assert.IsTrue(road.Birds.Exists(b => b.Real));
+        }
+
+        [Test]
+        public void TheDiveHurtsOnceAndCanBeWalkedOutOf()
+        {
+            foreach (bool move in new[] { false, true })
+            {
+                SetUp();
+                var road = Make<MirrorRoad>();
+                Vector3 at = road.At;
+                int hits = 0;
+                while (road.Now != MirrorRoad.Phase.Rearing) Step(at);
+                while (road.Now != MirrorRoad.Phase.Climbing)
+                {
+                    if (move && road.Now == MirrorRoad.Phase.Rearing && road.T > cfg.vainFollows) at += Vector3.right * (6f * Dt);
+                    if (move && road.Now == MirrorRoad.Phase.Diving) at += Vector3.right * (6f * Dt);
+                    Step(at);
+                    hits += run.Horde.PlayerHits.Count;
+                }
+                Assert.AreEqual(move ? 0 : 1, hits);
+            }
+        }
+
+        [Test]
+        public void AGrateThrowsYouOverTheSporesAndShutItDoesnt()
+        {
+            var road = Make<PlumeRoad>();
+            Vector3 speed = Vector3.zero;
+            float seconds = 0f;
+            road.Flung += (v, t) => (speed, seconds) = (v, t);
+            Step(road.Grate(0));
+            Assert.Greater(seconds, 0.5f);
+            Vector3 land = road.Grate(0) + speed * seconds + Vector3.down * (0.5f * road.Gravity * seconds * seconds);
+            Assert.Less((land - (road.Grate(1) + road.Way * cfg.plumePast)).magnitude, 0.6f);
+            Assert.IsFalse(road.Among(land), "Clear of the lot");
+            Assert.IsTrue(road.Done && road.Otherwise);
+            seconds = 0f;
+            road.Pull();
+            Step(road.Grate(1), 1.5f);
+            Assert.AreEqual(0f, seconds, "Shut");
+        }
+
+        [Test]
+        public void TheSporesHurtUntilTheGratesAreShut()
+        {
+            var road = Make<PlumeRoad>();
+            Vector3 middle = (road.Grate(0) + road.Grate(1)) * 0.5f;
+            int coughs = 0;
+            for (float t = 0f; t < cfg.sporeEvery * 4.2f; t += Dt) { Step(middle); coughs += run.Horde.PlayerHits.Count; }
+            Assert.AreEqual(4, coughs);
+            Assert.IsFalse(road.Among(middle + Vector3.up * (cfg.sporeTall + 0.5f)), "They don't come up this high");
+            road.Pull();
+            Assert.IsTrue(road.Done && !road.Otherwise);
+            coughs = 0;
+            for (float t = 0f; t < 3f; t += Dt) { Step(middle); coughs += run.Horde.PlayerHits.Count; }
+            Assert.AreEqual(0, coughs);
         }
 
         [Test]

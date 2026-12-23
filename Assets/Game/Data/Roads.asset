@@ -116,6 +116,28 @@ MonoBehaviour:
     doneLine: Three of them won't be numbered today
     otherTitle: 
     otherLine: 
+  - id: mirrors
+    kind: 9
+    at: {x: -217, y: -92}
+    yaw: 0
+    path: []
+    hint: Four birds, and one shadow
+    doneTitle: Seven years' luck
+    doneLine: Only one of them was ever there
+    otherTitle: 
+    otherLine: 
+  - id: plume
+    kind: 10
+    at: {x: 224, y: 87}
+    yaw: 180
+    path:
+    - {x: 224, y: 110}
+    - {x: 225, y: 64}
+    hint: A bad breath of a gully. The grates blow hard enough to throw you over it, or there's a lever
+    doneTitle: Fresh air
+    doneLine: It's a walk from here on
+    otherTitle: Over the lot
+    otherLine: It works from both ends
   wakeRange: 55
   resetSeconds: 12
   hintRange: 17
@@ -295,6 +317,156 @@ MonoBehaviour:
     volume: 0.8
     pitchJitter: 0.06
     pitch: 1.3
+    spatial: 1
+    minGap: 0.04
+    maxVoices: 3
+  vain: {fileID: 11400000, guid: 4898d2663c1028b48b179905c67e53de, type: 2}
+  vainScale: 2.2
+  vainHealth: 140
+  vainRing: 8.5
+  vainHigh: 4.6
+  vainTurns: 55
+  vainCircles: {x: 2.4, y: 4}
+  vainRears: 0.85
+  vainDives: 0.7
+  vainClimbs: 0.9
+  vainFollows: 0.7
+  vainHurts: 16
+  vainReach: 1.5
+  mirrorFrame:
+    prefab: {fileID: 2417240706579192967, guid: 679bcd90d16e34148bfa6f28c4360fea, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  mirrorGlass:
+    prefab: {fileID: 3434543108982911728, guid: f14b00240bb2f5149b36d16199b421a3, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  mirrors:
+  - {x: -10.5, y: -7}
+  - {x: -11, y: 1.5}
+  - {x: -9.5, y: 9.5}
+  mirrorHigh: 1.75
+  mirrorRadius: 1.25
+  mirrorHits: 4
+  vainCalls:
+    clips:
+    - {fileID: 8300000, guid: 471b90d2c7942e244828386dad2a8092, type: 3}
+    - {fileID: 8300000, guid: 718c58ff385e512408af4cfef56fec48, type: 3}
+    - {fileID: 8300000, guid: 09bc854086949284a92610147500b958, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    pitch: 1.7
+    spatial: 1
+    minGap: 0.04
+    maxVoices: 3
+  vainSwoops:
+    clips:
+    - {fileID: 8300000, guid: 733a50e9bec96714798c9a15aac1db21, type: 3}
+    - {fileID: 8300000, guid: 56bb09970382ed246b1f2b63fa749b9b, type: 3}
+    - {fileID: 8300000, guid: 0a483ab67481b5347a6a12b5c3e7f35e, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    pitch: 0.7
+    spatial: 1
+    minGap: 0.04
+    maxVoices: 3
+  mirrorTinks:
+    clips:
+    - {fileID: 8300000, guid: 69f7c6e97ee15d04e9b91efdde223e35, type: 3}
+    - {fileID: 8300000, guid: 7ed3e689a283d1745aacb52b5988b5e4, type: 3}
+    - {fileID: 8300000, guid: 870f58d6d8be7fc4c98b078021c2717d, type: 3}
+    volume: 0.5
+    pitchJitter: 0.06
+    pitch: 1.9
+    spatial: 1
+    minGap: 0.04
+    maxVoices: 3
+  mirrorBreaks:
+    clips:
+    - {fileID: 8300000, guid: b56a50ec20f4ab849a03f8c221d6fa3e, type: 3}
+    - {fileID: 8300000, guid: 6f1cc9be3e1e7bc48a091dcbcfe30ca0, type: 3}
+    - {fileID: 8300000, guid: 4fdf95d5ea76a1f4fb4183fe27d1d8ae, type: 3}
+    - {fileID: 8300000, guid: bdb26c8bda7d52145a4cebee812bc6c9, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    pitch: 2
+    spatial: 1
+    minGap: 0.04
+    maxVoices: 3
+  plumeGrate:
+    prefab: {fileID: 6981030645578871207, guid: b9780e26ab7d24d4b8bba8079832bea6, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  plumeSlat:
+    prefab: {fileID: 2204921951690205621, guid: c9d8bfec251fac644ab80d9022ba587f, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  plumeLever:
+    prefab: {fileID: 5239427912985667242, guid: 6397d4f005868f5499a5f92a13acd15d, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  plumeHandle:
+    prefab: {fileID: 5001782013671567656, guid: 4c308a28df2ec0348a9b651b962733cf, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  plumeRadius: 1.7
+  plumeRise: 9
+  plumePast: 4.5
+  sporeWide: 16
+  sporeTall: 3.4
+  sporeShort: 5
+  sporeHurts: 3
+  sporeEvery: 0.5
+  leverAt: {x: 3.2, y: 1.5}
+  leverReach: 2.4
+  plumeShut: Shut the grates
+  plumeOpen: Open the grates
+  sporeColor: {r: 0.62, g: 0.95, b: 0.28, a: 0.42}
+  plumeBlows:
+    clips:
+    - {fileID: 8300000, guid: 728f99825e4c884459829c876fb645a4, type: 3}
+    - {fileID: 8300000, guid: 5d66c9bcd16658545b38f12426698341, type: 3}
+    - {fileID: 8300000, guid: 3f16df6ab58920a418478fac4b748b05, type: 3}
+    - {fileID: 8300000, guid: 0c28bd17c478cc049b5bc1b7483ce2a5, type: 3}
+    volume: 0.9
+    pitchJitter: 0.06
+    pitch: 0.6
+    spatial: 1
+    minGap: 0.04
+    maxVoices: 3
+  plumeCloses:
+    clips:
+    - {fileID: 8300000, guid: b56a50ec20f4ab849a03f8c221d6fa3e, type: 3}
+    - {fileID: 8300000, guid: 6f1cc9be3e1e7bc48a091dcbcfe30ca0, type: 3}
+    - {fileID: 8300000, guid: 4fdf95d5ea76a1f4fb4183fe27d1d8ae, type: 3}
+    - {fileID: 8300000, guid: bdb26c8bda7d52145a4cebee812bc6c9, type: 3}
+    volume: 0.9
+    pitchJitter: 0.06
+    pitch: 0.7
+    spatial: 1
+    minGap: 0.04
+    maxVoices: 3
+  sporeCough:
+    clips:
+    - {fileID: 8300000, guid: 6b4b27b44442cc34488f0b65175eb15b, type: 3}
+    - {fileID: 8300000, guid: 29360d2e3ab2ac6488162526cc9647e1, type: 3}
+    - {fileID: 8300000, guid: 06203e79be4a41640beceff0fb3e3d1d, type: 3}
+    - {fileID: 8300000, guid: b6f465c28150cb2488bbb2d368b2b9a2, type: 3}
+    volume: 0.5
+    pitchJitter: 0.06
+    pitch: 0.8
     spatial: 1
     minGap: 0.04
     maxVoices: 3

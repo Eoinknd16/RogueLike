@@ -97,7 +97,9 @@ namespace Roguelike
                 rafts.Add(new RaftView { at = at, raft = r, root = root, model = model, solid = top, up = Full ? 1f : 0f, seed = i * 2.1f });
             }
 
-            ball = Resources.GetBuiltinResource<Mesh>("Sphere.fbx");
+            var lump = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            ball = lump.GetComponent<MeshFilter>().sharedMesh;
+            Destroy(lump);
             foamLook = mats.Puff(new Color(0.93f, 1f, 1f), new Color(0.5f, 0.86f, 0.92f));
             if (toad != null)
             {

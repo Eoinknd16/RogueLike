@@ -36,6 +36,38 @@ MonoBehaviour:
   - glow
   - Glow
   - honey
+  eyeNameKeys:
+  - amber
+  vitalNameKeys:
+  - tongue
+  matteNames:
+  - Camp_wood
+  - Camp_woodDark
+  - Camp_rope
+  - Camp_cloth
+  - Camp_straw
+  - Camp_stone
+  - Crown_wood
+  - Crown_woodDark
+  - Crown_rope
+  - Crown_stone
+  - Crown_stoneDark
+  - Crown_straw
+  - Gate_stone
+  - Gate_stoneDark
+  - Hunt_wood
+  - Hunt_woodDark
+  - Hunt_paper
+  - Hunt_felt
+  - Road_wood
+  - Road_woodDark
+  - Road_stone
+  - Road_stoneDark
+  - Road_cloth
+  - Toad_straw
+  - Toad_strawDark
+  - Toad_wood
+  - Vault_cloth
   glowIntensity: 1.4
   sceneryColorSwaps:
   - materialName: sandyL

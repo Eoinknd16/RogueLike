@@ -52,10 +52,10 @@ namespace Roguelike.EditorTools
             for (int i = 0; i < 4; i++)
             {
                 int j = (i + 1) % 4;
-                shape.Quad(m, C(a, ring[i, 0], ring[i, 1]), C(a, ring[j, 0], ring[j, 1]), C(b, ring[j, 0], ring[j, 1]), C(b, ring[i, 0], ring[i, 1]));
+                shape.Quad(m, C(a, ring[i, 0], ring[i, 1]), C(b, ring[i, 0], ring[i, 1]), C(b, ring[j, 0], ring[j, 1]), C(a, ring[j, 0], ring[j, 1]));
             }
-            shape.Quad(m, C(a, 1, 1), C(a, -1, 1), C(a, -1, -1), C(a, 1, -1));
-            shape.Quad(m, C(b, 1, 1), C(b, 1, -1), C(b, -1, -1), C(b, -1, 1));
+            shape.Quad(m, C(a, 1, 1), C(a, 1, -1), C(a, -1, -1), C(a, -1, 1));
+            shape.Quad(m, C(b, 1, 1), C(b, -1, 1), C(b, -1, -1), C(b, 1, -1));
         }
 
         // Four and a half metres of rack facing +Z, with pegs for eight guns in two rows and an awning over it.

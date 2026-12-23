@@ -34,6 +34,8 @@ namespace Roguelike
                 case ChoirRoad choir: view.Choir(choir); break;
                 case WormRoad worm: view.Worm(worm); break;
                 case BeltRoad belt: view.Belt(belt); break;
+                case MirrorRoad mirrors: view.Mirrors(mirrors); break;
+                case PlumeRoad plume: view.Plume(plume); break;
             }
             return view;
         }
@@ -70,6 +72,153 @@ namespace Roguelike
                 way.y = Mathf.Abs(way.y) + 0.25f;
                 run.Fx.SpawnShard(at, way * (speed * (0.4f + 0.7f * UnityEngine.Random.value)), 15f, size * (0.6f + UnityEngine.Random.value), 0.9f, color);
             }
+        }
+
+        // ---------- the mirrors ----------
+
+        void Mirrors(MirrorRoad road)
+        {
+            var family = cfg.vain;
+            var real = new RigDrawer(family.rig, family.anim, hopper: false, mats, 1);
+            var shown = new RigDrawer(family.rig, family.anim, hopper: false, mats, Mathf.Max(1, road.Mirrors.Count), shadows: false);
+            int silver = run.FxColor(new Color(0.8f, 0.95f, 1f)), feather = run.FxColor(family.uiColor);
+            // The one shadow. Drawn, because there's no sun down there.
+            var dark = mats.GetTransparent(new Color(0.13f, 0.02f, 0.14f, 0.62f));
+            Transform Blot(string what)
+            {
+                var t = mats.Primitive(PrimitiveType.Cylinder, Color.black, transform, what, keepCollider: false).transform;
+                var look = t.GetComponent<Renderer>();
+                (look.sharedMaterial, look.shadowCastingMode) = (dark, UnityEngine.Rendering.ShadowCastingMode.Off);
+                return t;
+            }
+            Transform body = Blot("Shadow"), wings = Blot("Wings");
+            float Floor(Vector3 p) => run.Horde.Ground != null ? run.Horde.Ground.Height(p) : 0f;
+            var glasses = new List<Transform>();
+            foreach (var m in road.Mirrors)
+            {
+                var turn = Quaternion.LookRotation(m.facing);
+                var frame = Model(cfg.mirrorFrame, m.at, turn);
+                var solid = frame.gameObject.AddComponent<BoxCollider>();
+                (solid.center, solid.size) = (new Vector3(0f, 1.7f, 0f), new Vector3(2.3f, 3.4f, 0.4f));
+                glasses.Add(Model(cfg.mirrorGlass, m.at, turn));
+            }
+            road.Cracked += m => Spray(m.middle + m.facing * 0.2f, 5, 4f, silver, 0.09f);
+            road.Shattered += m =>
+            {
+                for (int i = 0; i < 5; i++) Spray(m.at + Vector3.up * (0.6f + 0.6f * i), 9, 6f, silver, 0.2f);
+                run.SlowTime(0.15f);
+            };
+            road.Fell += at => { run.BurstOpen(at, family.radius * cfg.vainScale); Spray(at, 30, 7f, feather, 0.22f); };
+            draw = () =>
+            {
+                float time = Time.time;
+                for (int i = 0; i < glasses.Count; i++)
+                {
+                    var m = road.Mirrors[i];
+                    if (glasses[i].gameObject.activeSelf == m.broken) glasses[i].gameObject.SetActive(!m.broken);
+                    float shake = Mathf.Exp(-m.struck * 9f);
+                    glasses[i].position = m.at + Vector3.Cross(Vector3.up, m.facing) * (0.05f * shake * Mathf.Sin(time * 80f));
+                }
+                var there = road.Birds.Find(b => b.Real);
+                if (body.gameObject.activeSelf != (there != null)) { body.gameObject.SetActive(there != null); wings.gameObject.SetActive(there != null); }
+                if (there != null)
+                {
+                    Vector3 p = there.at;
+                    p.y = Floor(p);
+                    var flat = Vector3.Cross(new Vector3(0f, Floor(p + Vector3.forward) - Floor(p + Vector3.back), 2f), new Vector3(2f, Floor(p + Vector3.right) - Floor(p + Vector3.left), 0f)).normalized;
+                    var lie = Quaternion.LookRotation(Vector3.ProjectOnPlane(there.facing, flat), flat);
+                    float near = Mathf.Clamp01(1f - (there.at.y - p.y) / 9f), r = family.radius * cfg.vainScale;
+                    body.SetPositionAndRotation(p + flat * 0.05f, lie);
+                    body.localScale = new Vector3(r * (1.5f + 0.7f * near), 0.004f, r * (2.9f + near));
+                    wings.SetPositionAndRotation(p + flat * 0.06f, lie);
+                    wings.localScale = new Vector3(r * (4.2f + 1.8f * Mathf.Sin(time * 11f)), 0.004f, r * 1.25f);
+                }
+                real.Clear();
+                shown.Clear();
+                var model = family.model;
+                foreach (var b in road.Birds)
+                {
+                    float gone = Mathf.Clamp01(1f - b.through / 0.35f), size = cfg.vainScale * model.scale;
+                    bool rear = road.Now == MirrorRoad.Phase.Rearing, dive = road.Now == MirrorRoad.Phase.Diving;
+                    // Every one of them does the same thing: nothing about how they move gives it away.
+                    float pitch = rear ? -32f * road.T : dive ? Mathf.Lerp(48f, -42f, road.T) : 6f * Mathf.Sin(time * 2f + b.slot);
+                    var pose = new RigPose { time = time * (rear ? 1.7f : 1f), seed = b.slot * 1.3f, hop = -1f, awake = true, run = 1f, windup = rear ? road.T : dive ? 0.7f : 0f, hit = b.Real ? run.Horde.HitFlash[b.id] : 0f };
+                    var turn = Quaternion.LookRotation(b.facing) * Quaternion.Euler(pitch, 0f, dive ? 0f : -14f);
+                    // A shot through a reflection sets it rippling.
+                    var scale = new Vector3(size * (1f + 0.5f * gone * Mathf.Sin(time * 50f)), size * (1f - 0.35f * gone * Mathf.Sin(time * 50f)), size);
+                    (b.Real ? real : shown).Add(Matrix4x4.TRS(b.at, turn, scale) * Matrix4x4.TRS(model.offset / Mathf.Max(0.01f, model.scale), Quaternion.Euler(model.rotation), Vector3.one), pose);
+                }
+                real.Draw();
+                shown.Draw();
+            };
+        }
+
+        // ---------- the plume ----------
+
+        void Plume(PlumeRoad road)
+        {
+            var turn = Quaternion.LookRotation(road.Way);
+            Vector3 across = Vector3.Cross(Vector3.up, road.Way);
+            const int slats = 7;
+            float Floor(Vector3 p) => run.Horde.Ground != null ? run.Horde.Ground.Height(p) : 0f;
+            var lids = new List<Transform>();
+            var lies = new Quaternion[2];
+            for (int g = 0; g < 2; g++)
+            {
+                // Lies the way the road does, just proud of it.
+                Vector3 at = road.Grate(g), a = road.Way * 1.8f, b = across * 1.8f;
+                Vector3 along = a * 2f + Vector3.up * (Floor(at + a) - Floor(at - a)), over = b * 2f + Vector3.up * (Floor(at + b) - Floor(at - b)), n = Vector3.Cross(along, over).normalized;
+                if (n.y < 0f) n = -n;
+                float mean = (Floor(at + a) + Floor(at - a) + Floor(at + b) + Floor(at - b)) * 0.25f;
+                at.y = Mathf.Max(at.y, mean) + 0.1f;
+                var lie = lies[g] = Quaternion.LookRotation(along, n);
+                Model(cfg.plumeGrate, at, lie);
+                for (int i = 0; i < slats; i++) lids.Add(Model(cfg.plumeSlat, at + lie * new Vector3(0f, 0.16f, (i - (slats - 1) * 0.5f) * 0.42f), lie));
+            }
+            var post = Model(cfg.plumeLever, road.Lever + Vector3.up * 0.12f, turn);
+            var solid = post.gameObject.AddComponent<BoxCollider>();
+            (solid.center, solid.size) = (Vector3.up * 0.6f, new Vector3(0.6f, 1.2f, 0.6f));
+            var handle = Model(cfg.plumeHandle, road.Lever + Vector3.up * 1.07f, turn);
+            int spore = run.SoftFx(cfg.sporeColor), wind = run.SoftFx(new Color(0.85f, 1f, 0.95f, 0.22f)), bright = run.FxColor(new Color(0.55f, 1f, 0.8f));
+            float open = road.Open ? 1f : 0f, thick = open, gust = 0f, sporeIn = 0f;
+            road.Flung += (_, _) => run.SlowTime(0f);
+            draw = () =>
+            {
+                float dt = Time.deltaTime, time = Time.time;
+                open = Mathf.MoveTowards(open, road.Open ? 1f : 0f, dt * 2.2f);
+                thick = Mathf.MoveTowards(thick, road.Open ? 1f : 0f, dt * 0.4f);
+                float rattle = road.Open ? 5f * Mathf.Sin(time * 43f) : 0f, bang = 18f * Mathf.Exp(-road.SinceTurned * 5f) * Mathf.Sin(road.SinceTurned * 30f);
+                for (int i = 0; i < lids.Count; i++) lids[i].rotation = lies[i / slats] * Quaternion.Euler(82f * open + rattle * open + bang * (1f - open), 0f, 0f);
+                handle.rotation = turn * Quaternion.Euler(Mathf.Lerp(48f, -48f, open) + bang, 0f, 0f);
+                Vector3 me = run.Player.transform.position;
+                // Straight up out of the grates.
+                gust -= dt;
+                if (open > 0.5f && gust <= 0f)
+                {
+                    gust = 0.035f;
+                    for (int g = 0; g < 2; g++)
+                    {
+                        if ((road.Grate(g) - me).sqrMagnitude > 60f * 60f) continue;
+                        Vector2 off = UnityEngine.Random.insideUnitCircle * 1.25f;
+                        Vector3 from = road.Grate(g) + new Vector3(off.x, 0.3f, off.y);
+                        run.Fx.SpawnShard(from, new Vector3(off.x * 0.5f, 11f + 4f * UnityEngine.Random.value, off.y * 0.5f), 7f, 0.55f, 0.85f, wind);
+                        if (UnityEngine.Random.value < 0.4f) run.Fx.SpawnShard(from, new Vector3(off.x, 9f + 5f * UnityEngine.Random.value, off.y) + road.Way * (g == 0 ? 2f : -2f), 6f, 0.1f, 1.4f, bright);
+                    }
+                }
+                // And what they stir up in between, thickest near whoever's looking.
+                sporeIn -= dt;
+                if (thick <= 0.05f || sporeIn > 0f) return;
+                sporeIn = 0.03f / thick;
+                for (int i = 0; i < 2; i++)
+                {
+                    float along = Mathf.Lerp(cfg.sporeShort, road.Length - cfg.sporeShort, UnityEngine.Random.value), aside = (UnityEngine.Random.value * 2f - 1f) * cfg.sporeWide * 0.9f;
+                    Vector3 p = road.Grate(0) + road.Way * along + across * aside;
+                    if (run.Horde.Ground != null) p.y = run.Horde.Ground.Height(p);
+                    p.y += UnityEngine.Random.value * cfg.sporeTall;
+                    Vector3 drift = road.Way * (1.4f * Mathf.Sin(along * 0.2f + time * 0.6f)) + across * (0.6f * Mathf.Sin(time + along)) + Vector3.up * 0.25f;
+                    run.Fx.SpawnShard(p, drift, 0f, i == 0 ? 1.7f + 1.2f * UnityEngine.Random.value : 0.12f, 2.6f, i == 0 ? spore : bright);
+                }
+            };
         }
 
         // ---------- the belt ----------

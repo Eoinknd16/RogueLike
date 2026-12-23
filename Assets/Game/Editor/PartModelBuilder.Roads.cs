@@ -161,8 +161,8 @@ namespace Roguelike.EditorTools
                     {
                         int j = (k + 1) % 4;
                         Vector3 m0 = new(outer[k].x, inner[k].y - 0.06f, outer[k].z), m1 = new(outer[j].x, inner[j].y - 0.06f, outer[j].z);
-                        shape.Quad(1, outer[j], outer[k], m0, m1);
-                        shape.Quad(0, m1, m0, inner[k], inner[j]);
+                        shape.Quad(1, outer[k], outer[j], m1, m0);
+                        shape.Quad(0, m0, m1, inner[j], inner[k]);
                     }
                 }
             return shape.Build();

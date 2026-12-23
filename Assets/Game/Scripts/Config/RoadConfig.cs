@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Roguelike
 {
-    public enum RoadKind { Bell, Convoy, Caps, Twins, Puffer, Pump, Choir, Worm, Belt }
+    public enum RoadKind { Bell, Convoy, Caps, Twins, Puffer, Pump, Choir, Worm, Belt, Mirrors, Plume }
 
     /// <summary>One thing to meet on a road between districts.</summary>
     [Serializable]
@@ -89,6 +89,42 @@ namespace Roguelike
         [Min(0.5f)] public float basketReach = 2.2f;
         public string basketPrompt, basketTitle, basketLine;
         public SoundSet stampLands, stampClangs, latchGoes, eggLands;
+
+        [Header("The mirrors")]
+        [Tooltip("One of these, and a reflection of it for every mirror. Only the real one has a shadow.")]
+        public EnemyFamilyConfig vain;
+        [Min(0.1f)] public float vainScale = 2.2f, vainHealth = 140f;
+        [Tooltip("The circle they keep to: how wide, how high, and degrees a second.")]
+        [Min(0)] public float vainRing = 8.5f, vainHigh = 4.6f, vainTurns = 55f;
+        [Tooltip("Seconds going round before they all come at you, the warning, the dive, and getting back up.")]
+        public Vector2 vainCircles = new(2.4f, 4f);
+        [Min(0.1f)] public float vainRears = 0.85f, vainDives = 0.7f, vainClimbs = 0.9f;
+        [Tooltip("Share of the warning they still follow you for.")]
+        [Range(0, 1)] public float vainFollows = 0.7f;
+        [Min(0)] public float vainHurts = 16f, vainReach = 1.5f;
+        public PrefabModel mirrorFrame, mirrorGlass;
+        [Tooltip("Where they stand from the middle (across, and along the road). Each turns to face it.")]
+        public List<Vector2> mirrors = new();
+        [Min(0.1f)] public float mirrorHigh = 1.75f, mirrorRadius = 1.25f;
+        [Min(1)] public int mirrorHits = 4;
+        public SoundSet vainCalls, vainSwoops, mirrorTinks, mirrorBreaks;
+
+        [Header("The plume")]
+        public PrefabModel plumeGrate;
+        public PrefabModel plumeSlat, plumeLever, plumeHandle;
+        [Tooltip("The two grates are the sight's path. How near the middle of one throws you, and how high over.")]
+        [Min(0.1f)] public float plumeRadius = 1.7f, plumeRise = 9f;
+        [Tooltip("How far past the other grate you come down.")]
+        [Min(0)] public float plumePast = 4.5f;
+        [Tooltip("The spores between them: how far to each side, how high, how far short of the grates they stop, and what a breath of them does, how often.")]
+        [Min(0)] public float sporeWide = 16f, sporeTall = 3.4f, sporeShort = 5f, sporeHurts = 3f;
+        [Min(0.1f)] public float sporeEvery = 0.5f;
+        [Tooltip("Where the lever is, from the first grate: across, and back from it.")]
+        public Vector2 leverAt = new(3.2f, 1.5f);
+        [Min(0.5f)] public float leverReach = 2.4f;
+        public string plumeShut, plumeOpen;
+        public Color sporeColor = new(0.45f, 1f, 0.75f, 0.34f);
+        public SoundSet plumeBlows, plumeCloses, sporeCough;
 
         [Header("Spring caps")]
         public PrefabModel cap;

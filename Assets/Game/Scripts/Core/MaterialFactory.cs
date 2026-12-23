@@ -170,7 +170,7 @@ namespace Roguelike
                 if (swap.materialName == source.name) { color = swap.color; break; }
             mat = NewToon(source.name + (scenery ? " (Scenery Toon)" : " (Toon)"), color);
             if (scenery) { mat.SetFloat(NearFadeId, nearFade ? look.sceneryNearFade : 0f); mat.SetFloat(RimStrengthId, look.sceneryRimStrength); }
-            else { mat.SetFloat(SpecStrengthId, look.highlightStrength); mat.SetFloat(NearFadeId, look.modelNearFade); }
+            else { mat.SetFloat(SpecStrengthId, look.matteNames.Contains(source.name) ? 0f : look.highlightStrength); mat.SetFloat(NearFadeId, look.modelNearFade); }
             mat.SetFloat(LitGradientId, scenery ? look.sceneryLitGradient : look.modelLitGradient);
             bool textured = source.HasProperty(BaseMapId) && source.GetTexture(BaseMapId) != null;
             if (scenery && !nearFade && !textured)
