@@ -373,6 +373,8 @@ namespace Roguelike
             zoomLeft = drawing ? b.zoomStays : b == null ? 0f : zoomLeft - dt;
             var heavy = GunInUse.spin;
             player.Motor.Pace = drawing ? b.pace : heavy != null ? Mathf.Lerp(1f, Eased(heavy.pace), Sim.Gun.Spin.Speed) : GunInUse.payload != null && aimFaceLeft > 0f ? Eased(GunInUse.payload.pace) : 1f;
+            // Shooting plants the feet a bit: it's damage or distance, not both.
+            if (GunInput.trigger) player.Motor.Pace = Mathf.Min(player.Motor.Pace, player.FiringPace);
             if (Burden < 1f) player.Motor.Pace = Mathf.Min(player.Motor.Pace, Burden);
             player.Motor.Pace *= WadePace;
             if (Flask != null)

@@ -202,7 +202,7 @@ namespace Roguelike
             }
             if (!scenery) mat.SetFloat(VitalId, HasKey(source.name, look.eyeNameKeys) ? 1f : HasKey(source.name, look.vitalNameKeys) || IsGlow(source.name) ? Flesh : 0f);
             if (IsGlow(source.name))
-                mat.SetColor(EmissionId, color * look.glowIntensity);
+                mat.SetColor(EmissionId, color * (look.glowIntensity * (HasKey(source.name, look.softGlowKeys) ? look.softGlow : 1f)));
             else if (source.IsKeywordEnabled("_EMISSION") && source.HasProperty(EmissionId))
                 mat.SetColor(EmissionId, source.GetColor(EmissionId));
             cache[source] = mat;

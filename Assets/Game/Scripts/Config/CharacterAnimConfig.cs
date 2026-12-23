@@ -48,6 +48,10 @@ namespace Roguelike
         [Header("Air")]
         public float airThigh = 50f;
         public float airShin = 85f;
+        [Tooltip("The same on a running jump: the leading leg, the trailing one, and both as they reach for the ground. Thigh forward and knee bend, degrees.")]
+        public float leapThigh = 74f, leapShin = 98f, leapTrail = 34f, leapTrailShin = 62f, reachThigh = 30f, reachShin = 14f;
+        [Tooltip("Going up (or down) this fast it's all the one or all the other, m/s.")]
+        [Min(0.5f)] public float leapFullAt = 5f;
         [Tooltip("Stretch kick on take-off.")]
         [Min(0)] public float jumpStretch = 2.6f;
         [Tooltip("Squash kick on landing per m/s of fall speed.")]

@@ -537,6 +537,8 @@ MonoBehaviour:
   elites: {fileID: 11400000, guid: c7f44c355b48f99469c52488f3e01339, type: 2}
   roads: {fileID: 11400000, guid: ce509d29852070740a80f694932d2a49, type: 2}
   sky: {fileID: 11400000, guid: 58c779cb6dd092048affad5ead7b3c8e, type: 2}
+  threat: {fileID: 11400000, guid: 7997bb22c6336014ebee98264a5d3980, type: 2}
+  lamps: {fileID: 11400000, guid: 7ea588d0cc453194aaebb4f22288b7fb, type: 2}
   coop: {fileID: 11400000, guid: c60f64fc713d66a459d02d0aa8c08137, type: 2}
   hunts: {fileID: 11400000, guid: e5d13176a14a1b845ba229c56c89e39f, type: 2}
   chapter:

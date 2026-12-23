@@ -226,7 +226,7 @@ namespace Roguelike
             squash = Mathf.Clamp(squash + squashVel * dt, -cfg.maxSquash, cfg.maxSquash);
 
             PoseModel(runWeight, step, speed);
-            PoseLegs(runWeight);
+            PoseLegs(runWeight, speed01);
             PlantFeet(dt);
             PoseTorso(speed01, step, runWeight, dt);
             PoseScarf(speed, dt);
@@ -304,7 +304,7 @@ namespace Roguelike
         Quaternion Tip(float degrees) => Quaternion.AngleAxis(degrees, Vector3.Cross(Vector3.up, leanDir.sqrMagnitude > 0.5f ? leanDir : Forward).normalized);
         Quaternion leaning = Quaternion.identity;
 
-        void PoseLegs(float runWeight)
+        void PoseLegs(float runWeight, float speed01)
         {
             float a = phase * Mathf.PI * 2f;
             float swingL = Mathf.Sin(a) * cfg.legSwing * runWeight;
@@ -312,11 +312,13 @@ namespace Roguelike
             float kneeL = Mathf.Max(0f, Mathf.Cos(a)) * cfg.kneeBend * runWeight + 8f * runWeight;
             float kneeR = Mathf.Max(0f, -Mathf.Cos(a)) * cfg.kneeBend * runWeight + 8f * runWeight;
 
-            // Air: tuck both legs up, one a little more, rising or falling.
-            swingL = Mathf.Lerp(swingL, cfg.airThigh, airBlend);
-            swingR = Mathf.Lerp(swingR, cfg.airThigh * 0.55f, airBlend);
-            kneeL = Mathf.Lerp(kneeL, cfg.airShin, airBlend);
-            kneeR = Mathf.Lerp(kneeR, cfg.airShin * 0.7f, airBlend);
+            // Air: straight up, both legs tuck, one a little more. On the run it's a leap: one knee up and the other
+            // leg trailing, and then both reach for the ground on the way down.
+            float leap = Mathf.Clamp01(speed01 * 1.6f - 0.3f), up = Mathf.Clamp01(0.5f + player.Motor.Vertical / Mathf.Max(1f, cfg.leapFullAt * 2f));
+            swingL = Mathf.Lerp(swingL, Mathf.Lerp(cfg.airThigh, Mathf.Lerp(cfg.reachThigh, cfg.leapThigh, up), leap), airBlend);
+            swingR = Mathf.Lerp(swingR, Mathf.Lerp(cfg.airThigh * 0.55f, Mathf.Lerp(cfg.reachThigh * -0.4f, -cfg.leapTrail, up), leap), airBlend);
+            kneeL = Mathf.Lerp(kneeL, Mathf.Lerp(cfg.airShin, Mathf.Lerp(cfg.reachShin, cfg.leapShin, up), leap), airBlend);
+            kneeR = Mathf.Lerp(kneeR, Mathf.Lerp(cfg.airShin * 0.7f, Mathf.Lerp(cfg.reachShin * 1.5f, cfg.leapTrailShin, up), leap), airBlend);
 
             // Dash: legs scissor apart. Slide: the leg away from the gun goes straight out, the other is tucked.
             swingL = Mathf.Lerp(swingL, cfg.dashLegSpread, dashBlend);

@@ -1,0 +1,321 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a2271d17ae0362e4b8bd9c35d963db61, type: 3}
+  m_Name: Threat
+  m_EditorClassIdentifier: Roguelike.Game::Roguelike.ThreatConfig
+  springs:
+  - family: {fileID: 11400000, guid: 3691ef4e252046f78bf3abfe9befc632, type: 2}
+    speed: 0
+    hopSpeed: 10.5
+    hopRest: 0.28
+    health: 1.5
+    fuseRange: 0
+    fuse: 0
+    fusePace: 0
+    damage: 11
+    range: 4
+    windup: 0.6
+    lungeSpeed: 16
+    lungeMetres: 10.5
+    rest: 1.1
+    spits: 0
+    spitFan: 40
+    spitRange: {x: 6, y: 15}
+    spitWindup: 0.8
+    spitEvery: 4
+    spitSpeed: 12
+    spitSize: 0.22
+    spitDamage: 8
+    spitBurst: 0
+    spitColour: {r: 1, g: 0.8, b: 0.3, a: 1}
+  - family: {fileID: 11400000, guid: 7b22e9036df54ac59eef30c44a8f646a, type: 2}
+    speed: 8.5
+    hopSpeed: 0
+    hopRest: 0
+    health: 1.6
+    fuseRange: 2.6
+    fuse: 0.7
+    fusePace: 0.85
+    damage: 0
+    range: 0
+    windup: 0
+    lungeSpeed: 0
+    lungeMetres: 0
+    rest: 0
+    spits: 0
+    spitFan: 40
+    spitRange: {x: 6, y: 15}
+    spitWindup: 0.8
+    spitEvery: 4
+    spitSpeed: 12
+    spitSize: 0.22
+    spitDamage: 8
+    spitBurst: 0
+    spitColour: {r: 1, g: 0.8, b: 0.3, a: 1}
+  - family: {fileID: 11400000, guid: 3218f2b6f563421c89ec87a90b2e69aa, type: 2}
+    speed: 5.4
+    hopSpeed: 0
+    hopRest: 0
+    health: 1
+    fuseRange: 0
+    fuse: 0
+    fusePace: 0
+    damage: 14
+    range: 3.2
+    windup: 0.7
+    lungeSpeed: 15
+    lungeMetres: 10
+    rest: 1.4
+    spits: 0
+    spitFan: 40
+    spitRange: {x: 6, y: 15}
+    spitWindup: 0.8
+    spitEvery: 4
+    spitSpeed: 12
+    spitSize: 0.22
+    spitDamage: 8
+    spitBurst: 0
+    spitColour: {r: 1, g: 0.8, b: 0.3, a: 1}
+  - family: {fileID: 11400000, guid: 39f60a2f687e4de4ebfa7f45eaa6c3ab, type: 2}
+    speed: 5
+    hopSpeed: 0
+    hopRest: 0
+    health: 1.4
+    fuseRange: 0
+    fuse: 0
+    fusePace: 0
+    damage: 12
+    range: 3.2
+    windup: 0.65
+    lungeSpeed: 15
+    lungeMetres: 9.5
+    rest: 1.2
+    spits: 5
+    spitFan: 52
+    spitRange: {x: 5, y: 15}
+    spitWindup: 0.85
+    spitEvery: 4.5
+    spitSpeed: 12
+    spitSize: 0.2
+    spitDamage: 9
+    spitBurst: 0
+    spitColour: {r: 1, g: 0.7607843, b: 0.23529412, a: 1}
+  - family: {fileID: 11400000, guid: c1f44e6cb8e33e6488c136cb09102341, type: 2}
+    speed: 6.8
+    hopSpeed: 0
+    hopRest: 0
+    health: 2
+    fuseRange: 0
+    fuse: 0
+    fusePace: 0
+    damage: 12
+    range: 3.8
+    windup: 0.6
+    lungeSpeed: 15
+    lungeMetres: 10
+    rest: 1.1
+    spits: 0
+    spitFan: 40
+    spitRange: {x: 6, y: 15}
+    spitWindup: 0.8
+    spitEvery: 4
+    spitSpeed: 12
+    spitSize: 0.22
+    spitDamage: 8
+    spitBurst: 0
+    spitColour: {r: 1, g: 0.8, b: 0.3, a: 1}
+  - family: {fileID: 11400000, guid: 274fba8355c61044f81e7430e7b75a5e, type: 2}
+    speed: 6.2
+    hopSpeed: 0
+    hopRest: 0
+    health: 1.4
+    fuseRange: 0
+    fuse: 0
+    fusePace: 0
+    damage: 13
+    range: 3.4
+    windup: 0.65
+    lungeSpeed: 15
+    lungeMetres: 10
+    rest: 1.1
+    spits: 0
+    spitFan: 40
+    spitRange: {x: 6, y: 15}
+    spitWindup: 0.8
+    spitEvery: 4
+    spitSpeed: 12
+    spitSize: 0.22
+    spitDamage: 8
+    spitBurst: 0
+    spitColour: {r: 1, g: 0.8, b: 0.3, a: 1}
+  - family: {fileID: 11400000, guid: 57f7a6d1d0aa21041afe194ec3f57f9e, type: 2}
+    speed: 5.2
+    hopSpeed: 0
+    hopRest: 0
+    health: 1.4
+    fuseRange: 0
+    fuse: 0
+    fusePace: 0
+    damage: 11
+    range: 3.8
+    windup: 0.6
+    lungeSpeed: 17
+    lungeMetres: 10.5
+    rest: 1.4
+    spits: 1
+    spitFan: 0
+    spitRange: {x: 6, y: 17}
+    spitWindup: 0.8
+    spitEvery: 3.8
+    spitSpeed: 12
+    spitSize: 0.3
+    spitDamage: 14
+    spitBurst: 2
+    spitColour: {r: 0.72156864, g: 0.9019608, b: 0.18039216, a: 1}
+  - family: {fileID: 11400000, guid: 52cae8b3fae977c4ca6708fa84d65bad, type: 2}
+    speed: 5
+    hopSpeed: 0
+    hopRest: 0
+    health: 0.8
+    fuseRange: 0
+    fuse: 0
+    fusePace: 0
+    damage: 18
+    range: 4
+    windup: 0.8
+    lungeSpeed: 15
+    lungeMetres: 11
+    rest: 1.5
+    spits: 0
+    spitFan: 40
+    spitRange: {x: 6, y: 15}
+    spitWindup: 0.8
+    spitEvery: 4
+    spitSpeed: 12
+    spitSize: 0.22
+    spitDamage: 8
+    spitBurst: 0
+    spitColour: {r: 1, g: 0.8, b: 0.3, a: 1}
+  - family: {fileID: 11400000, guid: 4898d2663c1028b48b179905c67e53de, type: 2}
+    speed: 6.6
+    hopSpeed: 0
+    hopRest: 0
+    health: 1.5
+    fuseRange: 0
+    fuse: 0
+    fusePace: 0
+    damage: 12
+    range: 4.8
+    windup: 0.6
+    lungeSpeed: 19
+    lungeMetres: 11.5
+    rest: 1.4
+    spits: 0
+    spitFan: 40
+    spitRange: {x: 6, y: 15}
+    spitWindup: 0.8
+    spitEvery: 4
+    spitSpeed: 12
+    spitSize: 0.22
+    spitDamage: 8
+    spitBurst: 0
+    spitColour: {r: 1, g: 0.8, b: 0.3, a: 1}
+  - family: {fileID: 11400000, guid: b4e9616082b70ba4c8be9c2a0d7fcc07, type: 2}
+    speed: 0
+    hopSpeed: 11.5
+    hopRest: 0.28
+    health: 1.4
+    fuseRange: 0
+    fuse: 0
+    fusePace: 0
+    damage: 14
+    range: 4.4
+    windup: 0.65
+    lungeSpeed: 17
+    lungeMetres: 11
+    rest: 1.1
+    spits: 0
+    spitFan: 40
+    spitRange: {x: 6, y: 15}
+    spitWindup: 0.8
+    spitEvery: 4
+    spitSpeed: 12
+    spitSize: 0.22
+    spitDamage: 8
+    spitBurst: 0
+    spitColour: {r: 1, g: 0.8, b: 0.3, a: 1}
+  - family: {fileID: 11400000, guid: ed26d8b79d4ee8d43a8a8277ee95347b, type: 2}
+    speed: 5.6
+    hopSpeed: 0
+    hopRest: 0
+    health: 0.85
+    fuseRange: 0
+    fuse: 0
+    fusePace: 0
+    damage: 13
+    range: 3.4
+    windup: 0.7
+    lungeSpeed: 14
+    lungeMetres: 9
+    rest: 2
+    spits: 0
+    spitFan: 40
+    spitRange: {x: 6, y: 15}
+    spitWindup: 0.8
+    spitEvery: 4
+    spitSpeed: 12
+    spitSize: 0.22
+    spitDamage: 8
+    spitBurst: 0
+    spitColour: {r: 1, g: 0.8, b: 0.3, a: 1}
+  - family: {fileID: 11400000, guid: 6f986795ffd904949aa70f834e055693, type: 2}
+    speed: 6.4
+    hopSpeed: 0
+    hopRest: 0
+    health: 0.8
+    fuseRange: 0
+    fuse: 0
+    fusePace: 0
+    damage: 20
+    range: 4.2
+    windup: 0.75
+    lungeSpeed: 16
+    lungeMetres: 11
+    rest: 1.5
+    spits: 0
+    spitFan: 40
+    spitRange: {x: 6, y: 15}
+    spitWindup: 0.8
+    spitEvery: 4
+    spitSpeed: 12
+    spitSize: 0.22
+    spitDamage: 8
+    spitBurst: 0
+    spitColour: {r: 1, g: 0.8, b: 0.3, a: 1}
+  follows: 0.8
+  leads: 0.9
+  curves: 60
+  swipe: 0.35
+  packs: 1.45
+  rushBeyond: 8
+  rush: 1.45
+  mostAtOnce: 4
+  spreads: 42
+  spreadBetween: {x: 4.5, y: 16}
+  restPace: 0.2
+  rise: 0.35
+  nearHealth: 0.8
+  nearDamage: 0.8
+  farMetres: 650
+  farHealth: 3.6
+  farDamage: 1.8
+  farSpeed: 1.15

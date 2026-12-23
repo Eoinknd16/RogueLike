@@ -48,6 +48,11 @@ namespace Roguelike
         [Min(0)] public float collisionReturnSharpness = 5f;
         [Tooltip("Closest the camera gets to the pivot when pulled in, metres.")]
         [Min(0)] public float collisionMinDistance = 0.6f;
+        [Tooltip("Pushed closer than this to the player, the camera stops seeing their body (only the gun and their shadow), and sees it again past the second. Metres. 0: never.")]
+        [Min(0)] public float hideBodyWithin = 1.2f;
+        [Min(0)] public float showBodyBeyond = 1.45f;
+        [Tooltip("The player's own gun fades only when it's this close, metres.")]
+        [Min(0)] public float gunNearFade = 0.4f;
         [Tooltip("Retract before impact: a wider sweep, this many metres fatter, starts easing the camera in before it touches anything. 0: off (snaps in).")]
         [Min(0)] public float collisionLookahead;
         [Tooltip("How quickly it eases in toward the wider sweep. The hard stop still snaps if needed.")]

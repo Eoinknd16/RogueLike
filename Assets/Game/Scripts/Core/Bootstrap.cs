@@ -170,7 +170,7 @@ namespace Roguelike
                 run.Sim.PlayerEvading = () => motor.Invulnerable || GameMenu.Current is GameMenu.Screen.Surgery or GameMenu.Screen.Intro;
                 // The range pays nothing: no research, no loot.
                 if (!practice) GameSession.Campaign.Bind(run.Sim, config.families);
-                run.Sim.UseCampaignRules(config.campaign.survivalHunger);
+                run.Sim.UseCampaignRules(config.campaign.survivalHunger, config.campaign.threat, here != null ? here.Spawn : Vector3.zero);
                 CampaignSite.PrepareTerritory(config.campaign, run.Sim, here);
                 run.ApplyBuild(practice ? GameSession.Practice.draft : GameSession.Campaign.Character.build, config.campaign);
                 site = new GameObject("Campaign Site").AddComponent<CampaignSite>();
@@ -186,6 +186,7 @@ namespace Roguelike
 
             bodyRun = run;
             var animator = Animate(bodyModel);
+            BodyHider.On(bodyModel, run.Gun.transform, camCfg, pc, camGo.transform);
             if (sound != null) sound.Bind(run, animator, camGo.transform);
             if (sound != null && site != null) site.PlaySound += (set, at, pitch) => sound.Play(set, at, 1f, pitch);
 

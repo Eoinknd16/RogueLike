@@ -330,7 +330,8 @@ namespace Roguelike
             TickFlash(id, dt);
             unseen[id] += dt;
             if (unseen[id] > ForgetAfter && !Grabbed[id]) { pendingForget.Add(id); return; }
-            if (AttackLeft[id] >= 0f && (AttackLeft[id] -= dt) < 0f) AttackLeft[id] = -1f;
+            struckAgo[id] += dt;
+            if (AttackLeft[id] >= 0f && (AttackLeft[id] -= dt) < 0f) (AttackLeft[id], struckAgo[id]) = (-1f, 0f);
             if (FuseLeft[id] >= 0f) FuseLeft[id] = Mathf.Max(0f, FuseLeft[id] - dt);
             if (SlamWindup[id] >= 0f) SlamWindup[id] = Mathf.Max(0f, SlamWindup[id] - dt);
             if (HopTime[id] >= 0f) HopTime[id] = Mathf.Min(HopTime[id] + dt, families[Family[id]].hopDuration);

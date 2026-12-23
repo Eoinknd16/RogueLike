@@ -8,6 +8,8 @@ namespace Roguelike
         [Header("Movement")]
         [Tooltip("Top run speed, metres per second.")]
         [Min(0)] public float moveSpeed;
+        [Tooltip("Share of that while shooting. 1: it makes no difference.")]
+        [Range(0.2f, 1)] public float firingPace = 1f;
         [Tooltip("How fast the player speeds up, m/s per second.")]
         [Min(0)] public float acceleration;
         [Tooltip("How fast the player slows down with no input, m/s per second.")]

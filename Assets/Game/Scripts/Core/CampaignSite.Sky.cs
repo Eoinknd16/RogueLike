@@ -7,6 +7,7 @@ namespace Roguelike
     {
         void InitSky()
         {
+            if (run.Map != null) NightLamps.Build(cfg.lamps, session.Sky, mats, transform);
             if (session.Sky == null) return;
             WeatherView.Build(session.Sky, run, mats, transform, () => run.Player != null && cfg.mapArea.Contains(new Vector2(run.Player.transform.position.x, run.Player.transform.position.z)),
                 (set, at, pitch) => PlaySound?.Invoke(set, at, pitch));

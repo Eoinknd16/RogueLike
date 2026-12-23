@@ -239,14 +239,15 @@ namespace Roguelike
 
         // 0..1 through an attack's wind-up.
         float Windup(int id, EnemyFamilyConfig fam) =>
-            horde.AttackLeft[id] >= 0f && fam.attackWindup > 0f ? 1f - Mathf.Clamp01(horde.AttackLeft[id] / fam.attackWindup) : 0f;
+            horde.AttackLeft[id] >= 0f && horde.WindupOf(id) is > 0f and var whole ? 1f - Mathf.Clamp01(horde.AttackLeft[id] / whole) : 0f;
 
         // 0..1..0 over the strike: the contact cooldown restarting marks the moment the attack lands.
         float Strike(int id, EnemyFamilyConfig fam)
         {
+            float len = fam.anim.biteTime;
+            if (horde.StruckAgo(id) < len) return Mathf.Sin(Mathf.PI * horde.StruckAgo(id) / len);
             if (fam.contactCooldown <= 0f || horde.ContactCooldown[id] <= 0f) return 0f;
             float since = fam.contactCooldown - horde.ContactCooldown[id];
-            float len = fam.anim.biteTime;
             return since < len ? Mathf.Sin(Mathf.PI * since / len) : 0f;
         }
 

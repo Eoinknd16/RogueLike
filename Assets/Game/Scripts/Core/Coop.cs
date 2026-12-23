@@ -143,7 +143,11 @@ namespace Roguelike
             (herdHost, herdGuest) = (null, null);
             if (session == null || run == null || run.Sim == null) return;
             if (session.Hosting) herdHost = new HerdHost(session, run.Horde, cfg, run.Sim.PlayerAt, ++worlds);
-            else if (session.In && run.Horde.Visiting) herdGuest = new HerdGuest(session, run.Horde, cfg);
+            else if (session.In && run.Horde.Visiting)
+            {
+                herdGuest = new HerdGuest(session, run.Horde, cfg);
+                herdGuest.Spat += run.Sim.Take;
+            }
         }
 
         /// <summary>Goes home, or shuts the door. Everybody's character is saved.</summary>

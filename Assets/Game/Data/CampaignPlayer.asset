@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: CampaignPlayer
   m_EditorClassIdentifier: 
   moveSpeed: 6
+  firingPace: 0.75
   acceleration: 60
   deceleration: 45
   turnSpeed: 900

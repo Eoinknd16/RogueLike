@@ -166,6 +166,7 @@ namespace Roguelike
 
         void AddDen(int family, Vector3 at, float radius, int residents)
         {
+            if (horde.Threat != null) residents = Mathf.RoundToInt(residents * horde.Threat.packs);
             var den = new Den
             {
                 family = family, center = at, radius = radius,

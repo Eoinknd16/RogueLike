@@ -190,6 +190,7 @@ namespace Roguelike
             caught = new bool[n];
             charging = new bool[n];
             MakeShared(n);
+            MakeSpring(n);
 
             pool = new SlotPool(n);
             arenaHalf = arenaHalfExtent;
@@ -231,7 +232,7 @@ namespace Roguelike
             Position[id] = at;
             Facing[id] = Vector3.forward;
             Clean(id, fam);
-            Health[id] = SpawnHealth[id] = fam.maxHealth * healthMultiplier;
+            Health[id] = SpawnHealth[id] = fam.maxHealth * healthMultiplier * Toughen(id, at);
             if (fam.movement == EnemyMovement.Float) Position[id].y += fam.floatHeight;
             Generation[id]++;
             return id;
@@ -241,6 +242,7 @@ namespace Roguelike
         void Clean(int id, EnemyFamilyConfig fam)
         {
             ResetShared(id);
+            ResetSpring(id);
             HopTime[id] = -1f;
             RestTime[id] = fam.hopInterval * NextRandom();   // stagger so hoppers don't sync up
             FuseLeft[id] = -1f;
@@ -753,6 +755,7 @@ namespace Roguelike
             float damageToPlayer = 0f;
             PlayerHits.Clear();
             FriendHits.Clear();
+            WatchPrey(dt, me);
             if (flow != null && (flowTimer -= dt) <= 0f)
             {
                 flow.Build(me.position);
@@ -803,7 +806,7 @@ namespace Roguelike
                 {
                     // Frozen where it stands: no steering, no bite, no fuse.
                     StunLeft[id] = Mathf.Max(0f, StunLeft[id] - dt);
-                    AttackLeft[id] = -1f;
+                    DropSpring(id);
                     HopTime[id] = -1f;
                     if (fam.movement != EnemyMovement.Float) Position[id].y = GroundHeight(Position[id]);
                     TickFlash(id, dt);
@@ -913,8 +916,10 @@ namespace Roguelike
                     upFor[id] = Burrow[id] >= 0.5f ? 0f : upFor[id] + dt;
                 }
 
+                var spring = SpringOf(id);
+                if (spring is { damage: > 0f }) held *= ReadySpring(id, spring, dt, ref dir, p, player, whose);
                 // Winding up an attack: planted, glaring at the player.
-                if (AttackLeft[id] >= 0f)
+                else if (AttackLeft[id] >= 0f)
                 {
                     if (dist > 1e-4f) Facing[id] = toPlayer / dist;
                     dir = Vector3.zero;
@@ -937,19 +942,20 @@ namespace Roguelike
                     }
                     else
                     {
-                        desired = Facing[id] * (fam.hopSpeed * pace * held);
+                        desired = Facing[id] * ((spring != null && Awake[id] ? spring.hopSpeed : fam.hopSpeed) * pace * held);
                         HopTime[id] += dt;
                         if (HopTime[id] >= fam.hopDuration)
                         {
                             HopTime[id] = -1f;
                             float jitter = 1f + (NextRandom() * 2f - 1f) * cfg.hopIntervalJitter;
-                            RestTime[id] = fam.hopInterval * jitter;
+                            RestTime[id] = (spring != null && Awake[id] ? spring.hopRest : fam.hopInterval) * jitter;
                         }
                     }
                 }
                 else
                 {
-                    float speed = fam.moveSpeed * pace * held * (FuseLeft[id] >= 0f ? fam.fuseMoveMultiplier : 1f);
+                    float speed = (spring != null && Awake[id] ? spring.speed : fam.moveSpeed) * pace * held
+                        * (FuseLeft[id] >= 0f ? spring is { fusePace: > 0f } ? spring.fusePace : fam.fuseMoveMultiplier : 1f);
                     charging[id] = Awake[id] && fam.chargeRange > 0f && dist <= fam.chargeRange;
                     if (charging[id]) speed *= fam.chargeSpeedMultiplier;
                     if (Burrow[id] >= 0.5f) speed *= fam.burrowSpeedMultiplier;
@@ -957,6 +963,7 @@ namespace Roguelike
                     if (dir != Vector3.zero) Facing[id] = dir;
                 }
 
+                if (spring != null) desired += Leap(id, spring, dt);
                 Vector3 move = desired + Separation(id, p, Radius(id)) * cfg.separationStrength;
                 p += move * dt;
 
@@ -985,7 +992,8 @@ namespace Roguelike
                     // Each enemy gets its own bob phase from its id so a swarm doesn't bob in step.
                     p.y = ground + (hover[id] + Mathf.Sin((elapsed * fam.bobSpeed + id * 0.618f) * Mathf.PI * 2f) * fam.bobHeight) * Scale[id];
                 else
-                    p.y = ground + (HopTime[id] >= 0f ? Mathf.Sin(Mathf.PI * Mathf.Clamp01(HopTime[id] / fam.hopDuration)) * fam.hopHeight * Scale[id] : 0f);
+                    p.y = ground + (HopTime[id] >= 0f ? Mathf.Sin(Mathf.PI * Mathf.Clamp01(HopTime[id] / fam.hopDuration)) * fam.hopHeight * Scale[id] : 0f)
+                        + (spring != null ? LeapHeight(id, spring) : 0f);
                 Position[id] = p;
 
                 // Contact damage, skipped while the player is clear above the enemy.
@@ -994,7 +1002,8 @@ namespace Roguelike
                     || Burrow[id] >= 0.5f;                         // underground
                 ContactCooldown[id] = Mathf.Max(0f, ContactCooldown[id] - dt);
                 float bite = fam.contactDamage * (elder ? terr.elders[Elder[id]].damageMultiplier : 1f);
-                if (AttackLeft[id] >= 0f)
+                if (spring is { damage: > 0f }) damageToPlayer += TickSpring(id, spring, dt, p, pd, touch, playerAbove, player, whose);
+                else if (AttackLeft[id] >= 0f)
                 {
                     // The lunge: it lands if the player hasn't got clear.
                     AttackLeft[id] -= dt;
@@ -1018,7 +1027,7 @@ namespace Roguelike
                 // Fuse. An elder bomb doesn't blow itself up.
                 if (fam.explodes && !elder)
                 {
-                    if (FuseLeft[id] < 0f && Awake[id] && pd <= fam.fuseRange) FuseLeft[id] = fam.fuseTime;
+                    if (FuseLeft[id] < 0f && Awake[id] && pd <= (spring is { fuseRange: > 0f } ? spring.fuseRange : fam.fuseRange)) FuseLeft[id] = spring is { fuse: > 0f } ? spring.fuse : fam.fuseTime;
                     if (FuseLeft[id] >= 0f)
                     {
                         FuseLeft[id] -= dt;

@@ -13,6 +13,8 @@ namespace Roguelike
     {
         PlayerConfig cfg;
         public float Gravity => cfg != null ? cfg.gravity : 32f;
+        /// <summary>Share of their speed they have while they're shooting.</summary>
+        public float FiringPace => cfg != null ? cfg.firingPace : 1f;
         GameInput input;
         ThirdPersonCamera cam;
         CharacterController cc;

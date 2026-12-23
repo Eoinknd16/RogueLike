@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Roguelike.Net
 {
     /// <summary>What's said about creatures. The first four by the host, the last two to them.</summary>
-    public enum HerdWord : byte { Seen = 32, Died, Bit, Boom, Did, Holding }
+    public enum HerdWord : byte { Seen = 32, Died, Bit, Boom, Did, Holding, Spat }
 
     /// <summary>One creature, and one deed, as bytes.</summary>
     public static class HerdWords
@@ -104,6 +104,7 @@ namespace Roguelike.Net
             (this.session, this.horde, cfg, body, world) = (session, horde, config, bodyAt, worldNumber & 0xff);
             horde.Died += OnDied;
             horde.Boomed += OnBoom;
+            horde.Spat += OnSpat;
             session.HerdHeard += Hear;
         }
 
@@ -111,6 +112,7 @@ namespace Roguelike.Net
         {
             horde.Died -= OnDied;
             horde.Boomed -= OnBoom;
+            horde.Spat -= OnSpat;
             session.HerdHeard -= Hear;
             horde.Quarries.Clear();
         }
@@ -178,6 +180,18 @@ namespace Roguelike.Net
             }
         }
 
+        // Everybody has their own copy in the air, and it only hurts them on their own machine.
+        void OnSpat(HordeSim.Spit s)
+        {
+            foreach (var p in session.Others)
+            {
+                if (!About(p) || (p.Track.Newest.at - s.from).sqrMagnitude > cfg.herdWithin * cfg.herdWithin) continue;
+                session.Word(HerdWord.Spat).Vector(s.from).Vector(s.burst > 0f ? s.at : s.velocity).Float(s.seconds).Float(s.damage).Float(s.size).Float(s.burst)
+                    .Share(s.colour.r).Share(s.colour.g).Share(s.colour.b);
+                session.Post(p, sure: true);
+            }
+        }
+
         void OnBoom(Vector3 at, float radius, float hurts, bool slam) => Boom(at, radius, hurts, slam, -1);
 
         void Boom(Vector3 at, float radius, float hurts, bool slam, int notTo)
@@ -222,6 +236,9 @@ namespace Roguelike.Net
         readonly List<(int id, int generation, Vector3 at)> held = new();
         int world = -1;
         double claimsDue, heldDue;
+
+        /// <summary>Something's been shot, on the host's machine.</summary>
+        public event Action<HordeSim.Spit> Spat;
 
         public HerdGuest(CoopSession session, HordeSim horde, CoopConfig config)
         {
@@ -269,6 +286,16 @@ namespace Roguelike.Net
         void Hear(CoopPlayer from, HerdWord word, Unpacker u)
         {
             if (word == HerdWord.Boom) { horde.EchoBoom(u.Vector(), Mathf.Clamp(u.Float(), 0f, 60f), Mathf.Max(0f, u.Float()), u.Bool()); return; }
+            if (word == HerdWord.Spat)
+            {
+                var s = new HordeSim.Spit { from = u.Vector() };
+                Vector3 v = u.Vector();
+                (s.seconds, s.damage, s.size, s.burst) = (Mathf.Clamp(u.Float(), 0f, 5f), Mathf.Clamp(u.Float(), 0f, 200f), Mathf.Clamp(u.Float(), 0.05f, 2f), Mathf.Clamp(u.Float(), 0f, 12f));
+                (s.at, s.velocity) = s.burst > 0f ? (v, Vector3.zero) : (Vector3.zero, Vector3.ClampMagnitude(v, 80f));
+                s.colour = new Color(u.Share(), u.Share(), u.Share());
+                Spat?.Invoke(s);
+                return;
+            }
             if (word is not (HerdWord.Seen or HerdWord.Died or HerdWord.Bit)) return;
             int which = u.Byte();
             if (which != world)

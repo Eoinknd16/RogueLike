@@ -216,11 +216,27 @@ namespace Roguelike
         }
 
         /// <summary>Campaign rules: the surgery table sets the build, so eating doesn't grow it, and the body can carry a graft.</summary>
-        public void UseCampaignRules(bool keepHunger)
+        /// <param name="threat">How creatures attack. Null: as they do in Survival.</param>
+        /// <param name="start">Where the campaign starts. They're tougher the further from it.</param>
+        public void UseCampaignRules(bool keepHunger, ThreatConfig threat = null, Vector3 start = default)
         {
+            (Horde.Threat, Horde.ThreatFrom) = (threat, start);
+            if (threat != null)
+            {
+                Shots ??= new HostileShots(Horde);
+                Horde.Spat += Take;
+            }
             Mutations.GrowsFromEating = false;
             Body = new BodyGraftSim(Horde, Health);
             if (!keepHunger) Hunger = null;
+        }
+
+        /// <summary>Something's been shot at somebody, here or on the host's machine. It hurts whoever's in its way on their own.</summary>
+        public void Take(HordeSim.Spit s)
+        {
+            if (Shots == null) return;
+            if (s.burst > 0f) Shots.Lob(s.from, s.at, s.seconds, s.damage, s.size, s.burst, s.colour);
+            else Shots.Fire(s.from, s.velocity, s.damage, s.size, s.colour, 0f, 2.2f);
         }
 
         /// <summary>What the campaign character's level and points add to fighting. All zero in survival.</summary>

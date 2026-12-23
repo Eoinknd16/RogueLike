@@ -91,6 +91,9 @@ namespace Roguelike
         public List<string> vitalNameKeys = new() { "tongue" };
         [Tooltip("Materials by their whole names that never catch a highlight: wood, stone, straw, cloth. On a wide flat face it would bleach the lot.")]
         public List<string> matteNames = new();
+        [Tooltip("Glowing materials with any of these in their name are patches of skin, not lamps: they glow this share as much, so eyes stay the brightest thing about a creature.")]
+        public List<string> softGlowKeys = new() { "Pufferbeast_Mat_yellowGlow", "Pufferbeast_Mat_orangeGlow" };
+        [Range(0, 1)] public float softGlow = 0.16f;
         [Tooltip("Glow brightness as a multiple of the material colour. Above 1 feeds the bloom.")]
         [Min(0)] public float glowIntensity = 2.5f;
         [Tooltip("Scenery materials with these exact names get a new colour, to retint the kit to the palette.")]
