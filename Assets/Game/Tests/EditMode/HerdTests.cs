@@ -151,6 +151,19 @@ namespace Roguelike.Tests
         }
 
         [Test]
+        public void AGuestKnowsHowToughEachOneIs()
+        {
+            Join();
+            int plain = Dummy(new Vector3(50f, 0f, 0f)), tough = Dummy(new Vector3(50f, 0f, 6f));
+            host.horde.Health[tough] = host.horde.SpawnHealth[tough] = 900f;
+            host.horde.Damage(tough, 300f, byPlayer: true);
+            Run(0.8f);
+            Assert.AreEqual(100f, guest.horde.MaxHealth(Copy(plain)), 0.5f);
+            Assert.AreEqual(900f, guest.horde.MaxHealth(Copy(tough)), 0.5f);
+            Assert.AreEqual(600f, guest.horde.Health[Copy(tough)], 10f);
+        }
+
+        [Test]
         public void EchoesMoveSmoothly()
         {
             Join(0.06f, 0.1f);

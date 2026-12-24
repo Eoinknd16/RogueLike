@@ -138,7 +138,13 @@ namespace Roguelike
             {
                 if (site.Sim.Phase is PartyPhase.Lobby or PartyPhase.Over or PartyPhase.Picking) Button("Start the match", () => { site.Begin(); Show(Screen.Playing); });
                 else Button("Stop this match", () => Ask("Stop this match?", "Nobody wins it. You can pick another game afterwards.", ("Stop it", () => { site.Choose(site.Sim.Game); Return(Screen.Paused); })));
-                void Step(int by) { site.Choose((PartyGame)(((int)site.Sim.Game + by + 3) % 3)); Refresh(); }
+                void Step(int by)
+                {
+                    // It's started since this page was opened.
+                    if (site.Sim.Phase is not (PartyPhase.Lobby or PartyPhase.Over or PartyPhase.Picking)) { Refresh(); return; }
+                    site.Choose((PartyGame)(((int)site.Sim.Game + by + 3) % 3));
+                    Refresh();
+                }
                 // Not while they're playing: it would end the match for everybody.
                 if (site.Sim.Phase is PartyPhase.Lobby or PartyPhase.Over or PartyPhase.Picking) items.Add(new Item { label = "Game", value = () => partyCfg.About(site.Sim.Game).title, cycle = Step, press = () => Step(1), gap = true });
                 items.Add(new Item

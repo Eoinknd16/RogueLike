@@ -116,3 +116,13 @@ Use the original concept art in `docs/concept/` as the visual benchmark. *Alread
 ## Egg Heist (party game)
 
 2v2: steal the Mother Toad's eggs and carry them home while she chases whoever has one. *Claude's idea, 2026-12-23. Eoin left it out of the first three party games.* It would need carrying, two camps, teams, and the toad as a boss outside the campaign.
+
+## More for the party games
+
+*Claude's ideas after the first playtest (2026-12-24). Not built.*
+
+- **The Full Works:** five rounds, Hot Pip and Organ Grinder by turns, with points for each place. Whoever's last picks the twist. The last round counts double.
+- **Hats you've earned,** looks only: a saucepan for reaching night 6, a bowler for ripping ten parts, the thief's mask for killing a boss.
+- **The arena turns:** the ring of rocks is somewhere different each match, and spring caps throw you across it.
+- **Gentle, Nasty and Cruel,** with a best night kept for each.
+- **Mum's Here:** a Hot Pip twist where the Mother Toad thinks he's one of hers and chases whoever has him.

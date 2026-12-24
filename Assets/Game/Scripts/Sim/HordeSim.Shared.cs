@@ -24,6 +24,8 @@ namespace Roguelike
         public int id, generation, family, elder;
         public Vector3 at;
         public float facing, health, scale, burrow;
+        /// <summary>What its health is out of.</summary>
+        public float most;
         /// <summary>Seconds: below 0 when it isn't doing that.</summary>
         public float attack, hop, fuse, slam;
         public bool awake, lurking, stunned, charmed, poisoned, slowed, flying, held;
@@ -63,6 +65,8 @@ namespace Roguelike
         public readonly List<Quarry> Quarries = new();
         /// <summary>The player at this machine is dead, so nothing's after them while there's somebody else.</summary>
         public bool MeOut { get; set; }
+        /// <summary>The player here can be hit by what other people throw (party games).</summary>
+        public bool InTheWay { get; set; }
         /// <summary>Bites that were for a friend this tick: whose, and what.</summary>
         public readonly List<(int slot, PlayerHit hit)> FriendHits = new();
         /// <summary>Whose doing the next thing is: a friend's slot, or 0 for the player here.</summary>
@@ -269,7 +273,7 @@ namespace Roguelike
         public Sighting See(int id) => new()
         {
             id = id, generation = Generation[id], family = Family[id], elder = Elder[id], at = Position[id],
-            facing = Mathf.Atan2(Facing[id].x, Facing[id].z) * Mathf.Rad2Deg, health = Mathf.Clamp01(Health[id] / Mathf.Max(0.01f, SpawnHealth[id])),
+            facing = Mathf.Atan2(Facing[id].x, Facing[id].z) * Mathf.Rad2Deg, health = Mathf.Clamp01(Health[id] / Mathf.Max(0.01f, SpawnHealth[id])), most = SpawnHealth[id],
             scale = Scale[id], burrow = Burrow[id], attack = AttackLeft[id], hop = HopTime[id], fuse = FuseLeft[id], slam = SlamWindup[id],
             awake = Awake[id], lurking = Lurking[id], stunned = StunLeft[id] > 0f, charmed = CharmLeft[id] > 0f, poisoned = PoisonLeft[id] > 0f,
             slowed = slowLeft[id] > 0f, flying = Flying[id], held = Grabbed[id],
@@ -292,7 +296,7 @@ namespace Roguelike
                 (EchoOf[id], echoGeneration[id]) = (s.id, s.generation & 0xff);
                 echoes[s.id] = id;
                 Elder[id] = Territory != null && s.elder >= 0 && s.elder < Territory.elders.Count ? s.elder : -1;
-                SpawnHealth[id] = MaxHealth(id);
+
                 Position[id] = glideFrom[id] = s.at;
                 Facing[id] = Quaternion.Euler(0f, s.facing, 0f) * Vector3.forward;
                 Awake[id] = s.awake;
@@ -305,6 +309,7 @@ namespace Roguelike
             // It takes as long to get there as it was since the last we heard, so the ones far off, heard of less often, don't stop and start.
             glideStep[id] = known ? Mathf.Clamp(unseen[id] * 1.1f, 0.05f, 0.6f) : 0.1f;
             unseen[id] = 0f;
+            SpawnHealth[id] = Mathf.Max(0.01f, s.most);
             Health[id] = Mathf.Max(0.01f, s.health * SpawnHealth[id]);
             wantFacing[id] = Quaternion.Euler(0f, s.facing, 0f) * Vector3.forward;
             glideFrom[id] = (s.at - Position[id]).sqrMagnitude > EchoJump * EchoJump ? s.at : Position[id];

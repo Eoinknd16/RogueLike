@@ -61,7 +61,7 @@ namespace Roguelike
             foreach (var l in found)
                 if (l.id == session.Character.following && !l.done && l.at != null) { Waypoint = l; return; }
             Waypoint = null;
-            session.Follow(null);
+            if (!session.Visiting) session.Follow(null);   // it isn't in a friend's world, and it'll still be there at home
         }
 
         Guide toObjective, toLead, toHusk;

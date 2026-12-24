@@ -1,17 +1,42 @@
 # What's new, and how to try it
 
-Built from 22 to 24 December 2026. Everything is committed and pushed, and all 531 tests pass, but **no person has played any of this yet**, so treat every difficulty number as a first guess.
+Built from 22 to 24 December 2026. This page covers what's in the Unity project. **The launcher still has v0.2.2,** which doesn't have the first section below. All 556 tests pass.
 
-## Your first real playtest
+## Since your playtest
 
-1. Open the project and press Play. If Unity feels slow, restart it first: it holds more memory every time I recompile.
-2. Choose *Campaign*, then *New campaign*. Your old save stays on disk, but *Continue* picks whichever character was played last, so copy the save folder first if you want it back easily: `%USERPROFILE%\AppData\LocalLow\DefaultCompany\RogueLike\campaign`.
-3. Play it straight for half an hour. No debug keys. Find the chassis, find Pip, do the surgery, then hunt what's near the camp until you can fit a part.
-4. Write down three things as they happen: **where you died and whether you saw it coming**, **anywhere you didn't know what to do**, and **anything that looked or sounded wrong**.
+You said it was too easy to get overpowered, too short, that you never met a boss, that the menus were clunky, some of the words were boring or weird, and the party games got old. This is what I did about each. **Start a new campaign to feel the difference.** Your old characters keep whatever they're wearing.
 
-**Markers lead you round the rocks now,** and the distance on them is the walk, not the straight line. They only used to point through them.
+**Getting strong takes doing hard things now**
 
-After that, use the rest of this page to jump to particular things.
+- **Ordinary creatures only teach you the basics.** Rank II needs the species' **trial**, and rank III needs its **elder**: a mini-boss that's marked on the map once you've passed the trial. Jobs from the board work too.
+- **The frog tongue only swallows what's small or nearly dead.** It used to eat anything that wasn't a boss, whole, which was most of the problem.
+- **Dens stay empty for 7 minutes,** so there's no circling the camp.
+- **Fear.** The more creature parts you're wearing, the more of them come at once, and in the end **hunting parties** come looking for you. It's on the left of the screen. Take parts off and it goes down.
+- **The Scout and Ironjaw frames** are only won from bosses now.
+
+**You always know what's next.** The top left says so, starting with *Boss 1 of 3*, with a marker to it. Pick something else on the map (M) and it leads you there instead.
+
+**Menus.** *Continue* is on the front page. *Campaign* lists all your characters. The map, character and notebook are one book: **Q** and **E** turn the tabs. Pause has eight rows in groups and not ten in a heap, and it asks before it throws anything away.
+
+**Everybody talks differently.** All the people, hints, signs and menus are rewritten. Talk to Mara, and to the keeper by the fire on the way to Glass Reach.
+
+**The party games are different every time**
+
+- **Vote on a twist** before each match: acid rain, one-hit dives, the walls closing in, everybody's parts swapping every 40 seconds, and sixteen more.
+- **Hot Pip:** he counts three times as fast in a warm spot that moves. With no gun you can **kick creatures at people**.
+- **Organ Grinder:** something big turns up every 50 seconds and everybody wants a piece of it. The monster is really a monster.
+- **Last Camp:** every night has a name, and you can see tomorrow's. The best rewards have a price. **Every fourth night is a boss,** starting with the Mother Toad.
+- The next match starts by itself, and a match against robots starts straight away.
+
+**Try it in this order:**
+
+1. *Multiplayer > Last Camp > With robots.* Try to get to night 4.
+2. *Multiplayer > Hot Pip > With robots.* Dive into a bomb while you're looking at whoever has Pip.
+3. *Campaign > New character,* and follow what the top left says until you've beaten the Brassback.
+
+**Tell me:** how long it takes to get your first rank II and rank III part, whether the hunting parties are exciting or annoying, and which twists are bad.
+
+**Where the numbers are:** *Fears* in `Threat.asset`, *Research For Rank* in `Campaign.asset`, and *Twists* in `Party.asset`. A twist is only a row of numbers, so you can make your own.
 
 ## Before the gun
 
@@ -46,11 +71,11 @@ In the editor, **Page Down** steps through them. **Tell me** what you think of t
 
 *Multiplayer* on the main menu. Two to four of you in the old coliseum, for five minutes at a time. You don't need a campaign character, and nothing here touches your saves.
 
-**On your own, right now:** press Play, choose *Multiplayer*, a game, then *With robots*. Look around the arena, then press **Enter** to start. **Esc** changes the game, adds robots or takes them away.
+**On your own, right now:** press Play, choose *Multiplayer*, a game, then *With robots*. It starts by itself. **Esc** changes the game, adds robots or takes them away.
 
-- **Hot Pip.** One gun, and everybody wants him. Grab Pip and jam him in your gun, and every creature comes for you. With no gun, **click to dive** at whoever has him: three hits and he's loose. He grows as he eats and keeps it all, whoever has him. But he gets hot. After 20 seconds he burns you, so press **E** to throw him away, or cook. 75 seconds altogether wins, and the last minute counts double.
+- **Hot Pip.** One gun, and everybody wants him. Grab Pip and jam him in your gun, and every creature comes for you. With no gun, **click to dive** at whoever has him: three hits and he's loose. He grows as he eats and keeps it all, whoever has him. But he gets hot. After 20 seconds he burns you, so press **E** to throw him away, or cook. 90 seconds altogether wins, and the last 45 count double.
 - **Organ Grinder.** Kill creatures to grow parts. Kill a player, then hold **E** over the body to rip a part off and wear it. Wear eight, stay alive for 20 seconds while everybody comes for you, and you win.
-- **Last Camp.** All of you against everything, round a fire that heals you. More of them come every night and something big comes every third. Each dawn you take a part or a gun with **1, 2 or 3**. The game remembers your best for each number of players.
+- **Last Camp.** All of you against everything, round a fire that heals you. They come in waves, something big comes every third night and a boss every fourth. Each dawn you take one of three things with **1, 2 or 3**. The game remembers your best for each number of players.
 
 **With friends:** everybody needs the same build. One of you picks a game and *With friends*. The code's on the screen, and in the pause menu to copy. The others choose *Multiplayer*, then *Join a friend*. The notes about routers and firewalls under *Playing together* go for this too.
 
@@ -78,7 +103,7 @@ I measured it, and nothing in any den could hurt you as long as you kept moving.
 - **Shooting slows you down,** so it's damage or distance. Sprinting gets you away.
 - **They're tougher the further you get from the start,** and all three bosses take longer and hit harder.
 
-What to expect, going by a bot that plays like an average person: one den costs you 20 to 60% of your health, and waking two at once kills you about one time in four. **Tell me if that's too much or too little.** It's all in one file, `Assets/Game/Data/Threat.asset`: *Packs*, *Most At Once*, and *Near* and *Far* health and damage move it the most. The full table is in `docs/DIFFICULTY_REPORT.md`.
+What to expect, going by a bot that plays like an average person: one den costs you 20 to 60% of your health, and waking two at once can kill you. **Tell me if that's too much or too little.** It's all in one file, `Assets/Game/Data/Threat.asset`: *Packs*, *Most At Once*, and *Near* and *Far* health and damage move it the most. The full table is in `docs/DIFFICULTY_REPORT.md`.
 
 Claw marks round the crosshair show where a hit came from, and a faint tick warns of something behind you.
 
@@ -119,7 +144,7 @@ Two to four of you in one world, fighting the same creatures. They go for whoeve
 
 **On your own:** press Play, carry on with the campaign, and press **B**. A robot joins as a different character with a different gun. It does what you did a second ago, shoots whatever's close, and gets bitten. B again sends it home. Look at how it moves and shoots, its name and health, the arrow when it's behind you, and the map (M). Then get yourself killed next to it: it'll get you up. It goes down as well, and waits for you.
 
-**With a second PC:** both need the same build of the game (File > Build Profiles > Build). The launcher has one now, v0.2.2, with everything on this page in it. Everybody has to be on the same version, or the game won't let them in. I've fixed the settings that would have left out the fog, the weather and the glow, but have a look round it by yourself before inviting anybody.
+**With a second PC:** both need the same build of the game (File > Build Profiles > Build). The launcher has v0.2.2 for now. Everybody has to be on the same version, or the game won't let them in. I've fixed the settings that would have left out the fog, the weather and the glow, but have a look round it by yourself before inviting anybody.
 
 1. On the first, pause and choose *Play with friends*, then *Open to friends*. Windows will ask about the firewall the first time: tick both boxes and allow it. It shows a code, and *Copy the code* puts it on the clipboard.
 2. On the second, choose *Campaign*, then *Join a friend*, and type or paste that code. It needs a character of its own first.
@@ -171,9 +196,10 @@ Two creatures have learned a trick. They're scattered about, so you'll run into 
 ## Hunting
 
 - **The board at the camp** has three wanted posters. Press E at one, and somebody in a hat is marked on the map. Bring them down and there are three new posters.
-- **Trials:** at 30 research a species gets one, shown under its name on the left. *Shoot 5 frogs out of the air* is the easiest to try. Each is worth ten kills.
+- **Trials:** at 30 research a species gets one, shown under its name on the left. *Shoot 5 frogs out of the air* is the easiest to try. Passing one unlocks rank II.
+- **Elders:** once you've passed a trial, that species' elder is on the map. Killing it unlocks rank III.
 
-- **J opens your field notes:** every species, what it does, where it lives, what it teaches and its trial. The ones you haven't met are only an outline.
+- **J opens your notebook:** every species, what it does, where it lives, what it teaches and its trial. The ones you haven't met are only an outline.
 
 ## The camp
 
@@ -182,7 +208,7 @@ It keeps what you've done: a rack for every gun you've found, the toad's crown, 
 ## Your character
 
 - **Tab:** levels, eight attributes, and at 20 points in any of them a choice of two, on the right.
-- **Frames look different now.** At a surgery table, change *Frame* to Scout or Ironjaw (they need 60 and 120 research, or a boss).
+- **Frames look different now.** At a surgery table, change *Frame* to Scout or Ironjaw, once you've won them from the Pack Thief and the Brassback.
 - **F** drinks from the flask. A table fills it, and so does the pump once it's running.
 - **Dying:** Pip walks off in your body with your parts on. Go and take them back.
 
@@ -200,7 +226,7 @@ Each of the eight has a puzzle or a gun, and solving it opens a ladder to anothe
 - **Fixed:** a lot of the props I made last night were built inside out, so they looked hollow and washed out. They're solid now.
 - **Fixed:** the map's arrow, the hit marker and the shotgun's crosshair were in the wrong place on any screen that isn't 1080 pixels tall.
 
-- **Levelling is slower than it was last night, on purpose.** All the new things together would have made you level 17 by the end of the Basin. The plan says about 10, so each one now pays less: everything done is level 11, the main road alone about 8.
+- **Levelling is slow on purpose.** All the new things together would have made you level 17 by the end of the Basin. The plan says about 10, so each one now pays less: everything done is level 11, the main road alone about 8.
 
 ## Things I'd like you to judge
 

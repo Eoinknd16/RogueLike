@@ -366,7 +366,7 @@ namespace Roguelike
                     else Start();
                     return;
                 case PartyPhase.Picking:
-                    if ((Left -= dt) <= 0f) Count();
+                    if (!Waits && (Left -= dt) <= 0f) Count();
                     break;   // they can mess about meanwhile
                 case PartyPhase.Over:
                     if (cfg.nextIn > 0f && !Waits && (Left -= dt) <= 0f) Begin();
@@ -484,7 +484,7 @@ namespace Roguelike
             Changed = true;
         }
 
-        Vector3 Round(float angle) => Ground(middle + Quaternion.Euler(0f, angle, 0f) * Vector3.forward * (Game == PartyGame.LastCamp ? cfg.startAt * 0.35f : cfg.startAt));
+        Vector3 Round(float angle) => Ground(middle + Quaternion.Euler(0f, angle, 0f) * Vector3.forward * (Game == PartyGame.LastCamp ? cfg.startAt * 0.35f : Mathf.Min(cfg.startAt, Edge * 0.7f)));
         static Vector3 Flat(Vector3 v) => new(v.x, 0f, v.z);
 
         // ---------- dying ----------
@@ -670,7 +670,7 @@ namespace Roguelike
             {
                 float off = (i + 1) / 2 * 32f * (i % 2 == 0 ? 1f : -1f);
                 Vector3 to = from + Quaternion.Euler(0f, off, 0f) * way * far;
-                if (Flat(to - middle).magnitude > cfg.radius - 2.5f) continue;
+                if (Flat(to - middle).magnitude > Edge - 2.5f) continue;
                 if (ground != null && (!ground.Walkable(to) || !ground.Walkable(Vector3.Lerp(from, to, 0.5f)) || Mathf.Abs(ground.Height(to) - from.y) > 2.5f)) continue;
                 return Ground(to);
             }
@@ -708,7 +708,7 @@ namespace Roguelike
             }
             if (++puff > cfg.pipPuff) { (puff, rest) = (0, cfg.pipPuffed); Changed = true; return; }
             // Not into the wall.
-            float out01 = Flat(here - middle).magnitude / cfg.radius;
+            float out01 = Flat(here - middle).magnitude / Mathf.Max(6f, Edge);
             away = away.sqrMagnitude > 1e-6f ? away.normalized : Vector3.forward;
             away += Flat(middle - here).normalized * (out01 * out01 * out01 * 1.7f);
             rest = cfg.pipHopRest;
@@ -909,11 +909,12 @@ namespace Roguelike
         {
             if (Phase != PartyPhase.Rest) return;
             Left -= dt;
-            bool all = true;
-            foreach (var s in seats) all &= !s.dealt || s.chose >= 0;
-            if (all && Left > 2.5f) { Left = 2.5f; Changed = true; }
+            bool any = false, all = true;
+            foreach (var s in seats) { any |= s.dealt; all &= !s.dealt || s.chose >= 0; }
+            if (any && all && Left > 2.5f) { Left = 2.5f; Changed = true; }
             if (Left > 0f) return;
-            foreach (var s in seats) if (s.dealt && s.chose < 0) Choose(s.slot, rng.Next(3));
+            // Nobody's given a bargain they didn't ask for.
+            foreach (var s in seats) if (s.dealt && s.chose < 0) Choose(s.slot, rng.Next(s.cards[2].price == 0 ? 3 : 2));
             Phase = PartyPhase.Playing;
             NextNight();
         }
@@ -929,6 +930,7 @@ namespace Roguelike
             Twist = BossOn(Night) ? -1 : Tomorrow;
             if (Twist >= 0) Remember(Twist);
             Tomorrow = BossOn(Night + 1) ? -1 : Draw(Night + 1, x => x == Twist);
+            Gone = 0f;   // the walls start again from the outside
             Tell(PartyWord.Night, -1, -1, Night);
         }
 

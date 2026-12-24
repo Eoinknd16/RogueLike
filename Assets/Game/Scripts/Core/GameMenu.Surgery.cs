@@ -425,10 +425,7 @@ namespace Roguelike
         // 1 up, 2 down, 3 left, 4 right, with the same repeat as the other menus. 0: nothing.
         int NavigatePress()
         {
-            Vector2 nav = input.Navigate;
-            int dir = 0;
-            if (Mathf.Abs(nav.y) >= cfg.stickThreshold && Mathf.Abs(nav.y) >= Mathf.Abs(nav.x)) dir = nav.y > 0 ? 1 : 2;
-            else if (Mathf.Abs(nav.x) >= cfg.stickThreshold) dir = nav.x > 0 ? 4 : 3;
+            int dir = Pushed();
             if (dir != heldDir) { heldDir = dir; repeatIn = cfg.repeatDelay; return dir; }
             if (dir == 0 || (repeatIn -= Time.unscaledDeltaTime) > 0f) return 0;
             repeatIn = cfg.repeatInterval;

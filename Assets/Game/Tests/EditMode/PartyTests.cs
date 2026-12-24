@@ -311,6 +311,64 @@ namespace Roguelike.Tests
         }
 
         [Test]
+        public void SomethingKickedAtThePlayerHereLandsOnThem()
+        {
+            // By somebody else, by them, and with them out of it.
+            foreach (var (by, there, landed) in new[] { (1, true, true), (0, true, false), (1, false, false) })
+            {
+                var horde = Horde();
+                horde.InTheWay = there;
+                int id = horde.Spawn(0, new Vector3(0f, 0f, 1f));
+                Vector3 at = Vector3.positiveInfinity;
+                horde.Crashed += (where, wide, hurts, who) => at = where;
+                horde.Attacker = by;
+                horde.Throw(id, Vector3.forward * cfg.bootWay.x + Vector3.up * cfg.bootWay.y, cfg.bootHurts, 3f, cfg.bootGravity);
+                horde.Attacker = 0;
+                // Halfway along, well before it would come down.
+                var me = new PlayerTarget { radius = 0.4f, height = 1.8f, position = Vector3.forward * 5f };
+                for (int i = 0; i < 100; i++) horde.Tick(0.02f, me);
+                Assert.AreEqual(landed, Mathf.Abs(at.z - 5f) < 1.6f, $"thrown by {by}, there {there}, landed at {at}");
+            }
+        }
+
+        [Test]
+        public void TheWallsStartAgainEachNight()
+        {
+            var sim = Started(PartyGame.LastCamp, 2);
+            Run(sim, 30f);
+            Assert.Greater(sim.Gone, 29f);
+            sim.Dawn();
+            Run(sim, cfg.restSeconds + 0.5f);
+            Assert.AreEqual((PartyPhase.Playing, 2), (sim.Phase, sim.Night));
+            Assert.Less(sim.Gone, 1f);
+        }
+
+        [Test]
+        public void ANightNobodyWasPaidForStillHasItsRest()
+        {
+            var sim = Started(PartyGame.LastCamp, 2);
+            sim.Dawn(12);
+            Run(sim, cfg.badRest - 0.5f);
+            Assert.AreEqual(PartyPhase.Rest, sim.Phase, "Nobody was dealt anything, which isn't the same as everybody having chosen");
+        }
+
+        [Test]
+        public void NobodysGivenABargainTheyDidntAskFor()
+        {
+            for (int go = 0; go < 12; go++)
+            {
+                var sim = Started(PartyGame.LastCamp, 4);
+                for (int n = 0; n <= go % 3; n++)
+                {
+                    sim.Dawn();
+                    Run(sim, cfg.restSeconds + 0.5f);
+                    foreach (var s in sim.Seats) Assert.IsFalse(s.half, "Half their health, for nothing they did");
+                    Assert.IsFalse(sim.NoFire);
+                }
+            }
+        }
+
+        [Test]
         public void HoldingPipLongEnoughWins()
         {
             var sim = Started(PartyGame.HotPip);

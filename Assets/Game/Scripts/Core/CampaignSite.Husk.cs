@@ -47,6 +47,7 @@ namespace Roguelike
         void TakeBack()
         {
             if (!session.RecoverHusk()) return;
+            Dread(quiet: true);   // they'll be frightened again, but this is about Pip
             run.ApplyBuild(session.Character.build, cfg);
             ApplyStats();
             run.Gun.Gulp(1.5f, 0.6f, true);

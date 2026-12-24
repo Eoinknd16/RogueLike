@@ -82,7 +82,7 @@ namespace Roguelike
         }
 
         // They've been under the knife before: they know how it goes.
-        bool AnythingFitted => session.Character.hasPreviousBuild || session.Character.husk.active || session.Character.deaths > 0;
+        bool AnythingFitted => session.Character.hasPreviousBuild || session.Character.husk.active;
 
         // ---------- the elders ----------
 

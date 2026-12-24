@@ -163,6 +163,8 @@ namespace Roguelike
         {
             if (s != screen) shownFor = turned ? 10f : 0f;
             if (s != screen) lastRow[screen] = selected;
+            // Whatever's held as a page opens (they were running) does nothing in it until it's let go.
+            if (screen == Screen.Playing && s != Screen.Playing) (heldDir, repeatIn) = (Pushed(), float.MaxValue);
             if (screen == Screen.Surgery && s != Screen.Surgery) CloseSurgery();
             if (s == Screen.Paused && screen == Screen.Playing) Cue?.Invoke(GameAudio.UiCue.Pause);
             else if (s == Screen.Playing && OnMainMenu) Cue?.Invoke(GameAudio.UiCue.RunStart);
@@ -240,7 +242,7 @@ namespace Roguelike
                     if (hasCampaign)
                     {
                         savedCharacter = FindSaved();
-                        if (savedCharacter != null) Button("Continue", EnterCampaign, About(savedCharacter));
+                        if (savedCharacter != null) Button("Continue", () => CarryOn(savedCharacter), About(savedCharacter));
                         Button("Campaign", OpenCampaign, savedCharacter != null ? "Your other characters, or a new one." : "Find a gun, find a friend, and do something terrible to him.");
                     }
                     if (HasParty) Button("Multiplayer", OpenParty, "Three party games, for one to four of you. Friends or robots.");
@@ -332,9 +334,9 @@ namespace Roguelike
         /// <summary>Starts playing a mode, rebuilding the world if it was built for the other one.</summary>
         void StartMode(GameMode mode)
         {
-            previewHero?.Invoke("");   // whoever was being looked at isn't who plays
+            // Always a fresh world: whoever was being looked at on the menu isn't who plays.
+            previewHero?.Invoke(null);
             shownHero = null;
-            if (GameSession.Mode == mode) { Show(Screen.Playing); return; }
             GameSession.Mode = mode;
             Cue?.Invoke(GameAudio.UiCue.RunStart);
             screen = Screen.Playing;
@@ -519,14 +521,18 @@ namespace Roguelike
             Show(Screen.RunOver);
         }
 
+        // 1 up, 2 down, 3 left, 4 right. 0: nothing.
+        int Pushed()
+        {
+            Vector2 nav = input.Navigate;
+            if (Mathf.Abs(nav.y) >= cfg.stickThreshold && Mathf.Abs(nav.y) >= Mathf.Abs(nav.x)) return nav.y > 0 ? 1 : 2;
+            return Mathf.Abs(nav.x) >= cfg.stickThreshold ? nav.x > 0 ? 4 : 3 : 0;
+        }
+
         void Navigate()
         {
             if (items.Count == 0) return;
-            Vector2 nav = input.Navigate;
-            int dir = 0;
-            if (Mathf.Abs(nav.y) >= cfg.stickThreshold && Mathf.Abs(nav.y) >= Mathf.Abs(nav.x)) dir = nav.y > 0 ? 1 : 2;
-            else if (Mathf.Abs(nav.x) >= cfg.stickThreshold) dir = nav.x > 0 ? 4 : 3;
-
+            int dir = Pushed();
             bool fire = false;
             if (dir != heldDir) { heldDir = dir; heldFor = 0f; repeatIn = cfg.repeatDelay; fire = dir != 0; }
             else if (dir != 0)

@@ -26,7 +26,7 @@ namespace Roguelike.Net
                 | (s.burrow > 0f ? More.Burrow : 0) | (special ? More.Special : 0);
             Vector3 at = (s.at - from) * 100f;
             p.UShort(s.id).Byte(s.generation).Byte(s.family).Byte((byte)state).Byte((byte)more).Short(at.x).Short(at.y).Short(at.z)
-                .Byte(Mathf.RoundToInt(Mathf.Repeat(s.facing, 360f) / 360f * 256f)).Share(s.health);
+                .Byte(Mathf.RoundToInt(Mathf.Repeat(s.facing, 360f) / 360f * 256f)).Share(s.health).UShort(Mathf.Clamp(Mathf.RoundToInt(s.most * 4f), 1, ushort.MaxValue));
             if ((more & More.Attack) != 0) p.Share(s.attack / LongestAct);
             if ((more & More.Hop) != 0) p.Share(s.hop / LongestAct);
             if ((more & More.Fuse) != 0) p.Share(s.fuse / LongestAct);
@@ -43,6 +43,7 @@ namespace Roguelike.Net
             s.at = from + new Vector3(u.Short(), u.Short(), u.Short()) * 0.01f;
             s.facing = u.Byte() / 256f * 360f;
             s.health = u.Share();
+            s.most = u.UShort() * 0.25f;
             s.attack = (more & More.Attack) != 0 ? u.Share() * LongestAct : -1f;
             s.hop = (more & More.Hop) != 0 ? u.Share() * LongestAct : -1f;
             s.fuse = (more & More.Fuse) != 0 ? u.Share() * LongestAct : -1f;

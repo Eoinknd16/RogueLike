@@ -71,7 +71,9 @@ namespace Roguelike
         void LeaveFriends()
         {
             if (Coop.Current is { Knocking: true } c) c.Leave();
-            Return(friendsReturn);
+            // They were in a friend's world, and may never have seen the list of their own.
+            if (friendsReturn == Screen.Campaign) OpenCampaign();
+            else Return(friendsReturn);
         }
 
         void PasteCode()

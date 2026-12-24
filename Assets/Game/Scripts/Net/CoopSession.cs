@@ -35,7 +35,7 @@ namespace Roguelike.Net
     public sealed class CoopSession : IDisposable
     {
         /// <summary>Goes up whenever a message changes, so two versions that would misunderstand each other don't try.</summary>
-        public const int Protocol = 7;
+        public const int Protocol = 8;
         // Bytes of a world's record, and shots waiting to be shown.
         const int MostWorldText = 60000, MostShots = 64;
 

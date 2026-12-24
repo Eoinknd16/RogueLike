@@ -313,6 +313,7 @@ namespace Roguelike
         {
             bool prey = false;
             foreach (var s in Sim.Seats) prey |= s.alive && Sim.Armed(s.slot);
+            run.Horde.InTheWay = !health.IsDead && Sim.Fighting;
             run.Horde.Peaceful = hosting && !(prey && Sim.Phase == PartyPhase.Playing);
             // Both hands full of him.
             run.Burden = Sim.Holder == Me && Sim.Jam > 0f ? 0.55f : 1f;

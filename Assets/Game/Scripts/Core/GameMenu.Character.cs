@@ -44,7 +44,7 @@ namespace Roguelike
                     press = () => ChooseNext(attribute, 1), cycle = s => ChooseNext(attribute, s),
                 });
             }
-            if (Session.CanRespec) Button("Reset all points", TakePointsBack, $"Free until level {LevelCfg.freeRespecBelow}. After that your choices are permanent.");
+            if (Session.CanRespec) Button("Reset all points", () => Ask("Reset all points?", "You get every point back, to spend again.", ("Reset them", () => { Return(Screen.Character); TakePointsBack(); })), $"Free until level {LevelCfg.freeRespecBelow}. After that your choices are permanent.");
         }
 
         void SpendOn(AttributeDef attribute)

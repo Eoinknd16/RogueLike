@@ -162,6 +162,7 @@ namespace Roguelike.Net
                 (life, at, yaw, health, dead, down, floored, diving, velocity, lastBy, ripFor) = (seat.life, seat.at, seat.yaw, 1f, false, 0f, 0f, 0f, Vector3.zero, -1, 0f);
                 (high, lift, safe, thinkIn) = (0f, 0f, cfg.safeFor, Next() * cfg.robotThinks);
             }
+            if (Sim.Phase is not (PartyPhase.Playing or PartyPhase.Rest)) restAt = nightAt = -1;   // another match, and other nights
             // Dawn does it as much good as anybody, and a bargain costs it as much.
             if (Sim.Phase == PartyPhase.Rest && restAt != Sim.Night)
             {

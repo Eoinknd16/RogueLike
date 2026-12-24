@@ -405,9 +405,8 @@ namespace Roguelike
         /// <summary>A driven body hurts the player. Goes in the list of hits, so shields and dodges count.</summary>
         public float HurtPlayer(int id, Vector3 from, float damage, bool blast) => HitPlayer(id, from, damage, blast);
 
-        /// <summary>Max health of a creature as spawned, for health bars. Elders scale it up.</summary>
-        public float MaxHealth(int id) => Driven[id] || EchoOf[id] < 0 ? SpawnHealth[id] :
-            families[Family[id]].maxHealth * (Elder[id] >= 0 && Territory != null ? Territory.elders[Elder[id]].healthMultiplier : 1f);
+        /// <summary>What a creature's health is out of, for health bars.</summary>
+        public float MaxHealth(int id) => SpawnHealth[id];
 
         /// <summary>Nothing wakes or hurts the player: the campaign before Pip is a weapon.</summary>
         public bool Peaceful { get; set; }
@@ -874,7 +873,7 @@ namespace Roguelike
 
                 if (Flying[id])
                 {
-                    Fly(id, dt);
+                    Fly(id, dt, me);
                     TickFlash(id, dt);
                     continue;
                 }
@@ -1181,7 +1180,7 @@ namespace Roguelike
             HitFlash[id] = cfg.hitFlashDuration > 0f ? Mathf.Max(0f, HitFlash[id] - dt / cfg.hitFlashDuration) : 0f;
 
         // A thrown creature: falls along its arc until it meets another creature or the ground.
-        void Fly(int id, float dt)
+        void Fly(int id, float dt, in PlayerTarget me)
         {
             Vector3 v = flyVelocity[id];
             v.y -= flyGravity[id] * dt;
@@ -1201,6 +1200,12 @@ namespace Roguelike
                     if (other == id || !Hostile(other) || Rivals.TryGetValue(other, out int whose) && whose == thrownBy[id]) continue;   // not on whoever threw it
                     float reach = r + Radius(other);
                     if ((Center(other) - c).sqrMagnitude <= reach * reach) { landed = true; break; }
+                }
+                // The player here hasn't a body among them, but they're as much in the way of what somebody else threw.
+                if (!landed && InTheWay && thrownBy[id] != MySlot)
+                {
+                    float reach = r + me.radius + 0.3f;
+                    landed = (me.position + Vector3.up * (me.height * 0.5f) - c).sqrMagnitude <= reach * reach;
                 }
             }
             if (!landed) return;
