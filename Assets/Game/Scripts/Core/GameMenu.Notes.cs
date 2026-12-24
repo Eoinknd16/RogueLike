@@ -28,7 +28,17 @@ namespace Roguelike
 
         void BuildNoteItems()
         {
-            foreach (var n in notes) Button(n.met ? n.Name : "Not met yet", () => { });
+            foreach (var n in notes)
+            {
+                var species = n.canTrack ? n.species : null;
+                Button(n.met ? n.Name : "Not met yet", () =>
+                {
+                    if (species == null) return;
+                    mapSite.Track(species);
+                    // Only the pin's moved: the same page stays open.
+                    notes = mapSite.Notes();
+                });
+            }
             Button("Back", () => Show(notesReturn));
         }
 
@@ -69,7 +79,14 @@ namespace Roguelike
                 if (!back)
                 {
                     var n = notes[i];
+
                     if (mapSite.Picture(n.species, n.met, print: false) is { } thumb) Tinted(new Rect(row.x + 26f, row.y + 3f, 48f, 48f), thumb, new Color(1f, 1f, 1f, rowIn * (n.met ? 1f : 0.45f)));
+                    // The pin, stuck through the corner of the drawing.
+                    if (n.tracked)
+                    {
+                        Tinted(new Rect(row.x + 57f, row.y - 6f, 26f, 26f), diamondFill, WithAlpha(cfg.panelBottom, rowIn));
+                        Tinted(new Rect(row.x + 60f, row.y - 3f, 20f, 20f), diamondFill, WithAlpha(new Color(0.98f, 0.36f, 0.3f), rowIn));
+                    }
                     if (!n.met) ink = WithAlpha(cfg.dimText, rowIn * 0.6f);
                     else if (Fond || n.pip || n.fond != null && !n.crossedOut) { }
                     else
@@ -81,7 +98,12 @@ namespace Roguelike
                     }
                 }
                 Shadowed(new Rect(text, row.y + 4f, 420f, rowH), items[i].label, itemStyle, ink);
-                if (e.type == EventType.MouseDown && e.button == 0 && over) { selected = i; if (back) pendingPress = i; e.Use(); }
+                if (e.type == EventType.MouseDown && e.button == 0 && over) { if (back || selected == i) pendingPress = i; selected = i; e.Use(); }
+            }
+            if (selected < notes.Count && notes[selected].canTrack && campaignCfg.people != null)
+            {
+                float hx = KeyHint(x + 990f, ReferenceHeight - 44f, Buttons.Name(Act.Submit), appear);
+                HintText(hx + 2f, ReferenceHeight - 44f, notes[selected].tracked ? campaignCfg.people.untrack : campaignCfg.people.track, appear);
             }
             if (selected < notes.Count) DrawPage(notes[selected], x + 990f, ReferenceHeight * 0.075f, Mathf.Min(760f, w - x - 1030f), appear, ranks);
         }

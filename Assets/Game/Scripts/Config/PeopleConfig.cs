@@ -23,6 +23,8 @@ namespace Roguelike
         [Tooltip("They haven't.")] Stuck,
         [Tooltip("They made friends with something before there was a gun, and have killed one since.")] KilledAFriend,
         [Tooltip("The Pack Thief's still about.")] ThiefAbout,
+        [Tooltip("There are flags still to put up.")] FlagsLeft,
+        [Tooltip("They're all up.")] FlagsUp,
     }
 
     public enum PersonGift
@@ -86,6 +88,17 @@ namespace Roguelike
         public List<PersonLine> lines = new();
     }
 
+    /// <summary>A pole with a flag at the bottom of it.</summary>
+    [Serializable]
+    public struct FlagPlace
+    {
+        [Tooltip("Stable save ID. Never change it once saves exist.")]
+        public string id;
+        public string place;
+        public Vector2 at;
+        public float yaw;
+    }
+
     /// <summary>The people in the Basin, and the fires they keep.</summary>
     [CreateAssetMenu(menuName = "Roguelike/People")]
     public class PeopleConfig : ScriptableObject
@@ -112,6 +125,22 @@ namespace Roguelike
         [Tooltip("Whoever has something to say when the creatures turn on the player at the table, and what.")]
         public string turnSaidBy = "mara";
         public string turnSays = "Oh, now you've done it.";
+
+        [Header("Flags to put up")]
+        public List<FlagPlace> flags = new();
+        public PrefabModel flagPole, flag;
+        [Tooltip("How far up the pole it goes, metres, and how long that takes, seconds.")]
+        [Min(0)] public float flagHigh = 2.75f, flagSeconds = 1.1f;
+        public string putUp = "Put the flag up";
+        [Tooltip("{0} is how many are up, {1} how many there are, {2} where this one is.")]
+        public string flagTitle = "{2}", flagLine = "{0} of {1} flags are up", flagsDone = "That's all of them. Somebody will have seen that";
+        public SoundSet flagUp = new();
+
+        [Header("The pin")]
+        [Tooltip("What lets them mark a species, by its ID in Levels, and how many of its dens show on the map.")]
+        public string pin = "map_pin";
+        [Min(1)] public int pinShows = 6;
+        public string track = "Track it on the map", untrack = "Stop tracking it";
 
         [Header("Fires to sit by")]
         [Tooltip("x and z on the map.")]

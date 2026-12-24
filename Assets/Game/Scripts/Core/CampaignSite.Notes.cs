@@ -13,6 +13,8 @@ namespace Roguelike
         public string fond;
         /// <summary>They've killed one since, so that's crossed out.</summary>
         public bool crossedOut;
+        /// <summary>Its dens are on the map, and whether they could be.</summary>
+        public bool tracked, canTrack;
         /// <summary>It's Pip's page: he isn't a species.</summary>
         public bool pip;
         public string Name => pip ? "Pip" : species.displayName;
@@ -53,6 +55,7 @@ namespace Roguelike
                 // It's another sort of notebook until there's a gun.
                 (n.met, n.crossedOut) = (n.met || n.fond != null, n.fond != null && session.HasKilled(id));
                 if (InOpening) (n.met, n.where) = (n.fond != null, null);
+                (n.canTrack, n.tracked) = (HasPin && n.met && !InOpening, session.Character.tracking == id);
                 foreach (var g in cfg.grafts) if (g != null && g.species == h.species) n.parts.Add((g.displayName, Mathf.Min(n.rank, g.MaxRank)));
                 notes.Add(n);
             }

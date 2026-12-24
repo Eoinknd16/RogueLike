@@ -44,6 +44,9 @@ namespace Roguelike.EditorTools
                 Save("People_ScarfPole", ScarfPole(), dark, scarfDark);
                 Save("People_Scarf", TornScarf(), scarf, scarfDark);
                 Save("People_Boot", LoneBoot(), leather, sole, brass);
+                Save("People_Crates", StackOfCrates(), wood, dark, iron, cloth);
+                Save("People_FlagPole", FlagPole(), dark, wood, brass, iron);
+                Save("People_Flag", SightingFlag(), Paint("People_flag", "F2553D"), Paint("People_flagDark", "B32E2B"), cloth);
             }
             finally { outFolder = old; }
             AssetDatabase.SaveAssets();
@@ -203,6 +206,80 @@ namespace Roguelike.EditorTools
                 {
                     int m = k == 1 || i % 5 == 4 ? 1 : 0;
                     Vector3 a = On(i, across[k]), b = On(i, across[k + 1]), c = On(i + 1, across[k + 1]), d = On(i + 1, across[k]);
+                    shape.Quad(m, a, b, c, d);
+                    shape.Quad(m, d, c, b, a);
+                }
+            return shape.Build();
+        }
+
+        // Four crates somebody was in a hurry to climb: two, then one across them, then one on top.
+        static Mesh StackOfCrates()
+        {
+            const int wood = 0, dark = 1, iron = 2, cloth = 3;
+            var shape = new Shape(4);
+            void Crate(Vector3 at, float turn, float size)
+            {
+                var q = Quaternion.Euler(0f, turn, 0f);
+                Vector3 P(float x, float y, float z) => at + q * new Vector3(x * size, y * size, z * size);
+                Beam(shape, wood, P(0f, 0.04f, -0.46f), P(0f, 0.04f, 0.46f), 0.92f * size, 0.07f * size, Vector3.up);
+                Beam(shape, wood, P(0f, 0.9f, -0.46f), P(0f, 0.9f, 0.46f), 0.92f * size, 0.07f * size, Vector3.up);
+                for (int s = 0; s < 4; s++)
+                {
+                    var face = q * Quaternion.Euler(0f, s * 90f, 0f);
+                    for (int i = 0; i < 4; i++)
+                    {
+                        float x = -0.345f + i * 0.23f;
+                        Beam(shape, i % 3 == 1 ? dark : wood, at + face * new Vector3(x, 0.06f, 0.44f) * size, at + face * new Vector3(x, 0.88f, 0.44f) * size, 0.215f * size, 0.05f * size, face * Vector3.forward);
+                    }
+                    Beam(shape, dark, at + face * new Vector3(-0.4f, 0.12f, 0.485f) * size, at + face * new Vector3(0.4f, 0.82f, 0.485f) * size, 0.12f * size, 0.04f * size, face * Vector3.forward);
+                    foreach (float y in new[] { 0.06f, 0.88f }) Beam(shape, iron, at + face * new Vector3(-0.47f, y, 0.475f) * size, at + face * new Vector3(0.47f, y, 0.475f) * size, 0.07f * size, 0.05f * size, face * Vector3.forward);
+                }
+            }
+            Crate(new Vector3(-0.5f, -0.06f, 0.06f), 8f, 0.92f);
+            Crate(new Vector3(0.52f, -0.06f, -0.08f), -14f, 0.95f);
+            Crate(new Vector3(0.02f, 0.77f, 0f), 31f, 0.98f);
+            // Whatever was in them.
+            foreach (var (x, z, r) in new[] { (1.25f, 0.5f, 0.17f), (-1.2f, -0.42f, 0.2f), (0.2f, 1.15f, 0.15f) })
+                Blob(shape, cloth, new Vector3(x, r * 0.55f, z), n => new Vector3(n.x * r * 1.25f, n.y * r * 0.8f + 0.02f * Mathf.Sin(n.x * 9f), n.z * r), 6, 10);
+            return shape.Build();
+        }
+
+        // Three metres of pole in a heap of stones, with a cleat to tie off to and a gold knob.
+        static Mesh FlagPole()
+        {
+            const int dark = 0, wood = 1, brass = 2, iron = 3;
+            var shape = new Shape(4);
+            Pipe(shape, dark, new[] { new Vector3(0f, -0.4f, 0f), new(0.01f, 1.2f, 0f), new(0f, 3.15f, 0f) }, new[] { 0.075f, 0.062f, 0.045f }, 9);
+            Blob(shape, brass, new Vector3(0f, 3.2f, 0f), n => n * 0.085f, 7, 10);
+            for (int i = 0; i < 7; i++)
+            {
+                float a = i * Mathf.PI * 2f / 7f + 0.2f, r = 0.24f + 0.03f * (i % 3), s = 0.13f + 0.03f * (i * 5 % 4);
+                Blob(shape, wood, new Vector3(Mathf.Cos(a) * r, s * 0.3f, Mathf.Sin(a) * r), n => new Vector3(n.x * s, n.y * s * 0.75f, n.z * s), 5, 8);
+            }
+            Beam(shape, iron, new Vector3(0.07f, 0.95f, -0.11f), new Vector3(0.07f, 0.95f, 0.11f), 0.035f, 0.035f, Vector3.up);
+            // The rope, up one side and down the other.
+            Pipe(shape, brass, new[] { new Vector3(0.075f, 0.95f, 0f), new(0.072f, 3f, 0.015f) }, new[] { 0.009f, 0.009f }, 5);
+            return shape.Build();
+        }
+
+        // A swallow-tailed flag a metre and a half long, out along +Z from the pole, with a pale eye on it. Both sides.
+        static Mesh SightingFlag()
+        {
+            const int red = 0, dark = 1, pale = 2, long_ = 34, down = 16;
+            var shape = new Shape(3);
+            Vector3 On(float u, float v)
+            {
+                // The tail's cut to a V.
+                float end = 1.5f - 0.4f * u * (1f - Mathf.Abs(v * 2f - 1f));
+                return new Vector3(0.09f * Mathf.Sin(u * 7f) * u, 0.34f - v * 0.78f - 0.07f * u * u, 0.05f + u * end);
+            }
+            for (int i = 0; i < long_; i++)
+                for (int k = 0; k < down; k++)
+                {
+                    float u0 = i / (float)long_, u1 = (i + 1f) / long_, v0 = k / (float)down, v1 = (k + 1f) / down, um = (u0 + u1) * 0.5f - 0.38f, vm = (v0 + v1) * 0.5f - 0.5f;
+                    float eye = um * um * 26f + vm * vm * 15f;
+                    int m = eye < 0.16f ? dark : eye < 1.05f ? pale : k == 0 || k == down - 1 ? dark : red;
+                    Vector3 a = On(u0, v0), b = On(u1, v0), c = On(u1, v1), d = On(u0, v1);
                     shape.Quad(m, a, b, c, d);
                     shape.Quad(m, d, c, b, a);
                 }

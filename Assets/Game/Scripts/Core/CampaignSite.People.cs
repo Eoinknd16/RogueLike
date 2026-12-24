@@ -17,7 +17,8 @@ namespace Roguelike
         PersonView speaker;
         float speechUntil, syllableIn, mumbleUntil, calledIn = 3f, startledIn;
         string lastChatter;
-        RescueRoad rescue;
+        /// <summary>Whoever's up something, and what.</summary>
+        readonly Dictionary<PersonView, RescueRoad> stuckOn = new();
 
         /// <summary>What's being said, and by whom. Null: nobody's talking.</summary>
         public (string who, string text)? Speech { get; private set; }
@@ -33,7 +34,7 @@ namespace Roguelike
                 var road = string.IsNullOrEmpty(who.stuckOn) ? null : run.Sim.Roads.Find(r => r.Sight.id == who.stuckOn) as RescueRoad;
                 if (road != null && !road.Done)
                 {
-                    rescue = road;
+                    stuckOn[view] = road;
                     view.Stand(road.Perch, road.Sight.yaw, stuck: true);
                     road.WasDone += () => GetDown(view, road);
                     road.Noticed += () => Bark(view, SaidWhen.Stuck);
@@ -50,6 +51,7 @@ namespace Roguelike
                 (box.center, box.size) = (Vector3.up * 0.45f, new Vector3(who.stallSolid.x * 2f, 0.95f, who.stallSolid.y * 2f));
                 Block(at, Mathf.Max(who.stallSolid.x, who.stallSolid.y), Mathf.Max(who.stallSolid.x, who.stallSolid.y), at.y + 1f);
             }
+            RaisePoles();
             foreach (var f in p.fires) fires.Add(Campfire.Build(run, mats, transform, OnGround(new Vector3(f.x, 0f, f.y)), p.flame, p.fireLight, p.fireBright));
             run.Sim.Gun.Fired += Startle;
         }
@@ -67,8 +69,8 @@ namespace Roguelike
             Vector3 to = run.Player.transform.position - road.At;
             to.y = 0f;
             to = to.sqrMagnitude > 0.01f ? to.normalized : Vector3.forward;
-            view.Stand(OnGround(road.At + to * (cfg.roads.perchRadius + 0.8f)), Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg, stuck: false);
-            rescue = null;
+            view.Stand(OnGround(road.At + to * (road.PerchRadius + 0.8f)), Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg, stuck: false);
+            stuckOn.Remove(view);
             // From too far off to hear it, it keeps until they've come over, or till they meet at the camp.
             if ((view.transform.position - run.Player.transform.position).magnitude < 12f) Say(view, Next(view));
         }
@@ -97,6 +99,8 @@ namespace Roguelike
                 case SaidWhen.ToadDead: return cfg.toad != null && session.WasAtWarden(cfg.toad.id);
                 case SaidWhen.ByDay: return session.Sky != null && session.Sky.Night01 <= 0f;
                 case SaidWhen.ByNight: return session.Sky == null || session.Sky.Night01 >= 1f;
+                case SaidWhen.FlagsLeft: return !who.Stuck && !session.Visiting && FlagsUp < cfg.people.flags.Count;
+                case SaidWhen.FlagsUp: return !who.Stuck && !session.Visiting && FlagsUp >= cfg.people.flags.Count;
                 case SaidWhen.Rescued: return !who.Stuck;
                 case SaidWhen.Stuck: return who.Stuck;
                 case SaidWhen.KilledAFriend:
@@ -199,11 +203,10 @@ namespace Roguelike
                 else if (far > 40f) greeted.Remove(view);
             }
             // Somebody up a mushroom wants to be noticed.
-            if (rescue != null && (calledIn -= Time.deltaTime) <= 0f)
+            if (stuckOn.Count > 0 && (calledIn -= Time.deltaTime) <= 0f)
             {
                 calledIn = Random.Range(8f, 13f);
-                var stuck = people.Find(v => v.Stuck);
-                if (stuck != null && (stuck.transform.position - feet).magnitude < 40f) Bark(stuck, SaidWhen.Stuck);
+                foreach (var stuck in stuckOn.Keys) if ((stuck.transform.position - feet).magnitude < 40f) { Bark(stuck, SaidWhen.Stuck); break; }
             }
             startledIn -= Time.deltaTime;
         }
@@ -244,7 +247,7 @@ namespace Roguelike
                 Vector3 to = view.transform.position - feet;
                 to.y = 0f;
                 float far = to.magnitude;
-                if (far > (view.Stuck ? p.reach + cfg.roads.perchRadius : p.reach) || far >= least) continue;
+                if (far > (stuckOn.TryGetValue(view, out var up) ? p.reach + up.PerchRadius : p.reach) || far >= least) continue;
                 (least, near) = (far, view);
             }
             if (near != null)
@@ -253,7 +256,7 @@ namespace Roguelike
                 if (input.InteractPressed) Say(near, Next(near) ?? Chatter(near));
                 return true;
             }
-            return UseFires(feet);
+            return UsePoles(feet) || UseFires(feet);
         }
 
         // "The keeper" in the middle of a sentence. A name's a name.

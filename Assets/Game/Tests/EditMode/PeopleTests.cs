@@ -135,6 +135,61 @@ namespace Roguelike.Tests
         }
 
         [Test]
+        public void TheOnesThatHopGoRoundInHops()
+        {
+            var c = config.campaign.roads;
+            var sight = c.sights.First(s => s.kind == RoadKind.Rescue && s.family != null && s.family.movement == EnemyMovement.Hop);
+            var run = Run();
+            var road = (RescueRoad)RoadSim.Make(c, new RoadDef { id = "hop", kind = RoadKind.Rescue, family = sight.family, howMany = sight.howMany }, run.Horde, null, config.families, done: false);
+            run.Roads.Add(road);
+            var far = new Vector3(0f, 0f, c.rescueRing + c.rescueNotices + 8f);
+            Step(run, far, 0.1f);
+            Assert.AreEqual(sight.howMany, road.Round.Count(o => o.circling));
+            int id = road.Round[0].id, up = 0;
+            float went = 0f;
+            Vector3 was = run.Horde.Position[id];
+            for (float t = 0f; t < 6f; t += Dt)
+            {
+                Step(run, far, Dt);
+                Vector3 now = run.Horde.Position[id];
+                Assert.Less((now - was).magnitude, 0.35f, "It jumped");
+                Assert.AreEqual(c.rescueRing, new Vector2(now.x, now.z).magnitude, 0.05f);
+                bool hopping = run.Horde.HopTime[id] >= 0f;
+                if (hopping) up++;
+                else Assert.Less(now.y, 0.02f, "Hanging in the air");
+                went += new Vector2(now.x - was.x, now.z - was.z).magnitude;
+                was = now;
+            }
+            Assert.Greater(up, 60);
+            Assert.AreEqual(c.rescuePace * 6f, went, 1.6f);
+        }
+
+        [Test]
+        public void TheFlagsAndThePin()
+        {
+            Assert.Greater(cfg.flags.Count, 0);
+            Assert.AreEqual(cfg.flags.Count, cfg.flags.Select(f => f.id).Distinct().Count());
+            Assert.IsTrue(cfg.flagPole.IsSet && cfg.flag.IsSet);
+            Assert.IsNotNull(config.campaign.levels.Keepsake(cfg.pin));
+            Assert.IsTrue(cfg.people.SelectMany(p => p.lines).Any(l => l.when == SaidWhen.FlagsUp && l.giftKeepsake == cfg.pin), "Nobody gives it");
+            foreach (var s in config.campaign.roads.sights) if (s.kind == RoadKind.Rescue) Assert.IsNotEmpty(s.lead, s.id);
+
+            string root = Path.Combine(Path.GetTempPath(), "roguelike_pin_" + System.Guid.NewGuid().ToString("N"));
+            try
+            {
+                var store = new SaveStore(root);
+                var session = CampaignSession.LoadOrCreate(store, config.campaign);
+                session.Track("frog");
+                Assert.AreEqual("frog", CampaignSession.LoadOrCreate(store, config.campaign).Character.tracking);
+                session.Track("crab");
+                Assert.AreEqual("crab", session.Character.tracking);
+                session.Track("crab");
+                Assert.AreEqual("", session.Character.tracking, "Out it comes");
+            }
+            finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
+        }
+
+        [Test]
         public void AFireSkipsToTheHourAndNoFurther()
         {
             var record = new SkyRecord();

@@ -10,7 +10,7 @@ namespace Roguelike.Tests
     public class ModelTests
     {
         // Linings and thin sheets, meant to be seen from inside or both sides.
-        static readonly HashSet<string> Known = new() { "Pip_Body", "Pip_Lid", "Worm_Jaws", "Crown_Raft", "People_Scarf" };
+        static readonly HashSet<string> Known = new() { "Pip_Body", "Pip_Lid", "Worm_Jaws", "Crown_Raft", "People_Scarf", "People_Flag" };
 
         static IEnumerable<(string name, Mesh mesh)> Built()
         {

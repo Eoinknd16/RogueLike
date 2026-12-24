@@ -234,6 +234,13 @@ namespace Roguelike.Campaign
             return SurgeryResult.Ok;
         }
 
+        /// <summary>Sticks the pin in a species, or takes it out if it's there already.</summary>
+        public void Track(string species)
+        {
+            Character.tracking = string.IsNullOrEmpty(species) || Character.tracking == species ? "" : species;
+            Save();
+        }
+
         /// <summary>Somebody's told them, or shown them.</summary>
         public void Teach(string species, int points)
         {

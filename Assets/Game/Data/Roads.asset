@@ -21,8 +21,19 @@ MonoBehaviour:
     hint: There's a bell under those frogs
     doneTitle: Ding
     doneLine: Whatever hears that bell stands still for a while
+    lead: 
     otherTitle: 
     otherLine: 
+    family: {fileID: 0}
+    howMany: 0
+    perch:
+      prefab: {fileID: 0}
+      scale: 0
+      offset: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: 0, z: 0}
+      mirror: 0
+    perchHeight: 0
+    perchRadius: 0
   - id: convoy
     kind: 1
     at: {x: -206, y: 84}
@@ -37,8 +48,19 @@ MonoBehaviour:
     hint: Nose to tail, and lit
     doneTitle: All of them at once
     doneLine: Nobody will march down this road for a bit
+    lead: 
     otherTitle: 
     otherLine: 
+    family: {fileID: 0}
+    howMany: 0
+    perch:
+      prefab: {fileID: 0}
+      scale: 0
+      offset: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: 0, z: 0}
+      mirror: 0
+    perchHeight: 0
+    perchRadius: 0
   - id: caps
     kind: 2
     at: {x: 148, y: 115}
@@ -54,8 +76,19 @@ MonoBehaviour:
     hint: That mushroom's got a lot of give in it
     doneTitle: Up
     doneLine: Land on the next one to keep going. It works both ways
+    lead: 
     otherTitle: 
     otherLine: 
+    family: {fileID: 0}
+    howMany: 0
+    perch:
+      prefab: {fileID: 0}
+      scale: 0
+      offset: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: 0, z: 0}
+      mirror: 0
+    perchHeight: 0
+    perchRadius: 0
   - id: twins
     kind: 3
     at: {x: -128, y: 70}
@@ -64,8 +97,19 @@ MonoBehaviour:
     hint: Two caches, facing each other. Neither one's locked
     doneTitle: They'd known each other for years
     doneLine: All that, over something you did
+    lead: 
     otherTitle: 
     otherLine: 
+    family: {fileID: 0}
+    howMany: 0
+    perch:
+      prefab: {fileID: 0}
+      scale: 0
+      offset: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: 0, z: 0}
+      mirror: 0
+    perchHeight: 0
+    perchRadius: 0
   - id: pump
     kind: 5
     at: {x: 245, y: -192}
@@ -74,8 +118,19 @@ MonoBehaviour:
     hint: A crab with a manhole cover. He can only hold it one way at a time
     doneTitle: The pump works
     doneLine: Fill your flask here whenever you like. The rest runs to the Crown
+    lead: 
     otherTitle: 
     otherLine: 
+    family: {fileID: 0}
+    howMany: 0
+    perch:
+      prefab: {fileID: 0}
+      scale: 0
+      offset: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: 0, z: 0}
+      mirror: 0
+    perchHeight: 0
+    perchRadius: 0
   - id: worm
     kind: 7
     at: {x: -114, y: 241}
@@ -84,8 +139,19 @@ MonoBehaviour:
     hint: Something under there can feel you walking. It can't feel you on the stones
     doneTitle: He didn't want the cart
     doneLine: But he's wearing it now, and you've got what was in it
+    lead: 
     otherTitle: Dug up
     otherLine: There was a cart under all that
+    family: {fileID: 0}
+    howMany: 0
+    perch:
+      prefab: {fileID: 0}
+      scale: 0
+      offset: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: 0, z: 0}
+      mirror: 0
+    perchHeight: 0
+    perchRadius: 0
   - id: choir
     kind: 6
     at: {x: -17, y: -100}
@@ -94,8 +160,19 @@ MonoBehaviour:
     hint: They're singing in parts. Cross in the rests, or over the top
     doneTitle: Applause
     doneLine: They'll sing you through from now on
+    lead: 
     otherTitle: Silence
     otherLine: Nobody's singing now
+    family: {fileID: 0}
+    howMany: 0
+    perch:
+      prefab: {fileID: 0}
+      scale: 0
+      offset: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: 0, z: 0}
+      mirror: 0
+    perchHeight: 0
+    perchRadius: 0
   - id: puffer
     kind: 4
     at: {x: -150, y: -27}
@@ -104,8 +181,19 @@ MonoBehaviour:
     hint: It's empty just after it lets go
     doneTitle: The road to Bloom Mesa is clear
     doneLine: And quite sticky
+    lead: 
     otherTitle: 
     otherLine: 
+    family: {fileID: 0}
+    howMany: 0
+    perch:
+      prefab: {fileID: 0}
+      scale: 0
+      offset: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: 0, z: 0}
+      mirror: 0
+    perchHeight: 0
+    perchRadius: 0
   - id: belt
     kind: 8
     at: {x: -16, y: -128}
@@ -114,8 +202,19 @@ MonoBehaviour:
     hint: Her eggs, on their way in. The latch is behind the stamp, when it's up
     doneTitle: The belt stops
     doneLine: Three of them won't be numbered today
+    lead: 
     otherTitle: 
     otherLine: 
+    family: {fileID: 0}
+    howMany: 0
+    perch:
+      prefab: {fileID: 0}
+      scale: 0
+      offset: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: 0, z: 0}
+      mirror: 0
+    perchHeight: 0
+    perchRadius: 0
   - id: mirrors
     kind: 9
     at: {x: -217, y: -92}
@@ -124,8 +223,19 @@ MonoBehaviour:
     hint: Four birds, and one shadow
     doneTitle: Seven years' luck
     doneLine: Only one of them was ever there
+    lead: 
     otherTitle: 
     otherLine: 
+    family: {fileID: 0}
+    howMany: 0
+    perch:
+      prefab: {fileID: 0}
+      scale: 0
+      offset: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: 0, z: 0}
+      mirror: 0
+    perchHeight: 0
+    perchRadius: 0
   - id: plume
     kind: 10
     at: {x: 224, y: 87}
@@ -136,8 +246,19 @@ MonoBehaviour:
     hint: A bad breath of a gully. The grates blow hard enough to throw you over it, or there's a lever
     doneTitle: Fresh air
     doneLine: It's a walk from here on
+    lead: 
     otherTitle: Over the lot
     otherLine: It works from both ends
+    family: {fileID: 0}
+    howMany: 0
+    perch:
+      prefab: {fileID: 0}
+      scale: 0
+      offset: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: 0, z: 0}
+      mirror: 0
+    perchHeight: 0
+    perchRadius: 0
   - id: picker
     kind: 11
     at: {x: 194, y: 211}
@@ -149,8 +270,40 @@ MonoBehaviour:
     hint: Somebody's torn a scarf and tied it to a stick
     doneTitle: They can get down now
     doneLine: Whoever that was, they'll be at the camp
+    lead: Out east, on the way to the Hollow. They've left a scarf on something
     otherTitle: 
     otherLine: 
+    family: {fileID: 0}
+    howMany: 0
+    perch:
+      prefab: {fileID: 0}
+      scale: 0
+      offset: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: 0, z: 0}
+      mirror: 0
+    perchHeight: 0
+    perchRadius: 0
+  - id: tern
+    kind: 11
+    at: {x: -236, y: -37}
+    yaw: 40
+    path: []
+    hint: Those cactuses have got somebody up a pile of boxes
+    doneTitle: They can get down now
+    doneLine: Whoever that was, they'll be at the camp
+    lead: Out west, below Bloom Mesa. Something about a hug
+    otherTitle: 
+    otherLine: 
+    family: {fileID: 11400000, guid: b4e9616082b70ba4c8be9c2a0d7fcc07, type: 2}
+    howMany: 4
+    perch:
+      prefab: {fileID: 287674985696095122, guid: 293a3fdadcb3c64468e2bd982f9a73d5, type: 3}
+      scale: 1
+      offset: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: 0, z: 0}
+      mirror: 0
+    perchHeight: 1.66
+    perchRadius: 1.15
   wakeRange: 55
   resetSeconds: 12
   hintRange: 17

@@ -322,7 +322,9 @@ Eoin's decisions on 2026-12-22:
   - **Talking (E):** a line says when it can be said (`SaidWhen`), so nobody has to be met in any order. New ones first, once each, saved as receipts (`once/said/...`: never change a line's *id*). A gold diamond means there's something new. *Chatter* is what's left when that's run out.
   - **Fires** at the camp and the keeper's: sit until morning, or until dark. It heals and fills the flask. Not in a friend's world, and not while something's hunting you.
   - **Known gap:** soft soles do nothing in a friend's world. The host judges what sees whom, and isn't told what a guest has on their feet. It needs a field in `PlayerLook` and a new `CoopSession.Protocol`.
-  - **Not from the plan yet:** Tern, Odo and Iri, who belong to later regions. The words are mine: rewrite them freely.
+  - **Tern,** the route runner, is up a stack of crates below Bloom Mesa with four cactus hoppers who want a hug. Then there are three flags to put up (`CampaignSite.Flags.cs`): Rib Flats, High Aqueduct and Glass Reach, in any order, before or after being asked. They pay with **the pin**: on a species' page in the notebook, Enter sticks it in, and its nearest dens that aren't empty show on the map, with a marker to the nearest. The plan has the flags at region borders, so move them when there are other regions.
+  - **Adding somebody to rescue:** a `Rescue` road with a *Family*, *How Many* and a *Perch* of its own, and a person whose *Stuck On* is its ID. Hoppers go round in hops.
+  - **Not from the plan yet:** Odo and Iri, who belong to later regions. The words are mine: rewrite them freely.
 - **Not built:** two more gun bases. Still to come: the other routes.
 - **The Canopy map is in (2026-12-22)** and replaces the Basin copy in `CampaignBasinMap.asset`. Files: `Art/Maps/Canopy/` (six FBXs, two textures) from `Canopy_Campaign_Unity.zip`. Survival keeps the Sunfall map.
   - **Size:** 1,920 x 1,440 m. The original 800 x 640 m Basin is in the middle, with seven regions around it (Root Clinic, Shade Exchange, Bell Quay, Kiln Nine, The Wake, Lantern Hospice, Quiet Scar) and southern ruins.

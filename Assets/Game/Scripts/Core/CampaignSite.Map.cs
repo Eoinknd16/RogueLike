@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Roguelike
 {
-    public enum MapMarkKind { Place, Unknown, Table, Door, Boss, Husk, Waypoint }
+    public enum MapMarkKind { Place, Unknown, Table, Door, Boss, Husk, Waypoint, Den, Flag }
 
     /// <summary>Something drawn on the map.</summary>
     public struct MapMark
@@ -14,6 +14,8 @@ namespace Roguelike
         public MapMarkKind kind;
         /// <summary>Dealt with: a solved room, a dead boss.</summary>
         public bool done;
+        /// <summary>For a den: whose.</summary>
+        public Color color;
     }
 
     /// <summary>Something worth doing, for the list beside the map.</summary>
@@ -86,6 +88,8 @@ namespace Roguelike
             }
             foreach (var r in run.Sim.Roads) if (!r.Done && (nose || Explored(r.At))) marks.Add(new MapMark { at = r.At, label = "", kind = MapMarkKind.Unknown });
             foreach (var r in run.Sim.Roads) if (r is PumpRoad { Running: true } p) marks.Add(new MapMark { at = p.Pump, label = "Water", kind = MapMarkKind.Place });
+            if (Tracked is { } prey) foreach (var d in TrackedDens()) marks.Add(new MapMark { at = d.center, label = "", kind = MapMarkKind.Den, color = prey.uiColor });
+            foreach (var pole in poles) if (Explored(pole.at)) marks.Add(new MapMark { at = pole.at, label = "", kind = MapMarkKind.Flag, done = pole.up });
             foreach (var view in people) if (!view.Stuck && Explored(view.transform.position)) marks.Add(new MapMark { at = view.transform.position, label = view.Who.displayName, kind = MapMarkKind.Place });
             foreach (var (at, _, _) in tables) if (Explored(at)) marks.Add(new MapMark { at = at, kind = MapMarkKind.Table });
             foreach (var d in doors)
@@ -149,7 +153,8 @@ namespace Roguelike
             }
 
             HuntLeads(leads);
-            if (rescue != null) leads.Add(new Lead { title = "Somebody's calling", line = "Out east, on the way to the Hollow. They've left a scarf on something", at = rescue.At, color = new Color(0.4f, 0.8f, 1f) });
+            foreach (var (_, road) in stuckOn) leads.Add(new Lead { title = "Somebody's calling", line = road.Sight.lead, at = road.At, color = new Color(0.4f, 0.8f, 1f) });
+            FlagLead(leads);
 
             if (HasReel && ledges.Count > 0)
             {

@@ -55,6 +55,8 @@ namespace Roguelike.Campaign
         /// <summary>The poster they've taken off the board, from version 6 on, and how many they've brought in.</summary>
         public ContractRecord contract = new();
         public int contractsDone;
+        /// <summary>The species their pin's stuck in: its dens show on the map. Empty: none.</summary>
+        public string tracking = "";
         /// <summary>What it's come to, from version 6 on.</summary>
         public int kills, meals, deaths;
 

@@ -381,6 +381,7 @@ namespace Roguelike
             Explore(feet);
             TickBefore(feet);
             TickPeople(feet);
+            TickPoles(feet);
             Feel(feet, Time.deltaTime);
             if (Petting_) return;
             if (RipPipOff(feet) || UseVaults(feet) || LookInPack(feet) || UseRoads(feet) || UseShortcuts(feet) || OpenChests(feet) || UseSluice(feet) || UseSocket(feet) || UseBoard(feet) || UsePeople(feet) || UseCamp(feet)) return;

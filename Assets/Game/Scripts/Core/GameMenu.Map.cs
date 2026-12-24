@@ -317,6 +317,20 @@ namespace Roguelike
                 case MapMarkKind.Waypoint:
                     Gem(20f + 6f * beat, cfg.gold);
                     break;
+                case MapMarkKind.Den:
+                    // Two or three of them, sat together.
+                    foreach (var off in new[] { new Vector2(-7f, 3f), new Vector2(7f, 4f), new Vector2(0f, -6f) })
+                    {
+                        Tinted(new Rect(at.x + off.x - 8f, at.y + off.y - 8f, 16f, 16f), diamondFill, dark);
+                        Tinted(new Rect(at.x + off.x - 5.5f, at.y + off.y - 5.5f, 11f, 11f), diamondFill, WithAlpha(m.color, appear));
+                    }
+                    break;
+                case MapMarkKind.Flag:
+                    Fill(new Rect(at.x - 2.5f, at.y - 17f, 5f, 20f), dark);
+                    Fill(new Rect(at.x + 1f, at.y - 17f, 15f, 11f), dark);
+                    Fill(new Rect(at.x - 1f, at.y - 15.5f, 2f, 17f), WithAlpha(cfg.cream, appear));
+                    Fill(new Rect(at.x + 1f, at.y - 15.5f, 13f, 8f), WithAlpha(m.done ? new Color(0.98f, 0.4f, 0.3f) : cfg.dimText, appear));
+                    break;
             }
         }
 

@@ -302,6 +302,11 @@ MonoBehaviour:
     line: Creatures have to be a fifth nearer to notice you
     effect: 14
     amount: 0.2
+  - id: map_pin
+    displayName: Tern's pin
+    line: Stuck in a page of your notebook, it shows where they live
+    effect: 0
+    amount: 0
   chassis: 100
   foundPip: 200
   joined: 300

@@ -79,9 +79,9 @@ namespace Roguelike
 
         void Rescue(RescueRoad road)
         {
-            var perch = Model(cfg.perch, road.At, Quaternion.Euler(0f, road.Sight.yaw, 0f));
+            var perch = Model(road.Sight.perch.IsSet ? road.Sight.perch : cfg.perch, road.At, Quaternion.Euler(0f, road.Sight.yaw, 0f));
             var solid = perch.gameObject.AddComponent<CapsuleCollider>();
-            (solid.radius, solid.height, solid.center) = (cfg.perchRadius * 0.92f, cfg.perchRadius * 2f, Vector3.up * (cfg.perchHeight - cfg.perchRadius));
+            (solid.radius, solid.height, solid.center) = (road.PerchRadius * 0.92f, road.PerchRadius * 2f, Vector3.up * (road.PerchHeight - road.PerchRadius));
             var scarves = new List<(Transform cloth, float yaw, float seed)>();
             float Floor(Vector3 p) => run.Horde.Ground != null ? run.Horde.Ground.Height(p) : 0f;
             for (int i = 0; i < road.Sight.path.Count; i++)

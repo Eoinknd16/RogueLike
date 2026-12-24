@@ -22,8 +22,15 @@ namespace Roguelike
         [Tooltip("Shown the first time it's near, in a few words.")]
         public string hint;
         public string doneTitle, doneLine;
+        [Tooltip("Rescue: what the list beside the map says about it.")]
+        public string lead;
         [Tooltip("For the ones that can end another way.")]
         public string otherTitle, otherLine;
+        [Tooltip("Rescue: who's going round it and how many, and what whoever it is has climbed on, how high that is and how wide, metres. Empty and 0: the usual.")]
+        public EnemyFamilyConfig family;
+        [Min(0)] public int howMany;
+        public PrefabModel perch;
+        [Min(0)] public float perchHeight, perchRadius;
     }
 
     /// <summary>The Basin's roads: what's on them and every number in it.</summary>

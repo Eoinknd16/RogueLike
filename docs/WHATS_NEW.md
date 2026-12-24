@@ -1,6 +1,6 @@
 # What's new, and how to try it
 
-Built from 22 to 24 December 2026. Everything is committed and pushed, and all 529 tests pass, but **no person has played any of this yet**, so treat every difficulty number as a first guess.
+Built from 22 to 24 December 2026. Everything is committed and pushed, and all 531 tests pass, but **no person has played any of this yet**, so treat every difficulty number as a first guess.
 
 ## Your first real playtest
 
@@ -37,6 +37,7 @@ There's somebody at the camp now. **E** talks to them, and a gold diamond over a
 - **The spore picker** needs rescuing. Follow the torn scarves east from the camp towards Spore Hollow. Then find them at the camp.
 - **The bootmaker** is on the road from the Sun Gate to Springwell, and wants something back from the Pack Thief.
 - **The keeper** has a fire on the road from the Crown to Glass Reach.
+- **Tern** is up a pile of boxes below Bloom Mesa, with cactuses who want a hug. Get Tern down, put up three flags, and you're given a **pin**. Open the notebook (J), choose a species and press Enter, and the map shows where they live, with a marker to the nearest. It's for when you want one creature's parts.
 - **Fires:** sit by the one at the camp, or the keeper's, to sleep until morning or until dark. It heals you and fills your flask.
 
 In the editor, **Page Down** steps through them. **Tell me** what you think of the mumbling: it's in `Assets/Game/Data/People.asset` > *Mumble*, and turning its volume to 0 stops it. All the words are in there too.

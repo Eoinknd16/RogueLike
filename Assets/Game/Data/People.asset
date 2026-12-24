@@ -550,6 +550,147 @@ MonoBehaviour:
       giftKeepsake: 
       giftTitle: 
       giftLine: 
+  - id: tern
+    displayName: Tern
+    hero: scavenger
+    paint:
+    - material: teal
+      color: {r: 0.84705883, g: 0.28235295, b: 0.23137255, a: 1}
+    - material: tealDark
+      color: {r: 0.5568628, g: 0.16470589, b: 0.16470589, a: 1}
+    - material: tealLight
+      color: {r: 0.9411765, g: 0.47843137, b: 0.36862746, a: 1}
+    - material: ochre
+      color: {r: 0.24705882, g: 0.5254902, b: 0.8392157, a: 1}
+    - material: gold
+      color: {r: 0.43529412, g: 0.7058824, b: 0.9490196, a: 1}
+    - material: goldBright
+      color: {r: 0.54901963, g: 0.79607844, b: 1, a: 1}
+    - material: scarfDark
+      color: {r: 0.16470589, g: 0.37254903, b: 0.65882355, a: 1}
+    without: []
+    size: 0.97
+    at: {x: -7.4, y: 220.4}
+    yaw: 60
+    worksAt: {x: 0, y: 0, z: 0}
+    stall:
+      prefab: {fileID: 0}
+      scale: 0
+      offset: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: 0, z: 0}
+      mirror: 0
+    stallAt: {x: 0, y: 0, z: 0}
+    stallYaw: 0
+    stallSolid: {x: 0, y: 0}
+    holds:
+      prefab: {fileID: 0}
+      scale: 0
+      offset: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: 0, z: 0}
+      mirror: 0
+    stuckOn: tern
+    voice: 1.12
+    startled: I've been shot at by better. Not lately.
+    lines:
+    - id: s1
+      when: 14
+      text: They only want a hug! I don't want a hug!
+      chatter: 1
+      gift: 0
+      giftSpecies: {fileID: 0}
+      giftKeepsake: 
+      giftTitle: 
+      giftLine: 
+    - id: s2
+      when: 14
+      text: Is that help, or are you just passing?
+      chatter: 1
+      gift: 0
+      giftSpecies: {fileID: 0}
+      giftKeepsake: 
+      giftTitle: 
+      giftLine: 
+    - id: s3
+      when: 14
+      text: Don't stand still! They take it as a yes!
+      chatter: 1
+      gift: 0
+      giftSpecies: {fileID: 0}
+      giftKeepsake: 
+      giftTitle: 
+      giftLine: 
+    - id: saved
+      when: 13
+      text: Thanks. They're lonely, is all it is. I'm Tern. I run the routes, when there are any.
+      chatter: 0
+      gift: 0
+      giftSpecies: {fileID: 0}
+      giftKeepsake: 
+      giftTitle: 
+      giftLine: 
+    - id: flags
+      when: 17
+      text: 'I''ve three flags out there and no legs to speak of. Put them up for me: the Rib Flats, the High Aqueduct and Glass Reach. They''re at the bottom of their poles.'
+      chatter: 0
+      gift: 0
+      giftSpecies: {fileID: 0}
+      giftKeepsake: 
+      giftTitle: 
+      giftLine: 
+    - id: pin
+      when: 18
+      text: I can see all three from here! Have a pin. Stick it in whatever you're after, and your map will show you where they live.
+      chatter: 0
+      gift: 2
+      giftSpecies: {fileID: 0}
+      giftKeepsake: map_pin
+      giftTitle: Tern's pin
+      giftLine: Open your notebook ({notes}), choose a creature, and put the pin in its page
+    - id: sorry
+      when: 18
+      text: I used to draw where they live so nobody would go there. I expect that's what you're doing.
+      chatter: 0
+      gift: 0
+      giftSpecies: {fileID: 0}
+      giftKeepsake: 
+      giftTitle: 
+      giftLine: 
+    - id: c1
+      when: 17
+      text: Are they up yet? I can't see them from here, which is rather the point of flags.
+      chatter: 1
+      gift: 0
+      giftSpecies: {fileID: 0}
+      giftKeepsake: 
+      giftTitle: 
+      giftLine: 
+    - id: c2
+      when: 13
+      text: I drew that map you've got. Some of it's even there.
+      chatter: 1
+      gift: 0
+      giftSpecies: {fileID: 0}
+      giftKeepsake: 
+      giftTitle: 
+      giftLine: 
+    - id: c3
+      when: 13
+      text: Never stand still near a cactus. It gets ideas.
+      chatter: 1
+      gift: 0
+      giftSpecies: {fileID: 0}
+      giftKeepsake: 
+      giftTitle: 
+      giftLine: 
+    - id: c4
+      when: 12
+      text: I only get lost in the daytime. Too much to look at.
+      chatter: 1
+      gift: 0
+      giftSpecies: {fileID: 0}
+      giftKeepsake: 
+      giftTitle: 
+      giftLine: 
   reach: 2.9
   notices: 7
   named: 15
@@ -576,6 +717,53 @@ MonoBehaviour:
   jumpy: 6
   turnSaidBy: mara
   turnSays: Oh, now you've done it.
+  flags:
+  - id: rib_flats
+    place: Rib Flats
+    at: {x: -239, y: 162}
+    yaw: 60
+  - id: high_aqueduct
+    place: High Aqueduct
+    at: {x: 271, y: -184}
+    yaw: 300
+  - id: glass_reach
+    place: Glass Reach
+    at: {x: -247, y: -182}
+    yaw: 110
+  flagPole:
+    prefab: {fileID: 7959667034004958917, guid: c22aef6eab85967418f7b290e314b857, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  flag:
+    prefab: {fileID: 6817460664703235512, guid: 127da670fe50b074a9ee7b75f6865132, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  flagHigh: 2.75
+  flagSeconds: 1.1
+  putUp: Put the flag up
+  flagTitle: '{2}'
+  flagLine: '{0} of {1} flags are up'
+  flagsDone: That's all of them. Somebody will have seen that
+  flagUp:
+    clips:
+    - {fileID: 8300000, guid: b3eb028e7de1bb4499e3379b6dd40ddc, type: 3}
+    - {fileID: 8300000, guid: 86b0d20fc6c2c8f4482c63d262f2cbe1, type: 3}
+    - {fileID: 8300000, guid: 6b1a01a46cccc654f8d696b54e3dbb36, type: 3}
+    - {fileID: 8300000, guid: 0fade918629f90e4bbbef5b965553c63, type: 3}
+    volume: 0.9
+    pitchJitter: 0.06
+    pitch: 0.8
+    spatial: 1
+    minGap: 0.05
+    maxVoices: 2
+  pin: map_pin
+  pinShows: 6
+  track: Track it on the map
+  untrack: Stop tracking it
   fires:
   - {x: -94.5, y: -160}
   - {x: -3.6, y: 222.6}
