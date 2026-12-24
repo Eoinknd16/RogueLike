@@ -213,17 +213,17 @@ namespace Roguelike
                 if (input.InteractPressed) BePetted(who, how, friend, give);
                 return true;
             }
-            if (step == OpeningStep.FoundPip && pip != null && stoodFor >= b.pipWaits && Time.time - pipPettedAt > b.pipAgain && Near(feet, pip.transform.position, b.reach + 1.2f))
+            float least = b.flowerReach * b.flowerReach;
+            Transform flower = null;
+            if (heldFlower == null) foreach (var f in flowers) if ((f.position - feet).sqrMagnitude < least) (least, flower) = ((f.position - feet).sqrMagnitude, f);
+            if (flower == null)
             {
+                // He's always there, so only when there's nothing else, and they've stopped.
+                if (step != OpeningStep.FoundPip || pip == null || stoodFor < b.pipWaits || Time.time - pipPettedAt <= b.pipAgain || !Near(feet, pip.transform.position, b.reach + 1.2f)) return false;
                 Prompt = b.petPip;
                 if (input.InteractPressed) PetPip();
                 return true;
             }
-            if (heldFlower != null || flowers.Count == 0) return false;
-            float least = b.flowerReach * b.flowerReach;
-            Transform flower = null;
-            foreach (var f in flowers) if ((f.position - feet).sqrMagnitude < least) (least, flower) = ((f.position - feet).sqrMagnitude, f);
-            if (flower == null) return false;
             Prompt = b.pick;
             if (!input.InteractPressed) return true;
             flowers.Remove(flower);

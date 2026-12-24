@@ -167,6 +167,18 @@ namespace Roguelike.Tests
         }
 
         [Test]
+        public void EvenIfTheyveWalkedOnAlready()
+        {
+            // Past it, round a long loop, back beside it, and off again before it was finished with.
+            var trail = new Trail();
+            var way = new[] { new Vector3(0f, 0f, 0f), new Vector3(20f, 0f, 0f), new Vector3(20f, 0f, 12f), new Vector3(8f, 0f, 12f), new Vector3(8f, 0f, 3.4f), new Vector3(1f, 0f, 3.4f) };
+            Vector3 me = way[0];
+            for (int i = 1; i < way.Length; i++) for (; (way[i] - me).magnitude > 0.05f; me = Vector3.MoveTowards(me, way[i], 0.1f)) trail.Step(me);
+            float whole = trail.Length;
+            Assert.Greater(trail.Join(new Vector3(8f, 0f, 1.2f)), whole - 12f, "It joined the first time round");
+        }
+
+        [Test]
         public void BeingToldAboutSomethingIsntKillingIt()
         {
             string root = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "roguelike_before_" + Guid.NewGuid().ToString("N"));

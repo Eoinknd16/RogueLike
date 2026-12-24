@@ -87,7 +87,8 @@ namespace Roguelike
             for (int i = at.Count - 1; i >= 0; i--)
             {
                 float d = Flat(at[i] - p);
-                if (d > near) break;
+                // They may have walked on a little already. Back to where they were beside it, and no further than that.
+                if (d > near) { if (best >= 0) break; continue; }
                 if (d < least) (least, best) = (d, i);
             }
             return best >= 0 ? dropped + best * Spacing : Nearest(p);

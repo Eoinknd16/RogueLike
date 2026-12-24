@@ -49,11 +49,12 @@ namespace Roguelike
                 bool level = false;
                 for (int i = 0; i < seats.Count; i++)
                 {
+                    if (!a.winnerToo && seats[i].slot == winner) continue;
                     float by = best < 0 ? 1f : (Of(seats[i], a.count) - Of(seats[best], a.count)) * (a.least ? -1f : 1f);
                     if (by > 0f) (best, level) = (i, false);
                     else if (by == 0f) level = true;
                 }
-                if (best < 0 || level || titles[best] != null || !a.winnerToo && seats[best].slot == winner) continue;
+                if (best < 0 || level || titles[best] != null) continue;
                 float n = Of(seats[best], a.count);
                 if (a.least ? n > a.atLeast : n < a.atLeast) continue;
                 titles[best] = a.title;

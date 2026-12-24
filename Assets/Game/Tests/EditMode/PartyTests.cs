@@ -87,6 +87,7 @@ namespace Roguelike.Tests
             // Nearly isn't for whoever did.
             var hot = PartyAwards.Give(party.awards, party.otherwise, PartyGame.HotPip, new[] { Seat(0, 1, 75f), Seat(1, 0, 50f) }, 0);
             Assert.AreNotEqual("Nearly had him", hot[0]);
+            Assert.AreEqual("Nearly had him", hot[1]);
         }
 
         [Test]

@@ -280,7 +280,7 @@ namespace Roguelike
                     break;
                 case PartyWord.Hot:
                     Line(me ? "Pip's burning you" : $"Pip's burning {who}", Blood);
-                    if (me) Headline?.Invoke("He's burning you!", "Throw him away with E, or cook", Blood);
+                    if (me) Headline?.Invoke("He's burning you!", "Throw him away with " + Buttons.Name(Act.Interact) + ", or cook", Blood);
                     Play(s?.surgeryScream, there, 1f, 1.1f);
                     break;
                 case PartyWord.LastBit:
@@ -310,6 +310,8 @@ namespace Roguelike
         // On whoever's ahead. Everybody works that out for themselves.
         void Crown()
         {
+            // The last match's titles go with it.
+            if (Sim.Phase != PartyPhase.Over) titles = null;
             int who = Champion;
             // Gone with the head it was on: they've left, or they've been put together again.
             if (crown == null || who != crowned)
@@ -321,8 +323,9 @@ namespace Roguelike
             var head = who == Me ? run.BodyMotion != null ? run.BodyMotion.Head : null : View(who) is { Here: true } v ? v.Head : null;
             var body = who == Me ? run.Player.transform : View(who) is { } them ? them.transform : null;
             var motor = who == Me ? run.Player.Motor : View(who) is { } other ? other.Motor : null;
-            // Not while they're upside down.
-            if (head == null || body == null || motor == null || motor.State != MoveState.Run || motor.Airborne || Sim.Seat(who) is not { alive: true }) return;
+            // Not while they're upside down, or on the floor.
+            bool up = who == Me ? run.BodyMotion != null && run.BodyMotion.Standing && !run.Player.Fallen : View(who) is { Standing: true };
+            if (!up || head == null || body == null || motor == null || motor.State != MoveState.Run || motor.Airborne || Sim.Seat(who) is not { alive: true }) return;
             crown = new GameObject("Crown").transform;
             var model = cfg.crown.Spawn(crown, "Model");
             mats.Convert(model);
@@ -341,8 +344,9 @@ namespace Roguelike
         /// <summary>What everybody's called, in the seats' order. Worked out once, when it's over.</summary>
         public string TitleOf(int slot)
         {
-            if (Sim.Phase != PartyPhase.Over) { titles = null; return null; }
-            if (titles == null)
+            if (Sim.Phase != PartyPhase.Over) return null;
+            // Or somebody's come in at the end of it.
+            if (titles == null || !titles.ContainsKey(slot))
             {
                 titles = new Dictionary<int, string>();
                 var given = PartyAwards.Give(cfg.awards, cfg.otherwise, Sim.Game, Sim.Seats, Sim.Winner);

@@ -184,6 +184,7 @@ namespace Roguelike
 
         void ShowBanner(string text, string sub)
         {
+            sub = Buttons.Fill(sub);
             bannerText = text;
             bannerSub = sub;
             bannerColor = new Color(1f, 0.82f, 0.29f);

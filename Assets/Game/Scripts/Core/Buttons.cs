@@ -61,7 +61,7 @@ namespace Roguelike
         public static string Fill(string words)
         {
             if (string.IsNullOrEmpty(words) || words.IndexOf('{') < 0) return words;
-            return words.Replace("{take}", Name(Act.Interact)).Replace("{fire}", Name(Act.Fire)).Replace("{flask}", Name(Act.Flask)).Replace("{notes}", Name(Act.Notes)).Replace("{map}", Name(Act.Map));
+            return words.Replace("{take}", Name(Act.Interact)).Replace("{fire}", Name(Act.Fire)).Replace("{flask}", Name(Act.Flask)).Replace("{notes}", Name(Act.Notes)).Replace("{map}", Name(Act.Map)).Replace("{grapple}", Name(Act.Grapple));
         }
     }
 }

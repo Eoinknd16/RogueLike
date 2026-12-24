@@ -391,7 +391,7 @@ MonoBehaviour:
   grapple:
     keepsake: brood_reel
     title: The Brood Reel
-    line: 'G: Pip takes hold of a ring, and you both go up'
+    line: '{grapple}: Pip takes hold of a ring, and you both go up'
     ledges:
     - id: ribs_gate
       at: {x: -95, y: 80}

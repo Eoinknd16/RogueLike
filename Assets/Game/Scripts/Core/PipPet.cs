@@ -69,7 +69,7 @@ namespace Roguelike
                 hop += dt;
                 float t = Mathf.Clamp01(hop / cfg.pipHopSeconds);
                 transform.position = Vector3.Lerp(from, to, t) + Vector3.up * (Mathf.Sin(t * Mathf.PI) * cfg.pipHopHeight * (Petted ? 0.45f : 1f));
-                if (t >= 1f) { hop = -1f; rest = Petted ? 0.34f : cfg.pipRestSeconds; }
+                if (t >= 1f) { hop = -1f; rest = landedRest = Petted ? 0.34f : cfg.pipRestSeconds; }
             }
             Face(1f - Mathf.Exp(-cfg.pipTurnSharpness * dt));
             // Sits square to the slope, so no foot hangs in the air.
@@ -79,7 +79,7 @@ namespace Roguelike
             // Squashes on landing and stretches in the air; breathes while it sits.
             float air = hop >= 0f ? Mathf.Sin(Mathf.Clamp01(hop / cfg.pipHopSeconds) * Mathf.PI) : 0f;
             float breath = Mathf.Sin(Time.time * cfg.pipBreathsPerSecond * Mathf.PI * 2f) * cfg.pipBreath * (1f - air);
-            float land = hop < 0f && rest > 0f ? rest / Mathf.Max(0.01f, cfg.pipRestSeconds) * cfg.pipSquash : 0f;
+            float land = hop < 0f && rest > 0f ? Mathf.Clamp01(1f - (landedRest - rest) / Mathf.Max(0.01f, cfg.pipRestSeconds)) * cfg.pipSquash : 0f;
             float tall = 1f + air * cfg.pipSquash + breath - land;
             body.localScale = new Vector3(2f - tall, tall, 2f - tall) * size;
             if (pip == null) return;
@@ -89,7 +89,7 @@ namespace Roguelike
             pip.Pleased = Mathf.MoveTowards(pip.Pleased, Petted ? 1.35f : Following ? 0.85f : near < 5f ? 0.55f : 0f, dt * 1.5f);
         }
         LoosePip pip;
-        float size = 1f;
+        float size = 1f, landedRest;
         Vector3 slope = Vector3.up, lean = Vector3.up;   // the ground's normal under him, and how much of it he's taken up
 
         void StartHop(Vector3 gap)

@@ -195,9 +195,9 @@ namespace Roguelike
                 if (!Session.HasKeepsake(k.id)) continue;
                 if (!any) { Aside("Keepsakes"); any = true; }
                 // Two to a row.
-                float lines = brief ? -6f : wrapped.CalcHeight(new GUIContent(k.line), column), at = kx + (right ? column + 30f : 0f);
+                float lines = brief ? -6f : wrapped.CalcHeight(new GUIContent(Buttons.Fill(k.line)), column), at = kx + (right ? column + 30f : 0f);
                 Shadowed(new Rect(at, ky, column, 38f), char.ToUpperInvariant(k.displayName[0]) + k.displayName[1..], subStyle, WithAlpha(cfg.cream, appear));
-                if (!brief) Shadowed(new Rect(at, ky + 32f, column, lines + 4f), k.line, wrapped, WithAlpha(cfg.dimText, appear));
+                if (!brief) Shadowed(new Rect(at, ky + 32f, column, lines + 4f), Buttons.Fill(k.line), wrapped, WithAlpha(cfg.dimText, appear));
                 tallest = Mathf.Max(tallest, 40f + lines);
                 if (right || !two) { ky += tallest; tallest = 0f; }
                 right = two && !right;

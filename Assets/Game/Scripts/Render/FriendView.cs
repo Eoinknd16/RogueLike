@@ -40,6 +40,7 @@ namespace Roguelike
         public bool Drinking => Pose.Is(PoseFlags.Drinking);
         CharacterAnimator motion;
         public Transform Head => motion != null ? motion.Head : null;
+        public bool Standing => motion != null && motion.Standing && !Fallen;
         float hadHealth = 1f;
 
         /// <param name="sound">Plays one, somewhere, this loud.</param>

@@ -37,6 +37,12 @@ namespace Roguelike.Tests
                 Assert.IsFalse(said.Contains("{") || said.Contains("}"), said);
                 foreach (string key in new[] { "old E ", "ress E ", "Click " }) Assert.IsFalse(rules.Contains(key), $"{game} says {key}");
             }
+            var campaign = AssetDatabase.LoadAssetAtPath<CampaignConfig>("Assets/Game/Data/Campaign.asset");
+            foreach (string line in new[] { campaign.grapple.line, campaign.levels.Keepsake(campaign.grapple.keepsake).line })
+            {
+                Assert.IsTrue(line.Contains("{grapple}"), line);
+                Assert.IsFalse(Buttons.Fill(line).Contains("{"), line);
+            }
         }
 
         [Test]
