@@ -1,6 +1,6 @@
 # What's new, and how to try it
 
-Built from 22 to 24 December 2026. Everything is committed and pushed, and all 522 tests pass, but **no person has played any of this yet**, so treat every difficulty number as a first guess.
+Built from 22 to 24 December 2026. Everything is committed and pushed, and all 524 tests pass, but **no person has played any of this yet**, so treat every difficulty number as a first guess.
 
 ## Your first real playtest
 
@@ -52,6 +52,8 @@ In the editor, **Page Down** steps through them. **Tell me** what you think of t
 - **Last Camp.** All of you against everything, round a fire that heals you. More of them come every night and something big comes every third. Each dawn you take a part or a gun with **1, 2 or 3**. The game remembers your best for each number of players.
 
 **With friends:** everybody needs the same build. One of you picks a game and *With friends*. The code's on the screen, and in the pause menu to copy. The others choose *Multiplayer*, then *Join a friend*. The notes about routers and firewalls under *Playing together* go for this too.
+
+**New: the crown.** Whoever's won the most matches wears it until somebody beats them, so everybody knows who to go for. And at the end of each match you're all called something. You can add your own to *Awards* in `Party.asset`, and your friends will get them if you build it.
 
 **What to watch for:** who's having the most fun, and whether anybody's stuck with nothing to do. Every number is in `Assets/Game/Data/Party.asset`: how long to hold Pip, how fast he heats up, how much each gun hurts players, and how good the robots are.
 

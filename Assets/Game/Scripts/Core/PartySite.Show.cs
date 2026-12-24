@@ -299,13 +299,73 @@ namespace Roguelike
             return g == null ? null : !string.IsNullOrEmpty(g.summary) ? g.summary : g.rankText.Length > 0 ? g.rankText[0] : null;
         }
 
+        // ---------- the crown ----------
+
+        Transform crown;
+        int crowned = -1;
+
+        /// <summary>Whoever's won the most, or -1.</summary>
+        public int Champion => PartyAwards.Champion(Sim.Seats);
+
+        // On whoever's ahead. Everybody works that out for themselves.
+        void Crown()
+        {
+            int who = Champion;
+            // Gone with the head it was on: they've left, or they've been put together again.
+            if (crown == null || who != crowned)
+            {
+                if (crown != null) Destroy(crown.gameObject);
+                (crown, crowned) = (null, who);
+            }
+            if (crown != null || who < 0 || !cfg.crown.IsSet) return;
+            var head = who == Me ? run.BodyMotion != null ? run.BodyMotion.Head : null : View(who) is { Here: true } v ? v.Head : null;
+            var body = who == Me ? run.Player.transform : View(who) is { } them ? them.transform : null;
+            var motor = who == Me ? run.Player.Motor : View(who) is { } other ? other.Motor : null;
+            // Not while they're upside down.
+            if (head == null || body == null || motor == null || motor.State != MoveState.Run || motor.Airborne || Sim.Seat(who) is not { alive: true }) return;
+            crown = new GameObject("Crown").transform;
+            var model = cfg.crown.Spawn(crown, "Model");
+            mats.Convert(model);
+            Bounds box = default;
+            bool any = false;
+            foreach (var r in model.GetComponentsInChildren<Renderer>()) if (!any) (box, any) = (r.bounds, true); else box.Encapsulate(r.bounds);
+            // It's made for somebody a good deal bigger, and it isn't in the middle of itself: by the middle of its brim, then.
+            model.transform.position -= new Vector3(box.center.x, box.min.y, box.center.z);
+            crown.localScale = Vector3.one * (cfg.crownWide / Mathf.Max(0.05f, box.size.x));
+            var turn = Quaternion.Euler(0f, body.eulerAngles.y, 0f);
+            crown.SetPositionAndRotation(head.position + turn * cfg.crownAt, turn * Quaternion.Euler(cfg.crownLean));
+            crown.SetParent(head, true);
+            Bloom(crown.position);
+        }
+
+        /// <summary>What everybody's called, in the seats' order. Worked out once, when it's over.</summary>
+        public string TitleOf(int slot)
+        {
+            if (Sim.Phase != PartyPhase.Over) { titles = null; return null; }
+            if (titles == null)
+            {
+                titles = new Dictionary<int, string>();
+                var given = PartyAwards.Give(cfg.awards, cfg.otherwise, Sim.Game, Sim.Seats, Sim.Winner);
+                for (int i = 0; i < given.Length; i++) titles[Sim.Seats[i].slot] = given[i];
+            }
+            return titles.TryGetValue(slot, out var title) ? title : null;
+        }
+        Dictionary<int, string> titles;
+
         /// <summary>This player's beaten what this many of them had managed before.</summary>
         public bool NewBest { get; private set; }
 
         void Over(in PartyNews n, bool me, string who)
         {
             if (Sim.Game != PartyGame.LastCamp && n.who < 0) { Headline?.Invoke("Nobody wins!", "Dead level", Cream); return; }
-            if (Sim.Game != PartyGame.LastCamp) { Headline?.Invoke(me ? "You win!" : $"{who} wins!", null, me ? Gold : ColourOf(Mathf.Max(0, n.who))); return; }
+            if (Sim.Game != PartyGame.LastCamp)
+            {
+                int now = Champion;
+                string crownSays = now < 0 ? "It's level. Nobody gets the crown" : now != n.who ? $"{(now == Me ? "You've" : NameOf(now) + " has")} still got the crown"
+                    : crowned == now ? me ? "You keep the crown" : "They keep the crown" : me ? "The crown's yours" : "And takes the crown";
+                Headline?.Invoke(me ? "You win!" : $"{who} wins!", crownSays, me ? Gold : ColourOf(Mathf.Max(0, n.who)));
+                return;
+            }
             int players = Sim.Seats.Count, nights = Mathf.Max(0, n.what);
             NewBest = nights > GameSettings.BestNight(players);
             if (NewBest) GameSettings.SetBestNight(players, nights);

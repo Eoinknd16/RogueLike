@@ -248,6 +248,7 @@ MonoBehaviour:
   pipBurns: 6
   pipBurnsMore: 3.5
   pipCools: 4
+  quietFor: 1.5
   grabAgain: 5
   lastSeconds: 60
   lastTimes: 2
@@ -335,6 +336,134 @@ MonoBehaviour:
   - family: {fileID: 11400000, guid: ed26d8b79d4ee8d43a8a8277ee95347b, type: 2}
     weight: 1
     after: 8
+  awards:
+  - hotPip: 1
+    organGrinder: 0
+    lastCamp: 0
+    count: 0
+    least: 0
+    atLeast: 30
+    winnerToo: 0
+    title: Nearly had him
+  - hotPip: 0
+    organGrinder: 1
+    lastCamp: 0
+    count: 2
+    least: 0
+    atLeast: 3
+    winnerToo: 1
+    title: Organ donor
+  - hotPip: 0
+    organGrinder: 1
+    lastCamp: 0
+    count: 3
+    least: 0
+    atLeast: 2
+    winnerToo: 1
+    title: Takes things that aren't theirs
+  - hotPip: 1
+    organGrinder: 0
+    lastCamp: 0
+    count: 1
+    least: 0
+    atLeast: 4
+    winnerToo: 1
+    title: Wasn't here for Pip
+  - hotPip: 1
+    organGrinder: 1
+    lastCamp: 0
+    count: 2
+    least: 0
+    atLeast: 4
+    winnerToo: 1
+    title: Mostly lying down
+  - hotPip: 0
+    organGrinder: 1
+    lastCamp: 0
+    count: 5
+    least: 0
+    atLeast: 5
+    winnerToo: 1
+    title: More parts than person
+  - hotPip: 1
+    organGrinder: 0
+    lastCamp: 0
+    count: 0
+    least: 1
+    atLeast: 2
+    winnerToo: 0
+    title: Never really met him
+  - hotPip: 0
+    organGrinder: 1
+    lastCamp: 0
+    count: 1
+    least: 0
+    atLeast: 2
+    winnerToo: 1
+    title: Somebody's bad day
+  - hotPip: 0
+    organGrinder: 0
+    lastCamp: 1
+    count: 4
+    least: 0
+    atLeast: 12
+    winnerToo: 1
+    title: Did all the work
+  - hotPip: 0
+    organGrinder: 0
+    lastCamp: 1
+    count: 2
+    least: 0
+    atLeast: 2
+    winnerToo: 1
+    title: Kept the ground warm
+  - hotPip: 0
+    organGrinder: 0
+    lastCamp: 1
+    count: 5
+    least: 0
+    atLeast: 3
+    winnerToo: 1
+    title: Barely fits in the tent
+  - hotPip: 0
+    organGrinder: 0
+    lastCamp: 1
+    count: 4
+    least: 1
+    atLeast: 6
+    winnerToo: 1
+    title: Mainly sat by the fire
+  - hotPip: 1
+    organGrinder: 1
+    lastCamp: 0
+    count: 1
+    least: 1
+    atLeast: 0
+    winnerToo: 1
+    title: Wouldn't hurt a fly
+  - hotPip: 1
+    organGrinder: 1
+    lastCamp: 1
+    count: 2
+    least: 1
+    atLeast: 0
+    winnerToo: 1
+    title: Not a scratch
+  otherwise:
+  - Was also there
+  - Brought snacks
+  - Did their best, probably
+  - Still looking for the controls
+  - Has a note from their mum
+  crown:
+    prefab: {fileID: 2082390487466909115, guid: b06ddc2018c654541aff1fd7c27d0520, type: 3}
+    scale: 0.62
+    offset: {x: 0, y: 1.13, z: 0.02}
+    rotation: {x: -6, y: 0, z: 7}
+    mirror: 0
+  crownWide: 0.46
+  crownAt: {x: 0, y: 0.47, z: -0.02}
+  crownLean: {x: -6, y: 0, z: 7}
   practiseWith: 3
   robotNames:
   - Bolt

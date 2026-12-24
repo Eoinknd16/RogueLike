@@ -288,7 +288,8 @@ namespace Roguelike
             float shown = Mathf.Clamp01((Time.time - overAt - 0.8f) * 2f);
             if (shown <= 0f) return;
             Rank();
-            float x = w * 0.5f, y = ReferenceHeight * 0.42f, tall = 150f + ranked.Count * 44f;
+            const float each = 66f;
+            float x = w * 0.5f, y = ReferenceHeight * 0.42f, tall = 150f + ranked.Count * each;
             Fill(new Rect(x - 470f, y, 940f, tall), Faded(look.panelBottom, 0.86f * shown));
             Fill(new Rect(x - 470f, y, 940f, 3f), Faded(look.gold, shown));
             Fill(new Rect(x - 470f, y + tall - 3f, 940f, 3f), Faded(look.gold, shown));
@@ -313,7 +314,8 @@ namespace Roguelike
                     _ => new[] { s.fed.ToString(), s.Parts.ToString(), s.deaths.ToString(), "" },
                 };
                 for (int i = 0; i < 4; i++) Write(new Rect(x - 20f + i * 118f, y, 118f, 36f), cells[i], number, ink);
-                y += 44f;
+                Write(new Rect(x - 405f, y + 31f, 420f, 26f), party.TitleOf(s.slot) ?? "", small, Faded(party.ColourOf(s.slot), 0.9f * shown));
+                y += each;
             }
             Write(new Rect(x - 460f, y + 14f, 920f, 36f), party.Hosting ? "Enter to go again.   Esc for another game" : $"Waiting for {party.NameOf(0)}", partyLine, Faded(look.cream, shown * (0.75f + 0.25f * Mathf.Sin(Time.time * 4f))));
         }

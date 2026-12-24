@@ -171,6 +171,17 @@ namespace Roguelike
         [Min(0)] public float notWithin = 15f;
         public List<Guest> creatures = new();
 
+        [Header("Afterwards")]
+        [Tooltip("What people are called at the end, best first. Each goes to one person, and nobody gets two.")]
+        public List<PartyAward> awards = new();
+        [Tooltip("For anybody left over.")]
+        public List<string> otherwise = new();
+        [Tooltip("Worn by whoever's won more than anybody else. How wide it is, and where from the head bone: right, up and forward, metres.")]
+        public PrefabModel crown;
+        [Min(0.05f)] public float crownWide = 0.46f;
+        public Vector3 crownAt = new(0f, 0.47f, -0.02f);
+        public Vector3 crownLean = new(-6f, 0f, 7f);
+
         [Header("Robots")]
         [Tooltip("How many come when you practise alone.")]
         [Range(0, 3)] public int practiseWith = 3;

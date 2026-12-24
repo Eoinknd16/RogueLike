@@ -160,6 +160,7 @@ namespace Roguelike
             Use(dt);
             ShowPip(dt);
             Glow();
+            Crown();
             KeepIn();
             if (hosting) Say();
         }

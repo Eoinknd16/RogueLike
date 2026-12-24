@@ -330,6 +330,8 @@ namespace Roguelike
 
         /// <summary>Something's picked the gun up off the ground and has it here. Null: it lies where it fell.</summary>
         public (Vector3 at, Quaternion turn)? GunTaken { get; set; }
+        /// <summary>For something to be worn on it. Null: this body hasn't got one.</summary>
+        public Transform Head => head.Valid ? head.t : null;
         /// <summary>Where the neck is now.</summary>
         public Vector3 Neck => head.Valid ? head.t.position : transform.position + Vector3.up;
 

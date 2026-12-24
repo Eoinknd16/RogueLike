@@ -50,6 +50,45 @@ namespace Roguelike.Tests
 
         static bool Heard(List<PartyNews> all, PartyWord word) => all.Exists(n => n.word == word);
 
+        static PartySeat Seat(int slot, int wins = 0, float held = 0f, int kills = 0, int deaths = 0, int rips = 0, int fed = 0) =>
+            new() { slot = slot, wins = wins, held = held, kills = kills, deaths = deaths, rips = rips, fed = fed };
+
+        [Test]
+        public void TheCrownIsForWhoeverIsAheadAndNobodyWhenItsLevel()
+        {
+            Assert.AreEqual(-1, PartyAwards.Champion(new[] { Seat(0), Seat(1) }));
+            Assert.AreEqual(1, PartyAwards.Champion(new[] { Seat(0), Seat(1, 1), Seat(4) }));
+            Assert.AreEqual(-1, PartyAwards.Champion(new[] { Seat(0, 2), Seat(1, 2), Seat(4, 1) }));
+            Assert.AreEqual(4, PartyAwards.Champion(new[] { Seat(0, 2), Seat(1, 2), Seat(4, 3) }));
+            Assert.AreEqual(-1, PartyAwards.Champion(new PartySeat[0]));
+        }
+
+        [Test]
+        public void EverybodyIsCalledSomethingAndNobodyTheSame()
+        {
+            var party = UnityEditor.AssetDatabase.LoadAssetAtPath<PartyConfig>("Assets/Game/Data/Party.asset");
+            Assert.GreaterOrEqual(party.otherwise.Count, 4, "Not enough to go round");
+            Assert.IsTrue(party.crown.IsSet);
+            foreach (PartyGame game in System.Enum.GetValues(typeof(PartyGame)))
+            {
+                var busy = new[] { Seat(0, 1, 75f, 3, 2, 1, 4), Seat(1, 0, 41f, 6, 1, 3, 20), Seat(2, 0, 9f, 0, 7, 0, 3), Seat(3, 0, 12f, 2, 4, 0, 15) };
+                foreach (var seats in new[] { busy, new[] { Seat(0), Seat(1), Seat(2), Seat(3) }, new[] { Seat(2, 1, 80f) } })
+                {
+                    var titles = PartyAwards.Give(party.awards, party.otherwise, game, seats, 0);
+                    Assert.AreEqual(seats.Length, titles.Length);
+                    CollectionAssert.AllItemsAreNotNull(titles);
+                    CollectionAssert.AllItemsAreUnique(titles, game.ToString());
+                    // Everybody else's machine says the same.
+                    CollectionAssert.AreEqual(titles, PartyAwards.Give(party.awards, party.otherwise, game, seats, 0));
+                }
+            }
+            var grinder = PartyAwards.Give(party.awards, party.otherwise, PartyGame.OrganGrinder, new[] { Seat(0, 1), Seat(1, 0, 0f, 0, 5) }, 0);
+            Assert.AreEqual("Organ donor", grinder[1]);
+            // Nearly isn't for whoever did.
+            var hot = PartyAwards.Give(party.awards, party.otherwise, PartyGame.HotPip, new[] { Seat(0, 1, 75f), Seat(1, 0, 50f) }, 0);
+            Assert.AreNotEqual("Nearly had him", hot[0]);
+        }
+
         [Test]
         public void EverythingThePartyGamesNeedIsThere()
         {
