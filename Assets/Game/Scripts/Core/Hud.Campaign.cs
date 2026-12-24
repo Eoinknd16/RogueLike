@@ -14,8 +14,6 @@ namespace Roguelike
         readonly List<EnemyFamilyConfig> researched = new();
         GUIStyle promptStyle, markerStyle;
 
-        // The species hunted last, at most this many, so twelve species don't fill the screen.
-        const int ShownSpecies = 5;
 
         void InitCampaign(CampaignSite campaignSite, CampaignConfig config)
         {
@@ -224,20 +222,46 @@ namespace Roguelike
                 return;
             }
             int ranks = campaign.researchForRank.Length;
+            // What they picked on the map, or the next big thing.
+            string goal = site.Waypoint is { } way ? way.title.Split("   ")[0] : site.Ahead?.title, why = site.Waypoint is { } on ? on.line : site.Ahead?.line;
+            if (!string.IsNullOrEmpty(goal))
+            {
+                Kicker(ref y, "Next");
+                Row(ref y, goal, look.cream);
+                if (!string.IsNullOrEmpty(why))
+                {
+                    goalLine ??= new GUIStyle(small) { wordWrap = true, alignment = TextAnchor.UpperLeft };
+                    float tall = goalLine.CalcHeight(new GUIContent(why), 400f);
+                    Write(new Rect(44f, y - 4f, 400f, tall + 4f), Buttons.Fill(why), goalLine, Faded(look.cream, 0.75f));
+                    y += tall + 4f;
+                }
+            }
             Kicker(ref y, "Research");
-            if (researched.Count == 0) Row(ref y, "Hunt and eat something", Faded(look.cream, 0.8f));
-            for (int i = 0; i < Mathf.Min(ShownSpecies, researched.Count); i++)
+            if (researched.Count == 0) Row(ref y, "Kill something and let Pip eat it", Faded(look.cream, 0.8f));
+            int shown = 0;
+            for (int i = 0; i < researched.Count && shown < look.hudSpecies; i++)
             {
                 var f = researched[i];
-                int have = session.Character.Research(CampaignSession.SpeciesOf(f));
-                int rank = Surgery.RankFor(have, campaign.researchForRank);
+                string species = CampaignSession.SpeciesOf(f);
+                int have = session.Character.Research(species), rank = Surgery.RankFor(have, campaign.researchForRank);
+                if (rank >= ranks && i > 0) continue;   // nothing left to say about it
+                shown++;
                 Pips(270f, y + 14f, rank, ranks);
-                SpeciesRow(ref y, f.uiColor, f.displayName, rank < ranks ? $"{have} / {campaign.researchForRank[rank]}" : "full");
-                if (i > 0 || site.OpenTrial(f) is not { } trial) continue;
+                SpeciesRow(ref y, f.uiColor, f.displayName, rank < ranks ? $"{have} / {campaign.researchForRank[rank]}" : "max");
+                if (shown > 1) continue;
                 // What they're hunting now, and the thing worth trying on it. It lights up when one counts.
-                float fresh = site.TrialNews.hunt == trial.hunt ? Mathf.Clamp01(1f - (Time.time - site.TrialNews.at) / 1.2f) : 0f;
-                Write(new Rect(70f, y - 3f, 250f, 24f), CampaignSite.TrialText(trial.hunt), small, Color.Lerp(Faded(look.cream, 0.7f), look.gold, fresh));
-                Write(new Rect(330f, y - 3f, 120f, 24f), $"{trial.now} / {trial.hunt.count}", small, Color.Lerp(Faded(look.cream, 0.7f), look.gold, fresh));
+                float fresh = 0f;
+                string what = null, count = "";
+                if (site.OpenTrial(f) is { } trial)
+                {
+                    fresh = site.TrialNews.hunt == trial.hunt ? Mathf.Clamp01(1f - (Time.time - site.TrialNews.at) / 1.2f) : 0f;
+                    (what, count) = (CampaignSite.TrialText(trial.hunt), $"{trial.now} / {trial.hunt.count}");
+                }
+                else if (rank < ranks && campaign.hunts != null && session.KnowsOrdinary(species))
+                    (what, count) = !session.HadElder(species) ? ("Now kill its elder", $"+{campaign.hunts.elderPays}") : ("Take its poster at the camp", $"+{campaign.hunts.wantedPays}");
+                if (what == null) continue;
+                Write(new Rect(70f, y - 3f, 250f, 24f), what, small, Color.Lerp(Faded(look.cream, 0.7f), look.gold, fresh));
+                Write(new Rect(330f, y - 3f, 120f, 24f), count, small, Color.Lerp(Faded(look.cream, 0.7f), look.gold, fresh));
                 y += 24f;
             }
             y += 8f;
@@ -258,7 +282,17 @@ namespace Roguelike
                 Write(new Rect(44f, y, 200f, 24f), g == null ? "Unknown part" : g.displayName, small, stolen ? Faded(look.cream, 0.45f) : look.cream);
                 y += 25f;
             }
+            // How frightened they are of all that.
+            if (site.Fear is { now: > 0, most: > 0 } fear)
+            {
+                Write(new Rect(44f, y, 200f, 24f), "Fear", small, new Color(1f, 0.5f, 0.42f));
+                Pips(270f, y + 12f, fear.now, fear.most);
+                if (site.FearNow is { } now) Write(new Rect(270f + 24f * fear.most + 8f, y, 220f, 24f), $"{now.atOnce} at a time", small, Faded(look.cream, 0.7f));
+                y += 25f;
+            }
         }
+
+        GUIStyle goalLine;
 
         // What a body part is up to right now, after its name.
         string BodyNote(BodyTrait trait)
@@ -332,6 +366,7 @@ namespace Roguelike
             Marker(cam, w, site.TablePosition + Vector3.up * 3f, "Surgery table", 8f, campaign.tableMarkerRange, look.gold);
             if (site.Tracked is { } prey && site.NearestDen is { } den) Marker(cam, w, den + Vector3.up * 2.4f, prey.displayName, 16f, 900f, prey.uiColor);
             if (site.Waypoint is { at: { } goal } way) Guided(cam, w, site.LeadWay, goal, 4f, way.title.Split("   ")[0], 7f, way.color);
+            else if (site.Ahead is { at: { } ahead, label: { Length: > 0 } called } next) Guided(cam, w, site.GoalWay, ahead, 0f, called, 14f, next.color);
             if (campaign.hunts != null && site.Contract.Active && site.WantedAt is { } hatted) Marker(cam, w, hatted, site.Contract.who, 3f, 900f, new Color(1f, 0.42f, 0.36f));
             if (site.HuskAbout && !run.Sim.Husk.Fighting && !health.IsDead) Guided(cam, w, site.HuskWay, site.HuskAt, 2.6f, campaign.husk.displayName, 6f, campaign.husk.shot);
         }

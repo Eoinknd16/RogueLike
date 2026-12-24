@@ -32,7 +32,31 @@ namespace Roguelike.Campaign
         public static string FrameKey(string id) => "frame/" + id;
 
         /// <summary>Earned with research, or won from something that had it.</summary>
-        public static bool FrameOwned(CharacterRecord c, GunFrame f) => f != null && (c.TotalResearch >= f.unlockResearch || c.unlocks.Contains(FrameKey(f.id)));
+        public static bool FrameOwned(CharacterRecord c, GunFrame f) => f != null && (f.unlockResearch >= 0 && c.TotalResearch >= f.unlockResearch || c.unlocks.Contains(FrameKey(f.id)));
+
+        /// <summary>How much of other creatures somebody's wearing: every part's rank, and one more for a gun that was found.</summary>
+        public static int Worn(BuildRecord build, CampaignConfig cfg)
+        {
+            if (build == null) return 0;
+            int worn = cfg.patterns.Count > 0 && !string.IsNullOrEmpty(build.pattern) && build.pattern != cfg.patterns[0].id ? 1 : 0;
+            foreach (var f in build.fitted) if (cfg.Graft(f.graftId) != null) worn += f.rank;
+            return worn;
+        }
+
+        /// <summary>
+        /// A build that doesn't fit is still allowed if it's no heavier than what's being worn: somebody who's overloaded
+        /// (the parts got bigger) has to be able to take things off one at a time.
+        /// </summary>
+        public static bool Lightens(CharacterRecord c, BuildRecord build, CampaignConfig cfg)
+        {
+            foreach (bool body in new[] { false, true })
+            {
+                int load = Load(build, cfg, body);
+                if (load <= Room(c, build.frame, cfg, body)) continue;
+                if (load > Load(c.build, cfg, body) || !body && (build.frame ?? "") != (c.build.frame ?? "")) return false;
+            }
+            return true;
+        }
 
         /// <summary>The first gun is always owned; the others are found.</summary>
         public static bool PatternOwned(CharacterRecord c, GunPattern p, CampaignConfig cfg) =>

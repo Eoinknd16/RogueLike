@@ -26,6 +26,12 @@ namespace Roguelike
         public float CooldownMultiplier { get; set; } = 1f;
         /// <summary>How much further than usual it reaches. 1: as usual.</summary>
         public float ReachMultiplier { get; set; } = 1f;
+        /// <summary>The campaign's own numbers: it only swallows what's small, or hurt enough.</summary>
+        public bool Campaign { get; set; }
+
+        float Wait(int level) => MutationConfig.PerLevel(Campaign && cfg.campaignCooldown.Length > 0 ? cfg.campaignCooldown : cfg.cooldown, level);
+        /// <summary>The most health it can swallow at this level.</summary>
+        public float Swallows(int level) => Campaign && cfg.campaignSwallows.Length > 0 ? MutationConfig.PerLevel(cfg.campaignSwallows, level) : float.MaxValue;
 
         public TongueSim(TongueMutationConfig config, HordeSim hordeSim)
         {
@@ -64,7 +70,7 @@ namespace Roguelike
             while (lashes.Count < want)
             {
                 // A new tongue waits a beat, so the tongues fall out of step with each other.
-                float cd = MutationConfig.PerLevel(cfg.cooldown, level) * lashes.Count / want;
+                float cd = Wait(level) * lashes.Count / want;
                 lashes.Add(new Lash { cooldown = cd, tip = mouth });
             }
             while (lashes.Count > want) { Drop(lashes[^1]); lashes.RemoveAt(lashes.Count - 1); }
@@ -83,7 +89,7 @@ namespace Roguelike
             l.cooldown -= dt;
             if (l.cooldown > 0f) return;
 
-            int target = FindPrey(playerPos, MutationConfig.PerLevel(cfg.range, level) * ReachMultiplier);
+            int target = FindPrey(playerPos, MutationConfig.PerLevel(cfg.range, level) * ReachMultiplier, Swallows(level));
             if (target < 0) return;
 
             if (cfg.lashSpeed <= 0f)
@@ -98,15 +104,15 @@ namespace Roguelike
         }
 
         // Nearest hostile non-elder (too big to reel in) that no other tongue is already after.
-        int FindPrey(Vector3 playerPos, float range)
+        int FindPrey(Vector3 playerPos, float range, float most)
         {
-            if (lashes.Count == 1) return horde.FindNearest(playerPos, range, includeElders: false);
+            if (lashes.Count == 1 && most == float.MaxValue) return horde.FindNearest(playerPos, range, includeElders: false);
             horde.QueryRadius(playerPos, range, near);
             int best = -1;
             float bestSq = range * range;
             foreach (int id in near)
             {
-                if (!horde.Hostile(id) || horde.IsElder(id) || Claimed(id)) continue;
+                if (!horde.Hostile(id) || horde.IsElder(id) || horde.Health[id] > most || Claimed(id)) continue;
                 Vector3 d = horde.Position[id] - playerPos;
                 d.y = 0f;
                 float sq = d.sqrMagnitude;
@@ -162,7 +168,7 @@ namespace Roguelike
             if (!horde.IsAlive(id) || horde.Generation[id] != l.grabbedGeneration)
             {
                 l.grabbed = -1;
-                l.cooldown = MutationConfig.PerLevel(cfg.cooldown, level) * CooldownMultiplier;
+                l.cooldown = Wait(level) * CooldownMultiplier;
                 return;
             }
 
@@ -176,8 +182,8 @@ namespace Roguelike
             l.grabbed = -1;
             horde.Kill(id, byPlayer: true, swallowed: true);
             if (combo != null)
-                horde.Explode(mouth, combo.radius, combo.damage, 0f, byPlayer: true, player);
-            l.cooldown = MutationConfig.PerLevel(cfg.cooldown, level) * CooldownMultiplier;
+                horde.Explode(mouth, Campaign && combo.campaignRadius > 0f ? combo.campaignRadius : combo.radius, Campaign && combo.campaignDamage > 0f ? combo.campaignDamage : combo.damage, 0f, byPlayer: true, player);
+            l.cooldown = Wait(level) * CooldownMultiplier;
         }
 
         void Drop(Lash l)

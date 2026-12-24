@@ -7,6 +7,8 @@ namespace Roguelike
     [CreateAssetMenu(menuName = "Roguelike/Menu Config", fileName = "MenuConfig")]
     public class MenuConfig : ScriptableObject
     {
+        [Tooltip("How many species the screen lists while playing: the ones hunted last.")]
+        [Range(1, 12)] public int hudSpecies = 3;
         [Header("Title")]
         public string title = "RogueLike";
         public string subtitle = "Feed the gun.";

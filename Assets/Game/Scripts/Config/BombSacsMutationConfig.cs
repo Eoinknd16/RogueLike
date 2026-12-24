@@ -23,6 +23,14 @@ namespace Roguelike
         [Tooltip("Damage of a chain explosion.")]
         public float[] chainDamage = { };
 
+        [Header("In the campaign (per level). Survival and the party games use the ones above")]
+        [Tooltip("Empty: as above.")]
+        public float[] campaignDamage = { }, campaignBombletDamage = { };
+        [Tooltip("Seconds between blasts, on average, however fast the gun fires. 0: every shot's a blast.")]
+        [Min(0)] public float campaignGap;
+        [Tooltip("Blasts that can be saved up while it isn't firing.")]
+        [Min(1)] public float campaignSaves = 3f;
+
         [Header("Bomblets")]
         [Tooltip("Bomblet blast radius, metres.")]
         [Min(0)] public float bombletRadius = 1.2f;

@@ -117,7 +117,7 @@ namespace Roguelike
             Vector3 feet = run.Player.transform.position;
             Pole next = null;
             foreach (var p in poles) if (!p.up && (next == null || (p.at - feet).sqrMagnitude < (next.at - feet).sqrMagnitude)) next = p;
-            leads.Add(new Lead { title = $"Tern's flags   {up} / {poles.Count}", line = next != null ? "The nearest is by " + LowerThe(next.def.place) : HasPin ? "All up" : "All up. Tell Tern", done = next == null && HasPin, at = next?.at, color = new Color(0.98f, 0.45f, 0.35f) });
+            leads.Add(new Lead { id = "flags", kind = LeadKind.People, title = $"Tern's flags   {up} / {poles.Count}", line = next != null ? "The nearest is by " + LowerThe(next.def.place) : HasPin ? "All up" : "All up. Tell Tern", done = next == null && HasPin, at = next?.at, color = new Color(0.98f, 0.45f, 0.35f) });
         }
 
         static string LowerThe(string place) => place.StartsWith("The ") ? "the " + place[4..] : place;

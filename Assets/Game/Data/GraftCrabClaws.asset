@@ -17,13 +17,15 @@ MonoBehaviour:
   summary: Shell plates soak up damage and the claws snap at anything that gets close.
   species: {fileID: 11400000, guid: 3218f2b6f563421c89ec87a90b2e69aa, type: 2}
   mount: shell
-  cost: 100000001000000012000000i
+  cost: 10000000150000001c000000i
   rankText:
   - 20% less damage taken, claws snap.
   - 35% less, and the claws grab hold.
   - 50% less, and they throw what they grab.
   mutation: {fileID: 11400000, guid: 18261c575bf344ef8bdf60562a018431, type: 2}
   trait: 0
+  worn: []
+  graftColor: {r: 1, g: 0.55, b: 0.15, a: 1}
   airJumps: 
   airJumpHeight: []
   stompRadius: []
@@ -38,4 +40,32 @@ MonoBehaviour:
   mineArmTime: 0.4
   mineTrigger: 1.6
   mineLife: 12
-  mineColor: {r: 1, g: 0.55, b: 0.15, a: 1}
+  mineSkin: {r: 0.24, g: 0.2, b: 0.3, a: 1}
+  quillDamage: []
+  quillRadius: []
+  quillCooldown: []
+  bloodPoison: []
+  bloodPoisonSeconds: 4
+  poisonedKillHeal: []
+  mendDelay: []
+  mendPerSecond: []
+  mendUpTo: []
+  springHeight: []
+  springMinSlope: 12
+  springRadius: []
+  springDamage: 10
+  assistAngle: []
+  airborneDamage: []
+  senseRange: []
+  surpriseMultiplier: []
+  joltRadius: []
+  joltStun: []
+  joltDamage: []
+  stillSeconds: []
+  stillSpeed: 0.3
+  hiddenSight: 0.12
+  forgetSeconds: []
+  guardReduction: []
+  guardAngle: 150
+  guardFirmRank: 3
+  guardStun: 1

@@ -54,10 +54,26 @@ MonoBehaviour:
       beatRate: 0
       fireKick: 0
       actionKick: 0.25
+  campaignShare:
+  - 1
+  - 1
+  - 0.5
   shield:
   - 20
   - 30
   - 40
+  campaignShield:
+  - 15
+  - 20
+  - 26
+  campaignDelay:
+  - 12
+  - 8
+  - 6
+  campaignRate:
+  - 30
+  - 8
+  - 9
   rechargeDelay:
   - 12
   - 4

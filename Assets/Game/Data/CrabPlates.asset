@@ -97,10 +97,26 @@ MonoBehaviour:
       beatRate: 0
       fireKick: 0
       actionKick: 0.35
+  campaignShare:
+  - 0.7
+  - 0.45
+  - 0.35
   damageReduction:
   - 0.2
   - 0.35
   - 0.5
+  campaignReduction:
+  - 0.1
+  - 0.14
+  - 0.18
+  campaignGrabs:
+  - 0
+  - 1
+  - 1
+  campaignInterval:
+  - 1.2
+  - 1.1
+  - 1
   clawDamage:
   - 8
   - 14

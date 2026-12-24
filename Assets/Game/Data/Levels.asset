@@ -226,7 +226,7 @@ MonoBehaviour:
       percent: 1
       whole: 0
     - effect: 11
-      perPoint: 0.25
+      perPoint: 0.1
       most: 0
       text: +{0:0.##} health per meal
       percent: 0
@@ -241,9 +241,9 @@ MonoBehaviour:
       every: 0
     - id: good_meal
       displayName: Good meal
-      line: 2 more health from everything Pip eats
+      line: Every meal heals you for 1 more
       perk: 16
-      amount: 2
+      amount: 1
       seconds: 0
       every: 0
   keepsakes:

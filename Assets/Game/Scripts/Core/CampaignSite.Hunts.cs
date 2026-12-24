@@ -243,9 +243,19 @@ namespace Roguelike
                 return null;
             }
             var names = new List<string>(h.names);
+            // The first's always one they're after: whatever their pin's in, or whatever they know best and could know better.
+            SpeciesHunt After()
+            {
+                if (known.Count == 0) return null;
+                int Have(SpeciesHunt x) => session.Character.Research(CampaignSession.SpeciesOf(x.species));
+                var best = known.Find(x => CampaignSession.SpeciesOf(x.species) == session.Character.tracking) ?? known[0];
+                if (CampaignSession.SpeciesOf(best.species) != session.Character.tracking) foreach (var x in known) if (Have(x) > Have(best)) best = x;
+                known.Remove(best);
+                return best;
+            }
             for (int i = 0; i < Posters; i++)
             {
-                var s = i == 1 ? Take(strange, known, full) : Take(known, strange, full);
+                var s = i == 1 ? Take(strange, known, full) : i == 0 && After() is { } after ? after : Take(known, strange, full);
                 if (s == null) break;
                 string who = "Somebody";
                 if (names.Count > 0) { int n = pick.Next(names.Count); who = names[n]; names.RemoveAt(n); }
@@ -331,9 +341,9 @@ namespace Roguelike
             if (Contract.Active)
             {
                 var f = run.Config.families.Find(x => CampaignSession.SpeciesOf(x) == Contract.speciesId);
-                leads.Add(new Lead { title = $"Wanted: {Contract.who}", line = $"{(f != null ? f.displayName : "Somebody")}, for {Contract.crime}", at = WantedAt, color = red });
+                leads.Add(new Lead { id = "wanted", title = $"Wanted: {Contract.who}", line = $"{(f != null ? f.displayName : "Somebody")} in a hat. +{h.wantedPays} research", at = WantedAt, color = red });
             }
-            else if (board != null) leads.Add(new Lead { title = "The board at the camp", line = "There's always somebody wanted", at = board.position, color = red });
+            else if (board != null) leads.Add(new Lead { id = "board", kind = LeadKind.People, title = "Wanted board", line = $"At the camp. Take a job for +{h.wantedPays} research", at = board.position, color = red });
             int passed = 0;
             SpeciesHunt next = null;
             foreach (var s in h.species)
@@ -342,7 +352,7 @@ namespace Roguelike
                 if (session.HasReceipt(CampaignSession.TrialKey(id))) passed++;
                 else if (session.TrialOpen(id) && (next == null || session.TrialCount(id) > session.TrialCount(CampaignSession.SpeciesOf(next.species)))) next = s;
             }
-            leads.Add(new Lead { title = $"Trials passed   {passed} / {h.species.Count}", line = next != null ? $"{next.species.displayName}: {TrialText(next)}" : passed >= h.species.Count ? "There's nothing you don't know about them" : $"Each species has one, at {h.opensAt} research", done = passed >= h.species.Count, color = new Color(0.55f, 0.9f, 0.5f) });
+            leads.Add(new Lead { id = "trials", kind = LeadKind.Explore, title = $"Species trials   {passed} / {h.species.Count}", line = next != null ? $"{next.species.displayName}: {TrialText(next)}" : passed >= h.species.Count ? "All passed" : $"Get {h.opensAt} research in a species to open its trial", done = passed >= h.species.Count, color = new Color(0.55f, 0.9f, 0.5f) });
         }
     }
 }

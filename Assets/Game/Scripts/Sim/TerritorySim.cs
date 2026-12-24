@@ -18,6 +18,8 @@ namespace Roguelike
             public float radius;
             public int[] ids, generations;
             public float[] regrow;
+            /// <summary>How many live there when nobody's frightened. There's room for more.</summary>
+            public int lives;
         }
 
         readonly TerritoryConfig cfg;
@@ -39,6 +41,10 @@ namespace Roguelike
         /// <summary>Territory centres after the first tick, and the config entry (family) each belongs to.</summary>
         public Vector3[] Centers { get; private set; } = Array.Empty<Vector3>();
         public int[] CenterEntry { get; private set; } = Array.Empty<int>();
+        /// <summary>How many times as many live in each den as usual (campaign).</summary>
+        public float Packs { get; set; } = 1f;
+        int Room(Den den) => Mathf.Min(den.ids.Length, Mathf.RoundToInt(den.lives * Packs));
+
         /// <summary>Horde ids of the elders spawned at the start (check IsElder, since slots get reused).</summary>
         public int[] ElderIds { get; private set; } = Array.Empty<int>();
 
@@ -61,7 +67,9 @@ namespace Roguelike
         {
             if (!built) { Build(playerFeet); built = true; }
 
-            float minSq = cfg.refillMinDistance * cfg.refillMinDistance;
+            var threat = horde.Threat;
+            float every = threat != null && threat.refillSeconds > 0f ? threat.refillSeconds : cfg.refillSeconds;
+            float minSq = threat != null && threat.refillAway > 0f ? threat.refillAway * threat.refillAway : cfg.refillMinDistance * cfg.refillMinDistance;
             foreach (var den in dens)
             {
                 Vector3 d = den.center - playerFeet; d.y = 0f;
@@ -71,11 +79,11 @@ namespace Roguelike
                     Vector3 theirs = den.center - q.target.position; theirs.y = 0f;
                     away &= theirs.sqrMagnitude >= minSq;
                 }
-                for (int i = 0; i < den.ids.Length; i++)
+                for (int i = 0, room = Room(den); i < room; i++)
                 {
                     if (Alive(den, i)) continue;
                     den.regrow[i] += dt;
-                    if (den.regrow[i] < cfg.refillSeconds || !away) continue;
+                    if (den.regrow[i] < every || !away) continue;
                     den.regrow[i] = 0f;
                     Populate(den, i, healthMultiplier);
                 }
@@ -159,6 +167,9 @@ namespace Roguelike
                 }
                 if (horde.Ground != null && !horde.Ground.Walkable(lair) && horde.Ground.TryNearestWalkable(lair, 20, out Vector3 near)) lair = near;
                 int id = horde.SpawnElder(i, family, lair);
+                // Every one's the same amount of work, whatever it's made of.
+                if (id >= 0 && horde.Threat is { elderTakes: > 0f } t)
+                    horde.Health[id] = horde.SpawnHealth[id] = t.elderTakes * horde.FamilyConfig(family).damageTakenMultiplier;
                 if (id >= 0) elderIds.Add(id);
             }
             ElderIds = elderIds.ToArray();
@@ -167,12 +178,19 @@ namespace Roguelike
         void AddDen(int family, Vector3 at, float radius, int residents)
         {
             if (horde.Threat != null) residents = Mathf.RoundToInt(residents * horde.Threat.packs);
+            int most = horde.Threat != null ? Mathf.CeilToInt(residents * horde.Threat.MostPacks) : residents;
             var den = new Den
             {
-                family = family, center = at, radius = radius,
-                ids = new int[residents], generations = new int[residents], regrow = new float[residents],
+                family = family, center = at, radius = radius, lives = residents,
+                ids = new int[most], generations = new int[most], regrow = new float[most],
             };
-            for (int i = 0; i < residents; i++) { den.ids[i] = -1; Populate(den, i, 1f); }
+            int room = Room(den);
+            for (int i = 0; i < most; i++)
+            {
+                den.ids[i] = -1;
+                if (i < room) Populate(den, i, 1f);
+                else den.regrow[i] = float.MaxValue;   // they move in as soon as there's reason to, once nobody's looking
+            }
             dens.Add(den);
         }
 

@@ -233,9 +233,20 @@ namespace Roguelike
         /// <summary>Campaign rules: the surgery table sets the build, so eating doesn't grow it, and the body can carry a graft.</summary>
         /// <param name="threat">How creatures attack. Null: as they do in Survival.</param>
         /// <param name="start">Where the campaign starts. They're tougher the further from it.</param>
-        public void UseCampaignRules(bool keepHunger, ThreatConfig threat = null, Vector3 start = default)
+        /// <param name="ownParts">Parts work the campaign's way too. Off for the party games, which keep Survival's.</param>
+        public void UseCampaignRules(bool keepHunger, ThreatConfig threat = null, Vector3 start = default, bool ownParts = true)
         {
             (Horde.Threat, Horde.ThreatFrom) = (threat, start);
+            bool held = threat != null && ownParts;
+            Tongue.Campaign = Bombs.Campaign = held;
+            if (Spores != null) Spores.Campaign = held;
+            if (Shock != null) Shock.Campaign = held;
+            if (Puffer != null) Puffer.Campaign = held;
+            if (Thorns != null) Thorns.Campaign = held;
+            if (Shell != null) Shell.Campaign = held;
+            if (Venom != null) Venom.Campaign = held;
+            CrabPlates.Campaign = held;
+            Horde.StunAgain = held ? threat.stunAgain : 0f;
             if (threat != null)
             {
                 Shots ??= new HostileShots(Horde);
@@ -304,7 +315,8 @@ namespace Roguelike
             Spawner.Enabled = alive && Waves;
             Spawner.Tick(dt, playerFeet, isVisible);
             lastFeet = playerFeet;
-            Territory?.Tick(dt, playerFeet, Spawner.HealthMultiplier);
+            // Survival's ramp is Survival's. In the campaign the ones that move in are as tough as the ones that lived there.
+            Territory?.Tick(dt, playerFeet, Waves ? Spawner.HealthMultiplier : 1f);
 
             Trials?.Tick(dt, playerFeet);
             float damage = Horde.Tick(dt, player);

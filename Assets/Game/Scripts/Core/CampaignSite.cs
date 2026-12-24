@@ -110,6 +110,7 @@ namespace Roguelike
             openTable = openTableScreen;
             InRange = practice;
             InitPlaces();
+            if (!practice) InitFear();
             crackColor = run.FxColor(cfg.crackedColor);
             if (practice)
             {
@@ -341,6 +342,7 @@ namespace Roguelike
 
         void Look()
         {
+            if (!GameMenu.Frozen && !InRange) TickGoal(Time.deltaTime);
             Prompt = null;
             PromptBlocked = false;
             if (run.PlayerHealth.IsDead) StopFeeling();
@@ -376,6 +378,7 @@ namespace Roguelike
             LookAhead(feet);
             LookForElites(feet);
             TickHunts();
+            TickFear(feet, Time.deltaTime);
             Wade(feet);
             Grapple(feet);
             Explore(feet);

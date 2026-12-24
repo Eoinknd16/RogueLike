@@ -57,6 +57,8 @@ namespace Roguelike.Campaign
         public int contractsDone;
         /// <summary>The species their pin's stuck in: its dens show on the map. Empty: none.</summary>
         public string tracking = "";
+        /// <summary>The lead they picked on the map (its ID), so dying doesn't lose it. Empty: none.</summary>
+        public string following = "";
         /// <summary>What it's come to, from version 6 on.</summary>
         public int kills, meals, deaths;
 

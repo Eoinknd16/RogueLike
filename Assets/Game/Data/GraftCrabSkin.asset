@@ -17,7 +17,7 @@ MonoBehaviour:
   summary: Hard plates under the skin. Every so often a hit barely lands.
   species: {fileID: 11400000, guid: 3218f2b6f563421c89ec87a90b2e69aa, type: 2}
   mount: skin
-  cost: 0a0000000a0000000b000000i
+  cost: 0a0000000d00000011000000i
   rankText:
   - Halves one hit every 8 seconds.
   - Cuts 65% of one hit every 6 seconds.

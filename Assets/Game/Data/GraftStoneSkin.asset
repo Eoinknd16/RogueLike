@@ -17,7 +17,7 @@ MonoBehaviour:
   summary: Stand still and you're just another rock.
   species: {fileID: 11400000, guid: 6f986795ffd904949aa70f834e055693, type: 2}
   mount: skin
-  cost: 080000000800000009000000i
+  cost: 080000000a0000000d000000i
   rankText:
   - Stay still for 1.5 seconds without firing and creatures barely see you.
   - It takes 1 second, and hunters that aren't on top of you give up.

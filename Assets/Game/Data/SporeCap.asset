@@ -54,6 +54,10 @@ MonoBehaviour:
       beatRate: 0
       fireKick: 0.12
       actionKick: 0.35
+  campaignShare:
+  - 0.8
+  - 0.6
+  - 0.5
   interval:
   - 3
   - 2.5
@@ -74,6 +78,7 @@ MonoBehaviour:
   - 0
   - 0
   - 0.35
+  campaignOneCloud: 1
   allyTime: 6
   allyBite: 4
   allyBursts: 1

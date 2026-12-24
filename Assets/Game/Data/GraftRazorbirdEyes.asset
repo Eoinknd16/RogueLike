@@ -17,7 +17,7 @@ MonoBehaviour:
   summary: A diving bird's eyes. Best used from the air.
   species: {fileID: 11400000, guid: 4898d2663c1028b48b179905c67e53de, type: 2}
   mount: senses
-  cost: 060000000600000007000000i
+  cost: 06000000090000000d000000i
   rankText:
   - Shots bend slightly towards prey. While you're in the air they do a quarter more damage.
   - Shots bend further. Half as much damage again from the air.

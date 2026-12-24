@@ -54,7 +54,12 @@ namespace Roguelike.EditorTools
             {
                 var s = new Stage { name = name, level = level, far = far };
                 (s.build.pattern, s.build.frame) = (pattern, frame);
-                foreach (var p in parts) if (Weapon(p) is { } g) s.build.Set(g.mount, g.id, Mathf.Min(rank, g.MaxRank));
+                // A part can say its own rank: "frog_tongue:3".
+                foreach (var p in parts)
+                {
+                    var bits = p.Split(':');
+                    if (Weapon(bits[0]) is { } g) s.build.Set(g.mount, g.id, Mathf.Min(bits.Length > 1 ? int.Parse(bits[1]) : rank, g.MaxRank));
+                }
                 return s;
             }
             var guns = c.patterns.ConvertAll(p => p.id);
@@ -64,6 +69,7 @@ namespace Roguelike.EditorTools
                 Make("Just joined (level 3, bare gun)", 3, 60f, first, "", 0),
                 Make("Settled (level 6, two parts at rank I)", 6, 300f, first, "", 1, "bomb_sacs", "frog_tendons"),
                 Make("Late Basin (level 10, shotgun, rank II)", 10, 600f, shotgun, "scout", 2, "bomb_sacs", "frog_tendons", "crab_skin"),
+                Make("The first playtest (level 6, tongue III, bombs II)", 6, 250f, first, "scout", 1, "frog_tongue:3", "bomb_sacs:2", "bomb_legs:2", "crab_skin:2"),
             };
         }
 
@@ -114,11 +120,18 @@ namespace Roguelike.EditorTools
         public static List<Outcome> Many(GameConfig game, Stage stage, Hands hands, EnemyFamilyConfig family, int least, int most, int fights)
         {
             var all = new List<Outcome>();
-            for (int i = 0; i < fights; i++) all.Add(Fight(game, stage, hands, family, Mathf.RoundToInt((least + i % (most - least + 1)) * game.campaign.threat.packs), i * 7919 + 17));
+            for (int i = 0; i < fights; i++) all.Add(Fight(game, stage, hands, family, Mathf.RoundToInt((least + i % (most - least + 1)) * game.campaign.threat.packs * FearOf(game, stage).packs), i * 7919 + 17));
             return all;
         }
 
         // ---------- one fight ----------
+
+        // They're as frightened of the bot as they'd be of anybody dressed like that.
+        static ThreatConfig.Fear FearOf(GameConfig game, Stage stage)
+        {
+            var t = game.campaign.threat;
+            return t.fears.Count == 0 ? new ThreatConfig.Fear { atOnce = t.mostAtOnce } : t.fears[t.FearOf(Surgery.Worn(stage.build, game.campaign))];
+        }
 
         /// <summary>Two dens that woke each other, a different pair each time.</summary>
         public static List<Outcome> Pairs(GameConfig game, Stage stage, Hands hands, int fights)
@@ -128,7 +141,7 @@ namespace Roguelike.EditorTools
             for (int i = 0; i < fights; i++)
             {
                 var (a, b) = (dens[i % dens.Count], dens[(i * 5 + 1 + i / dens.Count) % dens.Count]);
-                int Of(TerritoryEntry e) => Mathf.RoundToInt((e.residentsMin + e.residentsMax) * 0.5f * game.campaign.threat.packs);
+                int Of(TerritoryEntry e) => Mathf.RoundToInt((e.residentsMin + e.residentsMax) * 0.5f * game.campaign.threat.packs * FearOf(game, stage).packs);
                 all.Add(Fight(game, stage, hands, a.family, Of(a), i * 7919 + 17, b.family, Of(b)));
             }
             return all;
@@ -156,6 +169,7 @@ namespace Roguelike.EditorTools
             var sim = new RunSim(game, health, seed, null, territories: true, visiting: true) { Waves = false };
             sim.UseCampaignRules(false, c.threat, new Vector3(0f, 0f, -stage.far));
             Surgery.Apply(stage.build, sim, c);
+            (sim.Horde.MostAtOnce, sim.Horde.Wary) = (FearOf(game, stage).atOnce, FearOf(game, stage).tougher);
             var gun = c.Pattern(stage.build.pattern)?.gun ?? game.gun;
             sim.Gun.Use(gun);
             sim.Frame.Use(c.Frame(stage.build.frame));

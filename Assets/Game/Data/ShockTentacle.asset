@@ -54,6 +54,10 @@ MonoBehaviour:
       beatRate: 0
       fireKick: 0.12
       actionKick: 0.25
+  campaignShare:
+  - 0.7
+  - 0.4
+  - 0.24
   interval:
   - 1.4
   - 1.1

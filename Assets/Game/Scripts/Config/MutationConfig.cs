@@ -67,6 +67,10 @@ namespace Roguelike
         [Tooltip("Eaten count needed for level 1, 2, 3... Must be increasing.")]
         public int[] thresholds = Array.Empty<int>();
         public List<MutationPart> parts = new();
+        [Tooltip("Share of its damage this does in the campaign, by level: there the creatures don't come in waves of hundreds. Survival and the party games get all of it. Empty: all of it.")]
+        public float[] campaignShare = Array.Empty<float>();
+        /// <summary>How much of its damage it does here.</summary>
+        public float Share(bool campaign, int level) => campaign && campaignShare.Length > 0 ? PerLevel(campaignShare, level) : 1f;
 
         public int MaxLevel => thresholds.Length;
 

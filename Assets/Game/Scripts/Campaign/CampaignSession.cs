@@ -83,6 +83,7 @@ namespace Roguelike.Campaign
 
             Remount(character.build, config);
             Remount(character.previousBuild, config);
+            KeepWhatsFitted(character, config);
 
             WorldRecord world = null;
             foreach (var id in store.WorldIds())
@@ -104,6 +105,18 @@ namespace Roguelike.Campaign
             foreach (var f in build.fitted)
                 if (cfg.Mount(f.mount) == null && cfg.Graft(f.graftId) is { } graft && cfg.Mount(graft.mount) != null && build.Get(graft.mount) == null)
                     f.mount = graft.mount;
+        }
+
+        // Ranks and frames cost more than they used to. Whatever's being worn stays worn, and is known well enough to be.
+        static void KeepWhatsFitted(CharacterRecord c, CampaignConfig cfg)
+        {
+            foreach (var b in new[] { c.build, c.previousBuild, c.husk?.build })
+            {
+                if (b == null) continue;
+                if (!string.IsNullOrEmpty(b.frame) && cfg.Frame(b.frame) is { } frame && !Surgery.FrameOwned(c, frame)) c.unlocks.Add(Surgery.FrameKey(b.frame));
+                foreach (var f in b.fitted)
+                    if (cfg.Graft(f.graftId) is { } g) c.AddResearch(SpeciesOf(g.species), Surgery.ResearchNeeded(c, g, f.rank, cfg));
+            }
         }
 
         static string NewId() => Guid.NewGuid().ToString("N");
@@ -130,12 +143,12 @@ namespace Roguelike.Campaign
                     taught = 0;
                     times *= UnityEngine.Mathf.Max(1, UnityEngine.Mathf.RoundToInt(lesson.amount));
                 }
-                Gain(family, cfg.researchPerKill * times);
+                Learn(family, cfg.researchPerKill, cfg.researchPerKillAfter, times);
                 if (family >= 0 && family < families.Count) Once("killed/" + SpeciesOf(families[family]));
                 if (cfg.levels == null || family < 0 || family >= families.Count) return;
                 string species = SpeciesOf(families[family]), name = families[family].displayName;
                 Award("species/" + species, cfg.levels.species, "First " + name);
-                if (horde.KillElder >= 0) Award("elder/" + species, cfg.levels.elder, "First " + name + " elder");
+                if (horde.KillElder >= 0 && Award("elder/" + species, cfg.levels.elder, "First " + name + " elder") && cfg.hunts != null) Teach(species, cfg.hunts.elderPays);
             };
             eating.Eaten += (family, total) =>
             {
@@ -144,7 +157,7 @@ namespace Roguelike.Campaign
                 eatenSeen[family] = total;
                 if (eaten <= 0) return;
                 Character.meals += eaten;
-                Gain(family, eaten * cfg.researchPerEat);
+                Learn(family, cfg.researchPerEat, cfg.researchPerEatAfter, eaten);
             };
         }
 
@@ -241,6 +254,15 @@ namespace Roguelike.Campaign
             Save();
         }
 
+        /// <summary>Remembers the lead they're following. Empty: none.</summary>
+        public void Follow(string lead)
+        {
+            lead ??= "";
+            if (Character.following == lead) return;
+            Character.following = lead;
+            Save();
+        }
+
         /// <summary>Somebody's told them, or shown them.</summary>
         public void Teach(string species, int points)
         {
@@ -251,6 +273,21 @@ namespace Roguelike.Campaign
 
         /// <summary>Killing one that knew something extra teaches a bit more.</summary>
         public void LearnFromElite(int family, int points) => Gain(family, points);
+
+        // What an ordinary one teaches: a lot at first, then less, and in the end nothing.
+        void Learn(int family, int first, int after, int times)
+        {
+            if (families == null || family < 0 || family >= families.Count) return;
+            int have = Character.Research(SpeciesOf(families[family]));
+            int points = (cfg.researchNewUntil > 0 && have >= cfg.researchNewUntil ? after : first) * times;
+            if (cfg.researchOrdinaryUntil > 0) points = Math.Min(points, Math.Max(0, cfg.researchOrdinaryUntil - have));
+            Gain(family, points);
+        }
+
+        /// <summary>Ordinary ones have taught them all they can about it.</summary>
+        public bool KnowsOrdinary(string species) => cfg.researchOrdinaryUntil > 0 && Character.Research(species) >= cfg.researchOrdinaryUntil;
+        /// <summary>They've had its elder.</summary>
+        public bool HadElder(string species) => HasReceipt("xp/elder/" + species);
 
         void Gain(int family, int points)
         {
@@ -269,6 +306,7 @@ namespace Roguelike.Campaign
             if (revision != Character.buildRevision) return SurgeryResult.Stale;
             if (draft.SameAs(Character.build)) return SurgeryResult.NoChange;
             var result = Surgery.Validate(Character, draft, cfg, out _);
+            if (result is SurgeryResult.OverBiomass or SurgeryResult.OverStability && Surgery.Lightens(Character, draft, cfg)) result = SurgeryResult.Ok;
             return result != SurgeryResult.Ok ? result : Replace(draft.Clone());
         }
 

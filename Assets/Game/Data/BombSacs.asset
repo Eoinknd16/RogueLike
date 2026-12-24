@@ -55,6 +55,10 @@ MonoBehaviour:
       beatRate: 0
       fireKick: 0.12
       actionKick: 0
+  campaignShare:
+  - 1
+  - 1
+  - 0.6
   radius:
   - 1.8
   - 2.4
@@ -79,6 +83,16 @@ MonoBehaviour:
   - 0
   - 0
   - 10
+  campaignDamage:
+  - 3
+  - 3.5
+  - 4
+  campaignBombletDamage:
+  - 0
+  - 1.5
+  - 1.5
+  campaignGap: 0.28
+  campaignSaves: 3
   bombletRadius: 1.2
   bombletSpread: 2.5
   bombletDelay: 0.25

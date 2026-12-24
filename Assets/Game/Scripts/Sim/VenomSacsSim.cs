@@ -22,6 +22,8 @@ namespace Roguelike
         readonly List<(int id, float dps, float time)> spreads = new();
         int level;
         float spreadTimer;
+        public bool Campaign { get; set; }
+        float Dps(int at) => MutationConfig.PerLevel(cfg.damagePerSecond, at) * cfg.Share(Campaign, at);
 
         /// <summary>Puddles that appeared this tick: position, radius, duration.</summary>
         public readonly List<(Vector3 at, float radius, float duration)> PuddlesThisTick = new();
@@ -40,7 +42,7 @@ namespace Roguelike
         public void OnHit(int enemy, int currentLevel)
         {
             if (currentLevel <= 0) return;
-            horde.Poison(enemy, MutationConfig.PerLevel(cfg.damagePerSecond, currentLevel), MutationConfig.PerLevel(cfg.duration, currentLevel));
+            horde.Poison(enemy, Dps(currentLevel), MutationConfig.PerLevel(cfg.duration, currentLevel));
         }
 
         void OnKilled(int family, Vector3 at, bool byPlayer)
@@ -60,7 +62,7 @@ namespace Roguelike
         {
             level = currentLevel;
             SpreadThisTick.Clear();
-            float dps = level > 0 ? MutationConfig.PerLevel(cfg.damagePerSecond, level) : 0f;
+            float dps = level > 0 ? Dps(level) : 0f;
             float time = level > 0 ? MutationConfig.PerLevel(cfg.duration, level) : 0f;
 
             // Puddles fade out on their own; with no venom left (debug keys) they just stop poisoning.

@@ -64,6 +64,8 @@ namespace Roguelike
         [Min(0)] public int opensAt = 30, pays = 30, xp = 15;
         public List<SpeciesHunt> species = new();
         public SoundSet counted, passed;
+        [Tooltip("Research for the first elder of a species, once.")]
+        [Min(0)] public int elderPays;
 
         [Header("Wanted")]
         [Tooltip("Research for each, and XP for the first of a species.")]

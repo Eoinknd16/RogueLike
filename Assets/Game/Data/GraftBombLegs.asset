@@ -17,7 +17,7 @@ MonoBehaviour:
   summary: Your dodge leaves a mine behind. It breaks cracked walls too, if something sets it off beside one.
   species: {fileID: 11400000, guid: 7b22e9036df54ac59eef30c44a8f646a, type: 2}
   mount: legs
-  cost: 0a0000000a0000000b000000i
+  cost: 0a0000000d00000011000000i
   rankText:
   - One mine at a time.
   - Two mines, hitting harder.

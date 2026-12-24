@@ -17,13 +17,15 @@ MonoBehaviour:
   summary: Shots split into needles when they land.
   species: {fileID: 11400000, guid: b4e9616082b70ba4c8be9c2a0d7fcc07, type: 2}
   mount: tail
-  cost: 09000000090000000b000000i
+  cost: 090000000c00000010000000i
   rankText:
   - 3 needles from every hit.
   - 4 needles that bounce once.
   - 5 needles, 2 bounces, and a volley every 6th shot.
   mutation: {fileID: 11400000, guid: 61c8e76ccf659e34bbc3e08dd0dec470, type: 2}
   trait: 0
+  worn: []
+  graftColor: {r: 1, g: 0.55, b: 0.15, a: 1}
   airJumps: 
   airJumpHeight: []
   stompRadius: []
@@ -38,4 +40,32 @@ MonoBehaviour:
   mineArmTime: 0.4
   mineTrigger: 1.6
   mineLife: 12
-  mineColor: {r: 1, g: 0.55, b: 0.15, a: 1}
+  mineSkin: {r: 0.24, g: 0.2, b: 0.3, a: 1}
+  quillDamage: []
+  quillRadius: []
+  quillCooldown: []
+  bloodPoison: []
+  bloodPoisonSeconds: 4
+  poisonedKillHeal: []
+  mendDelay: []
+  mendPerSecond: []
+  mendUpTo: []
+  springHeight: []
+  springMinSlope: 12
+  springRadius: []
+  springDamage: 10
+  assistAngle: []
+  airborneDamage: []
+  senseRange: []
+  surpriseMultiplier: []
+  joltRadius: []
+  joltStun: []
+  joltDamage: []
+  stillSeconds: []
+  stillSpeed: 0.3
+  hiddenSight: 0.12
+  forgetSeconds: []
+  guardReduction: []
+  guardAngle: 150
+  guardFirmRank: 3
+  guardStun: 1

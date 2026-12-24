@@ -17,13 +17,15 @@ MonoBehaviour:
   summary: Pip bites weak creatures whole and pulls food in from further away.
   species: {fileID: 11400000, guid: ed26d8b79d4ee8d43a8a8277ee95347b, type: 2}
   mount: belly
-  cost: 140000001400000016000000i
+  cost: 140000001900000020000000i
   rankText:
   - Swallows creatures below 25% health.
   - Below 35%, three at a time.
   - Below 45%, and a vacuum drags them in.
   mutation: {fileID: 11400000, guid: b45c035eb97a07040b41dff33d150fe5, type: 2}
   trait: 0
+  worn: []
+  graftColor: {r: 1, g: 0.55, b: 0.15, a: 1}
   airJumps: 
   airJumpHeight: []
   stompRadius: []
@@ -38,4 +40,32 @@ MonoBehaviour:
   mineArmTime: 0.4
   mineTrigger: 1.6
   mineLife: 12
-  mineColor: {r: 1, g: 0.55, b: 0.15, a: 1}
+  mineSkin: {r: 0.24, g: 0.2, b: 0.3, a: 1}
+  quillDamage: []
+  quillRadius: []
+  quillCooldown: []
+  bloodPoison: []
+  bloodPoisonSeconds: 4
+  poisonedKillHeal: []
+  mendDelay: []
+  mendPerSecond: []
+  mendUpTo: []
+  springHeight: []
+  springMinSlope: 12
+  springRadius: []
+  springDamage: 10
+  assistAngle: []
+  airborneDamage: []
+  senseRange: []
+  surpriseMultiplier: []
+  joltRadius: []
+  joltStun: []
+  joltDamage: []
+  stillSeconds: []
+  stillSpeed: 0.3
+  hiddenSight: 0.12
+  forgetSeconds: []
+  guardReduction: []
+  guardAngle: 150
+  guardFirmRank: 3
+  guardStun: 1

@@ -17,7 +17,7 @@ MonoBehaviour:
   summary: Coiled legs that push off hard from sloping ground.
   species: {fileID: 11400000, guid: b4e9616082b70ba4c8be9c2a0d7fcc07, type: 2}
   mount: legs
-  cost: 070000000700000008000000i
+  cost: 07000000090000000b000000i
   rankText:
   - Jumps off a slope go twice as high.
   - Two and a half times as high.

@@ -24,6 +24,8 @@ namespace Roguelike
         /// <summary>What it teaches: a part, and the rank they can fit it at (0: not yet).</summary>
         public List<(string part, int rank)> parts;
         public string trialTitle, trial;
+        /// <summary>Where the big one is, for somebody who hasn't had it. Null: they have, or nobody knows.</summary>
+        public string elderNear;
         public bool trialOpen, trialPassed;
         public int counted, of;
     }
@@ -55,11 +57,26 @@ namespace Roguelike
                 // It's another sort of notebook until there's a gun.
                 (n.met, n.crossedOut) = (n.met || n.fond != null, n.fond != null && session.HasKilled(id));
                 if (InOpening) (n.met, n.where) = (n.fond != null, null);
+                if (n.met && !n.elder && !InOpening && ElderAt(h.species) is { } lair) n.elderNear = PlaceNear(lair);
                 (n.canTrack, n.tracked) = (HasPin && n.met && !InOpening, session.Character.tracking == id);
                 foreach (var g in cfg.grafts) if (g != null && g.species == h.species) n.parts.Add((g.displayName, Mathf.Min(n.rank, g.MaxRank)));
                 notes.Add(n);
             }
             return notes;
+        }
+
+        // The nearest place with a name, in the middle of a sentence.
+        string PlaceNear(Vector3 to)
+        {
+            string best = null;
+            float least = float.MaxValue;
+            foreach (var p in cfg.places)
+            {
+                if (!run.Map.TryMarker(p.marker, out var at)) continue;
+                float far = new Vector2(at.x - to.x, at.z - to.z).sqrMagnitude;
+                if (far < least) (least, best) = (far, p.marker);
+            }
+            return best == null ? null : best.StartsWith("The ") ? "the " + best[4..] : best;
         }
 
         // The places most of its dens are near.

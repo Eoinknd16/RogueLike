@@ -55,6 +55,10 @@ MonoBehaviour:
       beatRate: 0
       fireKick: 0.14
       actionKick: 0
+  campaignShare:
+  - 0.9
+  - 0.7
+  - 0.42
   spineCount:
   - 6
   - 10

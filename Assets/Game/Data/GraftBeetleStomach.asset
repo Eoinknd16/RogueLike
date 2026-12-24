@@ -17,7 +17,7 @@ MonoBehaviour:
   summary: Your blood turns to acid. Whatever bites you regrets it.
   species: {fileID: 11400000, guid: 57f7a6d1d0aa21041afe194ec3f57f9e, type: 2}
   mount: organs
-  cost: 080000000800000009000000i
+  cost: 080000000b0000000f000000i
   rankText:
   - Anything that bites you is poisoned.
   - Each poisoned creature that dies heals you a little.
@@ -70,8 +70,8 @@ MonoBehaviour:
   bloodPoisonSeconds: 4
   poisonedKillHeal:
   - 0
-  - 3
-  - 5
+  - 1.5
+  - 2.5
   mendDelay: []
   mendPerSecond: []
   mendUpTo: []

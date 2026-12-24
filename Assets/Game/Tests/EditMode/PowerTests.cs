@@ -1,0 +1,246 @@
+using System.IO;
+using System.Linq;
+using NUnit.Framework;
+using Roguelike.Campaign;
+using UnityEditor;
+using UnityEngine;
+
+namespace Roguelike.Tests
+{
+    /// <summary>How strong a campaign character gets, and what it takes: after the first playtest, when it took ten minutes.</summary>
+    public class PowerTests
+    {
+        const float Dt = 1f / 60f;
+        GameConfig config;
+        CampaignConfig cfg;
+        string root;
+
+        [SetUp]
+        public void SetUp()
+        {
+            config = AssetDatabase.LoadAssetAtPath<GameConfig>("Assets/Game/Data/GameConfig.asset");
+            cfg = config.campaign;
+            root = Path.Combine(Path.GetTempPath(), "roguelike_power_" + System.Guid.NewGuid().ToString("N"));
+        }
+
+        [TearDown]
+        public void TearDown() { if (Directory.Exists(root)) Directory.Delete(root, true); }
+
+        RunSim Run(bool campaign, bool dens = false)
+        {
+            var run = new RunSim(config, territories: dens) { Waves = false };
+            if (campaign) run.UseCampaignRules(false, cfg.threat);
+            return run;
+        }
+
+        CampaignSession Open(System.Action<CharacterRecord> had = null)
+        {
+            var store = new SaveStore(root);
+            if (had != null)
+            {
+                var c = new CharacterRecord { characterId = "me", opening = OpeningStep.Joined };
+                had(c);
+                store.Save(c);
+            }
+            return CampaignSession.LoadOrCreate(store, cfg);
+        }
+
+        int Family(string species) => config.families.FindIndex(f => f.speciesId == species);
+
+        [Test]
+        public void OrdinaryOnesStopTeachingAndTheRestTakesDoing()
+        {
+            var session = Open(_ => { });
+            var run = Run(campaign: true);
+            session.Bind(run.Horde, run.Eating, config.families);
+            int frog = Family("frog");
+            for (int i = 0; i < 200; i++)
+            {
+                run.Horde.Kill(run.Horde.Spawn(frog, new Vector3(5f, 0f, 5f)), byPlayer: true);
+                run.Eating.Eat(frog);
+            }
+            Assert.AreEqual(cfg.researchOrdinaryUntil, session.Character.Research("frog"));
+            Assert.IsTrue(session.KnowsOrdinary("frog"));
+
+            // The trial's the second rank, and the elder's the third.
+            Assert.IsTrue(session.PassTrial("frog", "Skeet"));
+            Assert.AreEqual(2, Surgery.RankFor(session.Character.Research("frog"), cfg.researchForRank));
+            run.Horde.Territory = config.territory;
+            int elder = config.territory.elders.FindIndex(e => e.family == config.families[frog]);
+            run.Horde.Kill(run.Horde.SpawnElder(elder, frog, new Vector3(9f, 0f, 9f)), byPlayer: true);
+            Assert.AreEqual(3, Surgery.RankFor(session.Character.Research("frog"), cfg.researchForRank));
+            int now = session.Character.Research("frog");
+            run.Horde.Kill(run.Horde.SpawnElder(elder, frog, new Vector3(9f, 0f, 9f)), byPlayer: true);
+            Assert.AreEqual(now, session.Character.Research("frog"), "Only the first elder teaches anything.");
+        }
+
+        [Test]
+        public void AnOldSaveKeepsWhatItsWearingAndCanStillOperate()
+        {
+            var session = Open(c =>
+            {
+                c.AddResearch("frog", 278);
+                c.AddResearch("crab", 32);
+                c.build.frame = "scout";
+                c.build.Set("mouth", "frog_tongue", 3);
+                c.build.Set("skin", "crab_skin", 2);
+            });
+            Assert.IsTrue(Surgery.FrameOwned(session.Character, cfg.Frame("scout")), "The frame they're wearing's theirs.");
+            var change = session.Character.build.Clone();
+            change.Set("legs", "frog_tendons", 1);
+            Assert.AreEqual(SurgeryResult.Ok, session.CommitBuild(change, session.Character.buildRevision));
+            Assert.AreEqual(2, session.Character.build.Get("skin").rank);
+        }
+
+        [Test]
+        public void SomebodyOverloadedCanTakeThingsOffOneAtATime()
+        {
+            var session = Open(c =>
+            {
+                foreach (var s in new[] { "crab", "jellyfish", "shock_jellyfish", "frog", "bomb", "cactus_hopper", "pufferbeast", "armoured_snail", "acid_beetle", "mushroom_crawler" }) c.AddResearch(s, 500);
+                c.build.Set("skin", "crab_skin", 3);
+                c.build.Set("legs", "bomb_legs", 3);
+                c.build.Set("back", "snail_back", 3);
+            });
+            Assert.Greater(Surgery.Load(session.Character.build, cfg, body: true), Surgery.Room(session.Character, "", cfg, body: true));
+            var more = session.Character.build.Clone();
+            more.Set("organs", "beetle_stomach", 1);
+            Assert.AreEqual(SurgeryResult.OverStability, session.CommitBuild(more, session.Character.buildRevision));
+            var less = session.Character.build.Clone();
+            less.Set("back", null, 0);
+            Assert.AreEqual(SurgeryResult.Ok, session.CommitBuild(less, session.Character.buildRevision));
+        }
+
+        [Test]
+        public void TheTongueOnlySwallowsWhatsSmallOrHurtEnough()
+        {
+            Assert.IsTrue(Tries(campaign: true, 3, cfgTongue.campaignSwallows[2]));
+            Assert.IsFalse(Tries(campaign: true, 3, cfgTongue.campaignSwallows[2] + 1f));
+            Assert.IsFalse(Tries(campaign: true, 1, cfgTongue.campaignSwallows[0] + 1f));
+            Assert.IsTrue(Tries(campaign: false, 1, 5000f), "Survival's still eats anything.");
+        }
+
+        TongueMutationConfig cfgTongue => config.tongue;
+
+        bool Tries(bool campaign, int level, float health)
+        {
+            var run = Run(campaign);
+            run.Mutations.SetLevel(run.Mutations.IndexOf(config.tongue), level);
+            int crab = run.Horde.Spawn(Family("crab"), new Vector3(0f, 0f, 6f));
+            run.Horde.Health[crab] = run.Horde.SpawnHealth[crab] = health;
+            for (float t = 0f; t < 6f; t += Dt)
+            {
+                run.Health.Heal(500f);
+                run.Tick(Dt, Vector3.zero, Vector3.up, null);
+                if (run.Horde.Count == 0) return true;
+            }
+            return false;
+        }
+
+        [Test]
+        public void BombSacsDontGoOffAnyFasterForAFasterGun()
+        {
+            int Blasts(bool campaign)
+            {
+                var run = Run(campaign);
+                int bangs = 0;
+                run.Horde.Exploded += (at, radius) => bangs++;
+                int level = 1;
+                for (int i = 0; i < 600; i++) { run.Bombs.Tick(Dt, level); run.Bombs.OnHit(Vector3.zero, level); }
+                return bangs;
+            }
+            Assert.LessOrEqual(Blasts(campaign: true), 10f / config.bombSacs.campaignGap + config.bombSacs.campaignSaves + 1f);
+            Assert.GreaterOrEqual(Blasts(campaign: false), 600);
+        }
+
+        [Test]
+        public void NothingCanBeHeldStunnedForGood()
+        {
+            var run = Run(campaign: true);
+            int crab = run.Horde.Spawn(Family("crab"), new Vector3(0f, 0f, 9f));
+            float stunned = 0f, all = 20f;
+            for (float t = 0f; t < all; t += Dt)
+            {
+                run.Horde.Stun(crab, 1f);
+                if (run.Horde.StunLeft[crab] > 0f) stunned += Dt;
+                run.Health.Heal(500f);
+                run.Tick(Dt, Vector3.zero, Vector3.up, null);
+            }
+            Assert.Less(stunned / all, 0.35f);
+            Assert.Greater(stunned, 1f);
+        }
+
+        [Test]
+        public void ADenStaysEmptyAWhileAndTheNewOnesAreNoTougher()
+        {
+            var run = Run(campaign: true, dens: true);
+            var dens = run.Territory;
+            dens.FixedDens.Add(new StarterDen { family = config.families[Family("crab")], position = new Vector3(30f, 0f, 30f), radius = 4f, residents = 5 });
+            dens.Tick(Dt, Vector3.zero, 1f);
+            var den = dens.Dens[0];
+            int first = den.ids[0];
+            float health = run.Horde.SpawnHealth[first];
+            run.Horde.Kill(first, byPlayer: true);
+            Vector3 near = den.center + Vector3.right * (cfg.threat.refillAway - 5f), far = den.center + Vector3.right * (cfg.threat.refillAway + 5f);
+            for (float t = 0f; t < cfg.threat.refillSeconds + 60f; t += 1f) dens.Tick(1f, near, 1f);
+            Assert.IsFalse(run.Horde.IsAlive(den.ids[0]) && run.Horde.Generation[den.ids[0]] == den.generations[0], "Not while somebody's about.");
+            dens.Tick(1f, far, 1f);
+            Assert.IsTrue(run.Horde.IsAlive(den.ids[0]));
+            Assert.AreEqual(health, run.Horde.SpawnHealth[den.ids[0]], health * 0.15f);
+        }
+
+        [Test]
+        public void FearGoesByWhatsWornAndFillsTheDens()
+        {
+            var b = new BuildRecord();
+            Assert.AreEqual(0, Surgery.Worn(b, cfg));
+            Assert.AreEqual(0, cfg.threat.FearOf(0));
+            b.Set("mouth", "frog_tongue", 3);
+            b.Set("flank", "bomb_sacs", 2);
+            b.pattern = cfg.patterns[1].id;
+            Assert.AreEqual(6, Surgery.Worn(b, cfg));
+            Assert.Greater(cfg.threat.FearOf(6), 0);
+            for (int i = 1; i < cfg.threat.fears.Count; i++)
+            {
+                Assert.Greater(cfg.threat.fears[i].ranks, cfg.threat.fears[i - 1].ranks);
+                Assert.IsNotEmpty(cfg.threat.fears[i].title);
+                Assert.IsNotEmpty(cfg.threat.fears[i].line);
+            }
+
+            var run = Run(campaign: true, dens: true);
+            run.Territory.FixedDens.Add(new StarterDen { family = config.families[0], position = new Vector3(30f, 0f, 30f), radius = 4f, residents = 6 });
+            run.Territory.Tick(Dt, Vector3.zero, 1f);
+            var den = run.Territory.Dens[0];
+            int Living() => Enumerable.Range(0, den.ids.Length).Count(i => den.ids[i] >= 0 && run.Horde.IsAlive(den.ids[i]) && run.Horde.Generation[den.ids[i]] == den.generations[i]);
+            int calm = Living();
+            run.Territory.Packs = cfg.threat.MostPacks;
+            run.Territory.Tick(Dt, den.center + Vector3.right * 200f, 1f);
+            Assert.GreaterOrEqual(Living(), den.ids.Length - 1);
+            Assert.Greater(Living(), calm);
+        }
+
+        [Test]
+        public void EveryElderIsTheSameAmountOfWork()
+        {
+            var run = Run(campaign: true, dens: true);
+            run.Territory.Tick(Dt, Vector3.zero, 1f);
+            Assert.Greater(run.Territory.ElderIds.Length, 6);
+            foreach (int id in run.Territory.ElderIds)
+            {
+                Assert.AreEqual(cfg.threat.elderTakes, run.Horde.Health[id] / run.Horde.FamilyConfig(run.Horde.Family[id]).damageTakenMultiplier, 1f);
+                Assert.AreEqual(1f, run.Horde.Health[id] / run.Horde.MaxHealth(id), 1e-3f, "Its bar starts full.");
+            }
+        }
+
+        [Test]
+        public void TheBigOnesAreAllInTheWayAhead()
+        {
+            var ids = cfg.goals.bosses.ConvertAll(b => b.id);
+            CollectionAssert.AreEquivalent(new[] { cfg.toad.id, cfg.brassback.id, cfg.thief.id }, ids);
+            Assert.AreEqual(cfg.toad.id, ids[^1], "She ends the chapter.");
+            foreach (var b in cfg.goals.bosses)
+                foreach (var words in new[] { b.line, b.unmetTitle, b.unmetLine, b.metLine, b.deadLine }) Assert.IsNotEmpty(words, b.id);
+            foreach (var f in cfg.frames.Where(f => f.unlockResearch < 0)) Assert.IsNotEmpty(f.wonFrom, f.id + ": how do they get it?");
+        }
+    }
+}

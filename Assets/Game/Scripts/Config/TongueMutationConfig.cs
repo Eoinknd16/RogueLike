@@ -19,6 +19,12 @@ namespace Roguelike
         [Tooltip("Tongues lashing at once, each after its own prey.")]
         public float[] tongues = { };
 
+        [Header("In the campaign (per level). Survival and the party games use the ones above")]
+        [Tooltip("The most health something can have left and still be swallowed. Empty: anything.")]
+        public float[] campaignSwallows = { };
+        [Tooltip("Seconds between lashes. Empty: as above.")]
+        public float[] campaignCooldown = { };
+
         [Header("Feel")]
         [Tooltip("How fast the tongue shoots out to its target, m/s. 0 = it grabs instantly.")]
         [Min(0)] public float lashSpeed;

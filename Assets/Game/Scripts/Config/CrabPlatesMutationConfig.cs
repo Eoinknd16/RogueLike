@@ -12,6 +12,10 @@ namespace Roguelike
         [Header("Per level (index 0 = level 1)")]
         [Tooltip("Fraction of incoming damage removed. 0.3 = take 30% less.")]
         public float[] damageReduction = { };
+        [Tooltip("The same in the campaign. Empty: as above.")]
+        public float[] campaignReduction = { };
+        [Tooltip("How many the claws can hold at once in the campaign, and seconds between snaps. Empty: as below.")]
+        public float[] campaignGrabs = { }, campaignInterval = { };
         [Tooltip("Damage each claw snap deals to every enemy within reach.")]
         public float[] clawDamage = { };
         [Tooltip("Seconds between claw snaps.")]

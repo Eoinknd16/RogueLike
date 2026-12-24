@@ -54,6 +54,7 @@ MonoBehaviour:
       beatRate: 0
       fireKick: 0
       actionKick: 0
+  campaignShare: []
   cooldown:
   - 3
   - 2
@@ -70,6 +71,14 @@ MonoBehaviour:
   - 1
   - 1
   - 3
+  campaignSwallows:
+  - 15
+  - 22
+  - 30
+  campaignCooldown:
+  - 3
+  - 2.6
+  - 3.4
   lashSpeed: 45
   pullSpeed: 30
   eatDistance: 0.6

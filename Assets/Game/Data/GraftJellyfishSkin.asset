@@ -17,7 +17,7 @@ MonoBehaviour:
   summary: Charged skin. It lets go all at once when you dodge.
   species: {fileID: 11400000, guid: c1f44e6cb8e33e6488c136cb09102341, type: 2}
   mount: skin
-  cost: 0b0000000b0000000c000000i
+  cost: 0b0000000e00000012000000i
   rankText:
   - A dodge stuns hunters right beside you.
   - It reaches further and lasts longer.

@@ -17,11 +17,11 @@ MonoBehaviour:
   summary: A second heart that knits you together when you're left alone.
   species: {fileID: 11400000, guid: 274fba8355c61044f81e7430e7b75a5e, type: 2}
   mount: organs
-  cost: 0a0000000a0000000b000000i
+  cost: 0a0000000e00000013000000i
   rankText:
-  - Go 7 seconds without being hurt and you heal, up to half health.
-  - It starts sooner and heals up to three quarters.
-  - It starts after 4 seconds and heals all the way.
+  - Go 7 seconds without being hurt and you heal, up to 40% of your health.
+  - It starts sooner, and heals you to just over half.
+  - It starts after 4 seconds, and heals you to 70%.
   mutation: {fileID: 0}
   trait: 6
   worn:
@@ -73,11 +73,11 @@ MonoBehaviour:
   mendPerSecond:
   - 3
   - 4
-  - 6
+  - 5
   mendUpTo:
-  - 0.5
-  - 0.75
-  - 1
+  - 0.4
+  - 0.55
+  - 0.7
   springHeight: []
   springMinSlope: 12
   springRadius: []

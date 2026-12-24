@@ -14,16 +14,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Roguelike.Game::Roguelike.GraftConfig
   id: bomb_sacs
   displayName: Bomb Sacs
-  summary: Every shot bursts where it hits. Breaks cracked walls.
+  summary: Your shots explode where they hit, up to four times a second. Breaks cracked walls too.
   species: {fileID: 11400000, guid: 7b22e9036df54ac59eef30c44a8f646a, type: 2}
   mount: flank
-  cost: 120000001200000014000000i
+  cost: 120000001800000020000000i
   rankText:
   - A small blast on every hit.
   - Bigger, and scatters bomblets.
   - Anything a blast kills explodes too.
   mutation: {fileID: 11400000, guid: 5ad63035790745c1a0ea35d4c337eafd, type: 2}
   trait: 0
+  worn: []
+  graftColor: {r: 1, g: 0.55, b: 0.15, a: 1}
   airJumps: 
   airJumpHeight: []
   stompRadius: []
@@ -38,4 +40,32 @@ MonoBehaviour:
   mineArmTime: 0.4
   mineTrigger: 1.6
   mineLife: 12
-  mineColor: {r: 1, g: 0.55, b: 0.15, a: 1}
+  mineSkin: {r: 0.24, g: 0.2, b: 0.3, a: 1}
+  quillDamage: []
+  quillRadius: []
+  quillCooldown: []
+  bloodPoison: []
+  bloodPoisonSeconds: 4
+  poisonedKillHeal: []
+  mendDelay: []
+  mendPerSecond: []
+  mendUpTo: []
+  springHeight: []
+  springMinSlope: 12
+  springRadius: []
+  springDamage: 10
+  assistAngle: []
+  airborneDamage: []
+  senseRange: []
+  surpriseMultiplier: []
+  joltRadius: []
+  joltStun: []
+  joltDamage: []
+  stillSeconds: []
+  stillSpeed: 0.3
+  hiddenSight: 0.12
+  forgetSeconds: []
+  guardReduction: []
+  guardAngle: 150
+  guardFirmRank: 3
+  guardStun: 1

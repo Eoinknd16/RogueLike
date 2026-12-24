@@ -217,6 +217,7 @@ namespace Roguelike
                 return;
             }
             if (locked == null) return;
+            if (locked.unlockResearch < 0 || !string.IsNullOrEmpty(locked.wonFrom)) { Note(locked.wonFrom, true); return; }
             string other = campaignCfg.brassback != null && campaignCfg.brassback.frame == locked.id ? ", or it can be won from something at Springwell"
                 : campaignCfg.thief != null && campaignCfg.thief.frame == locked.id ? ", or it can be won from something under the plaza" : "";
             Note($"{locked.displayName} unlocks at {locked.unlockResearch} research over all species{other}. You have {Session.Character.TotalResearch}.", true);
@@ -647,15 +648,21 @@ namespace Roguelike
                 string state = need > 0 ? $"needs {have + need} {g.species.displayName} research, you have {have}" : "unlocked";
                 detailLines.Add(($"{Roman(r)}  {g.RankText(r)}   ({g.Cost(r)} {(body ? "stability" : "biomass")}, {state})", r == now ? cfg.accent : cfg.dimText));
             }
-            if (have < campaignCfg.researchForRank[0])
-                detailLines.Add(($"Killing a {g.species.displayName} gives {campaignCfg.researchPerKill}, eating it {campaignCfg.researchPerEat} more.", cfg.dimText));
+            string species = CampaignSession.SpeciesOf(g.species), name = g.species.displayName;
+            if (!Session.KnowsOrdinary(species))
+                detailLines.Add(($"Killing a {name} gives {campaignCfg.researchPerKill}, and eating it {campaignCfg.researchPerEat} more.{(campaignCfg.researchOrdinaryUntil > 0 ? $" Ordinary ones stop teaching you at {campaignCfg.researchOrdinaryUntil}." : "")}", cfg.dimText));
             if (campaignCfg.hunts != null && have < campaignCfg.researchForRank[^1])
             {
-                string species = CampaignSession.SpeciesOf(g.species);
+                // What's left to do about it, the next thing first.
                 var trial = campaignCfg.hunts.species.Find(h => h.species == g.species);
                 if (trial != null && !Session.HasReceipt(CampaignSession.TrialKey(species)))
-                    detailLines.Add((Session.TrialOpen(species) ? $"Its trial: {CampaignSite.TrialText(trial)}. Worth {campaignCfg.hunts.pays}." : $"It has a trial worth {campaignCfg.hunts.pays}, once you have {campaignCfg.hunts.opensAt}.", cfg.accent));
+                    detailLines.Add((Session.TrialOpen(species) ? $"Trial: {CampaignSite.TrialText(trial)}. Worth {campaignCfg.hunts.pays}." : $"Its trial opens at {campaignCfg.hunts.opensAt}, and is worth {campaignCfg.hunts.pays}.", cfg.accent));
+                if (campaignCfg.hunts.elderPays > 0 && !Session.HadElder(species)) detailLines.Add(($"Its elder is worth {campaignCfg.hunts.elderPays}, once.", cfg.accent));
+                detailLines.Add(($"A job from the wanted board is worth {campaignCfg.hunts.wantedPays}, as often as you like.", cfg.dimText));
             }
+            // What everybody out there will make of it.
+            if (mapSite != null && mapSite.FearOf(With(g, now)) > mapSite.FearOf(NowFitted) && campaignCfg.threat.fears[mapSite.FearOf(With(g, now))] is { } more)
+                detailLines.Add(($"Wear this and they'll fear you more: {more.atOnce} will attack at a time{(more.party > 0 ? ", and hunting parties will come for you" : "")}.", BadColour));
 
             float tall = 90f;
             foreach (var (text, _) in detailLines) tall += noteStyle.CalcHeight(new GUIContent(text), DetailsWide) + 8f;

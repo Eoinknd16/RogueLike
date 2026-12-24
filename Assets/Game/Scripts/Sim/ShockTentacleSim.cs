@@ -15,6 +15,7 @@ namespace Roguelike
         readonly List<int> near = new();
         readonly List<int> chain = new();
         float timer, stormTimer;
+        public bool Campaign { get; set; }
 
         /// <summary>Start and end of every bolt fired this tick. Cleared every tick.</summary>
         public readonly List<(Vector3 from, Vector3 to)> BoltsThisTick = new();
@@ -62,7 +63,7 @@ namespace Roguelike
             }
 
             // Damage last, so kills can't disturb the chain search.
-            float damage = MutationConfig.PerLevel(cfg.damage, level);
+            float damage = MutationConfig.PerLevel(cfg.damage, level) * cfg.Share(Campaign, level);
             float stun = MutationConfig.PerLevel(cfg.stunDuration, level);
             foreach (int id in chain) horde.Stun(id, stun);
             foreach (int id in chain) horde.Damage(id, damage, byPlayer: true);
@@ -82,7 +83,7 @@ namespace Roguelike
             stormTimer = interval;
 
             int bolts = Mathf.RoundToInt(MutationConfig.PerLevel(cfg.stormBolts, level));
-            float damage = MutationConfig.PerLevel(cfg.stormDamage, level);
+            float damage = MutationConfig.PerLevel(cfg.stormDamage, level) * cfg.Share(Campaign, level);
             float stun = MutationConfig.PerLevel(cfg.stunDuration, level);
             StormStrikes.Clear();
             for (int b = 0; b < bolts && near.Count > 0; b++)

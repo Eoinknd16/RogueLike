@@ -17,7 +17,7 @@ MonoBehaviour:
   summary: Quills under the skin of your back. They burst out when something hurts you.
   species: {fileID: 11400000, guid: 39f60a2f687e4de4ebfa7f45eaa6c3ab, type: 2}
   mount: back
-  cost: 09000000090000000a000000i
+  cost: 090000000c00000010000000i
   rankText:
   - Being hurt fires quills at everything close.
   - They hit harder and come back sooner.

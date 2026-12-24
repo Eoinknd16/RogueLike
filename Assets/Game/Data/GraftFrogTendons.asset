@@ -17,7 +17,7 @@ MonoBehaviour:
   summary: Frog legs under your own skin. Jump again in mid-air to clear walls.
   species: {fileID: 11400000, guid: 3691ef4e252046f78bf3abfe9befc632, type: 2}
   mount: legs
-  cost: 080000000800000009000000i
+  cost: 080000000a0000000c000000i
   rankText:
   - One extra jump in mid-air.
   - The extra jump goes higher.

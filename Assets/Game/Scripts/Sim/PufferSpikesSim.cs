@@ -16,6 +16,9 @@ namespace Roguelike
         readonly List<int> near = new();
         float burstTimer, sinceBurst = 999f, barrageAngle, barrageOwed;
 
+        public bool Campaign { get; set; }
+        float Hurts(int level) => MutationConfig.PerLevel(cfg.spineDamage, level) * cfg.Share(Campaign, level);
+
         /// <summary>Rings fired from the player this tick. For the gun's twitch.</summary>
         public int BurstsThisTick { get; private set; }
 
@@ -32,7 +35,7 @@ namespace Roguelike
             if (level <= 0) return;
             int count = Mathf.RoundToInt(MutationConfig.PerLevel(cfg.spineCount, level));
             // Start just outside the enemy that was hit so the ring doesn't all land on it.
-            Ring(at, enemyRadius + cfg.spineRadius, count, MutationConfig.PerLevel(cfg.spineDamage, level), horde.NextRandom() * Mathf.PI * 2f);
+            Ring(at, enemyRadius + cfg.spineRadius, count, Hurts(level), horde.NextRandom() * Mathf.PI * 2f);
         }
 
         public void Tick(float dt, int level, in PlayerTarget player)
@@ -40,7 +43,7 @@ namespace Roguelike
             BurstsThisTick = 0;
             sinceBurst += dt;
             if (level <= 0) return;
-            float damage = MutationConfig.PerLevel(cfg.spineDamage, level);
+            float damage = Hurts(level);
             Vector3 from = player.position + Vector3.up * cfg.burstHeight;
             float start = player.radius + cfg.spineRadius;
 

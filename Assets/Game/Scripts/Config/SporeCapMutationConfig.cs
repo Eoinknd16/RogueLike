@@ -20,6 +20,8 @@ namespace Roguelike
         public float[] duration = { };
         [Tooltip("Chance per second that a creature in a cloud is turned to the player's side. 0 = never (below level 3).")]
         public float[] charmChance = { };
+        [Tooltip("In the campaign, standing in two clouds is no worse than standing in one.")]
+        public bool campaignOneCloud;
 
         [Header("Allies (level 3)")]
         [Tooltip("Seconds a turned creature fights for the player.")]

@@ -259,7 +259,7 @@ namespace Roguelike
             Scale[id] = 1f;
             Elder[id] = -1;
             SlamWindup[id] = -1f;
-            StunLeft[id] = 0f;
+            StunLeft[id] = stunOk[id] = 0f;
             slowLeft[id] = 0f;
             CharmLeft[id] = 0f;
             Flying[id] = false;
@@ -401,7 +401,7 @@ namespace Roguelike
         public float HurtPlayer(int id, Vector3 from, float damage, bool blast) => HitPlayer(id, from, damage, blast);
 
         /// <summary>Max health of a creature as spawned, for health bars. Elders scale it up.</summary>
-        public float MaxHealth(int id) => Driven[id] ? SpawnHealth[id] :
+        public float MaxHealth(int id) => Driven[id] || EchoOf[id] < 0 ? SpawnHealth[id] :
             families[Family[id]].maxHealth * (Elder[id] >= 0 && Territory != null ? Territory.elders[Elder[id]].healthMultiplier : 1f);
 
         /// <summary>Nothing wakes or hurts the player: the campaign before Pip is a weapon.</summary>
@@ -461,6 +461,7 @@ namespace Roguelike
             var fam = families[Family[id]];
             if (Rivals.Count > 0 && Rivals.TryGetValue(id, out int rival)) { HitRival(id, rival, amount, byPlayer, flash); return false; }
             if (byPlayer && !Awake[id] && Attacker == 0) amount *= SurpriseMultiplier;
+            if (byPlayer && Attacker == 0 && Elder[id] < 0 && !Driven[id]) amount /= Wary;
             if (EchoOf[id] >= 0)
             {
                 Ask(id, new Claim { deed = Deed.Damage, a = amount, byPlayer = byPlayer, flash = flash, pastArmour = pastArmour });
@@ -487,6 +488,9 @@ namespace Roguelike
             Kill(id, byPlayer);
             return true;
         }
+
+        /// <summary>How many times as much it takes the player here to kill an ordinary one: they've seen what they're wearing, and they're ready.</summary>
+        public float Wary { get; set; } = 1f;
 
         /// <summary>Poisons an enemy. A new dose refreshes the timer and keeps the stronger damage; it doesn't stack.</summary>
         public void Poison(int id, float damagePerSecond, float duration)
@@ -527,8 +531,16 @@ namespace Roguelike
             seconds *= StatusTime;
             if (!pool.IsLive(id) || seconds <= 0f || Driven[id]) return;
             if (Ask(id, new Claim { deed = Deed.Stun, a = seconds })) return;
+            if (StunAgain > 0f)
+            {
+                if (elapsed < stunOk[id]) return;
+                stunOk[id] = elapsed + seconds + StunAgain;
+            }
             StunLeft[id] = Mathf.Max(StunLeft[id], seconds);
         }
+
+        /// <summary>Seconds after a stun's worn off before the same one can be stunned again. 0: at once.</summary>
+        public float StunAgain { get; set; }
 
         /// <summary>Slows an enemy to a share of its speed for a while. The slowest of several counts.</summary>
         public void Slow(int id, float pace, float seconds)

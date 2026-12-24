@@ -182,7 +182,8 @@ MonoBehaviour:
     spatial: 1
     minGap: 0.04
     maxVoices: 3
-  wantedPays: 15
+  elderPays: 75
+  wantedPays: 25
   wantedXp: 5
   names:
   - Gerald

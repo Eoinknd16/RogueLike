@@ -14,6 +14,8 @@ namespace Roguelike
         [Header("Per level (index 0 = level 1)")]
         [Tooltip("Damage the shield soaks up when full.")]
         public float[] shield = { };
+        [Tooltip("In the campaign: what it soaks up, seconds before it refills, and how fast. Empty: as above and below.")]
+        public float[] campaignShield = { }, campaignDelay = { }, campaignRate = { };
         [Tooltip("Seconds without being hit before the shield starts to refill.")]
         public float[] rechargeDelay = { };
         [Tooltip("Shield refilled per second once it starts.")]

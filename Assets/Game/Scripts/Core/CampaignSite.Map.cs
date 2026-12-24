@@ -18,9 +18,15 @@ namespace Roguelike
         public Color color;
     }
 
+    /// <summary>What sort of thing a lead is: the list's in groups.</summary>
+    public enum LeadKind { Boss, People, Explore }
+
     /// <summary>Something worth doing, for the list beside the map.</summary>
     public struct Lead
     {
+        /// <summary>What it's remembered by: its title can change (it has counts in it).</summary>
+        public string id;
+        public LeadKind kind;
         public string title, line;
         public bool done;
         /// <summary>Where, if that's known. Choosing the lead marks it in the world.</summary>
@@ -37,7 +43,26 @@ namespace Roguelike
         public Lead? Waypoint { get; private set; }
 
         /// <summary>Points the way to a lead, or stops if it's the one already chosen.</summary>
-        public void Follow(Lead lead) => Waypoint = lead.at == null || (Waypoint is { } w && w.title == lead.title) ? null : lead;
+        public void Follow(Lead lead)
+        {
+            Waypoint = lead.at == null || (Waypoint is { } w && w.id == lead.id) ? null : lead;
+            session.Follow(Waypoint?.id);
+        }
+
+        readonly List<Lead> found = new();
+        float lookedIn = 0.5f;
+
+        // What they were following before they died, and whatever's moved since they picked it.
+        void KeepFollowing(float dt)
+        {
+            if (string.IsNullOrEmpty(session.Character.following) || (lookedIn -= dt) > 0f) return;
+            lookedIn = 1f;
+            Leads(found);
+            foreach (var l in found)
+                if (l.id == session.Character.following && !l.done && l.at != null) { Waypoint = l; return; }
+            Waypoint = null;
+            session.Follow(null);
+        }
 
         Guide toObjective, toLead, toHusk;
 
@@ -58,6 +83,7 @@ namespace Roguelike
         void FindWays()
         {
             float far;
+            KeepFollowing(Time.deltaTime);
             if (InOpening) ObjectiveWay = (Toward(ref toObjective, ObjectiveAt, out far), far);
             if (Waypoint is { at: { } goal }) LeadWay = (Toward(ref toLead, goal, out far), far);
             if (HuskAbout) HuskWay = (Toward(ref toHusk, HuskAt, out far), far);
@@ -65,7 +91,7 @@ namespace Roguelike
 
         void Explore(Vector3 feet)
         {
-            if (Waypoint is { at: { } goal } && Near(new Vector3(feet.x, goal.y, feet.z), goal, 7f)) Waypoint = null;   // there
+            if (Waypoint is { at: { } goal } && Near(new Vector3(feet.x, goal.y, feet.z), goal, 7f)) { Waypoint = null; session.Follow(null); }   // there
             exploreIn -= Time.deltaTime;
             if (exploreIn > 0f) return;
             exploreIn = 0.5f;
@@ -127,33 +153,18 @@ namespace Roguelike
             var gold = new Color(1f, 0.78f, 0.35f);
             if (InOpening)
             {
-                leads.Add(new Lead { title = Objective, line = ObjectiveLabel, at = ObjectiveAt, color = gold });
+                leads.Add(new Lead { id = "opening", title = Objective, line = ObjectiveLabel, at = ObjectiveAt, color = gold });
                 return;
             }
-            if (HuskAbout) leads.Add(new Lead { title = "Take your body back", line = "Pip has everything you'd fitted", at = HuskAt, color = cfg.husk.shot });
+            if (HuskAbout) leads.Add(new Lead { id = "husk", title = "Get your body back", line = "Pip's walking about in it, with every part you'd fitted. Beat him to get them back", at = HuskAt, color = cfg.husk.shot });
 
             ChapterLead(leads);
-
-            if (cfg.toad != null && run.Map != null && run.Map.TryMarker(cfg.toad.marker, out var crown))
-            {
-                bool done = session.WardenBeaten(cfg.toad.id), known = session.HasReceipt("xp/place/" + cfg.toad.marker);
-                leads.Add(new Lead { title = done || known ? cfg.toad.displayName : "Croaking, to the north", line = done ? "Dead. Her socket is lit" : known ? pool != null && !pool.Full && PumpRuns ? "Asleep in the Crown. There's water behind the wheel at the way in" : "Asleep in the Crown, with her eggs round her" : "Past the Sun Gate, under the old seats", done = done, at = crown, color = new Color(0.72f, 0.45f, 1f) });
-            }
-            if (cfg.brassback != null && run.Map != null && run.Map.TryMarker(cfg.brassback.marker, out var spring))
-            {
-                bool done = session.HuntDone(cfg.brassback.id), known = session.HasReceipt("xp/place/" + cfg.brassback.marker);
-                leads.Add(new Lead { title = done || known ? cfg.brassback.displayName : "A bath, to the west", line = done ? "Dead. The bath is free" : known ? "Sitting at Springwell. Nobody makes you fight him" : "Somebody's left one out by the waterfall", done = done, at = spring, color = new Color(0.3f, 0.85f, 0.75f) });
-            }
-
-            if (ThiefAt(cfg, run.Map) is { } pack)
-            {
-                bool done = session.HuntDone(cfg.thief.id);
-                if (done || ThiefMet || session.HasReceipt("xp/place/" + cfg.thief.marker))
-                    leads.Add(new Lead { title = done || ThiefMet ? cfg.thief.displayName : "Somebody's pack", line = done ? "Dead. Everybody's things are still lying there" : ThiefMet ? "Under the plaza, waiting for you to reach for it again" : "At the foot of the plaza steps, with nobody near it", done = done, at = pack, color = new Color(0.95f, 0.5f, 0.3f) });
-            }
-
+            foreach (var b in Bigs())
+                leads.Add(new Lead { id = b.def.id, title = b.dead || b.met ? "Boss: " + b.name : b.def.unmetTitle, line = b.dead ? b.def.deadLine : !b.met ? b.def.unmetLine : b.def.id == cfg.toad?.id && pool != null && !pool.Full && PumpRuns ? b.def.metLine + ". Turn the wheel at the way in to flood it" : b.def.metLine, done = b.dead, at = b.at, color = new Color(1f, 0.42f, 0.36f) });
+            ElderLeads(leads);
             HuntLeads(leads);
-            foreach (var (_, road) in stuckOn) leads.Add(new Lead { title = "Somebody's calling", line = road.Sight.lead, at = road.At, color = new Color(0.4f, 0.8f, 1f) });
+
+            foreach (var (who, road) in stuckOn) leads.Add(new Lead { id = "road/" + road.Sight.id, kind = LeadKind.People, title = "Somebody needs rescuing", line = road.Sight.lead, at = road.At, color = new Color(0.4f, 0.8f, 1f) });
             FlagLead(leads);
 
             if (HasReel && ledges.Count > 0)
@@ -166,7 +177,7 @@ namespace Roguelike
                     if (!l.closed.gameObject.activeSelf) opened++;
                     else if (up == null || (l.ring - me).sqrMagnitude < (up.ring - me).sqrMagnitude) up = l;
                 }
-                leads.Add(new Lead { title = $"Up on the rocks   {opened} / {ledges.Count}", line = up != null ? "There's a ring to hold on to, and something by it" : "You've been up all of them", done = up == null, at = up?.ring, color = new Color(0.72f, 0.45f, 1f) });
+                leads.Add(new Lead { id = "ledges", kind = LeadKind.Explore, title = $"Climbs   {opened} / {ledges.Count}", line = up != null ? "Grapple up to a brass ring. There's a chest next to it" : "All done", done = up == null, at = up?.ring, color = new Color(0.72f, 0.45f, 1f) });
             }
 
             // Rooms: the nearest one that isn't finished.
@@ -180,7 +191,7 @@ namespace Roguelike
                 if (RoomDone(d)) { open++; continue; }
                 if (next == null || (d.front - feet).sqrMagnitude < (next.front - feet).sqrMagnitude) next = d;
             }
-            if (all > 0) leads.Add(new Lead { title = $"Rooms behind doors   {open} / {all}", line = next != null ? $"The nearest is {next.def.displayName}" : "Every one of them is finished", done = next == null, at = next?.front, color = new Color(1f, 0.55f, 0.75f) });
+            if (all > 0) leads.Add(new Lead { id = "rooms", kind = LeadKind.Explore, title = $"Puzzle rooms   {open} / {all}", line = next != null ? $"Nearest: {next.def.displayName}" : "All done", done = next == null, at = next?.front, color = new Color(1f, 0.55f, 0.75f) });
 
             // The roads: the nearest thing on one that nobody's had the better of.
             if (run.Sim.Roads.Count > 0)
@@ -192,7 +203,7 @@ namespace Roguelike
                     if (r.Done) met++;
                     else if (ahead == null || (r.At - feet).sqrMagnitude < (ahead.At - feet).sqrMagnitude) ahead = r;
                 }
-                leads.Add(new Lead { title = $"On the roads   {met} / {run.Sim.Roads.Count}", line = ahead != null ? "Something's up between here and there" : "Nothing left in the way", done = ahead == null, at = ahead?.At, color = new Color(1f, 0.6f, 0.3f) });
+                leads.Add(new Lead { id = "roads", kind = LeadKind.Explore, title = $"Road events   {met} / {run.Sim.Roads.Count}", line = ahead != null ? "Beat one for XP and a drink for your flask" : "All done", done = ahead == null, at = ahead?.At, color = new Color(1f, 0.6f, 0.3f) });
             }
 
             // Guns: what's said about the next one.
@@ -200,7 +211,7 @@ namespace Roguelike
             GunPattern gun = null;
             foreach (var p in cfg.patterns)
                 if (Surgery.PatternOwned(session.Character, p, cfg)) have++; else gun ??= p;
-            leads.Add(new Lead { title = $"Guns found   {have} / {cfg.patterns.Count}", line = gun != null ? gun.hint : "Pip has tried them all on", done = gun == null, color = gold });
+            leads.Add(new Lead { id = "guns", kind = LeadKind.Explore, title = $"Guns   {have} / {cfg.patterns.Count}", line = gun != null ? gun.hint : "You have them all", done = gun == null, color = gold });
 
             int found = 0;
             Place? unseen = null;
@@ -211,8 +222,7 @@ namespace Roguelike
                 if (run.Map == null || !run.Map.TryMarker(p.marker, out var at)) continue;
                 if (unseen == null || (at - feet).sqrMagnitude < (where - feet).sqrMagnitude) { unseen = p; where = at; }
             }
-            leads.Add(new Lead { title = $"Places found   {found} / {cfg.places.Count}", line = unseen != null ? "There's somewhere nearby you haven't seen" : "You've been everywhere there is", done = unseen == null, at = unseen != null ? where : null, color = gold });
-            if (cfg.sockets > 0) leads.Add(new Lead { title = $"Sockets lit   {session.Imprints} / {cfg.sockets}", line = "At the Sun Gate. One for every warden", done = session.Imprints >= cfg.sockets, color = gold });
+            leads.Add(new Lead { id = "places", kind = LeadKind.Explore, title = $"Places   {found} / {cfg.places.Count}", line = unseen != null ? "Go to the nearest one you haven't seen" : "All done", done = unseen == null, at = unseen != null ? where : null, color = gold });
         }
     }
 }

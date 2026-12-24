@@ -13,6 +13,7 @@ namespace Roguelike
         readonly HordeSim horde;
         readonly BulletSim bullets;
         int shots;
+        public bool Campaign { get; set; }
 
         /// <summary>Where volleys left from this tick, for the gun's flinch.</summary>
         public readonly List<Vector3> VolleysThisTick = new();
@@ -58,7 +59,7 @@ namespace Roguelike
         // n needles spread evenly across ±spread degrees of yaw around dir.
         void Fan(Vector3 from, Vector3 dir, int n, float spread, int level)
         {
-            float damage = MutationConfig.PerLevel(cfg.needleDamage, level);
+            float damage = MutationConfig.PerLevel(cfg.needleDamage, level) * cfg.Share(Campaign, level);
             int bounces = Mathf.RoundToInt(MutationConfig.PerLevel(cfg.ricochets, level));
             for (int i = 0; i < n; i++)
             {

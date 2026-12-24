@@ -12,6 +12,8 @@ namespace Roguelike
         public string displayName;
         [Min(0)] public float radius;
         [Min(0)] public float damage;
+        [Tooltip("In the campaign. 0: the same.")]
+        [Min(0)] public float campaignRadius, campaignDamage;
     }
 }
 

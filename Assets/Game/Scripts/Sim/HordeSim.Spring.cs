@@ -44,6 +44,10 @@ namespace Roguelike
         }
         /// <summary>Where the campaign starts: they're tougher the further from it.</summary>
         public Vector3 ThreatFrom { get; set; }
+        /// <summary>How many may be at one player at once. 0: as many as the threat says.</summary>
+        public int MostAtOnce { get; set; }
+        int AtOnce => MostAtOnce > 0 ? MostAtOnce : threat.mostAtOnce;
+        float[] stunOk;
 
         ThreatConfig.Spring SpringOf(int id) => threat == null || Elder[id] >= 0 || Driven[id] ? null : springOf[Family[id]];
 
@@ -60,6 +64,7 @@ namespace Roguelike
         {
             (lungeLeft, breath, struckAgo, bite, landed, lungeWay) = (new float[n], new float[n], new float[n], new float[n], new bool[n], new Vector3[n]);
             (spitRest, spitting, lungeFar, quick) = (new float[n], new bool[n], new float[n], new float[n]);
+            stunOk = new float[n];
             springOf = new ThreatConfig.Spring[families.Length];
         }
 
@@ -231,7 +236,7 @@ namespace Roguelike
             if (Peaceful || !Awake[id] || breath[id] > 0f || HopTime[id] >= 0f || Burrow[id] >= 0.5f) return 0f;
             bool near = !over && away <= touch + s.range, shoots = !near && s.spits > 0 && spitRest[id] <= 0f && away >= s.spitRange.x && away <= s.spitRange.y;
             if (!near && !shoots) return 0f;
-            if (atThem[whose] >= threat.mostAtOnce || atThemNow[whose] >= threat.mostAtOnce) return 0f;
+            if (atThem[whose] >= AtOnce || atThemNow[whose] >= AtOnce) return 0f;
             if (Ground != null && !Ground.LineClear(p + Vector3.up * 0.6f, player.position + Vector3.up * 0.9f)) return 0f;
             spitting[id] = shoots;
             AttackLeft[id] = shoots ? s.spitWindup : s.windup;

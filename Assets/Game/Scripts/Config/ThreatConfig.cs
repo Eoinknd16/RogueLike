@@ -73,5 +73,63 @@ namespace Roguelike
         [Min(0.1f)] public float nearHealth = 1f, nearDamage = 1f;
         [Min(1)] public float farMetres = 650f;
         [Min(0.1f)] public float farHealth = 1.5f, farDamage = 1.25f, farSpeed = 1.1f;
+
+        [Header("Dens")]
+        [Tooltip("Seconds before a dead one's place in its den is taken, and how far off everybody has to be, metres. 0: as in Survival.")]
+        [Min(0)] public float refillSeconds, refillAway;
+        [Tooltip("Damage it takes to kill any elder, whatever it's made of. 0: by its family.")]
+        [Min(0)] public float elderTakes;
+        [Tooltip("Seconds after a stun before the same one can be stunned again.")]
+        [Min(0)] public float stunAgain;
+
+        /// <summary>How frightened they are of somebody wearing this much, and what they do about it.</summary>
+        [Serializable]
+        public class Fear
+        {
+            [Tooltip("Ranks of parts being worn that bring it on (a found gun counts as one).")]
+            [Min(0)] public int ranks;
+            [Tooltip("How many may attack at once, how many times as many live in a den, and how many times as much it takes to kill an ordinary one. Elders and bosses aren't afraid of anybody.")]
+            [Range(1, 12)] public int atOnce = 4;
+            [Min(0.1f)] public float packs = 1f, tougher = 1f;
+            [Tooltip("How many come looking for them, and every how many seconds. 0: nobody does.")]
+            [Min(0)] public int party;
+            [Min(0)] public float every;
+            public string title, line;
+        }
+
+        [Header("Fear: the more of them you wear, the worse it gets")]
+        [Tooltip("In order. The first is a bare gun's.")]
+        public List<Fear> fears = new();
+        [Tooltip("When it goes down again.")]
+        public string calmTitle, calmLine;
+        [Tooltip("A hunting party arrives from this far off, metres. Its leader is this big and has this many times the health, and killing it teaches this much.")]
+        public Vector2 partyFrom = new(45f, 60f);
+        [Min(0.1f)] public float leaderScale = 1.45f, leaderHealth = 4f;
+        [Min(0)] public int partyPays = 10;
+        [Tooltip("None this near the camp or a table, metres, or with this many already awake.")]
+        [Min(0)] public float partyQuiet = 60f;
+        [Min(0)] public int partyCrowd = 4;
+        [Tooltip("{0} is how many and of what.")]
+        public string partyTitle, partyLine, leaderTitle;
+        public SoundSet partyHorn = new();
+
+        /// <summary>How frightened they are of this many ranks: a place in Fears. 0 with none.</summary>
+        public int FearOf(int ranks)
+        {
+            int at = 0;
+            for (int i = 0; i < fears.Count; i++) if (ranks >= fears[i].ranks) at = i;
+            return at;
+        }
+
+        /// <summary>The biggest a den ever gets, times its usual.</summary>
+        public float MostPacks
+        {
+            get
+            {
+                float most = 1f;
+                foreach (var f in fears) most = Mathf.Max(most, f.packs);
+                return most;
+            }
+        }
     }
 }

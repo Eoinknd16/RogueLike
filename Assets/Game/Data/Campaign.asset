@@ -326,6 +326,35 @@ MonoBehaviour:
   toad: {fileID: 11400000, guid: 369db6699eebf004bbaba2d6edf9527b, type: 2}
   brassback: {fileID: 11400000, guid: 8c3df229ba3bba842abe57932b24e529, type: 2}
   thief: {fileID: 11400000, guid: 09d2bab699e433f47bf5e4c8f1ff65a0, type: 2}
+  goals:
+    firstTalkTo: mara
+    talkTitle: Talk to Mara
+    talkLine: She has two free parts for you, at the camp
+    huntTitle: Kill something and let Pip eat it
+    huntLine: That teaches you its parts
+    fitTitle: Fit a new part
+    fitLine: Put it on Pip or on yourself, at a surgery table
+    fitLabel: Surgery table
+    bossTitle: 'Boss {0} of {1}: {2}'
+    bosses:
+    - id: brassback
+      line: In his bath at Springwell. Beat him to win the Ironjaw frame
+      unmetTitle: 'Boss: a crab in a bathtub'
+      unmetLine: At Springwell, by the waterfall in the west. Beat him to win the Ironjaw frame
+      metLine: In his bath at Springwell. Beat him to win the Ironjaw frame and +20 health
+      deadLine: Dead. His bath is at your camp now, and it heals you
+    - id: pack_thief
+      line: Touch the pack north of the Sun Gate. Beat him to win the Scout frame
+      unmetTitle: 'Boss: a very suspicious backpack'
+      unmetLine: At the foot of the steps, just north of the Sun Gate. Go on. Touch it
+      metLine: North of the Sun Gate. Touch his pack to fight him, and win the Scout frame
+      deadLine: Dead. Everybody's stolen things are still lying there
+    - id: mother_toad
+      line: Asleep in the Crown, north of the Sun Gate. Bring a full flask
+      unmetTitle: 'Boss: something huge that croaks'
+      unmetLine: In the Crown, north of the Sun Gate. Bring a full flask
+      metLine: Asleep in the Crown with her eggs. Beat her to win a grappling tongue for Pip
+      deadLine: Dead. The first socket at the Sun Gate is lit
   camp:
     marker: Trailhead
     rack:
@@ -617,7 +646,11 @@ MonoBehaviour:
   researchPerKill: 1
   researchPerEat: 2
   researchPerSpecimen: 10
-  researchForRank: 0a0000001e0000004b000000i
+  researchNewUntil: 30
+  researchPerKillAfter: 0
+  researchPerEatAfter: 1
+  researchOrdinaryUntil: 45
+  researchForRank: 0a0000004b00000096000000i
   mounts:
   - id: mouth
     displayName: Mouth
@@ -691,6 +724,7 @@ MonoBehaviour:
     - flank
     - internal
     unlockResearch: 0
+    wonFrom: 
     rule: 1
     ruleText: 'Every eighth shot is a lucky one: double damage.'
     ruleAmount: 2
@@ -709,7 +743,8 @@ MonoBehaviour:
     - gland
     - flank
     - tail
-    unlockResearch: 60
+    unlockResearch: -1
+    wonFrom: The Pack Thief has the Scout frame. He lives under the plaza at the Sun Gate. Touch the pack at the foot of the steps and he'll come out.
     rule: 2
     ruleText: 'Quick draw: fires 35% faster for 2.5 seconds after a sprint.'
     ruleAmount: 1.35
@@ -765,7 +800,8 @@ MonoBehaviour:
     - shell
     - belly
     - internal
-    unlockResearch: 120
+    unlockResearch: -1
+    wonFrom: The Brassback is wearing the Ironjaw frame. He's in his bath at Springwell. Beat him to take it.
     rule: 3
     ruleText: 'Pip snaps at whatever gets too close: 16 damage and a stun, every 3 seconds.'
     ruleAmount: 16

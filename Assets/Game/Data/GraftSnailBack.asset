@@ -17,7 +17,7 @@ MonoBehaviour:
   summary: A shell across your shoulders for whatever you didn't see coming.
   species: {fileID: 11400000, guid: 52cae8b3fae977c4ca6708fa84d65bad, type: 2}
   mount: back
-  cost: 0a0000000a0000000b000000i
+  cost: 0a0000000d00000011000000i
   rankText:
   - Hits from behind do half damage.
   - Two thirds of the damage is stopped.

@@ -16,6 +16,9 @@ namespace Roguelike
         readonly HordeSim horde;
         readonly List<Cloud> clouds = new();
         readonly List<int> inside = new();
+        readonly HashSet<int> done = new();
+        /// <summary>The campaign's own rule: clouds don't add up.</summary>
+        public bool Campaign { get; set; }
         float timer;
 
         /// <summary>Position, radius and duration of each cloud dropped this tick. Cleared every tick.</summary>
@@ -35,6 +38,7 @@ namespace Roguelike
             DroppedThisTick.Clear();
             CharmedThisTick.Clear();
 
+            done.Clear();
             // Clouds already out keep working even if the level drops (debug keys).
             for (int c = clouds.Count - 1; c >= 0; c--)
             {
@@ -43,7 +47,7 @@ namespace Roguelike
                 float damage = cloud.damagePerSecond * Mathf.Min(dt, cloud.timeLeft);
                 foreach (int id in inside)
                 {
-                    if (!horde.Hostile(id)) continue;
+                    if (!horde.Hostile(id) || Campaign && cfg.campaignOneCloud && !done.Add(id)) continue;
                     if (cloud.charmChance > 0f && !horde.IsElder(id) && horde.NextRandom() < cloud.charmChance * dt)
                     {
                         horde.Charm(id, cfg.allyTime, cfg.allyBite, cfg.allyBursts);
@@ -66,9 +70,9 @@ namespace Roguelike
             {
                 at = new Vector3(playerFeet.x, 0f, playerFeet.z),
                 radius = MutationConfig.PerLevel(cfg.radius, level),
-                damagePerSecond = MutationConfig.PerLevel(cfg.damagePerSecond, level),
+                damagePerSecond = MutationConfig.PerLevel(cfg.damagePerSecond, level) * cfg.Share(Campaign, level),
                 timeLeft = MutationConfig.PerLevel(cfg.duration, level),
-                charmChance = MutationConfig.PerLevel(cfg.charmChance, level),
+                charmChance = MutationConfig.PerLevel(cfg.charmChance, level) * cfg.Share(Campaign, level),
             };
             if (drop.radius <= 0f || drop.timeLeft <= 0f) return;
             clouds.Add(drop);

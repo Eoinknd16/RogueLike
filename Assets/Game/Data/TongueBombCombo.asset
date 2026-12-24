@@ -15,3 +15,5 @@ MonoBehaviour:
   displayName: Swallowed Bomb
   radius: 4
   damage: 40
+  campaignRadius: 3
+  campaignDamage: 16

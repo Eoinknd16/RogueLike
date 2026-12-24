@@ -80,6 +80,34 @@ namespace Roguelike
         public string leadTitle, leadLine, nextTitle, nextLine, nextMarker;
     }
 
+    /// <summary>One of the big ones, as the way ahead tells it.</summary>
+    [Serializable]
+    public class BossGoal
+    {
+        [Tooltip("Its ID: the warden's, the Brassback's or the Pack Thief's.")]
+        public string id;
+        [Tooltip("Under its name on the screen: where it is and what it's worth.")]
+        public string line;
+        [Tooltip("On the map, before they've been there and after, and once it's dead.")]
+        public string unmetTitle, unmetLine, metLine, deadLine;
+    }
+
+    /// <summary>What to do next. There's always a line of it on the screen.</summary>
+    [Serializable]
+    public class GoalConfig
+    {
+        [Tooltip("Whoever explains the first parts (an ID in People).")]
+        public string firstTalkTo = "mara";
+        public string talkTitle, talkLine;
+        public string huntTitle, huntLine;
+        public string huskTitle = "Get your body back", huskLine = "Pip's walking about in it with all your parts. Beat him";
+        public string fitTitle, fitLine, fitLabel;
+        [Tooltip("{0} is which it is, {1} how many there are, {2} its name.")]
+        public string bossTitle = "Boss {0} of {1}: {2}";
+        [Tooltip("In the order they're best met.")]
+        public List<BossGoal> bosses = new();
+    }
+
     /// <summary>What the camp shows for what you've done. Places are metres from its marker (x and z), and the way each faces in degrees.</summary>
     [Serializable]
     public class CampConfig
@@ -148,8 +176,10 @@ namespace Roguelike
         [Min(0)] public int biomass;
         [Tooltip("Mount ids this frame has. Body mounts are always there.")]
         public List<string> mounts = new();
-        [Tooltip("Total research over every species that unlocks it. A stand-in until frames are found in the world.")]
-        [Min(0)] public int unlockResearch;
+        [Tooltip("Total research over every species that unlocks it. -1: it can only be won.")]
+        [Min(-1)] public int unlockResearch;
+        [Tooltip("Who has it and where, for one that has to be won. Said at the table.")]
+        [TextArea] public string wonFrom;
         [Tooltip("What it does besides carrying parts.")]
         public FrameRule rule;
         [Tooltip("In words, for the table.")]
@@ -374,6 +404,8 @@ namespace Roguelike
         public BrassbackConfig brassback;
         [Tooltip("The one under the plaza. He only comes if somebody reaches for his bait. Empty: none.")]
         public PackThiefConfig thief;
+        [Tooltip("What the screen says to do next.")]
+        public GoalConfig goals = new();
         public CampConfig camp = new();
         public GrappleConfig grapple = new();
         [Header("Shortcuts through the rooms")]
@@ -413,6 +445,11 @@ namespace Roguelike
         public int researchPerEat = 2;
         [Tooltip("Research from a specimen found in the world. Each pays once.")]
         public int researchPerSpecimen = 10;
+        [Tooltip("Once they know this much about a species, ordinary ones teach less: this for a kill, and this for a meal. 0: never.")]
+        [Min(0)] public int researchNewUntil;
+        [Min(0)] public int researchPerKillAfter, researchPerEatAfter;
+        [Tooltip("And past this, ordinary ones teach nothing: it takes the trial, the elder, a poster or a boss. 0: no limit.")]
+        [Min(0)] public int researchOrdinaryUntil;
         [Tooltip("Total species research that unlocks rank 1, 2, 3...")]
         public int[] researchForRank = Array.Empty<int>();
 

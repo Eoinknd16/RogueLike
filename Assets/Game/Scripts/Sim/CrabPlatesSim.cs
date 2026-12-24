@@ -36,7 +36,8 @@ namespace Roguelike
         }
 
         /// <summary>Damage multiplier for the player at this level.</summary>
-        public float DamageMultiplier(int level) => 1f - Mathf.Clamp01(MutationConfig.PerLevel(cfg.damageReduction, level));
+        public float DamageMultiplier(int level) => 1f - Mathf.Clamp01(MutationConfig.PerLevel(Campaign && cfg.campaignReduction.Length > 0 ? cfg.campaignReduction : cfg.damageReduction, level));
+        public bool Campaign { get; set; }
 
         public bool IsHolding(int id)
         {
@@ -53,7 +54,7 @@ namespace Roguelike
 
             timer -= dt;
             if (timer > 0f) return;
-            timer = MutationConfig.PerLevel(cfg.clawInterval, level);
+            timer = MutationConfig.PerLevel(Campaign && cfg.campaignInterval.Length > 0 ? cfg.campaignInterval : cfg.clawInterval, level);
 
             horde.QueryRadius(player.position, player.radius + cfg.clawReach, hits);
             for (int k = hits.Count - 1; k >= 0; k--) if (!horde.Hostile(hits[k])) hits.RemoveAt(k);
@@ -64,8 +65,8 @@ namespace Roguelike
                 return;
             }
 
-            float damage = MutationConfig.PerLevel(cfg.clawDamage, level);
-            int canHold = Mathf.RoundToInt(MutationConfig.PerLevel(cfg.grabCount, level));
+            float damage = MutationConfig.PerLevel(cfg.clawDamage, level) * cfg.Share(Campaign, level);
+            int canHold = Mathf.RoundToInt(MutationConfig.PerLevel(Campaign && cfg.campaignGrabs.Length > 0 ? cfg.campaignGrabs : cfg.grabCount, level));
             foreach (int id in hits)
             {
                 Vector3 at = horde.Position[id];
@@ -87,8 +88,8 @@ namespace Roguelike
 
         void UpdateHeld(float dt, int level, in PlayerTarget player)
         {
-            float squeeze = level > 0 ? MutationConfig.PerLevel(cfg.squeezeDamage, level) * dt : 0f;
-            float throwDamage = level > 0 ? MutationConfig.PerLevel(cfg.throwDamage, level) : 0f;
+            float squeeze = level > 0 ? MutationConfig.PerLevel(cfg.squeezeDamage, level) * cfg.Share(Campaign, level) * dt : 0f;
+            float throwDamage = level > 0 ? MutationConfig.PerLevel(cfg.throwDamage, level) * cfg.Share(Campaign, level) : 0f;
             for (int i = held.Count - 1; i >= 0; i--)
             {
                 var h = held[i];

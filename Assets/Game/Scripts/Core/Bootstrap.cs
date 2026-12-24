@@ -195,7 +195,7 @@ namespace Roguelike
             {
                 run.Sim.Waves = false;
                 var motor = playerController.Motor;
-                run.Sim.UseCampaignRules(false, config.campaign.threat, here != null && here.TryMarker(config.party.marker, out var ring) ? ring : Vector3.zero);
+                run.Sim.UseCampaignRules(false, config.campaign.threat, here != null && here.TryMarker(config.party.marker, out var ring) ? ring : Vector3.zero, ownParts: false);
                 arena = PartySite.Build(config.party, run, input, materials, world, party, sound);
                 run.Sim.PlayerEvading = () => motor.Invulnerable || Coop.JustUp || arena.Untouchable;
             }

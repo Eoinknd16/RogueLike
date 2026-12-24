@@ -17,7 +17,7 @@ MonoBehaviour:
   summary: You feel every step in the sand, through walls and under the ground.
   species: {fileID: 11400000, guid: ed26d8b79d4ee8d43a8a8277ee95347b, type: 2}
   mount: senses
-  cost: 09000000090000000a000000i
+  cost: 090000000b0000000e000000i
   rankText:
   - Creatures within 25 metres show through anything.
   - You feel them from 40 metres.

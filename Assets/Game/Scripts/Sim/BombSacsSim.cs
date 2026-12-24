@@ -21,6 +21,12 @@ namespace Roguelike
         readonly List<Pending> due = new();
         readonly List<Vector3> killed = new();
         int level;
+        float saved = float.MaxValue;
+
+        /// <summary>The campaign's own numbers: so many blasts a second, however fast the gun is.</summary>
+        public bool Campaign { get; set; }
+        float[] Damages => Campaign && cfg.campaignDamage.Length > 0 ? cfg.campaignDamage : cfg.damage;
+        float[] BombletDamages => Campaign && cfg.campaignBombletDamage.Length > 0 ? cfg.campaignBombletDamage : cfg.bombletDamage;
 
         public BombSacsSim(BombSacsMutationConfig config, HordeSim hordeSim)
         {
@@ -36,10 +42,16 @@ namespace Roguelike
         {
             level = currentLevel;
             if (level <= 0) return;
-            Blast(at, MutationConfig.PerLevel(cfg.radius, level), MutationConfig.PerLevel(cfg.damage, level));
+            if (Campaign && cfg.campaignGap > 0f)
+            {
+                saved = Mathf.Min(saved, cfg.campaignSaves);
+                if (saved < 1f) return;
+                saved -= 1f;
+            }
+            Blast(at, MutationConfig.PerLevel(cfg.radius, level), MutationConfig.PerLevel(Damages, level));
 
             int count = Mathf.RoundToInt(MutationConfig.PerLevel(cfg.bomblets, level));
-            float damage = MutationConfig.PerLevel(cfg.bombletDamage, level);
+            float damage = MutationConfig.PerLevel(BombletDamages, level);
             for (int i = 0; i < count; i++)
             {
                 float a = horde.NextRandom() * Mathf.PI * 2f;
@@ -57,6 +69,7 @@ namespace Roguelike
         public void Tick(float dt, int currentLevel)
         {
             level = currentLevel;
+            if (Campaign && cfg.campaignGap > 0f) saved = Mathf.Min(cfg.campaignSaves, saved + dt / cfg.campaignGap);
             due.Clear();
             for (int i = pending.Count - 1; i >= 0; i--)
             {
@@ -75,7 +88,7 @@ namespace Roguelike
             horde.Blast(at, radius, damage, killed);
             float chain = level > 0 ? MutationConfig.PerLevel(cfg.chainRadius, level) : 0f;
             if (chain <= 0f) return;
-            float chainDamage = MutationConfig.PerLevel(cfg.chainDamage, level);
+            float chainDamage = MutationConfig.PerLevel(cfg.chainDamage, level) * cfg.Share(Campaign, level);
             foreach (var k in killed)
                 pending.Add(new Pending { at = k, radius = chain, damage = chainDamage, wait = cfg.chainDelay });
         }
