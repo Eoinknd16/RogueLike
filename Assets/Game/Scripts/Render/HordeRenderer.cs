@@ -86,6 +86,9 @@ namespace Roguelike
             }
         }
 
+        /// <summary>What something else is having some of them do, on top of everything they do by themselves.</summary>
+        public readonly Dictionary<int, PetPose> Posed = new();
+
         readonly Plane[] view = new Plane[6];
         Vector3 eye;
         bool culls;
@@ -151,9 +154,22 @@ namespace Roguelike
 
                 Vector3 pos = horde.Position[id];
                 Animate(id, fam, dt, time, ref pos, ref s, out Quaternion pose);
+                float rad = horde.Radius(id);
+                PetPose extra = default;
+                if (Posed.Count > 0 && Posed.TryGetValue(id, out extra))
+                {
+                    s = Vector3.Scale(s, new Vector3(1f + extra.wide, 1f + extra.tall, 1f + extra.wide));
+                    var turn = Quaternion.Euler(extra.pitch, extra.twist, extra.roll);
+                    pose *= turn;
+                    pos.y += extra.lift * rad;
+                    if (extra.over)
+                    {
+                        float mid = fam.model.mesh != null ? (fam.model.mesh.bounds.center.y * fam.model.scale + fam.model.offset.y) * horde.Scale[id] : rad;
+                        pos += Vector3.up * mid - Quaternion.LookRotation(horde.Facing[id], Vector3.up) * turn * Vector3.up * mid;
+                    }
+                }
                 Quaternion rot = Quaternion.LookRotation(horde.Facing[id], Vector3.up) * pose;
 
-                float rad = horde.Radius(id);
                 // Stunned: a buzzing shiver on the spot.
                 if (horde.StunLeft[id] > 0f)
                     pos += new Vector3(Mathf.Sin(time * 71f + id), 0f, Mathf.Cos(time * 63f + id * 1.3f)) * (cfg.stunJitter * rad);
@@ -202,7 +218,12 @@ namespace Roguelike
                                 * Matrix4x4.TRS(model.offset, Quaternion.Euler(model.rotation), Vector3.one * model.scale);
                     if (rigs[f] != null)
                     {
-                        rigs[f].Add(m, PoseOf(id, fam, time));
+                        var limbs = PoseOf(id, fam, time);
+                        limbs.asleep = Mathf.Max(limbs.asleep, extra.shut);
+                        limbs.startle = Mathf.Max(limbs.startle, extra.startle);
+                        limbs.windup = Mathf.Max(limbs.windup, extra.windup);
+                        limbs.bite = Mathf.Max(limbs.bite, extra.bite);
+                        rigs[f].Add(m, limbs);
                         continue;
                     }
                     var famBatches = batches[f];

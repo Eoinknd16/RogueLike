@@ -1,0 +1,486 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b1749d9932f41574faabb40c4492b313, type: 3}
+  m_Name: Before
+  m_EditorClassIdentifier: Roguelike.Game::Roguelike.BeforeConfig
+  species:
+  - species: {fileID: 11400000, guid: 3691ef4e252046f78bf3abfe9befc632, type: 2}
+    verb: Scratch its chin
+    reaction: 0
+    seconds: 2.8
+    follows: 1
+    note: Likes its chin scratched. One foot goes. Smells of ponds.
+    sound:
+      clips:
+      - {fileID: 8300000, guid: 1196259704bf05a4994ec829450b02ee, type: 3}
+      - {fileID: 8300000, guid: c67ff6ddb481eb14db47c75051398183, type: 3}
+      - {fileID: 8300000, guid: f508039b96b69dd4ebde984aeac8ccbd, type: 3}
+      volume: 0.8
+      pitchJitter: 0.06
+      pitch: 1
+      spatial: 1
+      minGap: 0.05
+      maxVoices: 2
+    soundAt: 0.12
+    after:
+      clips:
+      - {fileID: 8300000, guid: d7282146b565a5348b2cb12b29360055, type: 3}
+      - {fileID: 8300000, guid: 6f797d3f5d5b2ea48bb0b8af4c7ce978, type: 3}
+      - {fileID: 8300000, guid: 932176c590321534b8da0ecb5e67acdf, type: 3}
+      - {fileID: 8300000, guid: c501768881701054c833a1ed6e0565a5, type: 3}
+      volume: 0.5
+      pitchJitter: 0.06
+      pitch: 0.85
+      spatial: 1
+      minGap: 0.05
+      maxVoices: 2
+    afterAt: 0.8
+  - species: {fileID: 11400000, guid: 7b22e9036df54ac59eef30c44a8f646a, type: 2}
+    verb: Pat it, gently
+    reaction: 4
+    seconds: 2.8
+    follows: 1
+    note: Goes all fizzy if you pat it, and then it's fine. I only did it twice.
+    sound:
+      clips:
+      - {fileID: 8300000, guid: e03f9bdc05fe71648bc046813e980b97, type: 3}
+      - {fileID: 8300000, guid: 630797135941faa4fb9c87ba485b5401, type: 3}
+      - {fileID: 8300000, guid: e37b2ef06ce667249857a2ea3d12b51a, type: 3}
+      - {fileID: 8300000, guid: 4a6dabca7d8f11b478b0654f15cb1502, type: 3}
+      volume: 0.45
+      pitchJitter: 0.06
+      pitch: 1.15
+      spatial: 1
+      minGap: 0.05
+      maxVoices: 2
+    soundAt: 0.05
+    after:
+      clips:
+      - {fileID: 8300000, guid: d7282146b565a5348b2cb12b29360055, type: 3}
+      - {fileID: 8300000, guid: 6f797d3f5d5b2ea48bb0b8af4c7ce978, type: 3}
+      - {fileID: 8300000, guid: 932176c590321534b8da0ecb5e67acdf, type: 3}
+      - {fileID: 8300000, guid: c501768881701054c833a1ed6e0565a5, type: 3}
+      volume: 0.6
+      pitchJitter: 0.06
+      pitch: 0.7
+      spatial: 1
+      minGap: 0.05
+      maxVoices: 2
+    afterAt: 0.68
+  - species: {fileID: 11400000, guid: 3218f2b6f563421c89ec87a90b2e69aa, type: 2}
+    verb: Shake its claw
+    reaction: 1
+    seconds: 2.3
+    follows: 1
+    note: Very polite. Shakes hands. Doesn't always let go.
+    sound:
+      clips:
+      - {fileID: 8300000, guid: 721a2790726f817498d9dee6b4cf2006, type: 3}
+      - {fileID: 8300000, guid: 62e20a31da5e77d48a6b241a28d30326, type: 3}
+      - {fileID: 8300000, guid: 714810e329ff40e45b38bcbd16e6cb1a, type: 3}
+      - {fileID: 8300000, guid: ca16519d0200ea348aec7b762f265314, type: 3}
+      volume: 0.35
+      pitchJitter: 0.06
+      pitch: 1.2
+      spatial: 1
+      minGap: 0.05
+      maxVoices: 2
+    soundAt: 0.2
+    after:
+      clips:
+      - {fileID: 8300000, guid: d7282146b565a5348b2cb12b29360055, type: 3}
+      - {fileID: 8300000, guid: 6f797d3f5d5b2ea48bb0b8af4c7ce978, type: 3}
+      - {fileID: 8300000, guid: 932176c590321534b8da0ecb5e67acdf, type: 3}
+      - {fileID: 8300000, guid: c501768881701054c833a1ed6e0565a5, type: 3}
+      volume: 0.45
+      pitchJitter: 0.06
+      pitch: 0.75
+      spatial: 1
+      minGap: 0.05
+      maxVoices: 2
+    afterAt: 0.75
+  - species: {fileID: 11400000, guid: 39f60a2f687e4de4ebfa7f45eaa6c3ab, type: 2}
+    verb: Tickle it
+    reaction: 2
+    seconds: 3.6
+    follows: 1
+    note: Ticklish! Goes up like a balloon. Comes down like one too.
+    sound:
+      clips:
+      - {fileID: 8300000, guid: 15b51b35c909af0499ad2c6017e77a9e, type: 3}
+      - {fileID: 8300000, guid: 88959b2a087c5e0458ab5fc8f87c459c, type: 3}
+      - {fileID: 8300000, guid: 294bae63e19a4d248abc125f2095025f, type: 3}
+      volume: 0.5
+      pitchJitter: 0.06
+      pitch: 1.15
+      spatial: 1
+      minGap: 0.05
+      maxVoices: 2
+    soundAt: 0.02
+    after:
+      clips:
+      - {fileID: 8300000, guid: f0c70d73fb81ecb458dee19c3d8695dd, type: 3}
+      - {fileID: 8300000, guid: 3b2a5e410167ca945ad53be3472ad147, type: 3}
+      - {fileID: 8300000, guid: bce7d51a89ea6f244ba84fbe5dbd4325, type: 3}
+      volume: 0.45
+      pitchJitter: 0.06
+      pitch: 1.35
+      spatial: 1
+      minGap: 0.05
+      maxVoices: 2
+    afterAt: 0.68
+  - species: {fileID: 11400000, guid: 57f7a6d1d0aa21041afe194ec3f57f9e, type: 2}
+    verb: Rub its belly
+    reaction: 8
+    seconds: 3.2
+    follows: 1
+    note: Rolls over for belly rubs. My hand went a bit green.
+    sound:
+      clips:
+      - {fileID: 8300000, guid: d7282146b565a5348b2cb12b29360055, type: 3}
+      - {fileID: 8300000, guid: 6f797d3f5d5b2ea48bb0b8af4c7ce978, type: 3}
+      - {fileID: 8300000, guid: 932176c590321534b8da0ecb5e67acdf, type: 3}
+      - {fileID: 8300000, guid: c501768881701054c833a1ed6e0565a5, type: 3}
+      volume: 0.5
+      pitchJitter: 0.06
+      pitch: 1.05
+      spatial: 1
+      minGap: 0.05
+      maxVoices: 2
+    soundAt: 0.08
+    after:
+      clips:
+      - {fileID: 8300000, guid: 88b734a2cbfdadd499cb46a2f31a4297, type: 3}
+      - {fileID: 8300000, guid: b54caf6ba272b3240aaf9ca0cca6799b, type: 3}
+      - {fileID: 8300000, guid: 641f0c33521e2cf4e80954d2709beec1, type: 3}
+      - {fileID: 8300000, guid: 0c2cc35c8f9fcf144a0f00925dc4d295, type: 3}
+      volume: 0.3
+      pitchJitter: 0.06
+      pitch: 1.35
+      spatial: 1
+      minGap: 0.05
+      maxVoices: 2
+    afterAt: 0.4
+  - species: {fileID: 11400000, guid: 4898d2663c1028b48b179905c67e53de, type: 2}
+    verb: Tell it it's pretty
+    reaction: 7
+    seconds: 2.8
+    follows: 1
+    note: Fluffs up if you say it's pretty. It takes a bow.
+    sound:
+      clips:
+      - {fileID: 8300000, guid: d7282146b565a5348b2cb12b29360055, type: 3}
+      - {fileID: 8300000, guid: 6f797d3f5d5b2ea48bb0b8af4c7ce978, type: 3}
+      - {fileID: 8300000, guid: 932176c590321534b8da0ecb5e67acdf, type: 3}
+      - {fileID: 8300000, guid: c501768881701054c833a1ed6e0565a5, type: 3}
+      volume: 0.55
+      pitchJitter: 0.06
+      pitch: 1.45
+      spatial: 1
+      minGap: 0.05
+      maxVoices: 2
+    soundAt: 0.12
+    after:
+      clips:
+      - {fileID: 8300000, guid: d7282146b565a5348b2cb12b29360055, type: 3}
+      - {fileID: 8300000, guid: 6f797d3f5d5b2ea48bb0b8af4c7ce978, type: 3}
+      - {fileID: 8300000, guid: 932176c590321534b8da0ecb5e67acdf, type: 3}
+      - {fileID: 8300000, guid: c501768881701054c833a1ed6e0565a5, type: 3}
+      volume: 0.5
+      pitchJitter: 0.06
+      pitch: 1.6
+      spatial: 1
+      minGap: 0.05
+      maxVoices: 2
+    afterAt: 0.74
+  - species: {fileID: 11400000, guid: b4e9616082b70ba4c8be9c2a0d7fcc07, type: 2}
+    verb: Give it a hug
+    reaction: 9
+    seconds: 2.6
+    follows: 1
+    note: Wants a hug more than anything. Ow.
+    sound:
+      clips:
+      - {fileID: 8300000, guid: d7282146b565a5348b2cb12b29360055, type: 3}
+      - {fileID: 8300000, guid: 6f797d3f5d5b2ea48bb0b8af4c7ce978, type: 3}
+      - {fileID: 8300000, guid: 932176c590321534b8da0ecb5e67acdf, type: 3}
+      - {fileID: 8300000, guid: c501768881701054c833a1ed6e0565a5, type: 3}
+      volume: 0.55
+      pitchJitter: 0.06
+      pitch: 1.2
+      spatial: 1
+      minGap: 0.05
+      maxVoices: 2
+    soundAt: 0.1
+    after:
+      clips:
+      - {fileID: 8300000, guid: d7282146b565a5348b2cb12b29360055, type: 3}
+      - {fileID: 8300000, guid: 6f797d3f5d5b2ea48bb0b8af4c7ce978, type: 3}
+      - {fileID: 8300000, guid: 932176c590321534b8da0ecb5e67acdf, type: 3}
+      - {fileID: 8300000, guid: c501768881701054c833a1ed6e0565a5, type: 3}
+      volume: 0.5
+      pitchJitter: 0.06
+      pitch: 1.35
+      spatial: 1
+      minGap: 0.05
+      maxVoices: 2
+    afterAt: 0.7
+  - species: {fileID: 11400000, guid: ed26d8b79d4ee8d43a8a8277ee95347b, type: 2}
+    verb: Knock on the sand
+    reaction: 10
+    seconds: 3.2
+    follows: 0
+    note: Knock, and it puts its head out to see who it is.
+    sound:
+      clips:
+      - {fileID: 8300000, guid: e8f793918d3dd0949a57f37f2ebbe3ed, type: 3}
+      - {fileID: 8300000, guid: b4a9dccfb3c329140a01f62015ca5fd4, type: 3}
+      - {fileID: 8300000, guid: 7d636ca007b8a4b4eb3f6b2996f75d75, type: 3}
+      - {fileID: 8300000, guid: b3592c4f87d9fd64fa1fd0ff5c3791eb, type: 3}
+      volume: 0.22
+      pitchJitter: 0.06
+      pitch: 1.7
+      spatial: 1
+      minGap: 0.05
+      maxVoices: 2
+    soundAt: 0.1
+    after:
+      clips:
+      - {fileID: 8300000, guid: d7282146b565a5348b2cb12b29360055, type: 3}
+      - {fileID: 8300000, guid: 6f797d3f5d5b2ea48bb0b8af4c7ce978, type: 3}
+      - {fileID: 8300000, guid: 932176c590321534b8da0ecb5e67acdf, type: 3}
+      - {fileID: 8300000, guid: c501768881701054c833a1ed6e0565a5, type: 3}
+      volume: 0.6
+      pitchJitter: 0.06
+      pitch: 0.6
+      spatial: 1
+      minGap: 0.05
+      maxVoices: 2
+    afterAt: 0.4
+  - species: {fileID: 11400000, guid: c1f44e6cb8e33e6488c136cb09102341, type: 2}
+    verb: Hold a tentacle
+    reaction: 6
+    seconds: 2.6
+    follows: 1
+    note: Tingles. My hair stood up, and it did a little dance about it.
+    sound:
+      clips:
+      - {fileID: 8300000, guid: d7282146b565a5348b2cb12b29360055, type: 3}
+      - {fileID: 8300000, guid: 6f797d3f5d5b2ea48bb0b8af4c7ce978, type: 3}
+      - {fileID: 8300000, guid: 932176c590321534b8da0ecb5e67acdf, type: 3}
+      - {fileID: 8300000, guid: c501768881701054c833a1ed6e0565a5, type: 3}
+      volume: 0.5
+      pitchJitter: 0.06
+      pitch: 1.5
+      spatial: 1
+      minGap: 0.05
+      maxVoices: 2
+    soundAt: 0.08
+    after:
+      clips:
+      - {fileID: 8300000, guid: b4371c6711adeb14186ac4b78d362e78, type: 3}
+      - {fileID: 8300000, guid: dc671cd3850ae1f48a7eb4c63fce6068, type: 3}
+      - {fileID: 8300000, guid: 4388c63e0ddd23442a1891a6449b241f, type: 3}
+      - {fileID: 8300000, guid: a4ef6cbe19756f64f83d603be379c7b9, type: 3}
+      volume: 0.25
+      pitchJitter: 0.06
+      pitch: 1.7
+      spatial: 1
+      minGap: 0.05
+      maxVoices: 2
+    afterAt: 0.4
+  - species: {fileID: 11400000, guid: 52cae8b3fae977c4ca6708fa84d65bad, type: 2}
+    verb: Say hello
+    reaction: 3
+    seconds: 3.8
+    follows: 0
+    note: Shy. Count to three and it comes back out.
+    sound:
+      clips:
+      - {fileID: 8300000, guid: 299da12b57f82ec4e98b258fc31de99d, type: 3}
+      - {fileID: 8300000, guid: 96389e75003a8314ab0d244fc4f45e88, type: 3}
+      - {fileID: 8300000, guid: caa6d7f08c715084c830f1e0cd9e60f3, type: 3}
+      - {fileID: 8300000, guid: 9be1781544a503f4bbf1068a9c65b8d4, type: 3}
+      volume: 0.15
+      pitchJitter: 0.06
+      pitch: 0.8
+      spatial: 1
+      minGap: 0.05
+      maxVoices: 2
+    soundAt: 0.03
+    after:
+      clips:
+      - {fileID: 8300000, guid: d7282146b565a5348b2cb12b29360055, type: 3}
+      - {fileID: 8300000, guid: 6f797d3f5d5b2ea48bb0b8af4c7ce978, type: 3}
+      - {fileID: 8300000, guid: 932176c590321534b8da0ecb5e67acdf, type: 3}
+      - {fileID: 8300000, guid: c501768881701054c833a1ed6e0565a5, type: 3}
+      volume: 0.55
+      pitchJitter: 0.06
+      pitch: 0.72
+      spatial: 1
+      minGap: 0.05
+      maxVoices: 2
+    afterAt: 0.86
+  - species: {fileID: 11400000, guid: 6f986795ffd904949aa70f834e055693, type: 2}
+    verb: Pat the rock
+    reaction: 11
+    seconds: 3
+    follows: 0
+    note: The best at hide and seek. I said I couldn't find it.
+    sound:
+      clips:
+      - {fileID: 8300000, guid: 63547bc1f9bdc6a4db74c1497151dd45, type: 3}
+      - {fileID: 8300000, guid: 9b8f3a2ecfce47c47ab64b03bba9b846, type: 3}
+      - {fileID: 8300000, guid: 3876b1391f4393040bc4efecb7a1156f, type: 3}
+      - {fileID: 8300000, guid: 063de2abcf9b3014b8ce70e057d91af3, type: 3}
+      volume: 0.2
+      pitchJitter: 0.06
+      pitch: 0.8
+      spatial: 1
+      minGap: 0.05
+      maxVoices: 2
+    soundAt: 0.06
+    after:
+      clips:
+      - {fileID: 8300000, guid: 116a0c9d54eeac644ac6b353b857d484, type: 3}
+      - {fileID: 8300000, guid: 0d074a42a24dd98488d1f17515407461, type: 3}
+      - {fileID: 8300000, guid: a1af7aeacc4c6e7478d32fe04d1a66f6, type: 3}
+      volume: 0.3
+      pitchJitter: 0.06
+      pitch: 0.85
+      spatial: 1
+      minGap: 0.05
+      maxVoices: 2
+    afterAt: 0.42
+  - species: {fileID: 11400000, guid: 274fba8355c61044f81e7430e7b75a5e, type: 2}
+    verb: Hum it a tune
+    reaction: 5
+    seconds: 3
+    follows: 1
+    note: Dances if you hum. It sheds a bit.
+    sound:
+      clips:
+      - {fileID: 8300000, guid: d7282146b565a5348b2cb12b29360055, type: 3}
+      - {fileID: 8300000, guid: 6f797d3f5d5b2ea48bb0b8af4c7ce978, type: 3}
+      - {fileID: 8300000, guid: 932176c590321534b8da0ecb5e67acdf, type: 3}
+      - {fileID: 8300000, guid: c501768881701054c833a1ed6e0565a5, type: 3}
+      volume: 0.5
+      pitchJitter: 0.06
+      pitch: 1.1
+      spatial: 1
+      minGap: 0.05
+      maxVoices: 2
+    soundAt: 0.08
+    after:
+      clips:
+      - {fileID: 8300000, guid: d7282146b565a5348b2cb12b29360055, type: 3}
+      - {fileID: 8300000, guid: 6f797d3f5d5b2ea48bb0b8af4c7ce978, type: 3}
+      - {fileID: 8300000, guid: 932176c590321534b8da0ecb5e67acdf, type: 3}
+      - {fileID: 8300000, guid: c501768881701054c833a1ed6e0565a5, type: 3}
+      volume: 0.5
+      pitchJitter: 0.06
+      pitch: 1.25
+      spatial: 1
+      minGap: 0.05
+      maxVoices: 2
+    afterAt: 0.6
+  reach: 1.7
+  strokeEvery: 0.6
+  again: 6
+  heart:
+    prefab: {fileID: 8984355548707105838, guid: fd78be320b2371649a40764c09da29d0, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  hearts: 5
+  heartSeconds: 1.5
+  mostAlong: 5
+  firstBehind: 3.4
+  gap: 1.9
+  pace: {x: 2.5, y: 10.5}
+  hop: {x: 1.6, y: 4.4}
+  lostAt: 28
+  flower:
+    prefab: {fileID: 352809729890593040, guid: 7a04e9c7dfae559449eb794d80493e58, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  flowersAt:
+  - {x: 26, y: 127}
+  - {x: 31, y: 64}
+  - {x: 139, y: 144}
+  flowersEach: 6
+  flowerPatch: 1.6
+  flowerReach: 1.9
+  flowerSize: 1.55
+  flowerAt: {x: 0.22, y: -0.55, z: 0.05}
+  flowerLean: {x: 14, y: 0, z: -20}
+  pick: Pick a flower
+  give: Give it the flower
+  givenTitle: It's never had a flower before
+  givenLine: It's coming with you
+  picked:
+    clips:
+    - {fileID: 8300000, guid: b3eb028e7de1bb4499e3379b6dd40ddc, type: 3}
+    - {fileID: 8300000, guid: 86b0d20fc6c2c8f4482c63d262f2cbe1, type: 3}
+    - {fileID: 8300000, guid: 6b1a01a46cccc654f8d696b54e3dbb36, type: 3}
+    - {fileID: 8300000, guid: 0fade918629f90e4bbbef5b965553c63, type: 3}
+    volume: 0.7
+    pitchJitter: 0.06
+    pitch: 1.3
+    spatial: 1
+    minGap: 0.05
+    maxVoices: 2
+  toadletsAt:
+  - {x: 11, y: 177}
+  - {x: 28, y: 140}
+  - {x: 50, y: 43}
+  - {x: 121, y: 88}
+  toadletScale: 0.62
+  toadletGap: 0.95
+  toadletReach: 2.4
+  penReach: 6.5
+  calls: {x: 1.6, y: 4}
+  heard: 30
+  peep:
+    clips:
+    - {fileID: 8300000, guid: 12b9cecd7930a524c948d86c5ba85c44, type: 3}
+    - {fileID: 8300000, guid: 74f9cd7b3920ea94db3afac868ca1d47, type: 3}
+    - {fileID: 8300000, guid: ba685d728f1383049b12d020bf415182, type: 3}
+    - {fileID: 8300000, guid: d829b5dd2dd158f4eab8e37f67cd9ccb, type: 3}
+    volume: 0.42
+    pitchJitter: 0.08
+    pitch: 2.05
+    spatial: 1
+    minGap: 0.05
+    maxVoices: 2
+  lost: Hold out your hand
+  firstTitle: Lost
+  firstLine: It wants its mum. There might be more of them
+  nextTitle: '{0} of {1}'
+  nextLine: They seem to know each other
+  allTitle: That's everybody
+  allLine: There's a pen by the camp. They'd be safe there
+  letIn: Let them in
+  homeTitle: Safe and sound
+  homeLine: Somebody will come for them
+  mumLine: She's been looking everywhere for them
+  fireflies: 130
+  firefliesWithin: 26
+  fireflyColor: {r: 1, g: 0.86, b: 0.4, a: 1}
+  fireflySize: 0.055
+  backsAway: 2.6
+  backsTo: 4.5
+  thenEvery: 1.4
+  quiet: 9

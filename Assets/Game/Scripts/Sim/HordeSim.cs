@@ -336,6 +336,28 @@ namespace Roguelike
             if (facing.sqrMagnitude > 1e-4f) Facing[id] = facing;
         }
 
+        /// <summary>
+        /// Takes a creature that was minding its own business, to be led. False for one that's something else's, busy,
+        /// or somebody else's machine's.
+        /// </summary>
+        public bool Befriend(int id)
+        {
+            if (!pool.IsLive(id) || Driven[id] || Led[id] || Awake[id] || Grabbed[id] || Flying[id] || EchoOf[id] >= 0) return false;
+            Led[id] = true;
+            HopTime[id] = -1f;
+            return true;
+        }
+
+        /// <summary>It goes back to whatever it was doing, from here.</summary>
+        public void SetFree(int id)
+        {
+            if (!pool.IsLive(id) || !Led[id]) return;
+            Led[id] = false;
+            HopTime[id] = -1f;
+            RestTime[id] = families[Family[id]].hopInterval;
+            wanderTarget[id] = Position[id];
+        }
+
         /// <summary>It's on its own again, and it's seen the player.</summary>
         public void LetGo(int id)
         {

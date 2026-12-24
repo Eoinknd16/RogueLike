@@ -11,7 +11,9 @@ namespace Roguelike
         Screen notesReturn = Screen.Playing;
         GUIStyle inkTitle, inkBody, inkSmall;
 
-        bool HasNotes => GameSession.Mode == GameMode.Campaign && !GameSession.InPractice && mapSite != null && campaignCfg != null && campaignCfg.hunts != null && !mapSite.InOpening;
+        bool HasNotes => GameSession.Mode == GameMode.Campaign && !GameSession.InPractice && mapSite != null && campaignCfg != null && campaignCfg.hunts != null && (!mapSite.InOpening || campaignCfg.before != null);
+        /// <summary>It's still a notebook about friends.</summary>
+        bool Fond => mapSite != null && mapSite.InOpening;
 
         void OpenNotes(Screen from)
         {
@@ -39,7 +41,7 @@ namespace Roguelike
 
         void DrawNotes(float x, float w, float appear)
         {
-            float y = Heading(x, ReferenceHeight * 0.05f, w, "Field notes", appear);
+            float y = Heading(x, ReferenceHeight * 0.05f, w, Fond ? "My friends" : "Field notes", appear);
             const float rowH = 60f;
             int ranks = campaignCfg.researchForRank.Length;
             var e = Event.current;
@@ -68,6 +70,7 @@ namespace Roguelike
                     var n = notes[i];
                     if (mapSite.Picture(n.species, n.met, print: false) is { } thumb) Tinted(new Rect(row.x + 26f, row.y + 3f, 48f, 48f), thumb, new Color(1f, 1f, 1f, rowIn * (n.met ? 1f : 0.45f)));
                     if (!n.met) ink = WithAlpha(cfg.dimText, rowIn * 0.6f);
+                    else if (Fond || n.fond != null && !n.crossedOut) { }
                     else
                     {
                         for (int k = 0; k < ranks; k++) Tinted(new Rect(row.x + 500f + k * 24f, row.y + 17f, 20f, 20f), diamondFill, WithAlpha(k < n.rank ? cfg.gold : new Color(1f, 1f, 1f, 0.18f), rowIn * (k < n.rank ? 1f : 0.18f)));
@@ -80,6 +83,48 @@ namespace Roguelike
                 if (e.type == EventType.MouseDown && e.button == 0 && over) { selected = i; if (back) pendingPress = i; e.Use(); }
             }
             if (selected < notes.Count) DrawPage(notes[selected], x + 990f, ReferenceHeight * 0.075f, Mathf.Min(760f, w - x - 1030f), appear, ranks);
+        }
+
+        // Before the gun: a big drawing, and something nice about it.
+        void DrawFondPage(in FieldNote n, float x, float y, float wide, float tall, float pad, float appear)
+        {
+            var hunts = campaignCfg.hunts;
+            var ink = WithAlpha(hunts.ink, appear);
+            float inner = wide - pad * 2f, size = Mathf.Min(inner, tall * 0.56f), top = y + 36f;
+            var name = new GUIStyle(inkTitle) { alignment = TextAnchor.UpperCenter };
+            Plain(new Rect(x + pad, top, inner, 110f), n.met ? n.species.displayName : "Somebody", name, ink);
+            if (mapSite.Picture(n.species, n.met, print: false) is { } picture) Tinted(new Rect(x + (wide - size) * 0.5f, top + 100f, size, size), picture, new Color(1f, 1f, 1f, appear * (n.met ? 1f : 0.5f)));
+            float cy = top + 116f + size;
+            var body = new GUIStyle(inkBody) { alignment = TextAnchor.UpperCenter, fontSize = inkBody.fontSize + 5 };
+            string text = n.met ? n.fond : "I haven't met this one yet.";
+            Plain(new Rect(x + pad, cy, inner, body.CalcHeight(new GUIContent(text), inner)), text, body, n.met ? ink : WithAlpha(hunts.ink, 0.6f * appear));
+        }
+
+        // Words with a line through them. Returns how tall it came out.
+        float Struck(string text, Rect at, GUIStyle style, Color ink, Color line)
+        {
+            var one = new GUIStyle(style) { wordWrap = false };
+            var rows = new List<string>();
+            string row = "";
+            foreach (var word in text.Split(' '))
+            {
+                string longer = row.Length == 0 ? word : row + " " + word;
+                if (row.Length > 0 && one.CalcSize(new GUIContent(longer)).x > at.width) { rows.Add(row); longer = word; }
+                row = longer;
+            }
+            if (row.Length > 0) rows.Add(row);
+            float each = one.CalcSize(new GUIContent("Ay")).y * 0.86f, y = at.y;
+            for (int i = 0; i < rows.Count; i++, y += each)
+            {
+                float wide = one.CalcSize(new GUIContent(rows[i])).x;
+                Plain(new Rect(at.x, y, wide + 20f, each * 1.3f), rows[i], one, ink);
+                // By hand, and in a temper.
+                var matrix = GUI.matrix;
+                Turn(i % 2 == 0 ? -0.9f : 0.7f, new Vector2(at.x + wide * 0.5f, y + each * 0.62f));
+                Fill(new Rect(at.x - 5f, y + each * 0.6f, wide + 12f, 3f), line);
+                GUI.matrix = matrix;
+            }
+            return y - at.y;
         }
 
         // A page torn out of a notebook.
@@ -103,9 +148,11 @@ namespace Roguelike
             var ink = WithAlpha(hunts.ink, appear);
             var faint = WithAlpha(hunts.ink, 0.62f * appear);
             float py = y + 34f, size = Mathf.Min(340f, inner * (narrow ? 0.46f : 0.52f));
+            // It stays a page about a friend until they kill one.
+            if (Fond || n.fond != null && !n.crossedOut) { DrawFondPage(n, x, y, wide, tall, pad, appear); return; }
             if (mapSite.Picture(n.species, n.met, print: false) is { } picture) Tinted(new Rect(x + wide - pad - size, py, size, size), picture, new Color(1f, 1f, 1f, appear));
             float left = inner - size - 10f;
-            Plain(new Rect(x + pad, py, inner, 80f), n.met ? n.species.displayName : "Not yet", inkTitle, ink);
+            Plain(new Rect(x + pad, py, inner, 110f), n.met ? n.species.displayName : "Not yet", inkTitle, ink);
             float cy = py + 88f;
             void Line(string text, GUIStyle style, Color color, float within, float after = 10f)
             {
@@ -118,6 +165,7 @@ namespace Roguelike
                 Line("Nobody's written anything down yet. Go and find one.", inkBody, faint, left);
                 return;
             }
+            if (!string.IsNullOrEmpty(n.fond)) cy += Struck(n.fond, new Rect(x + pad, cy, left, 0f), inkSmall, faint, WithAlpha(new Color(0.72f, 0.1f, 0.12f), 0.85f * appear)) + 12f;
             if (!string.IsNullOrEmpty(n.note)) Line(n.note, inkBody, ink, left, 14f);
             if (n.where != null) Line("Mostly round " + n.where, inkSmall, faint, left);
             if (n.elder) Line("You've had the big one.", inkSmall, faint, left);

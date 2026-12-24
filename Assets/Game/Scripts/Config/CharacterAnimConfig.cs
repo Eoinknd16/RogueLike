@@ -96,6 +96,9 @@ namespace Roguelike
         [Tooltip("How hard a scratch and a real blow knock it, degrees a second.")]
         public Vector2 joltKick = new(190f, 640f);
         [Min(1)] public float joltStiffness = 210f, joltDamping = 15f;
+        [Tooltip("Where something small's held up in the other hand, from the shoulder (to its own side, up, forward), metres, and how far it leans.")]
+        public Vector3 carryAt = new(0.04f, -0.2f, 0.34f);
+        public float carryLean = 12f;
         [Tooltip("Where the flask is while they drink, from the head bone (to its own side, up, forward), metres. How far the head goes back, and how far the flask's tipped up by the end, degrees.")]
         public Vector3 drinkAt = new(0.07f, 0.02f, 0.4f);
         public float drinkHead = 26f, drinkTip = 118f;

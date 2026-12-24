@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a9a5db6d377e4b44092bf300b8861c8e, type: 3}
   m_Name: Campaign
   m_EditorClassIdentifier: Roguelike.Game::Roguelike.CampaignConfig
+  before: {fileID: 11400000, guid: b30d327b7d614aa45a2b5a709659ff50, type: 2}
   map: {fileID: 11400000, guid: 899b3c067f3c08548b33142532738ca5, type: 2}
   player: {fileID: 11400000, guid: 80470c28b9adbd74bba2129851e64d78, type: 2}
   camera: {fileID: 11400000, guid: e38386a88daea8642b20d916877badcf, type: 2}
@@ -283,6 +284,9 @@ MonoBehaviour:
   flaskSwigs: 2
   flaskHeals: 0.45
   flaskSeconds: 1
+  doorDarkens: 0.18
+  doorLightens: 0.4
+  takeSeconds: 0.34
   flaskPace: 0.55
   mapPicture: {fileID: 2800000, guid: 6a6758be351c0e74d879ace7e89294ea, type: 3}
   mapArea:
@@ -326,6 +330,7 @@ MonoBehaviour:
     toadletScale: 0.62
     toadletRests: {x: 0.8, y: 3.2}
     toadletShy: 2.6
+    toadletAfraid: 9
     toadletCroak:
       clips:
       - {fileID: 8300000, guid: 12b9cecd7930a524c948d86c5ba85c44, type: 3}
@@ -1160,6 +1165,8 @@ MonoBehaviour:
     lockedText: Sealed. Five empty sockets wait for something
   passageReach: 3.5
   fallMargin: 5
+  guideAhead: 55
+  guideWithin: 22
   safeSpotSeconds: 1
   vaultId: specimen_vault
   vaultMarker: Specimen_Vault

@@ -45,6 +45,8 @@ namespace Roguelike
         public GameInput Input => input;
         /// <summary>While set, the body turns to face where the camera looks (aiming) instead of where it moves.</summary>
         public bool FaceAim { get; set; }
+        /// <summary>Somewhere they're facing whatever the camera's doing. Null: the usual way.</summary>
+        public Vector3? LookHere { get; set; }
         /// <summary>Debug and tests: when set, replaces player input entirely.</summary>
         public System.Func<MotorInput> InputOverride { get; set; }
         /// <summary>Campaign controls: sprint and a separate dodge button instead of Shift dashing.</summary>
@@ -130,7 +132,7 @@ namespace Roguelike
                 Animator.SetFloat(SpeedParam, IsSliding || cfg.moveSpeed <= 0f ? 0f : Motor.Speed / cfg.moveSpeed);
 
             // Face where the camera looks while aiming, otherwise the direction of travel.
-            Vector3 face = FaceAim && Autopilot == null ? Quaternion.Euler(0f, cam.Yaw, 0f) * Vector3.forward : Motor.Planar;
+            Vector3 face = LookHere is { } here ? Vector3.ProjectOnPlane(here - transform.position, Vector3.up) : FaceAim && Autopilot == null ? Quaternion.Euler(0f, cam.Yaw, 0f) * Vector3.forward : Motor.Planar;
             if (face.sqrMagnitude > 0.01f)
             {
                 Quaternion targetRot = Quaternion.LookRotation(face, Vector3.up);

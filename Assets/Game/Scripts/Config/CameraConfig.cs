@@ -47,6 +47,12 @@ namespace Roguelike
         [Range(-20, 80)] public float mournPitch = 27f;
         public float mournTurns = 5f;
         [Min(0.1f)] public float mournSeconds = 1.6f;
+        [Tooltip("Busy with somebody: how far round to the side it goes and how far down it looks, degrees, how far off it is and how high its middle, metres, and how long it takes.")]
+        [Range(0, 120)] public float besideAngle = 68f;
+        [Range(-20, 80)] public float besidePitch = 11f;
+        [Min(1)] public float besideDistance = 4.3f;
+        [Min(0)] public float besideHeight = 0.95f;
+        [Min(0.05f)] public float besideSeconds = 0.7f;
         [Tooltip("How high it looks, and how far to the side. Below 0 puts them on the right, clear of the menu. Metres.")]
         [Min(0)] public float mournHeight = 0.6f;
         public float mournSide = -1.7f;

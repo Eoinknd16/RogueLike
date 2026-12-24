@@ -55,6 +55,7 @@ namespace Roguelike
 
         void LookForTips()
         {
+            if (site.InOpening && site.WroteItDown && !GameMenu.Frozen) Tip("friends", "J", "You wrote that down in your notebook");
             if (site.InRange || !run.Armed || health.IsDead) return;
             armedFor += Time.deltaTime;
             var sim = run.Sim;

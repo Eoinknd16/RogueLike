@@ -18,6 +18,8 @@ namespace Roguelike
 
         /// <summary>One of them says something, here.</summary>
         public event Action<Vector3> Croaked;
+        /// <summary>Whether whoever's come is somebody to keep right away from.</summary>
+        public Func<bool> Afraid { get; set; }
 
         public static ToadletPen Build(CampConfig camp, ToadConfig toadConfig, int count, MaterialFactory mats, Transform parent, Vector3 at, Transform watch, Func<Vector3, Vector3> onGround)
         {
@@ -46,7 +48,7 @@ namespace Roguelike
         {
             Vector3 who = watched != null ? watched.position : transform.position + Vector3.forward * 50f, middle = transform.position;
             if ((who - middle).sqrMagnitude > 70f * 70f) return;
-            float dt = Time.deltaTime, time = Time.time;
+            float dt = Time.deltaTime, time = Time.time, keepsOff = Afraid != null && Afraid() ? cfg.toadletAfraid : cfg.toadletShy;
             var family = toad.family;
             rig.Clear();
             for (int i = 0; i < all.Length; i++)
@@ -57,14 +59,16 @@ namespace Roguelike
                 t.land += dt / 0.16f;
                 if (t.hop < 0f)
                 {
-                    bool shy = near < cfg.toadletShy;
+                    bool shy = near < keepsOff;
                     t.rest -= dt * (shy ? 6f : 1f);
                     // Has a look at whoever's come.
                     if (near < 9f && !shy) t.yaw = Mathf.MoveTowardsAngle(t.yaw, Yaw(to), 220f * dt);
                     if (t.rest <= 0f)
                     {
                         Vector3 goal;
-                        if (shy) goal = t.at - to.normalized * 1.3f;
+                        // With their backs to the far side already, all they can do is shuffle about there.
+                        if (shy && Flat(t.at - middle).magnitude > cfg.penRadius * 0.85f && Vector3.Dot(t.at - middle, to) < 0f) goal = t.at + Quaternion.Euler(0f, UnityEngine.Random.value < 0.5f ? 90f : -90f, 0f) * to.normalized * 0.4f;
+                        else if (shy) goal = t.at - to.normalized * 1.3f;
                         else
                         {
                             Vector2 about = UnityEngine.Random.insideUnitCircle * cfg.penRadius;
@@ -72,7 +76,7 @@ namespace Roguelike
                         }
                         Vector3 off = Flat(goal - middle);
                         if (off.magnitude > cfg.penRadius) goal = middle + off.normalized * cfg.penRadius;
-                        if (Flat(goal - t.at).magnitude < 0.25f) goal = middle + Quaternion.Euler(0f, UnityEngine.Random.Range(-60f, 60f), 0f) * -Flat(t.at - middle) * 0.5f;
+                        if (!shy && Flat(goal - t.at).magnitude < 0.25f) goal = middle + Quaternion.Euler(0f, UnityEngine.Random.Range(-60f, 60f), 0f) * -Flat(t.at - middle) * 0.5f;
                         (t.from, t.to, t.hop) = (t.at, ground(goal), 0f);
                         t.yaw = Yaw(Flat(t.to - t.from));
                     }
@@ -95,7 +99,7 @@ namespace Roguelike
                     if (near < 25f) Croaked?.Invoke(t.at);
                 }
                 float up = t.hop >= 0f ? Mathf.Sin(Mathf.Clamp01(t.hop) * Mathf.PI) * 0.45f : 0f, land = Mathf.Clamp01(1f - t.land), crouch = t.hop < 0f && t.rest < 0.15f ? 1f - t.rest / 0.15f : 0f;
-                var pose = new RigPose { time = time, seed = t.seed, hop = t.hop, awake = true, land = land, crouch = Mathf.Clamp01(crouch), startle = near < cfg.toadletShy + 1f ? 1f : 0f };
+                var pose = new RigPose { time = time, seed = t.seed, hop = t.hop, awake = true, land = land, crouch = Mathf.Clamp01(crouch), startle = near < keepsOff + 1f ? 1f : 0f };
                 float size = cfg.toadletScale * family.model.scale * t.size, flat = 1f - 0.25f * land - 0.15f * pose.crouch + 0.02f * Mathf.Sin(time * 3f + t.seed);
                 rig.Add(Matrix4x4.TRS(t.at + Vector3.up * up, Quaternion.Euler(t.hop >= 0f ? Mathf.Lerp(-16f, 16f, t.hop) : 0f, t.yaw, 0f), new Vector3(2f - flat, flat, 2f - flat) * size), pose);
             }

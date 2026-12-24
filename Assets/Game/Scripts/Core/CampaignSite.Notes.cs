@@ -9,6 +9,10 @@ namespace Roguelike
     {
         public EnemyFamilyConfig species;
         public string note, where;
+        /// <summary>What they wrote before they had a gun, if they'd made friends with one. Null: they hadn't.</summary>
+        public string fond;
+        /// <summary>They've killed one since, so that's crossed out.</summary>
+        public bool crossedOut;
         /// <summary>They've learned something about it, and they've had the big one.</summary>
         public bool met, elder;
         public int research, rank;
@@ -39,7 +43,11 @@ namespace Roguelike
                     elder = session.HasReceipt("xp/elder/" + id), where = have > 0 ? Haunts(h.species) : null, parts = new List<(string, int)>(),
                     trialTitle = h.title, trial = TrialText(h), trialOpen = session.TrialOpen(id), trialPassed = session.HasReceipt(CampaignSession.TrialKey(id)),
                     counted = TrialNews.hunt == h ? TrialNews.now : session.TrialCount(id), of = h.count,
+                    fond = cfg.before != null && WasFriendly(h.species) ? cfg.before.Find(h.species)?.note : null,
                 };
+                // It's another sort of notebook until there's a gun.
+                (n.met, n.crossedOut) = (n.met || n.fond != null, n.met && n.fond != null);
+                if (InOpening) (n.met, n.where) = (n.fond != null, null);
                 foreach (var g in cfg.grafts) if (g != null && g.species == h.species) n.parts.Add((g.displayName, Mathf.Min(n.rank, g.MaxRank)));
                 notes.Add(n);
             }

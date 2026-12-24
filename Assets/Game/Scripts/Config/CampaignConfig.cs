@@ -103,6 +103,8 @@ namespace Roguelike
         [Tooltip("Seconds between one's hops, and how near you get before they'd rather be over there.")]
         public Vector2 toadletRests = new(0.8f, 3.2f);
         [Min(0)] public float toadletShy = 2.6f;
+        [Tooltip("And how near once you've got a gun.")]
+        [Min(0)] public float toadletAfraid = 9f;
         public SoundSet toadletCroak;
         [Tooltip("The Brassback's, mended.")]
         public Vector2 bathAt;
@@ -283,6 +285,8 @@ namespace Roguelike
     [CreateAssetMenu(menuName = "Roguelike/Campaign Config")]
     public class CampaignConfig : ScriptableObject
     {
+        [Tooltip("What there is to do before there's a gun: petting, flowers, lost toadlets. Empty: nothing.")]
+        public BeforeConfig before;
         [Tooltip("The campaign's copy of the map. Same art as survival; campaign-only layers go on top.")]
         public MapConfig map;
         [Tooltip("Campaign movement: sprint, stamina, dodge. Empty uses survival's player config.")]

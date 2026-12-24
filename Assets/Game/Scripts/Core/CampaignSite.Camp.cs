@@ -22,6 +22,7 @@ namespace Roguelike
 
         void InitCamp()
         {
+            step = session.Character.opening;
             hasCamp = cfg.camp != null && run.Map != null && run.Map.TryMarker(cfg.camp.marker, out campAt);
             LayOrphans();
             ShowKeeps();
@@ -92,7 +93,7 @@ namespace Roguelike
         // Changes when anything it depends on does.
         int KeepsNow()
         {
-            int k = 17;
+            int k = InOpening ? 19 : 17;
             foreach (var p in cfg.patterns) k = k * 31 + (Surgery.PatternOwned(session.Character, p, cfg) ? run.GunInUse == p.gun ? 2 : 1 : 0);
             k = k * 31 + (WardenBeaten && cfg.toad != null ? 1 : 0);
             k = k * 31 + (cfg.brassback != null && session.HuntDone(cfg.brassback.id) ? 1 : 0);
@@ -100,14 +101,15 @@ namespace Roguelike
             return k * 31 + Brood;
         }
 
-        // Out of her nests, and off the belt.
-        int Brood => (session.GetFlag(CampRegion, HomeFlag) != 0 ? session.GetFlag(CampRegion, LeftFlag) : 0) + session.GetFlag(CampRegion, BasketFlag);
+        // Out of her nests, off the belt, and the ones that got lost.
+        int Brood => ToadletsHome + (session.GetFlag(CampRegion, HomeFlag) != 0 ? session.GetFlag(CampRegion, LeftFlag) : 0) + session.GetFlag(CampRegion, BasketFlag);
 
         Vector3 InCamp(Vector2 p) => OnGround(campAt + new Vector3(p.x, 0f, p.y));
 
         void ShowKeeps()
         {
-            if (!hasCamp || step != OpeningStep.Joined && InOpening) return;
+            // Before there's a gun there's nothing to keep, but there's a pen for anybody who's lost.
+            if (!hasCamp || InOpening && cfg.before == null) return;
             int now = KeepsNow();
             if (now == shownKeeps) return;
             shownKeeps = now;
@@ -116,6 +118,8 @@ namespace Roguelike
             keeps.SetParent(transform, false);
             bath = null;
             var c = cfg.camp;
+            StandPen(c);
+            if (InOpening) return;
             if (c.rack.IsSet) HangGuns(c);
             if (cfg.toad != null && WardenBeaten && c.post.IsSet)
             {
@@ -129,15 +133,21 @@ namespace Roguelike
                 mats.Convert(model);
                 crown.localScale = Vector3.one * c.crownScale;
             }
-            int brood = Brood;
-            if (cfg.toad != null && brood > 0 && c.pen.IsSet)
-            {
-                Vector3 at = InCamp(c.penAt);
-                Stand(c.pen, at, c.penYaw, 1f, Vector3.zero, 0f);
-                ToadletPen.Build(c, cfg.toad, brood, mats, keeps, at, run.Player.transform, OnGround).Croaked += p => PlaySound?.Invoke(c.toadletCroak, p, 1.7f);
-            }
             if (cfg.brassback != null && session.HuntDone(cfg.brassback.id) && cfg.brassback.tubModel.IsSet) RunBath(c);
             if (cfg.thief != null && session.HuntDone(cfg.thief.id)) PackThiefView.LeavePack(cfg.thief, mats, keeps, InCamp(c.packAt), OnGround).localScale = Vector3.one;
+        }
+
+        void StandPen(CampConfig c)
+        {
+            int brood = Brood;
+            if (cfg.toad == null || !c.pen.IsSet || brood <= 0 && cfg.before == null) return;
+            Vector3 at = InCamp(c.penAt);
+            Stand(c.pen, at, c.penYaw, 1f, Vector3.zero, 0f);
+            if (brood <= 0) return;
+            var pen = ToadletPen.Build(c, cfg.toad, brood, mats, keeps, at, run.Player.transform, OnGround);
+            pen.Croaked += p => PlaySound?.Invoke(c.toadletCroak, p, 1.7f);
+            // They know what a gun is.
+            pen.Afraid = () => run.Armed;
         }
 
         Transform Stand(in PrefabModel model, Vector3 at, float yaw, float scale, Vector3 solid, float solidUp)

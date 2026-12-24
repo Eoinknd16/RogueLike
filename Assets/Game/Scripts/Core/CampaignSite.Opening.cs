@@ -112,6 +112,7 @@ namespace Roguelike
                 EnterStep();
                 if (step == OpeningStep.Joined)
                 {
+                    TheTurn();
                     run.Fx.Spawn(run.Gun.transform.position, 0.3f, 2.2f, 0.4f, crackColor);
                     run.Gun.Startle();
                     Announced?.Invoke("Pip is in the gun", "Kill or eat creatures to learn their parts, then fit them at a table");

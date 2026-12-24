@@ -28,7 +28,8 @@ namespace Roguelike
             if (family < 0) return;
             toad = new ToadSim(t, run.Horde, run.Sim.Strikes, family, at);
             run.Sim.Toad = toad;
-            toad.Woke += () => Announced?.Invoke(t.displayName, t.line);
+            // If they've got her children, she says so.
+            toad.Woke += () => Announced?.Invoke(t.displayName, cfg.before != null && cfg.before.mumLine.Length > 0 && ToadletsHome > 0 ? cfg.before.mumLine : t.line);
             toad.GaveUp += () => Announced?.Invoke(t.displayName, "She has gone back to sleep");
             toad.Turned += TurnWater;
             ToadView.Build(toad, run, mats, transform, () =>
@@ -106,6 +107,7 @@ namespace Roguelike
         {
             DrawReel();
             WearHat(Time.deltaTime);
+            TickFlowers();
             // Each beats like something that's still alive.
             for (int i = 0; i < flames.Count; i++)
                 if (flames[i].gameObject.activeSelf) flames[i].localScale = Vector3.one * (0.42f + 0.06f * Mathf.Pow(Mathf.Abs(Mathf.Sin(Time.time * 1.9f + i)), 6f));

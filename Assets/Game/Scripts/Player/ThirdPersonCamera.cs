@@ -73,6 +73,33 @@ namespace Roguelike
         public bool Mourning { get; set; }
         float grief;
 
+        /// <summary>
+        /// Something they're busy with: the camera comes round to where both can be seen from the side, and goes back
+        /// when it's null. Where they're facing, and what's forwards, don't change.
+        /// </summary>
+        public Vector3? Beside { get; set; }
+        /// <summary>Which side of them to see it from: 1 their right, -1 their left, 0 whichever's nearer.</summary>
+        public float BesideFrom { get; set; }
+        float beside, besideYaw;
+        Vector3 besideMiddle;
+
+        void LookFromTheSide(float dt)
+        {
+            if (Beside is { } other)
+            {
+                Vector3 to = other - target.position;
+                // Whichever side's nearer, and then it stays there.
+                if (beside <= 0f)
+                {
+                    float line = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg, right = Mathf.DeltaAngle(Yaw, line + cfg.besideAngle), left = Mathf.DeltaAngle(Yaw, line - cfg.besideAngle);
+                    // Looking off to their right, it's on their left.
+                    besideYaw = BesideFrom < 0f ? right : BesideFrom > 0f ? left : Mathf.Abs(right) < Mathf.Abs(left) ? right : left;
+                }
+                besideMiddle = Vector3.ProjectOnPlane(to, Vector3.up) * 0.5f;
+            }
+            beside = Mathf.MoveTowards(beside, Beside != null ? 1f : 0f, dt / Mathf.Max(0.05f, cfg.besideSeconds));
+        }
+
         /// <summary>Turns on shake and kicks. Null turns them off.</summary>
         public void SetFeel(FeelConfig feelConfig) => feel = feelConfig;
 
@@ -120,6 +147,7 @@ namespace Roguelike
             if (dt > 0f) targetVelocity = Vector3.Lerp(targetVelocity, (target.position - lastTargetPos) / dt, 1f - Mathf.Exp(-10f * dt));
             lastTargetPos = target.position;
             smoothedPivot = Vector3.Lerp(smoothedPivot, target.position, t);
+            LookFromTheSide(dt);
             Apply(dt);
             cam.fieldOfView = cfg.fieldOfView * Zoom;
 
@@ -223,14 +251,15 @@ namespace Roguelike
 
         void Apply(float dt)
         {
-            Quaternion rot = Quaternion.Euler(Pitch, Yaw, 0f);
+            float b = Mathf.SmoothStep(0f, 1f, beside), yaw = Yaw + besideYaw * b;
+            Quaternion rot = Quaternion.Euler(Mathf.Lerp(Pitch, cfg.besidePitch, b), yaw, 0f);
             // Looking up, it comes in close over the shoulder, so the player isn't standing in the way.
             float up = Pitch < 0f && cfg.minPitch < 0f ? Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(Pitch / cfg.minPitch * 1.4f)) : 0f;
             float side = Mathf.Lerp(cfg.shoulderOffset, cfg.lookUpShoulder, up), back = Mathf.Lerp(cfg.distance, cfg.lookUpDistance, up);
             float g = Mathf.SmoothStep(0f, 1f, grief);
-            back = Mathf.Lerp(back, cfg.mournDistance, g);
-            float high = Mathf.Lerp(cfg.pivotHeight + cfg.lookUpRise * up, cfg.mournHeight, g);
-            Vector3 pivot = smoothedPivot + Vector3.up * high + Quaternion.Euler(0f, Yaw, 0f) * Vector3.right * Mathf.Lerp(side * shoulder, cfg.mournSide, g);
+            back = Mathf.Lerp(Mathf.Lerp(back, cfg.mournDistance, g), cfg.besideDistance, b);
+            float high = Mathf.Lerp(Mathf.Lerp(cfg.pivotHeight + cfg.lookUpRise * up, cfg.mournHeight, g), cfg.besideHeight, b);
+            Vector3 pivot = smoothedPivot + Vector3.up * high + Quaternion.Euler(0f, yaw, 0f) * Vector3.right * (Mathf.Lerp(side * shoulder, cfg.mournSide, g) * (1f - b)) + besideMiddle * b;
             Vector3 pos = pivot - rot * Vector3.forward * back;
             // It never goes under the sand: it slides up its own line of sight instead, so what you aim at stays put.
             float floor = smoothedPivot.y + cfg.groundClearance;

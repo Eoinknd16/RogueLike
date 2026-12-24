@@ -1,6 +1,6 @@
 # What's new, and how to try it
 
-Built on 22 and 23 December 2026. Everything is committed and pushed, and all 494 tests pass, but **no person has played any of this yet**, so treat every difficulty number as a first guess.
+Built from 22 to 24 December 2026. Everything is committed and pushed, and all 513 tests pass, but **no person has played any of this yet**, so treat every difficulty number as a first guess.
 
 ## Your first real playtest
 
@@ -12,6 +12,19 @@ Built on 22 and 23 December 2026. Everything is committed and pushed, and all 49
 **Markers lead you round the rocks now,** and the distance on them is the walk, not the straight line. They only used to point through them.
 
 After that, use the rest of this page to jump to particular things.
+
+## Before the gun
+
+You asked for the start to feel like a cute little game, and then carnage. Start a **new campaign** and take your time getting to Pip. You can run straight past all of this.
+
+- **Pet anything (E).** All twelve species have their own reaction. Most of them come along behind you afterwards, up to five.
+- **Pick a flower,** then give it to somebody. There are three patches: before the first frogs, further down the same road, and by Pip.
+- **Four lost toadlets** are sitting along the road with a light over them, calling. They hop after you in a line. Take them to the pen by the camp and let them in.
+- **J is a notebook about your friends** until there's a gun.
+
+Then do the surgery **with everybody still behind you**, and stand still for a few seconds afterwards. After you've killed one of them, look at its page in the notebook again.
+
+**Tell me:** whether petting takes too long, whether anybody gets stuck behind you, and whether the turn lands. Every word and number is in `Assets/Game/Data/Before.asset`.
 
 ## Multiplayer: three party games
 

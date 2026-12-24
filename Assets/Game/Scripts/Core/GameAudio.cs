@@ -383,10 +383,20 @@ namespace Roguelike
             }
         }
 
+        float hushed;
+
+        /// <summary>The world stops making a noise, at once, and comes back slowly after this many seconds.</summary>
+        public void Hush(float seconds)
+        {
+            hushed = seconds;
+            if (seconds > 0f) foreach (var s in beds) s.volume = 0f;
+        }
+
         // Cross-fades to the wanted bed, at the ambience volume from settings.
         void UpdateBeds()
         {
             float target = cfg.ambienceVolume * GameSettings.AmbienceVolume;
+            if (hushed > 0f) { hushed -= Time.unscaledDeltaTime; return; }
             float step = Time.unscaledDeltaTime / Mathf.Max(0.05f, cfg.ambienceFade);
             var current = beds[bed];
             if (current.clip != wantedBed)

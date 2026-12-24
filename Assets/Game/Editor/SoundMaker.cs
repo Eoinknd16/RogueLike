@@ -38,6 +38,7 @@ namespace Roguelike.EditorTools
             Takes("Wood", 4, (r, i) => Wood(r, 0.3, 190.0 + 30.0 * i));
             Takes("Spit", 4, (r, i) => Spit(r, 0.32));
             Takes("Splat", 4, (r, i) => Splat(r, 0.45));
+            Friendly();
             Weather();
             AssetDatabase.Refresh();
             foreach (var guid in AssetDatabase.FindAssets("t:AudioClip", new[] { Out.TrimEnd('/') }))
@@ -55,6 +56,53 @@ namespace Roguelike.EditorTools
         {
             Weather();
             AssetDatabase.Refresh();
+        }
+
+        [MenuItem("Roguelike/Make Friendly Sounds")]
+        static void MakeFriendly()
+        {
+            Directory.CreateDirectory(Out);
+            Friendly();
+            AssetDatabase.Refresh();
+        }
+
+        static void Friendly()
+        {
+            Takes("Purr", 3, (r, i) => Purr(r, 1.7, 24.0 + 2.0 * i));
+            Takes("Coo", 4, (r, i) => Coo(r, 0.34 + 0.05 * (i % 2), 250.0 + 28.0 * i, i % 2 == 0));
+        }
+
+        // A big throat, contented: a soft low thump two dozen times a second, breathing in and out.
+        static double[] Purr(System.Random r, double seconds, double rate)
+        {
+            var x = New(seconds);
+            var air = Band(Noise(r, seconds), 60, 700);
+            double phase = 0;
+            for (int i = 0; i < x.Length; i++)
+            {
+                double t = i / (double)Rate, breath = 0.55 + 0.45 * Math.Sin(Tau * t / seconds * 2 - 1.2);
+                phase += rate * (0.94 + 0.12 * breath) / Rate;
+                double beat = phase - Math.Floor(phase), thump = Math.Exp(-beat * 6.5) * (1 - Math.Exp(-beat * 70));
+                x[i] = thump * breath * (1.5 * Math.Sin(Tau * 92 * beat / rate) + 1.1 * Math.Sin(Tau * 188 * beat / rate) + 1.6 * air[i]);
+            }
+            return Finish(x, 0.08, 0.25);
+        }
+
+        // "Mrrp?" Small, round, and either asking or pleased.
+        static double[] Coo(System.Random r, double seconds, double low, bool asks)
+        {
+            var x = New(seconds);
+            double phase = 0;
+            for (int i = 0; i < x.Length; i++)
+            {
+                double t = i / (double)Rate, u = i / (double)x.Length;
+                double f = low * (asks ? 1 + 0.75 * u * u : 1 + 0.34 * Math.Sin(Math.PI * u)) * (1 + 0.035 * Math.Sin(Tau * 27 * t) * (1 - u));   // a roll of the tongue to start
+                phase += Tau * f / Rate;
+                double form = 480 + 420 * Math.Sin(Math.PI * Math.Min(1, u * 1.2)), s = 0;
+                for (int k = 1; k <= 9; k++) s += Math.Sin(phase * k) / k * (0.35 + Math.Exp(-Math.Pow((k * f - form) / 330, 2)));
+                x[i] = (s + 0.05 * (r.NextDouble() - 0.5)) * Math.Pow(Math.Sin(Math.PI * Math.Min(1, u * 1.01)), 0.8);
+            }
+            return Finish(x, 0.012, 0.06);
         }
 
         static void Weather()

@@ -253,6 +253,10 @@ namespace Roguelike
 
         /// <summary>The flask, for when it's in their hand.</summary>
         public Transform Flask { get; set; }
+        /// <summary>Which side that hand's on: 1 their right, -1 their left.</summary>
+        public float FreeSide => supUpper.Valid ? Mathf.Sign(Vector3.Dot(supUpper.t.position - transform.position, transform.right)) : 0f;
+        /// <summary>Something held in that hand, upright, whenever there's nothing else for it to do.</summary>
+        public Transform Carried { get; set; }
 
         /// <summary>Something's hit them.</summary>
         /// <param name="from">Where it came from.</param>
@@ -296,9 +300,15 @@ namespace Roguelike
                 Vector3 shoulder = supUpper.t.position, far = shoulder + Vector3.ClampMagnitude(reachAt - shoulder, ArmLength);
                 TwoBoneIK(supUpper.t, supFore.t, supHand.t, Vector3.Lerp(supHand.t.position, far, Mathf.SmoothStep(0f, 1f, out_ * 1.3f)), Hint(supUpper.t, -1f));
             }
-            if (drink <= 0f || !head.Valid) return;
             float side = Mathf.Sign(Vector3.Dot(supUpper.t.position - (body.Valid ? body.t.position : transform.position), BodyRight) + 1e-4f), up = Mathf.SmoothStep(0f, 1f, drink);
             Quaternion torso = Quaternion.AngleAxis(hipRel + twist, Vector3.up) * Quaternion.LookRotation(Forward, Vector3.up);
+            if (Carried != null)
+            {
+                if (reach >= 1f && drink <= 0f)
+                    TwoBoneIK(supUpper.t, supFore.t, supHand.t, supUpper.t.position + torso * new Vector3(cfg.carryAt.x * side, cfg.carryAt.y, cfg.carryAt.z), Hint(supUpper.t, -1f));
+                Carried.SetPositionAndRotation(supHand.t.position, torso * Quaternion.Euler(cfg.carryLean + 5f * Mathf.Sin(time * 2.1f), 0f, -6f * side));
+            }
+            if (drink <= 0f || !head.Valid) return;
             Vector3 mouth = head.t.position + torso * new Vector3(cfg.drinkAt.x * side, cfg.drinkAt.y, cfg.drinkAt.z);
             TwoBoneIK(supUpper.t, supFore.t, supHand.t, Vector3.Lerp(supHand.t.position, mouth, up), Hint(supUpper.t, -1f));
             if (Flask == null) return;

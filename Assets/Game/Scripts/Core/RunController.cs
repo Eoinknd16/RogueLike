@@ -426,6 +426,8 @@ namespace Roguelike
 
         /// <summary>False until there's a living gun to fire (the campaign's opening).</summary>
         public bool Armed { get; private set; } = true;
+        /// <summary>What something else is having creatures do, on top of what they do by themselves, by their number.</summary>
+        public Dictionary<int, PetPose> Posed => hordeRenderer.Posed;
 
         /// <summary>Campaign opening: what the scavenger is holding. Creatures leave them alone until it's alive.</summary>
         public void SetAssembly(GunController.Assembly assembly)

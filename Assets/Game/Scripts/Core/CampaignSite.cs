@@ -143,6 +143,7 @@ namespace Roguelike
             InitVaults();
             ApplyStats();   // the flask is there now
             InitOpening();
+            InitBefore();
             run.Horde.Exploded += OnExploded;
             run.Bullets.HitWall += OnBulletWall;
             session.FlagHeard += Hear;
@@ -157,6 +158,7 @@ namespace Roguelike
                 session.FlagHeard -= Hear;
             }
 
+            EndBefore();
             if (run != null && run.Sim != null)
             {
                 run.Horde.Exploded -= OnExploded;
@@ -374,12 +376,14 @@ namespace Roguelike
             Wade(feet);
             Grapple(feet);
             Explore(feet);
+            TickBefore(feet);
+            if (Petting_) return;
             if (RipPipOff(feet) || UseVaults(feet) || LookInPack(feet) || UseRoads(feet) || UseShortcuts(feet) || OpenChests(feet) || UseSluice(feet) || UseSocket(feet) || UseBoard(feet) || UseCamp(feet)) return;
             if (KeepOnMap(feet) || UpdateOpening(feet) || TakeGun(feet) || UseDoors(feet)) return;
 
             Vector3 tableAt = TablePosition;
             Vector3 to = tableAt - feet;
-            if (new Vector2(to.x, to.z).magnitude > cfg.interactRange || Mathf.Abs(to.y) > 3f) return;
+            if (new Vector2(to.x, to.z).magnitude > cfg.interactRange || Mathf.Abs(to.y) > 3f) { UseBefore(feet); return; }
             if (step < OpeningStep.FoundPip)
             {
                 Prompt = step == OpeningStep.Start ? "A surgery table. You have nothing to work on" : "The chassis is empty. There's nothing to put in it yet";
