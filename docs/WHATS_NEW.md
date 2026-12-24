@@ -1,6 +1,6 @@
 # What's new, and how to try it
 
-Built from 22 to 24 December 2026. Everything is committed and pushed, and all 524 tests pass, but **no person has played any of this yet**, so treat every difficulty number as a first guess.
+Built from 22 to 24 December 2026. Everything is committed and pushed, and all 526 tests pass, but **no person has played any of this yet**, so treat every difficulty number as a first guess.
 
 ## Your first real playtest
 
@@ -54,6 +54,8 @@ In the editor, **Page Down** steps through them. **Tell me** what you think of t
 **With friends:** everybody needs the same build. One of you picks a game and *With friends*. The code's on the screen, and in the pause menu to copy. The others choose *Multiplayer*, then *Join a friend*. The notes about routers and firewalls under *Playing together* go for this too.
 
 **New: the crown.** Whoever's won the most matches wears it until somebody beats them, so everybody knows who to go for. And at the end of each match you're all called something. You can add your own to *Awards* in `Party.asset`, and your friends will get them if you build it.
+
+**With a controller:** every prompt now shows the controller's button as soon as you touch it, and the key when you go back to the keyboard. PlayStation pads get their own names. I've only had a pretend controller, so please try a real one before the playtest.
 
 **What to watch for:** who's having the most fun, and whether anybody's stuck with nothing to do. Every number is in `Assets/Game/Data/Party.asset`: how long to hold Pip, how fast he heats up, how much each gun hurts players, and how good the robots are.
 

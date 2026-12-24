@@ -205,9 +205,14 @@ namespace Roguelike
             y += 29f;
         }
 
+        /// <summary>How wide the box round a button's name is, and what's between it and the words after it.</summary>
+        float KeyWide(string key) => Mathf.Max(36f, keyCap.CalcSize(new GUIContent(key)).x + 20f);
+        const float KeyGap = 14f;
+
         // The menu's hint for a key: a letter in a box. Returns where the text after it starts.
-        float Key(float x, float y, string key, float alpha, float wide = 36f)
+        float Key(float x, float y, string key, float alpha, float wide = 0f)
         {
+            if (wide <= 0f) wide = KeyWide(key);
             var box = new Rect(x, y, wide, 36f);
             Fill(box, Faded(look.panelBottom, 0.85f * alpha));
             Fill(new Rect(box.x, box.y, box.width, 2f), Faded(look.gold, alpha));
@@ -215,7 +220,7 @@ namespace Roguelike
             Fill(new Rect(box.x, box.y, 2f, box.height), Faded(look.gold, alpha));
             Fill(new Rect(box.xMax - 2f, box.y, 2f, box.height), Faded(look.gold, alpha));
             Write(box, key, keyCap, Faded(look.cream, alpha), 0f);
-            return box.xMax + 14f;
+            return box.xMax + KeyGap;
         }
     }
 }

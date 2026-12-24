@@ -38,7 +38,7 @@ namespace Roguelike
             var bar = new Rect(middle - 170f, y + 46f, 340f, 14f);
             if (coop.Helper != null || d.Helped > 0.01f) Bar(bar, d.Helped, look.gold);
             else Bar(bar, d.Left01, new Color(0.9f, 0.2f, 0.22f));
-            Write(new Rect(middle - 500f, y + 70f, 1000f, 34f), d.Giving > 0.02f ? $"Giving up  {Mathf.RoundToInt(d.Giving * 100f)}%" : $"{Mathf.CeilToInt(d.Left)}      Hold E to give up", friendStyle, Faded(look.cream, 0.85f));
+            Write(new Rect(middle - 500f, y + 70f, 1000f, 34f), d.Giving > 0.02f ? $"Giving up  {Mathf.RoundToInt(d.Giving * 100f)}%" : $"{Mathf.CeilToInt(d.Left)}      Hold {Buttons.Name(Act.Interact)} to give up", friendStyle, Faded(look.cream, 0.85f));
         }
 
         // Somewhere out of sight: on the edge of the screen, the way you'd turn.

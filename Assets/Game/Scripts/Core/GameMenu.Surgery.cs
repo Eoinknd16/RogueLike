@@ -554,8 +554,10 @@ namespace Roguelike
                 else if (items[selected].cycle != null) DrawFrameDetails(w - DetailsWide - 50f, 60f, appear);
             }
 
-            string hint = Joining ? "Drag Pip onto the chassis     Esc / B: leave"
-                : "Drag: turn / attach / rip     Click or A: do it for me     Tab / LB: " + (body ? "Pip" : "yourself") + "     Esc / B: leave";
+            string leave = $"     {Buttons.Name(Act.Back)}: leave", other = body ? "Pip" : "yourself";
+            string hint = Buttons.Pad ? $"{Buttons.Name(Act.Submit)}: do it for me     Right stick: turn     {(Joining ? "" : $"{Buttons.Name(Act.Grapple)}: {other}")}{leave}"
+                : Joining ? "Drag Pip onto the chassis" + leave
+                : $"Drag: turn / attach / rip     Click: do it for me     Tab: {other}{leave}";
             Fill(new Rect(0f, ReferenceHeight - 58f, w, 58f), new Color(0.03f, 0.01f, 0.03f, 0.7f * appear));
             // Beside the list, or as far along as it'll fit.
             float hintWide = lineStyle.CalcSize(new GUIContent(hint)).x;

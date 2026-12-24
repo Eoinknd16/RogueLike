@@ -208,16 +208,16 @@ namespace Roguelike
             if (health.IsDead) return;
             if (party.Prompt != null)
             {
-                float y = ReferenceHeight * 0.735f, wide = promptStyle.CalcSize(new GUIContent(party.Prompt)).x + 50f, x = Mathf.Max((w - wide) * 0.5f, w * 0.5f - 10f);
+                float y = ReferenceHeight * 0.735f, wide = promptStyle.CalcSize(new GUIContent(party.Prompt)).x + (party.PromptBlocked ? 0f : KeyWide(Buttons.Name(Act.Interact)) + KeyGap), x = Mathf.Max((w - wide) * 0.5f, w * 0.5f - 10f);
                 Pointed(new Rect(x - 40f, y - 8f, wide + 80f, 52f), Faded(look.panelBottom, 0.72f));
                 if (party.Progress > 0f) Bar(new Rect(x, y + 54f, wide, 11f), party.Progress, look.gold);
-                if (!party.PromptBlocked) x = Key(x, y, "E", 1f);
+                if (!party.PromptBlocked) x = Key(x, y, Buttons.Name(Act.Interact), 1f);
                 Write(new Rect(x, y, wide + 20f, 36f), party.Prompt, promptStyle, party.PromptBlocked ? new Color(1f, 0.55f, 0.46f) : look.cream);
             }
             // Nothing in their hands: what they can do about it.
             if (run.Armed || !Rules.Live || Rules.Game != PartyGame.HotPip) return;
             float foot = ReferenceHeight - 78f, cx = w * 0.5f, a = party.DiveReady >= 1f ? 0.9f : 0.45f;
-            Write(new Rect(cx - 300f, foot, 600f, 34f), "Click to dive at somebody", partyLine, Faded(look.cream, a));
+            Write(new Rect(cx - 300f, foot, 600f, 34f), $"{Buttons.Name(Act.Fire)} to dive at somebody", partyLine, Faded(look.cream, a));
             Bar(new Rect(cx - 90f, foot + 38f, 180f, 8f), party.DiveReady, look.gold, a);
         }
 
@@ -227,7 +227,7 @@ namespace Roguelike
         {
             var about = party.Config.About(Rules.Game);
             var door = Coop.Current?.Door;
-            string[] lines = (about.rules ?? "").Split('\n');
+            string[] lines = Buttons.Fill(about.rules ?? "").Split('\n');
             float tall = 178f + lines.Length * 32f + (door != null ? 46f : 0f), x = w * 0.5f, y = 36f, half = 480f;
             foreach (var line in lines) half = Mathf.Max(half, partyLine.CalcSize(new GUIContent(line.Trim())).x * 0.5f + 40f);
             // Clear of the score.
@@ -249,7 +249,7 @@ namespace Roguelike
                 y += 46f;
             }
             int players = Rules.Seats.Count;
-            string start = party.Hosting ? $"{players} here.   Enter to start.   Esc for robots and other games" : $"{players} here.   Waiting for {party.NameOf(0)} to start";
+            string start = party.Hosting ? $"{players} here.   {Buttons.Name(Act.Begin)} to start.   {Buttons.Name(Act.Pause)} for robots and other games" : $"{players} here.   Waiting for {party.NameOf(0)} to start";
             Write(new Rect(x - 460f, y + 8f, 920f, 34f), start, partyLine, Faded(look.cream, 0.75f + 0.25f * Mathf.Sin(Time.time * 4f)));
         }
 
@@ -267,7 +267,13 @@ namespace Roguelike
                 var box = new Rect(x, taken ? y - 14f : y, wide, tall);
                 Fill(new Rect(box.x - 3f, box.y - 3f, box.width + 6f, box.height + 6f), Faded(taken ? look.gold : look.goldDark, a));
                 Fill(box, Faded(look.panelBottom, 0.96f * a));
-                if (seat.chose < 0) Key(box.x + 14f, box.y + 12f, (i + 1).ToString(), a);
+                float after = 60f;
+                if (seat.chose < 0)
+                {
+                    string pick = Buttons.Name(Act.First + i);
+                    Key(box.x + 14f, box.y + 12f, pick, a);
+                    after = KeyWide(pick) + 24f;
+                }
                 string name, about;
                 if (c.gun) (name, about) = (parts.patterns[c.which].displayName, parts.patterns[c.which].summary);
                 else
@@ -277,7 +283,7 @@ namespace Roguelike
                     about = c.rank > 0 && c.rank <= g.rankText.Length ? g.rankText[c.rank - 1] : party.About(c.which);
                     if (c.rank > 1) Pips(box.xMax - 58f, box.y + 30f, c.rank, 3);
                 }
-                Write(new Rect(box.x + 60f, box.y + 12f, wide - 76f, 36f), name, row, Faded(look.gold, a));
+                Write(new Rect(box.x + after, box.y + 12f, wide - after - 16f, 36f), name, row, Faded(look.gold, a));
                 Write(new Rect(box.x + 16f, box.y + 58f, wide - 32f, tall - 66f), about ?? "", partyWrap, Faded(look.cream, 0.85f * a));
             }
             if (seat.chose < 0) WriteOutlined(new Rect(0f, y - 50f, w, 40f), "Take one", bossName, look.cream);
@@ -317,7 +323,7 @@ namespace Roguelike
                 Write(new Rect(x - 405f, y + 31f, 420f, 26f), party.TitleOf(s.slot) ?? "", small, Faded(party.ColourOf(s.slot), 0.9f * shown));
                 y += each;
             }
-            Write(new Rect(x - 460f, y + 14f, 920f, 36f), party.Hosting ? "Enter to go again.   Esc for another game" : $"Waiting for {party.NameOf(0)}", partyLine, Faded(look.cream, shown * (0.75f + 0.25f * Mathf.Sin(Time.time * 4f))));
+            Write(new Rect(x - 460f, y + 14f, 920f, 36f), party.Hosting ? $"{Buttons.Name(Act.Begin)} to go again.   {Buttons.Name(Act.Pause)} for another game" : $"Waiting for {party.NameOf(0)}", partyLine, Faded(look.cream, shown * (0.75f + 0.25f * Mathf.Sin(Time.time * 4f))));
         }
     }
 }

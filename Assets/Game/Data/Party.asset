@@ -17,7 +17,7 @@ MonoBehaviour:
     pitch: One gun. Everybody wants him.
     rules: 'Grab Pip and jam him in your gun. Then everything wants you dead.
 
-      No gun? Click to dive at whoever has him. Three hits and he''s loose.
+      No gun? {fire} to dive at whoever has him. Three hits and he''s loose.
 
       He grows as he eats, and keeps it. But he gets hot: hang on too long and you''ll cook.
 
@@ -29,7 +29,7 @@ MonoBehaviour:
     pitch: Build a monster out of each other.
     rules: 'Creatures you kill grow you a part. Each part takes more of them than the last.
 
-      Kill a player, then hold E over the body to rip a part off and wear it.
+      Kill a player, then hold {take} over the body to rip a part off and wear it.
 
       Wear 8 parts and live for 20 seconds to win.'
     look: {fileID: 11400000, guid: f0a2ca9dad9740844b8b9452a6ee7b03, type: 2}
@@ -39,7 +39,7 @@ MonoBehaviour:
     pitch: All of you against everything.
     rules: 'More of them come every night. Something big comes every third.
 
-      Hold E by a friend who''s down to get them up. The fire heals you.
+      Hold {take} by a friend who''s down to get them up. The fire heals you.
 
       Take a part or a gun each dawn. How many nights can you last?'
     look: {fileID: 11400000, guid: 65af9f4aba53f594d9f479fb473253d6, type: 2}

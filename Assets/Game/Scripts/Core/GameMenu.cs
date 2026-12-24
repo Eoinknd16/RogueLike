@@ -246,7 +246,7 @@ namespace Roguelike
                     Button("Resume", () => Show(Screen.Playing));
                     if (HasMap) Button("Map", OpenMap);
                     if (HasCharacterScreen) Button(CharacterLabel(), () => OpenCharacter(Screen.Paused));
-                    if (HasNotes) Button("Field notes", () => OpenNotes(Screen.Paused));
+                    if (HasNotes) Button(Fond ? "My friends" : "Field notes", () => OpenNotes(Screen.Paused));
                     if (CanPlayTogether && GameSession.Mode == GameMode.Campaign && !GameSession.InPractice) Button(FriendsLabel(), () => OpenFriends(Screen.Paused));
                     Button(GameSession.Mode == GameMode.Campaign ? "Back to the last table" : "Restart run", () => { screen = Screen.Playing; restart(); });
                     Button("Controls", () => OpenControls(Screen.Paused));
@@ -584,7 +584,7 @@ namespace Roguelike
             if (screen == Screen.Character)
             {
                 DrawCharacter(x, w, appear);
-                Shadowed(new Rect(w - 760, ReferenceHeight - 64, 700, 40), "Spend a point: Enter / A.   Back: Tab / B", new GUIStyle(smallStyle) { alignment = TextAnchor.UpperRight }, cfg.dimText);
+                Shadowed(new Rect(w - 760, ReferenceHeight - 64, 700, 40), $"Spend a point: {Buttons.Name(Act.Submit)}.   Back: {(Buttons.Pad ? Buttons.Name(Act.Back) : "Tab")}", new GUIStyle(smallStyle) { alignment = TextAnchor.UpperRight }, cfg.dimText);
                 DrawFade(w);
                 return;
             }
@@ -623,7 +623,7 @@ namespace Roguelike
 
             string version = $"v{Application.version}";
             Shadowed(new Rect(x, ReferenceHeight - 64, 600, 40), version, smallStyle, cfg.dimText);
-            string hint = screen == Screen.Settings ? "Left / right to change.   Back: Esc / B" : "Select: Enter / A";
+            string hint = screen == Screen.Settings ? $"Left / right to change.   Back: {Buttons.Name(Act.Back)}" : $"Select: {Buttons.Name(Act.Submit)}";
             Shadowed(new Rect(w - 760, ReferenceHeight - 64, 700, 40), hint, new GUIStyle(smallStyle) { alignment = TextAnchor.UpperRight }, cfg.dimText);
             DrawFade(w);
         }
@@ -725,7 +725,7 @@ namespace Roguelike
             hx = KeyHint(hx, hy, "\u2191", appear);
             hx = KeyHint(hx - 6f, hy, "\u2193", appear);
             hx = HintText(hx + 4f, hy, "Navigate", appear);
-            hx = KeyHint(hx + 26f, hy, "Enter", appear);
+            hx = KeyHint(hx + 26f, hy, Buttons.Name(Act.Submit), appear);
             HintText(hx + 4f, hy, "Select", appear);
             Plain(new Rect(x0 + pw - 130f, 18f, 110f, 30f), $"v{Application.version}", new GUIStyle(keyStyle) { alignment = TextAnchor.UpperRight }, WithAlpha(cfg.dimText, 0.7f * appear));
         }

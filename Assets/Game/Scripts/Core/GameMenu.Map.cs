@@ -162,7 +162,8 @@ namespace Roguelike
 
             DrawLeads(w - side + 4f, side - 60f, appear);
             float hy = ReferenceHeight - 62f, hx = view.x;
-            foreach (var (key, what) in new[] { ("M", "Close"), ("Drag", "Move"), ("Wheel", "Zoom"), ("Enter", "Show me the way") })
+            foreach (var (key, what) in Buttons.Pad ? new[] { (Buttons.Name(Act.Back), "Close"), ("Right stick", "Move"), ("Triggers", "Zoom"), (Buttons.Name(Act.Submit), "Show me the way") }
+                : new[] { ("M", "Close"), ("Drag", "Move"), ("Wheel", "Zoom"), ("Enter", "Show me the way") })
             {
                 hx = KeyHint(hx, hy, key, appear);
                 hx = HintText(hx + 2f, hy, what, appear) + 26f;

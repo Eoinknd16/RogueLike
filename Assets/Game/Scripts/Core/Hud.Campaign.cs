@@ -30,7 +30,7 @@ namespace Roguelike
             session.LevelledUp += OnLevelUp;
             site.Announced += ShowBanner;
             site.EnteredRoom += (room, hint) => ShowBanner(char.ToUpperInvariant(room[0]) + room[1..], hint);
-            if (site.InRange) ShowBanner("Practice range", "Nothing here counts. Press E (Y) to finish.");
+            if (site.InRange) ShowBanner("Practice range", $"Nothing here counts. Press {Buttons.Name(Act.Interact)} to finish.");
         }
 
         void EndCampaign()
@@ -55,20 +55,20 @@ namespace Roguelike
 
         void LookForTips()
         {
-            if (site.InOpening && site.WroteItDown && !GameMenu.Frozen) Tip("friends", "J", "You wrote that down in your notebook");
+            if (site.InOpening && site.WroteItDown && !GameMenu.Frozen) Tip("friends", Buttons.Name(Act.Notes), "You wrote that down in your notebook");
             if (site.InRange || !run.Armed || health.IsDead) return;
             armedFor += Time.deltaTime;
             var sim = run.Sim;
             bool boss = sim.Toad is { Joined: true } || sim.Brassback is { Joined: true } || sim.Thief is { Joined: true } || sim.Husk is { Fighting: true };
-            if (health.Current < health.Max * 0.55f && !health.IsDead && run.Flask is { Left: > 0 }) Tip("flask", "F", "Drink from your flask. A table fills it again");
+            if (health.Current < health.Max * 0.55f && !health.IsDead && run.Flask is { Left: > 0 }) Tip("flask", Buttons.Name(Act.Flask), "Drink from your flask. A table fills it again");
             if (site.RingOutOfReach) Tip("ring", "!", "There's a ring up there. Something could hold on to that, if it had the reach");
             if (site.EliteHint is { } elite) Tip(elite.id, "!", elite.text);
             if (site.RoadHint is { } road) Tip("road/" + road.id, "!", road.text);
             if (researched.Count > 0 && site.OpenTrial(researched[0]) is { } open) Tip("trial/" + CampaignSession.SpeciesOf(researched[0]), "!", $"{researched[0].displayName} trial: {CampaignSite.TrialText(open.hunt)}. Worth {campaign.hunts.pays} research");
-            if (boss) Tip("dodge", "Alt", "Dodge. Nothing lands at the start of one");
-            if (armedFor > 6f) Tip("map", "M", "The map, and what there is to do");
-            if (armedFor > 20f && researched.Count > 2 && campaign.hunts != null) Tip("notes", "J", "What you know about everything you've met");
-            if (armedFor > 40f && player.Motor.Speed > 2f) Tip("sprint", "Shift", "Sprint. It costs stamina, and so does dodging");
+            if (boss) Tip("dodge", Buttons.Name(Act.Dodge), "Dodge. Nothing lands at the start of one");
+            if (armedFor > 6f) Tip("map", Buttons.Name(Act.Map), "The map, and what there is to do");
+            if (armedFor > 20f && researched.Count > 2 && campaign.hunts != null) Tip("notes", Buttons.Name(Act.Notes), "What you know about everything you've met");
+            if (armedFor > 40f && player.Motor.Speed > 2f) Tip("sprint", Buttons.Name(Act.Sprint), "Sprint. It costs stamina, and so does dodging");
         }
 
         void DrawTip(float w)
@@ -146,7 +146,7 @@ namespace Roguelike
         void OnLevelUp(int level)
         {
             int points = Levels.PointsFree(session.Character, campaign.levels);
-            ShowBanner($"Level {level}", points > 0 ? $"{points} point{(points == 1 ? "" : "s")} to spend. Press Tab (up on the pad)" : "");
+            ShowBanner($"Level {level}", points > 0 ? $"{points} point{(points == 1 ? "" : "s")} to spend. Press {Buttons.Name(Act.Character)}" : "");
             Celebrate();
         }
 
@@ -178,7 +178,7 @@ namespace Roguelike
             Bar(new Rect(86f, y + 11f, 220f, 8f), Mathf.Repeat(shownXp, 1f), look.gold, Time.time < xpUntil ? 1f : 0.55f);
             float left = xpUntil - Time.time;
             if (left > 0f) WriteOutlined(new Rect(324f, y + 1f, 420f, 28f), xpText, small, Faded(look.gold, Mathf.Clamp01(left)));
-            else if (points > 0) WriteOutlined(new Rect(324f, y + 1f, 420f, 28f), $"{points} to spend (Tab)", small, Faded(look.cream, 0.8f));
+            else if (points > 0) WriteOutlined(new Rect(324f, y + 1f, 420f, 28f), $"{points} to spend ({Buttons.Name(Act.Character)})", small, Faded(look.cream, 0.8f));
             y += 34f;
         }
 
@@ -308,9 +308,10 @@ namespace Roguelike
             {
                 // Beside them, never across their back: they stand left of the middle.
                 float y = site.InRange ? ReferenceHeight - 90f : ReferenceHeight * 0.735f;
-                float wide = promptStyle.CalcSize(new GUIContent(site.Prompt)).x + (site.PromptBlocked ? 0f : 50f), x = site.InRange ? (w - wide) * 0.5f : Mathf.Max((w - wide) * 0.5f, w * 0.5f - 10f);
+                string take = Buttons.Name(Act.Interact);
+                float wide = promptStyle.CalcSize(new GUIContent(site.Prompt)).x + (site.PromptBlocked ? 0f : KeyWide(take) + KeyGap), x = site.InRange ? (w - wide) * 0.5f : Mathf.Max((w - wide) * 0.5f, w * 0.5f - 10f);
                 Pointed(new Rect(x - 40f, y - 8f, wide + 80f, 52f), Faded(look.panelBottom, 0.72f));
-                if (!site.PromptBlocked) x = Key(x, y, "E", 1f);
+                if (!site.PromptBlocked) x = Key(x, y, take, 1f);
                 Write(new Rect(x, y, wide + 20f, 36f), site.Prompt, promptStyle, site.PromptBlocked ? new Color(1f, 0.55f, 0.46f) : look.cream);
             }
 
@@ -323,7 +324,8 @@ namespace Roguelike
             if (site.RingAt is { } ring && Event.current.type == EventType.Repaint)
             {
                 Vector3 v = cam.WorldToViewportPoint(ring);
-                if (v.z > 0f) Key(v.x * w - 18f, (1f - v.y) * ReferenceHeight - 18f, "G", 1f);
+                string pull = Buttons.Name(Act.Grapple);
+                if (v.z > 0f) Key(v.x * w - KeyWide(pull) * 0.5f, (1f - v.y) * ReferenceHeight - 18f, pull, 1f);
             }
             if (site.InOpening) { Guided(cam, w, site.ObjectiveWay, site.ObjectiveAt, 1.6f, site.ObjectiveLabel, 8f, look.gold); return; }
             Marker(cam, w, site.TablePosition + Vector3.up * 3f, "Surgery table", 8f, campaign.tableMarkerRange, look.gold);
