@@ -65,7 +65,7 @@ namespace Roguelike
             session.SolveVault(v.sim.Room.id, v.name);
             run.SlowTime(0.4f);
             OpenShortcuts();
-            Announced?.Invoke(v.name + " is open", Waiting(v) ? "Something has come loose on the plinth" : "");
+            Announced?.Invoke(v.name + " is open", Waiting(v) ? "You did it! Your prize is on the plinth" : "");
         }
 
         // True when a room has the prompt.
@@ -85,7 +85,7 @@ namespace Roguelike
                     if (new Vector2(d.x, d.z).magnitude < cfg.vaults.takeReach)
                     {
                         prompted = true;
-                        if (!v.sim.Solved) { Prompt = "It won't come loose"; PromptBlocked = true; }
+                        if (!v.sim.Solved) { Prompt = "It's stuck! Solve the room to free it"; PromptBlocked = true; }
                         else
                         {
                             var k = cfg.levels != null ? cfg.levels.Keepsake(v.sim.Room.keepsake) : null;

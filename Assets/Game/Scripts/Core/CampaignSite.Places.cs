@@ -13,7 +13,7 @@ namespace Roguelike
         {
             session.StatsChanged += ApplyStats;
             ApplyStats();
-            run.Sim.Perks.Held += () => Announced?.Invoke("Not yet", "");
+            run.Sim.Perks.Held += () => Announced?.Invoke("Stubborn", "Not dead yet! You take much less damage for a moment");
             run.Horde.Killed += (family, at, byPlayer) =>
             {
                 if (byPlayer && (run.Horde.KillElder >= 0 || run.Horde.KillDriven) && run.Sim.Perks.Get(Perk.Pickings) != null) run.Flask?.Regain();

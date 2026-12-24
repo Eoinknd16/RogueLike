@@ -30,7 +30,7 @@ namespace Roguelike
             run.Sim.Toad = toad;
             // If they've got her children, she says so.
             toad.Woke += () => Announced?.Invoke(t.displayName, cfg.before != null && cfg.before.mumLine.Length > 0 && session.GetFlag(CampRegion, ToadletsFlag) > 0 ? cfg.before.mumLine : t.line);
-            toad.GaveUp += () => Announced?.Invoke(t.displayName, "She has gone back to sleep");
+            toad.GaveUp += () => Announced?.Invoke(t.displayName, "THAT'S RIGHT, RUN! Some of us have eggs to sit on!");
             toad.Turned += TurnWater;
             ToadView.Build(toad, run, mats, transform, () =>
             {

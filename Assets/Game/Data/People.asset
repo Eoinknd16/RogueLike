@@ -43,11 +43,11 @@ MonoBehaviour:
       mirror: 0
     stuckOn: 
     voice: 0.95
-    startled: Not near the jars.
+    startled: Not near the jars! One of those is my lunch, and I don't know which!
     lines:
     - id: start
       when: 1
-      text: The table's clean, if you've something to put on it. You haven't. There's a frame lying in the sand by the pen.
+      text: Hi! I'm Mara, I do surgery! You need a gun. There's an empty one in the sand by the pen.
       chatter: 0
       gift: 0
       giftSpecies: {fileID: 0}
@@ -56,7 +56,7 @@ MonoBehaviour:
       giftLine: 
     - id: empty
       when: 2
-      text: That one's empty. It wants somebody living in it. There's a noise down by the Nursery door, most nights.
+      text: Ooh, it's empty! It needs something alive in it. I heard squeaking by the Nursery door!
       chatter: 0
       gift: 0
       giftSpecies: {fileID: 0}
@@ -65,7 +65,7 @@ MonoBehaviour:
       giftLine: 
     - id: little
       when: 3
-      text: Oh. He's only little.
+      text: Oh no, he's adorable! And he likes you! Nobody warned me he'd be adorable!
       chatter: 0
       gift: 0
       giftSpecies: {fileID: 0}
@@ -74,7 +74,7 @@ MonoBehaviour:
       giftLine: 
     - id: likes
       when: 3
-      text: He likes you. That's the difficult bit. Lift him up when you're ready, and don't let him see the tray.
+      text: Pop him on the table, but hide the saw! It won't hurt a bit! That's a lie. It will.
       chatter: 0
       gift: 0
       giftSpecies: {fileID: 0}
@@ -83,7 +83,7 @@ MonoBehaviour:
       giftLine: 
     - id: clamps
       when: 4
-      text: I know those clamps. I fitted that pattern once, to somebody who'd said yes.
+      text: I know those clamps! I put a set on a volunteer once. He signed a form and everything!
       chatter: 0
       gift: 0
       giftSpecies: {fileID: 0}
@@ -92,7 +92,7 @@ MonoBehaviour:
       giftLine: 
     - id: changed
       when: 4
-      text: He changed his mind afterwards. They don't put that in the manual.
+      text: Then he begged me to take them off. Anyway! Moving on! Who wants some frog legs?
       chatter: 0
       gift: 0
       giftSpecies: {fileID: 0}
@@ -101,7 +101,7 @@ MonoBehaviour:
       giftLine: 
     - id: tray
       when: 4
-      text: Two things on the tray, both off a frog. The tongue fetches. The tendon jumps. Put either on him, or on you. I won't charge.
+      text: Two free frog bits! A grabby tongue for Pip, or jumpy legs for you. Fit one at my table!
       chatter: 0
       gift: 1
       giftSpecies: {fileID: 11400000, guid: 3691ef4e252046f78bf3abfe9befc632, type: 2}
@@ -110,7 +110,25 @@ MonoBehaviour:
       giftLine: 'Fit one at the table: Frog Tongue on Pip, or Frog Tendons on you'
     - id: fitted
       when: 5
-      text: It's healed clean. He hasn't stopped watching your hands, though.
+      text: That's healing beautifully! He won't stop staring at your hands, but I'm sure it's fine!
+      chatter: 0
+      gift: 0
+      giftSpecies: {fileID: 0}
+      giftKeepsake: 
+      giftTitle: 
+      giftLine: 
+    - id: bossfight
+      when: 19
+      text: Want a real fight? There's a giant crab in a bathtub, west of here at Springwell. He's cross!
+      chatter: 0
+      gift: 0
+      giftSpecies: {fileID: 0}
+      giftKeepsake: 
+      giftTitle: 
+      giftLine: 
+    - id: toadlast
+      when: 20
+      text: Only the Mother Toad's left! She's asleep in the Crown. Bring a full flask. And a spare flask.
       chatter: 0
       gift: 0
       giftSpecies: {fileID: 0}
@@ -119,7 +137,7 @@ MonoBehaviour:
       giftLine: 
     - id: toadlets
       when: 6
-      text: Whose are the little ones? No. Don't tell me.
+      text: You found baby toads? How sweet! Whose are they? No! Don't tell me! I'll never sleep!
       chatter: 0
       gift: 0
       giftSpecies: {fileID: 0}
@@ -128,7 +146,7 @@ MonoBehaviour:
       giftLine: 
     - id: friend
       when: 15
-      text: You had a flower for one of those, a while back. I'm not saying anything.
+      text: Didn't you give one of those a flower? And then you... okay! Okay. I'm not judging. Much.
       chatter: 0
       gift: 0
       giftSpecies: {fileID: 0}
@@ -137,7 +155,7 @@ MonoBehaviour:
       giftLine: 
     - id: husk
       when: 7
-      text: There's one of you walking about out there with your gun. I'd want that back.
+      text: Er, your body just walked past with Pip for a head. Go and get it back! I feel sick!
       chatter: 0
       gift: 0
       giftSpecies: {fileID: 0}
@@ -146,7 +164,7 @@ MonoBehaviour:
       giftLine: 
     - id: brassback
       when: 9
-      text: That was his bath. He only wanted a bath.
+      text: You killed him in his own BATH? That's horrible! His tub's at camp now. It heals you!
       chatter: 0
       gift: 0
       giftSpecies: {fileID: 0}
@@ -155,7 +173,7 @@ MonoBehaviour:
       giftLine: 
     - id: toad
       when: 10
-      text: There were numbers on those eggs. Nobody numbers eggs for fun.
+      text: You beat the Mother Toad! But why did her eggs have numbers on? Who does that to an egg?
       chatter: 0
       gift: 0
       giftSpecies: {fileID: 0}
@@ -164,7 +182,7 @@ MonoBehaviour:
       giftLine: 
     - id: c1
       when: 0
-      text: Wipe your feet.
+      text: Wipe your feet! There's blood all over this floor and I know which bits are mine!
       chatter: 1
       gift: 0
       giftSpecies: {fileID: 0}
@@ -173,7 +191,7 @@ MonoBehaviour:
       giftLine: 
     - id: c2
       when: 0
-      text: I boil everything twice. It helps me, not them.
+      text: I boil everything twice! The knives, the saw, my lunch. You can't be too careful!
       chatter: 1
       gift: 0
       giftSpecies: {fileID: 0}
@@ -182,7 +200,7 @@ MonoBehaviour:
       giftLine: 
     - id: c3
       when: 4
-      text: If it's still moving it isn't a specimen. It's a patient.
+      text: If it's wriggling, it's a patient. If it stops, it's lunch. For Pip! Not for me!
       chatter: 1
       gift: 0
       giftSpecies: {fileID: 0}
@@ -191,7 +209,7 @@ MonoBehaviour:
       giftLine: 
     - id: c4
       when: 4
-      text: Eat something. Him first.
+      text: You look amazing! No, you look awful. Use my table, it heals you and fills your flask.
       chatter: 1
       gift: 0
       giftSpecies: {fileID: 0}
@@ -200,7 +218,7 @@ MonoBehaviour:
       giftLine: 
     - id: c5
       when: 11
-      text: You can see it all, in the daylight. I prefer the night.
+      text: Daytime! Now I can see all the stains. I was so much happier when I couldn't!
       chatter: 1
       gift: 0
       giftSpecies: {fileID: 0}
@@ -242,11 +260,11 @@ MonoBehaviour:
       mirror: 0
     stuckOn: picker
     voice: 1.35
-    startled: They'll hear you! They're only little!
+    startled: SHHH! The mushrooms will hear you! They've only just stopped being angry!
     lines:
     - id: s1
       when: 14
-      text: Down there! I mean, up here!
+      text: HELP! Up here! On the mushroom! His name's Kevin and he HATES me!
       chatter: 1
       gift: 0
       giftSpecies: {fileID: 0}
@@ -255,7 +273,7 @@ MonoBehaviour:
       giftLine: 
     - id: s2
       when: 14
-      text: I only wanted the caps! They want them back!
+      text: I only pulled ONE of their hats off! Okay, nine! NINE hats!
       chatter: 1
       gift: 0
       giftSpecies: {fileID: 0}
@@ -264,7 +282,7 @@ MonoBehaviour:
       giftLine: 
     - id: s3
       when: 14
-      text: Mind the big one! They're all the big one!
+      text: Shoot the walking ones! Not Kevin! I'm STANDING on Kevin!
       chatter: 1
       gift: 0
       giftSpecies: {fileID: 0}
@@ -273,16 +291,16 @@ MonoBehaviour:
       giftLine: 
     - id: saved
       when: 13
-      text: I only wanted the caps. Here, you have these. I'll get my breath, and see you at the camp.
+      text: You saved me! Have these caps, you'll learn loads! I'm moving into your camp! Thanks!
       chatter: 0
       gift: 3
       giftSpecies: {fileID: 11400000, guid: 274fba8355c61044f81e7430e7b75a5e, type: 2}
       giftKeepsake: 
       giftTitle: A handful of caps
-      giftLine: You know mushrooms better than you did
+      giftLine: +10 Mushroom Crawler research. That's enough to fit their parts at a surgery table
     - id: camp
       when: 13
-      text: They come if you hum. They'll dance for you, too. Then you feel dreadful about it.
+      text: Hum at a mushroom and it dances! Then it bites you. Then you cry. It's a GREAT hobby!
       chatter: 0
       gift: 0
       giftSpecies: {fileID: 0}
@@ -291,7 +309,7 @@ MonoBehaviour:
       giftLine: 
     - id: lever
       when: 13
-      text: There's a gully full of spores past the Hollow. There's a lever. There's always a lever.
+      text: There's a poison gully past Spore Hollow! Pull the lever to clear it. Don't lick it first!
       chatter: 0
       gift: 0
       giftSpecies: {fileID: 0}
@@ -300,7 +318,7 @@ MonoBehaviour:
       giftLine: 
     - id: toad
       when: 10
-      text: It's quiet over by the Crown. I didn't think I'd miss the croaking.
+      text: You killed the giant toad?! She used to croak me to sleep! Now I just lie there. Awake.
       chatter: 0
       gift: 0
       giftSpecies: {fileID: 0}
@@ -309,7 +327,7 @@ MonoBehaviour:
       giftLine: 
     - id: c1
       when: 13
-      text: Never pick the blue ones. These are the blue ones.
+      text: Never eat the blue ones! These are the blue ones. I've had four! I can hear my teeth!
       chatter: 1
       gift: 0
       giftSpecies: {fileID: 0}
@@ -318,7 +336,7 @@ MonoBehaviour:
       giftLine: 
     - id: c2
       when: 13
-      text: It isn't stealing if they grow back.
+      text: It isn't stealing if they grow back! That's what I told Kevin. Kevin did not agree!
       chatter: 1
       gift: 0
       giftSpecies: {fileID: 0}
@@ -327,7 +345,7 @@ MonoBehaviour:
       giftLine: 
     - id: c3
       when: 6
-      text: The little ones in the pen like it when you whistle. They used to.
+      text: I whistled at the baby toads and they all hid! They used to love it! What did you DO?
       chatter: 1
       gift: 0
       giftSpecies: {fileID: 0}
@@ -336,7 +354,7 @@ MonoBehaviour:
       giftLine: 
     - id: c4
       when: 12
-      text: They glow, a bit. You have to not look at them.
+      text: My mushrooms glow in the dark! So does my tongue now! That's normal, right? RIGHT?
       chatter: 1
       gift: 0
       giftSpecies: {fileID: 0}
@@ -379,11 +397,11 @@ MonoBehaviour:
       mirror: 0
     stuckOn: 
     voice: 0.72
-    startled: I'll be deaf as well, in a minute.
+    startled: Mind the leather! That boot took me nine days, and you've made me sew it to my thumb!
     lines:
     - id: loud
       when: 0
-      text: You're loud. I heard you from the Gate. So did everything else.
+      text: You stomp. I heard you from the Sun Gate. Who made those boots? No, don't tell me. I'll be ill.
       chatter: 0
       gift: 0
       giftSpecies: {fileID: 0}
@@ -392,7 +410,16 @@ MonoBehaviour:
       giftLine: 
     - id: thief
       when: 16
-      text: I'd soft soles that would fit you. Something's had them. Big pack, mask, no manners. It lives under the plaza steps.
+      text: A worm in a mask stole my masterpiece. A worm. He hasn't even got feet.
+      chatter: 0
+      gift: 0
+      giftSpecies: {fileID: 0}
+      giftKeepsake: 
+      giftTitle: 
+      giftLine: 
+    - id: thief_where
+      when: 16
+      text: He hides under the steps north of the Sun Gate. Touch his pack, then batter him for me.
       chatter: 0
       gift: 0
       giftSpecies: {fileID: 0}
@@ -401,16 +428,16 @@ MonoBehaviour:
       giftLine: 
     - id: soles
       when: 8
-      text: You've got them back! Keep them on. You'll hear the difference. Nothing else will.
+      text: My masterpiece! Wear them. Creatures won't hear you coming. You may call me a genius now.
       chatter: 0
       gift: 2
       giftSpecies: {fileID: 0}
       giftKeepsake: soft_soles
       giftTitle: Soft soles
-      giftLine: Creatures have to be a fifth nearer before they notice you
+      giftLine: You can get 20% closer before creatures notice you
     - id: toad
       when: 10
-      text: She wore no shoes at all. I'd have liked to try.
+      text: You beat the Mother Toad? Feet like rowing boats, and not one shoe. What a waste.
       chatter: 0
       gift: 0
       giftSpecies: {fileID: 0}
@@ -419,7 +446,7 @@ MonoBehaviour:
       giftLine: 
     - id: c1
       when: 0
-      text: Left. Right. It isn't a complicated business.
+      text: Left foot. Right foot. Left foot. Look at you go. I'm a wonderful teacher.
       chatter: 1
       gift: 0
       giftSpecies: {fileID: 0}
@@ -428,7 +455,7 @@ MonoBehaviour:
       giftLine: 
     - id: c2
       when: 0
-      text: People bring me one. I always ask about the other, and I always wish I hadn't.
+      text: People keep bringing me one boot. There's usually a foot still in it. That costs extra.
       chatter: 1
       gift: 0
       giftSpecies: {fileID: 0}
@@ -437,7 +464,7 @@ MonoBehaviour:
       giftLine: 
     - id: c3
       when: 4
-      text: Has he got feet, your gun? I could do him a boot.
+      text: Has Pip got feet? I could make him tiny boots. Tiny boots! I'm not crying. You're crying.
       chatter: 1
       gift: 0
       giftSpecies: {fileID: 0}
@@ -476,11 +503,11 @@ MonoBehaviour:
       mirror: 0
     stuckOn: 
     voice: 0.82
-    startled: It's only weather. That wasn't weather.
+    startled: Aah! Do that again and I'll... no, wait, don't go! Shoot whatever you like!
     lines:
     - id: sit
       when: 0
-      text: Sit down. It's only weather.
+      text: Oh! A visitor! Sit down. Stay a bit. The tea's nearly ready. Please don't go.
       chatter: 0
       gift: 0
       giftSpecies: {fileID: 0}
@@ -489,7 +516,7 @@ MonoBehaviour:
       giftLine: 
     - id: two
       when: 0
-      text: There are two ways on from here to the furnaces. One's hot, and one's a lie. I've forgotten which.
+      text: The Furnace Mail's out east. Dunk the hot can in the pools or it'll burn you. Or, stay here?
       chatter: 0
       gift: 0
       giftSpecies: {fileID: 0}
@@ -498,7 +525,7 @@ MonoBehaviour:
       giftLine: 
     - id: fire
       when: 4
-      text: Stop by the fire as long as you like. It'll be morning when you get up. Or it won't. You choose.
+      text: Sit by my fire. It heals you, and you can sleep till morning. I'll watch. Not in a weird way.
       chatter: 0
       gift: 0
       giftSpecies: {fileID: 0}
@@ -507,7 +534,7 @@ MonoBehaviour:
       giftLine: 
     - id: toad
       when: 10
-      text: I used to set my clock by her.
+      text: The toad's dead? Her croaking was my only company. So you'll be visiting every day now. Yes?
       chatter: 0
       gift: 0
       giftSpecies: {fileID: 0}
@@ -516,7 +543,7 @@ MonoBehaviour:
       giftLine: 
     - id: c1
       when: 12
-      text: I leave the light on. Nobody's asked me to.
+      text: I leave the light on in case somebody comes. And you came! So we're best friends now.
       chatter: 1
       gift: 0
       giftSpecies: {fileID: 0}
@@ -525,7 +552,7 @@ MonoBehaviour:
       giftLine: 
     - id: c2
       when: 11
-      text: I don't trust it when you can see that far.
+      text: Daytime. You can see for miles, and there's nobody there. I wave anyway.
       chatter: 1
       gift: 0
       giftSpecies: {fileID: 0}
@@ -534,7 +561,7 @@ MonoBehaviour:
       giftLine: 
     - id: c3
       when: 0
-      text: It's nearly boiled. It's been nearly boiled for years.
+      text: Tea's nearly ready. It's been nearly ready for six years. I haven't got any tea.
       chatter: 1
       gift: 0
       giftSpecies: {fileID: 0}
@@ -543,7 +570,7 @@ MonoBehaviour:
       giftLine: 
     - id: c4
       when: 4
-      text: He can have some, if he sits nicely.
+      text: Look at his little eye! Pip can have a biscuit. He can have my chair. Can he live here?
       chatter: 1
       gift: 0
       giftSpecies: {fileID: 0}
@@ -590,11 +617,11 @@ MonoBehaviour:
       mirror: 0
     stuckOn: tern
     voice: 1.12
-    startled: I've been shot at by better. Not lately.
+    startled: HEY! I've been shot at by professionals! They missed by WAY more than that!
     lines:
     - id: s1
       when: 14
-      text: They only want a hug! I don't want a hug!
+      text: They want a HUG! They're made of SPIKES! Somebody explain it to them!
       chatter: 1
       gift: 0
       giftSpecies: {fileID: 0}
@@ -603,7 +630,7 @@ MonoBehaviour:
       giftLine: 
     - id: s2
       when: 14
-      text: Is that help, or are you just passing?
+      text: You with the gun! I'm not stuck, I'm RESTING! Okay, I'm stuck! HELP!
       chatter: 1
       gift: 0
       giftSpecies: {fileID: 0}
@@ -612,7 +639,7 @@ MonoBehaviour:
       giftLine: 
     - id: s3
       when: 14
-      text: Don't stand still! They take it as a yes!
+      text: Don't stand still! Standing still means hugs! Hugs mean HOLES!
       chatter: 1
       gift: 0
       giftSpecies: {fileID: 0}
@@ -621,7 +648,7 @@ MonoBehaviour:
       giftLine: 
     - id: saved
       when: 13
-      text: Thanks. They're lonely, is all it is. I'm Tern. I run the routes, when there are any.
+      text: I had them right where I wanted them! I'm Tern, fastest runner alive! See you at camp!
       chatter: 0
       gift: 0
       giftSpecies: {fileID: 0}
@@ -630,7 +657,16 @@ MonoBehaviour:
       giftLine: 
     - id: flags
       when: 17
-      text: 'I''ve three flags out there and no legs to speak of. Put them up for me: the Rib Flats, the High Aqueduct and Glass Reach. They''re at the bottom of their poles.'
+      text: Put up my 3 flags and I'll be FAMOUS! Rib Flats, the High Aqueduct and Glass Reach!
+      chatter: 0
+      gift: 0
+      giftSpecies: {fileID: 0}
+      giftKeepsake: 
+      giftTitle: 
+      giftLine: 
+    - id: flags_where
+      when: 17
+      text: The flags are lying under their poles. I'd go, but my bum's full of cactus. I'll pay you!
       chatter: 0
       gift: 0
       giftSpecies: {fileID: 0}
@@ -639,7 +675,7 @@ MonoBehaviour:
       giftLine: 
     - id: pin
       when: 18
-      text: I can see all three from here! Have a pin. Stick it in whatever you're after, and your map will show you where they live.
+      text: We did it! Mostly me! Have my pin. Stick it in a creature's page to map where they live!
       chatter: 0
       gift: 2
       giftSpecies: {fileID: 0}
@@ -648,7 +684,7 @@ MonoBehaviour:
       giftLine: Open your notebook ({notes}), choose a creature, and put the pin in its page
     - id: sorry
       when: 18
-      text: I used to draw where they live so nobody would go there. I expect that's what you're doing.
+      text: I only mapped their homes so people would leave them alone. You'll do that. Right? Right?
       chatter: 0
       gift: 0
       giftSpecies: {fileID: 0}
@@ -657,7 +693,7 @@ MonoBehaviour:
       giftLine: 
     - id: c1
       when: 17
-      text: Are they up yet? I can't see them from here, which is rather the point of flags.
+      text: Are my flags up yet? No? I'd have done it by now! I'd have done it TWICE!
       chatter: 1
       gift: 0
       giftSpecies: {fileID: 0}
@@ -666,7 +702,7 @@ MonoBehaviour:
       giftLine: 
     - id: c2
       when: 13
-      text: I drew that map you've got. Some of it's even there.
+      text: I drew your map, you know! While running! With my eyes shut! That's why it's a bit wrong!
       chatter: 1
       gift: 0
       giftSpecies: {fileID: 0}
@@ -675,7 +711,7 @@ MonoBehaviour:
       giftLine: 
     - id: c3
       when: 13
-      text: Never stand still near a cactus. It gets ideas.
+      text: Never stop next to a cactus! They hug you! I counted my holes. FIFTY-ONE!
       chatter: 1
       gift: 0
       giftSpecies: {fileID: 0}
@@ -684,7 +720,7 @@ MonoBehaviour:
       giftLine: 
     - id: c4
       when: 12
-      text: I only get lost in the daytime. Too much to look at.
+      text: I never get lost at night! If you can't see where you are, that's called EXPLORING!
       chatter: 1
       gift: 0
       giftSpecies: {fileID: 0}
@@ -716,7 +752,7 @@ MonoBehaviour:
   mumblesFor: 1.5
   jumpy: 6
   turnSaidBy: mara
-  turnSays: Oh, now you've done it.
+  turnSays: Oh no. They all saw that. They're coming for you. RUN!
   flags:
   - id: rib_flats
     place: Rib Flats
@@ -747,7 +783,7 @@ MonoBehaviour:
   putUp: Put the flag up
   flagTitle: '{2}'
   flagLine: '{0} of {1} flags are up'
-  flagsDone: That's all of them. Somebody will have seen that
+  flagsDone: All the flags are up! Go and tell Tern to get your reward
   flagUp:
     clips:
     - {fileID: 8300000, guid: b3eb028e7de1bb4499e3379b6dd40ddc, type: 3}
@@ -772,9 +808,9 @@ MonoBehaviour:
   tillDark: Sit by the fire until it's dark
   hunted: Not while something's after you
   sleptTitle: Morning
-  sleptLine: Everything still hurts, but less
+  sleptLine: You're fully healed, and your flask is full
   darkTitle: Night
-  darkLine: They're all awake
+  darkLine: Healed up, flask full. Now everything out there has glowing eyes
   sleepSeconds: 1.6
   flame: {r: 1, g: 0.6, b: 0.28, a: 1}
   fireLight: 15

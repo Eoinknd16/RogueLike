@@ -25,6 +25,8 @@ namespace Roguelike
         [Tooltip("The Pack Thief's still about.")] ThiefAbout,
         [Tooltip("There are flags still to put up.")] FlagsLeft,
         [Tooltip("They're all up.")] FlagsUp,
+        [Tooltip("There's a gun, and the Brassback's still alive.")] BrassbackAbout,
+        [Tooltip("The Mother Toad's the only big one left.")] ToadLast,
     }
 
     public enum PersonGift
@@ -124,7 +126,7 @@ namespace Roguelike
         [Min(0)] public float jumpy = 6f;
         [Tooltip("Whoever has something to say when the creatures turn on the player at the table, and what.")]
         public string turnSaidBy = "mara";
-        public string turnSays = "Oh, now you've done it.";
+        public string turnSays = "Oh no. They all saw that. They're coming for you. RUN!";
 
         [Header("Flags to put up")]
         public List<FlagPlace> flags = new();
@@ -133,7 +135,7 @@ namespace Roguelike
         [Min(0)] public float flagHigh = 2.75f, flagSeconds = 1.1f;
         public string putUp = "Put the flag up";
         [Tooltip("{0} is how many are up, {1} how many there are, {2} where this one is.")]
-        public string flagTitle = "{2}", flagLine = "{0} of {1} flags are up", flagsDone = "That's all of them. Somebody will have seen that";
+        public string flagTitle = "{2}", flagLine = "{0} of {1} flags are up", flagsDone = "All the flags are up! Go and tell Tern to get your reward";
         public SoundSet flagUp = new();
 
         [Header("The pin")]
@@ -148,8 +150,8 @@ namespace Roguelike
         [Min(0.5f)] public float fireReach = 2.4f;
         public string tillMorning = "Sit by the fire until morning", tillDark = "Sit by the fire until it's dark";
         public string hunted = "Not while something's after you";
-        public string sleptTitle = "Morning", sleptLine = "Everything still hurts, but less";
-        public string darkTitle = "Night", darkLine = "They're all awake";
+        public string sleptTitle = "Morning", sleptLine = "You're fully healed, and your flask is full";
+        public string darkTitle = "Night", darkLine = "Healed up, flask full. Now everything out there has glowing eyes";
         [Min(0.2f)] public float sleepSeconds = 1.6f;
         public Color flame = new(1f, 0.6f, 0.28f);
         [Min(0)] public float fireLight = 15f, fireBright = 4f;

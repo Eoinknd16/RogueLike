@@ -40,7 +40,7 @@ namespace Roguelike
                 session.Once("met/" + t.id);
                 Announced?.Invoke(t.displayName, t.line);
             };
-            thief.GaveUp += () => Announced?.Invoke(t.displayName, "He's gone back under, and the pack is back where it was");
+            thief.GaveUp += () => Announced?.Invoke(t.displayName, "HA! Too slow! Touch the pack again if you dare!");
             thiefView = PackThiefView.Build(thief, run, mats, transform, () =>
             {
                 session.FinishHunt(t.id, t.displayName, CampaignSession.SpeciesOf(t.family), t.research, t.xp, t.frame, t.keepsake);
@@ -96,7 +96,7 @@ namespace Roguelike
                 run.Gun.Startle();
             }
             thiefView.Hold(copy, GiveBack);
-            Announced?.Invoke($"He's got {what}", "Hurt him and he'll cough it up");
+            Announced?.Invoke($"He's stolen {what}!", "Hurt him to get it back");
         }
 
         /// <summary>The part he's got, by its graft's id. Null: none of them.</summary>

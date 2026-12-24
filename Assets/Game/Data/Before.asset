@@ -421,8 +421,8 @@ MonoBehaviour:
     spatial: 1
     minGap: 0.05
     maxVoices: 2
-  pipNote: Small. Warm. Holds up his seed to show me. When I walk, he walks.
-  pipAfter: Fires seeds. Sulks. Doesn't like the table.
+  pipNote: This is Pip! He showed me his best seed, then he ate it. He follows me EVERYWHERE!
+  pipAfter: Spits seeds. Eats everybody. His teeth chatter whenever we go near the table.
   mostAlong: 5
   firstBehind: 3.4
   gap: 1.9
@@ -448,7 +448,7 @@ MonoBehaviour:
   pick: Pick a flower
   give: Give it the flower
   givenTitle: It's never had a flower before
-  givenLine: It's coming with you
+  givenLine: It wants to come with you!
   picked:
     clips:
     - {fileID: 8300000, guid: b3eb028e7de1bb4499e3379b6dd40ddc, type: 3}
@@ -489,15 +489,15 @@ MonoBehaviour:
     maxVoices: 2
   lost: Hold out your hand
   firstTitle: Lost
-  firstLine: It wants its mum. There might be more of them
+  firstLine: A lost baby toad! It'll follow you now. There are 3 more to find
   nextTitle: '{0} of {1}'
-  nextLine: They seem to know each other
-  allTitle: That's everybody
-  allLine: There's a pen by the camp. They'd be safe there
+  nextLine: They're holding hands. Well, feet
+  allTitle: That's all of them!
+  allLine: You found all 4! Walk them back to the pen at your camp
   letIn: Let them in
   homeTitle: Safe and sound
-  homeLine: Somebody will come for them
-  mumLine: She's been looking everywhere for them
+  homeLine: They're home! I bet their mum's looking for them
+  mumLine: MY BABIES! WHAT HAVE YOU DONE WITH MY BABIES?!
   fireflies: 130
   firefliesWithin: 26
   fireflyColor: {r: 1, g: 0.86, b: 0.4, a: 1}

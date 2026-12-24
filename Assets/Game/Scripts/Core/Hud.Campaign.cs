@@ -28,7 +28,7 @@ namespace Roguelike
             session.LevelledUp += OnLevelUp;
             site.Announced += ShowBanner;
             site.EnteredRoom += (room, hint) => ShowBanner(char.ToUpperInvariant(room[0]) + room[1..], hint);
-            if (site.InRange) ShowBanner("Practice range", $"Nothing here counts. Press {Buttons.Name(Act.Interact)} to finish.");
+            if (site.InRange) ShowBanner("Practice range", $"Test anything. Nothing here is saved. Press {Buttons.Name(Act.Interact)} to finish.");
         }
 
         void EndCampaign()
@@ -53,19 +53,19 @@ namespace Roguelike
 
         void LookForTips()
         {
-            if (site.InOpening && site.WroteItDown && !GameMenu.Frozen) Tip("friends", Buttons.Name(Act.Notes), "You wrote that down in your notebook");
+            if (site.InOpening && site.WroteItDown && !GameMenu.Frozen) Tip("friends", Buttons.Name(Act.Notes), "You wrote about that in your notebook");
             if (site.InRange || !run.Armed || health.IsDead) return;
             armedFor += Time.deltaTime;
             var sim = run.Sim;
             bool boss = sim.Toad is { Joined: true } || sim.Brassback is { Joined: true } || sim.Thief is { Joined: true } || sim.Husk is { Fighting: true };
-            if (health.Current < health.Max * 0.55f && !health.IsDead && run.Flask is { Left: > 0 }) Tip("flask", Buttons.Name(Act.Flask), "Drink from your flask. A table fills it again");
-            if (site.RingOutOfReach) Tip("ring", "!", "There's a ring up there. Something could hold on to that, if it had the reach");
+            if (health.Current < health.Max * 0.55f && !health.IsDead && run.Flask is { Left: > 0 }) Tip("flask", Buttons.Name(Act.Flask), "Drink from your flask to heal. Surgery tables refill it");
+            if (site.RingOutOfReach) Tip("ring", "!", "See that brass ring? Beat the Mother Toad and Pip's tongue can swing you up there");
             if (site.EliteHint is { } elite) Tip(elite.id, "!", elite.text);
             if (site.RoadHint is { } road) Tip("road/" + road.id, "!", road.text);
             if (researched.Count > 0 && site.OpenTrial(researched[0]) is { } open) Tip("trial/" + CampaignSession.SpeciesOf(researched[0]), "!", $"{researched[0].displayName} trial: {CampaignSite.TrialText(open.hunt)}. Worth {campaign.hunts.pays} research");
-            if (boss) Tip("dodge", Buttons.Name(Act.Dodge), "Dodge. Nothing lands at the start of one");
-            if (armedFor > 6f) Tip("map", Buttons.Name(Act.Map), "The map, and what there is to do");
-            if (armedFor > 20f && researched.Count > 2 && campaign.hunts != null) Tip("notes", Buttons.Name(Act.Notes), "What you know about everything you've met");
+            if (boss) Tip("dodge", Buttons.Name(Act.Dodge), "Dodge! Nothing can hurt you as it starts");
+            if (armedFor > 6f) Tip("map", Buttons.Name(Act.Map), "Open the map to see where to go");
+            if (armedFor > 20f && researched.Count > 2 && campaign.hunts != null) Tip("notes", Buttons.Name(Act.Notes), "Read about the creatures you've met in your notebook");
             if (armedFor > 40f && player.Motor.Speed > 2f) Tip("sprint", Buttons.Name(Act.Sprint), "Sprint. It costs stamina, and so does dodging");
         }
 
@@ -209,7 +209,7 @@ namespace Roguelike
                 name = g.species.displayName;
                 parts += (parts.Length > 0 ? " and " : "") + g.displayName;
             }
-            if (name != null) ShowBanner($"{name} research: rank {rank}", $"{parts} can be fitted at a surgery table");
+            if (name != null) ShowBanner($"{name} parts: rank {rank} unlocked", $"Fit {parts} at a surgery table");
         }
 
         void DrawCampaignLines(ref float y)

@@ -83,6 +83,13 @@ namespace Roguelike
         [Min(8)] public int smallSize = 26;
         [Tooltip("Height of one menu row, at 1080p.")]
         [Min(10)] public float rowHeight = 62f;
+        [Tooltip("The gap between groups of rows, and the names of pages, tabs, keys and what's in the lists, at 1080p.")]
+        [Min(0)] public float groupGap = 22f;
+        [Min(8)] public int pageTitleSize = 72, tabSize = 32, keySize = 21, leadTitleSize = 27, leadLineSize = 22, mapLabelSize = 24, cardNameSize = 19;
+        [Tooltip("Real seconds a page takes to slide in once they're playing. The main menu takes Appear Time.")]
+        [Min(0.01f)] public float pageAppearTime = 0.22f;
+        [Tooltip("Most rows on the main menu's panel before it starts to scroll.")]
+        [Range(5, 14)] public int panelRows = 10;
 
         [Header("Main menu camera (used only without a menu stage)")]
         [Tooltip("The camera circles the player while the main menu is up. Degrees per second.")]

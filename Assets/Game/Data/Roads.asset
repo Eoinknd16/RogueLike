@@ -18,7 +18,7 @@ MonoBehaviour:
     at: {x: 14, y: 116}
     yaw: 200
     path: []
-    hint: There's a bell under those frogs
+    hint: Shoot the big bell! It stuns everything near it
     doneTitle: Ding
     doneLine: Whatever hears that bell stands still for a while
     lead: 
@@ -45,7 +45,7 @@ MonoBehaviour:
     - {x: -207, y: 74}
     - {x: -214, y: 57}
     - {x: -224, y: 42}
-    hint: Nose to tail, and lit
+    hint: Bombs on parade! Shoot one and the whole line goes off
     doneTitle: All of them at once
     doneLine: Nobody will march down this road for a bit
     lead: 
@@ -73,7 +73,7 @@ MonoBehaviour:
     - {x: 112, y: 91}
     - {x: 86, y: 73}
     - {x: 62, y: 53}
-    hint: That mushroom's got a lot of give in it
+    hint: Bouncy mushroom! Jump on and it'll throw you to the next one
     doneTitle: Up
     doneLine: Land on the next one to keep going. It works both ways
     lead: 
@@ -94,9 +94,9 @@ MonoBehaviour:
     at: {x: -128, y: 70}
     yaw: 128
     path: []
-    hint: Two caches, facing each other. Neither one's locked
-    doneTitle: They'd known each other for years
-    doneLine: All that, over something you did
+    hint: Those two chests have TEETH! Shoot one and it'll spit at the other
+    doneTitle: Best friends, once
+    doneLine: You got two chests to spit each other to death. Nice!
     lead: 
     otherTitle: 
     otherLine: 
@@ -115,9 +115,9 @@ MonoBehaviour:
     at: {x: 245, y: -192}
     yaw: 0
     path: []
-    hint: A crab with a manhole cover. He can only hold it one way at a time
+    hint: That shield blocks every shot! Run round behind him, or blow him up
     doneTitle: The pump works
-    doneLine: Fill your flask here whenever you like. The rest runs to the Crown
+    doneLine: Free flask refills here! And now you can flood the Mother Toad's arena
     lead: 
     otherTitle: 
     otherLine: 
@@ -136,9 +136,9 @@ MonoBehaviour:
     at: {x: -114, y: 241}
     yaw: 264
     path: []
-    hint: Something under there can feel you walking. It can't feel you on the stones
-    doneTitle: He didn't want the cart
-    doneLine: But he's wearing it now, and you've got what was in it
+    hint: Worm! He can't feel you on the stones. Trick him into smashing that buried cart
+    doneTitle: Worm versus cart!
+    doneLine: The cart lost. You got the drink inside, and he got a new hat
     lead: 
     otherTitle: Dug up
     otherLine: There was a cart under all that
@@ -157,7 +157,7 @@ MonoBehaviour:
     at: {x: -17, y: -100}
     yaw: 180
     path: []
-    hint: They're singing in parts. Cross in the rests, or over the top
+    hint: Each croak hurts! Cross each lane while it's quiet, or jump the croak
     doneTitle: Applause
     doneLine: They'll sing you through from now on
     lead: 
@@ -178,7 +178,7 @@ MonoBehaviour:
     at: {x: -150, y: -27}
     yaw: 90
     path: []
-    hint: It's empty just after it lets go
+    hint: Hide behind the millstones until he fires, then shoot him while he's flat!
     doneTitle: The road to Bloom Mesa is clear
     doneLine: And quite sticky
     lead: 
@@ -199,9 +199,9 @@ MonoBehaviour:
     at: {x: -16, y: -128}
     yaw: 90
     path: []
-    hint: Her eggs, on their way in. The latch is behind the stamp, when it's up
-    doneTitle: The belt stops
-    doneLine: Three of them won't be numbered today
+    hint: Smash the egg machine! Shoot the latch behind the stamp while the stamp's up
+    doneTitle: Egg machine smashed!
+    doneLine: The Mother Toad has 3 fewer eggs to hatch at you. Grab them from the basket
     lead: 
     otherTitle: 
     otherLine: 
@@ -220,9 +220,9 @@ MonoBehaviour:
     at: {x: -217, y: -92}
     yaw: 0
     path: []
-    hint: Four birds, and one shadow
+    hint: Only one of those birds is real. Shoot the one with a shadow!
     doneTitle: Seven years' luck
-    doneLine: Only one of them was ever there
+    doneLine: The other three were just reflections showing off
     lead: 
     otherTitle: 
     otherLine: 
@@ -243,7 +243,7 @@ MonoBehaviour:
     path:
     - {x: 224, y: 110}
     - {x: 225, y: 64}
-    hint: A bad breath of a gully. The grates blow hard enough to throw you over it, or there's a lever
+    hint: Poison gully! Step on the grate to fly over it, or pull the lever to clear it
     doneTitle: Fresh air
     doneLine: It's a walk from here on
     lead: 
@@ -267,10 +267,10 @@ MonoBehaviour:
     - {x: 144, y: 236}
     - {x: 161, y: 231}
     - {x: 178, y: 222}
-    hint: Somebody's torn a scarf and tied it to a stick
-    doneTitle: They can get down now
-    doneLine: Whoever that was, they'll be at the camp
-    lead: Out east, on the way to the Hollow. They've left a scarf on something
+    hint: Somebody's stuck up that mushroom! Kill the crawlers to get them down
+    doneTitle: Rescued!
+    doneLine: Have a chat now, or find them at your camp later
+    lead: West of camp, on the road to Spore Hollow. Follow the torn scarves
     otherTitle: 
     otherLine: 
     family: {fileID: 0}
@@ -288,10 +288,10 @@ MonoBehaviour:
     at: {x: -236, y: -37}
     yaw: 40
     path: []
-    hint: Those cactuses have got somebody up a pile of boxes
-    doneTitle: They can get down now
-    doneLine: Whoever that was, they'll be at the camp
-    lead: Out west, below Bloom Mesa. Something about a hug
+    hint: Somebody's stuck up those crates! Kill the cactuses to get them down
+    doneTitle: Rescued!
+    doneLine: Have a chat now, or find them at your camp later
+    lead: Out east, just below Bloom Mesa. Somebody's screaming about a hug
     otherTitle: 
     otherLine: 
     family: {fileID: 11400000, guid: b4e9616082b70ba4c8be9c2a0d7fcc07, type: 2}
@@ -463,7 +463,7 @@ MonoBehaviour:
   basketReach: 2.2
   basketPrompt: Take the eggs home
   basketTitle: Three eggs
-  basketLine: She'll be three short. They'll need somewhere to live, back at the camp
+  basketLine: They'll hatch in the pen at your camp. Their mum's going to be FURIOUS
   stampLands:
     clips:
     - {fileID: 8300000, guid: b56a50ec20f4ab849a03f8c221d6fa3e, type: 3}

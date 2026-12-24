@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7b27f77741840f245a8bc5beb28436bb, type: 3}
   m_Name: MenuConfig
   m_EditorClassIdentifier: Roguelike.Game::Roguelike.MenuConfig
+  hudSpecies: 3
   title: ARSENAL
   subtitle: Feed the gun.
   introVideo: {fileID: 32900000, guid: 048ee279b6db70547a42ef77e0aeedb4, type: 3}
@@ -40,7 +41,7 @@ MonoBehaviour:
   panelTitleSize: 132
   kickerSize: 30
   panelItemSize: 30
-  bannerSize: {x: 330, y: 54}
+  bannerSize: {x: 380, y: 54}
   panelRowHeight: 58
   badgeWidth: 120
   accent: {r: 0.97, g: 0.74, b: 0.33, a: 1}
@@ -56,6 +57,16 @@ MonoBehaviour:
   itemSize: 40
   smallSize: 26
   rowHeight: 62
+  groupGap: 22
+  pageTitleSize: 72
+  tabSize: 32
+  keySize: 21
+  leadTitleSize: 27
+  leadLineSize: 22
+  mapLabelSize: 24
+  cardNameSize: 17
+  pageAppearTime: 0.22
+  panelRows: 10
   orbitSpeed: 6
   orbitStartAngle: 20
   orbitRadius: 7
@@ -63,6 +74,8 @@ MonoBehaviour:
   orbitLookHeight: 1.2
   orbitLookSide: -1.6
   deathScreenDelay: 1.9
+  deathScreenLonger: 2.2
+  deathShade: 0.25
   sensitivityMin: 0.25
   sensitivityMax: 3
   sensitivityStep: 0.05

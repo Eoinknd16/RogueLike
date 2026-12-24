@@ -64,9 +64,9 @@ namespace Roguelike
             lines.Add(new TallyLine { what = "Time", amount = minutes >= 60 ? $"{minutes / 60} h {minutes % 60} min" : $"{minutes} min" });
             lines.Add(new TallyLine { what = "Level", amount = c.level.ToString() });
             lines.Add(new TallyLine { what = "Killed", amount = c.kills.ToString() });
-            lines.Add(new TallyLine { what = "Eaten", amount = c.meals.ToString() });
+            lines.Add(new TallyLine { what = "Meals", amount = c.meals.ToString() });
             lines.Add(new TallyLine { what = "Died", amount = c.deaths == 0 ? "Never" : c.deaths == 1 ? "Once" : c.deaths == 2 ? "Twice" : $"{c.deaths} times" });
-            if (c.contractsDone > 0) lines.Add(new TallyLine { what = "Brought in from the board", amount = c.contractsDone.ToString() });
+            if (c.contractsDone > 0) lines.Add(new TallyLine { what = "Wanted jobs", amount = c.contractsDone.ToString() });
 
             int big = 0, bigs = 1;
             if (WardenBeaten) big++;
@@ -75,13 +75,13 @@ namespace Roguelike
             Of("Bosses", big, bigs);
             int rooms = 0, open = 0;
             foreach (var d in doors) if (!d.def.locked) { rooms++; if (RoomDone(d)) open++; }
-            Of("Rooms behind doors", open, rooms);
+            Of("Puzzle rooms", open, rooms);
             int roads = 0;
             foreach (var r in run.Sim.Roads) if (r.Done) roads++;
-            Of("On the roads", roads, run.Sim.Roads.Count);
+            Of("Road events", roads, run.Sim.Roads.Count);
             int up = 0;
             foreach (var l in ledges) if (!l.closed.gameObject.activeSelf) up++;
-            Of("Up on the rocks", up, ledges.Count);
+            Of("Climbs", up, ledges.Count);
             if (cfg.hunts != null)
             {
                 int passed = 0;

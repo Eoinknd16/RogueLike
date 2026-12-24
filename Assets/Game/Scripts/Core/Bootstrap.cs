@@ -270,16 +270,18 @@ namespace Roguelike
             return bodyMotion;
         }
 
-        /// <summary>Menu: shows a character in place of the current body. Null goes back to the mode's own on the next rebuild.</summary>
+        /// <summary>Menu: shows a character in place of the current body. Empty puts the world's own back. Null only forgets, for a world that's about to be rebuilt.</summary>
         void PreviewHero(string id)
         {
-            previewHero = id;
-            if (string.IsNullOrEmpty(id) || body == null || config.campaign == null) return;
+            previewHero = string.IsNullOrEmpty(id) ? null : id;
+            if (id == null || body == null || config.campaign == null) return;
             body.SetActive(false);
             Destroy(body);
             if (bodyMotion != null) Destroy(bodyMotion);
             playerController.Animator = null;
-            var model = SpawnBody(config.campaign.Hero(id), playerController.transform, out var animator);
+            // Nobody in particular: whoever this world was built with.
+            var hero = id.Length > 0 ? config.campaign.Hero(id) : GameSession.Mode == GameMode.Campaign && GameSession.Campaign != null ? config.campaign.Hero(GameSession.Campaign.Character.heroId) : null;
+            var model = SpawnBody(hero, playerController.transform, out var animator);
             playerController.Animator = animator;
             Animate(model);
         }

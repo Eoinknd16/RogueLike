@@ -13,6 +13,8 @@ namespace Roguelike
         /// <summary>The first, second and third of three things to take.</summary>
         First, Second, Third,
         Submit, Back,
+        /// <summary>The page before and the page after, in anything with tabs.</summary>
+        TabLeft, TabRight,
     }
 
     /// <summary>What each button's called on whatever they last touched: the keyboard, or whichever sort of pad it is.</summary>
@@ -44,17 +46,26 @@ namespace Roguelike
         /// <param name="sony">It's a PlayStation's.</param>
         public static string Name(Act press, bool pad, bool sony) => !pad ? press switch
         {
-            Act.Interact => "E", Act.Fire => "Click", Act.Dodge => "Alt", Act.Sprint => "Shift", Act.Flask => "F", Act.Grapple => "G",
+            Act.Interact => "E", Act.Fire => "Click", Act.Dodge => "Right click", Act.Sprint => "Shift", Act.Flask => "F", Act.Grapple => "G",
             Act.Character => "Tab", Act.Map => "M", Act.Notes => "J", Act.Pause => "Esc", Act.Begin => "Enter",
-            Act.First => "1", Act.Second => "2", Act.Third => "3", Act.Submit => "Enter", _ => "Esc",
+            Act.First => "1", Act.Second => "2", Act.Third => "3", Act.Submit => "Enter", Act.TabLeft => "Q", Act.TabRight => "E", _ => "Esc",
         }
         : press switch
         {
             Act.Interact => sony ? "Triangle" : "Y", Act.Fire => sony ? "R2" : "RT", Act.Dodge or Act.Back => sony ? "Circle" : "B", Act.Sprint => sony ? "L3" : "LS",
-            Act.Submit => sony ? "Cross" : "A", Act.Grapple => sony ? "L1" : "LB",
+            Act.Submit => sony ? "Cross" : "A", Act.Grapple or Act.TabLeft => sony ? "L1" : "LB", Act.TabRight => sony ? "R1" : "RB",
             Act.Character => "D-pad up", Act.Map => "D-pad left", Act.Notes => "D-pad right", Act.Flask or Act.Begin => "D-pad down",
             Act.First => "Left", Act.Second => "Up", Act.Third => "Right",
             _ => sony ? "Options" : "Menu",
+        };
+
+        /// <summary>The Controls page is written for an Xbox pad. This is the same button on the one that's plugged in.</summary>
+        public static string Theirs(string xbox) => Gamepad.current is DualShockGamepad ? ForSony(xbox) : xbox;
+
+        public static string ForSony(string xbox) => xbox switch
+        {
+            "A" => "Cross", "B" => "Circle", "X" => "Square", "Y" => "Triangle", "LB" => "L1", "RB" => "R1", "B or RB" => "Circle or R1",
+            "Right trigger" => "R2", "Left trigger" => "L2", "Start" => "Options", "Click left stick" => "L3", "Click right stick" => "R3", _ => xbox,
         };
 
         /// <summary>Words with {take}, {fire} and the rest in them, filled in.</summary>

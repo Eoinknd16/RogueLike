@@ -71,9 +71,9 @@ namespace Roguelike
         {
             var old = GUI.color;
             GUI.color = Color.white;
-            style.normal.textColor = new Color(0.06f, 0.02f, 0.06f, 0.75f * color.a);
+            GameMenu.Ink(style, new Color(0.06f, 0.02f, 0.06f, 0.75f * color.a));
             GUI.Label(new Rect(r.x + shadow, r.y + shadow * 1.3f, r.width, r.height), text, style);
-            style.normal.textColor = color;
+            GameMenu.Ink(style, color);
             GUI.Label(r, text, style);
             GUI.color = old;
         }
@@ -83,7 +83,7 @@ namespace Roguelike
         {
             var old = GUI.color;
             GUI.color = Color.white;
-            style.normal.textColor = new Color(0.06f, 0.02f, 0.06f, 0.8f * color.a);
+            GameMenu.Ink(style, new Color(0.06f, 0.02f, 0.06f, 0.8f * color.a));
             for (int i = 0; i < 4; i++) GUI.Label(new Rect(r.x + (i % 2 * 4 - 2) * 0.8f, r.y + (i / 2 * 4 - 2) * 0.8f, r.width, r.height), text, style);
             GUI.color = old;
             Write(r, text, style, color);

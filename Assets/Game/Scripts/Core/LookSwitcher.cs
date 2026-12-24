@@ -52,7 +52,7 @@ namespace Roguelike
 
         /// <summary>The style in use, or null for the map's own look.</summary>
         public LookStyle Style { get; private set; }
-        public string StyleName => Sky ? "Day and night" : Style != null ? Style.displayName : "Original";
+        public string StyleName => Sky ? "Time of day" : Style != null ? Style.displayName : "Plain";
         /// <summary>The look's following the time of day and the weather.</summary>
         public bool Sky => clock != null && !flipped && held == null;
         /// <summary>Extra brightness for a moment: lightning.</summary>
@@ -311,10 +311,10 @@ namespace Roguelike
             GUI.depth = -10;
             void Text(Rect r, string text, GUIStyle style, Color c)
             {
-                style.normal.textColor = new Color(0.05f, 0.02f, 0.08f, 0.8f * a);
+                GameMenu.Ink(style, new Color(0.05f, 0.02f, 0.08f, 0.8f * a));
                 GUI.Label(new Rect(r.x + 2f, r.y + 3f, r.width, r.height), text, style);
                 c.a = a;
-                style.normal.textColor = c;
+                GameMenu.Ink(style, c);
                 GUI.Label(r, text, style);
             }
             GUI.color = new Color(0.07f, 0.04f, 0.1f, 0.62f * a);

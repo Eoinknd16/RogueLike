@@ -32,6 +32,20 @@ namespace Roguelike.Campaign
         public CharacterRecord LoadCharacter(string id) => Read<CharacterRecord>(CharacterPath(id), c => c != null && c.characterId == id);
         public WorldRecord LoadWorld(string id) => Read<WorldRecord>(WorldPath(id), w => w != null && w.worldId == id);
 
+        /// <summary>Puts a character out of sight. It's still there, in a folder called deleted, for anybody who changes their mind.</summary>
+        public void Retire(string id)
+        {
+            string bin = Path.Combine(Root, "characters", "deleted");
+            Directory.CreateDirectory(bin);
+            foreach (var path in new[] { CharacterPath(id), CharacterPath(id) + ".bak" })
+            {
+                if (!File.Exists(path)) continue;
+                string to = Path.Combine(bin, Path.GetFileName(path));
+                if (File.Exists(to)) File.Delete(to);
+                File.Move(path, to);
+            }
+        }
+
         /// <summary>IDs of every saved character, newest first.</summary>
         public string[] CharacterIds() => Ids("characters");
         public string[] WorldIds() => Ids("worlds");

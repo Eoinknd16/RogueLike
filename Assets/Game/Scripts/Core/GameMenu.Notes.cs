@@ -8,22 +8,25 @@ namespace Roguelike
     public partial class GameMenu
     {
         List<FieldNote> notes = new();
-        Screen notesReturn = Screen.Playing;
+        string noteShown;   // the species they were reading about, for next time
+        int metThen = -1;
         GUIStyle inkTitle, inkBody, inkSmall;
 
         bool HasNotes => GameSession.Mode == GameMode.Campaign && !GameSession.InPractice && mapSite != null && campaignCfg != null && campaignCfg.hunts != null && (!mapSite.InOpening || campaignCfg.before != null);
         /// <summary>It's still a notebook about friends.</summary>
         bool Fond => mapSite != null && mapSite.InOpening;
 
-        void OpenNotes(Screen from)
+        void OpenNotes()
         {
-            notesReturn = from;
             notes = mapSite.Notes();
             Show(Screen.Notes);
             // Starts at whatever they learned most about last, as far as anybody can tell: the furthest on that isn't finished.
             int best = 0;
             for (int i = 1; i < notes.Count; i++) if (notes[i].trialOpen && notes[i].counted > (notes[best].trialOpen ? notes[best].counted : -1)) best = i;
-            selected = best;
+            // Or where they left off, if they haven't met anybody new since.
+            int met = notes.FindAll(n => n.met).Count, was = notes.FindIndex(n => n.Name == noteShown);
+            if (was >= 0 && met == metThen) best = was;
+            (metThen, selected, cueSelected) = (met, best, best);
         }
 
         void BuildNoteItems()
@@ -31,15 +34,13 @@ namespace Roguelike
             foreach (var n in notes)
             {
                 var species = n.canTrack ? n.species : null;
-                Button(n.met ? n.Name : "Not met yet", () =>
+                Button(n.met ? n.Name : "Not met yet", species == null ? null : () =>
                 {
-                    if (species == null) return;
                     mapSite.Track(species);
                     // Only the pin's moved: the same page stays open.
                     notes = mapSite.Notes();
                 });
             }
-            Button("Back", () => Show(notesReturn));
         }
 
         // One a frame, the one being looked at first.
@@ -51,9 +52,10 @@ namespace Roguelike
 
         void DrawNotes(float x, float w, float appear)
         {
-            float y = Heading(x, ReferenceHeight * 0.05f, w, Fond ? "My friends" : "Field notes", appear);
+            float y = BookTop + 10f;
             // Pip makes thirteen of them, and they've all got to fit.
-            float rowH = Mathf.Min(60f, (ReferenceHeight - 36f - y) / Mathf.Max(1, items.Count));
+            float rowH = Mathf.Min(66f, (ReferenceHeight - 80f - y) / Mathf.Max(1, items.Count));
+            if (selected < notes.Count) noteShown = notes[selected].Name;
             int ranks = campaignCfg.researchForRank.Length;
             var e = Event.current;
             Vector2 mouse = e.mousePosition;
@@ -62,7 +64,7 @@ namespace Roguelike
             for (int i = 0; i < items.Count; i++)
             {
                 bool back = i >= notes.Count;
-                float rowIn = Ease(Mathf.Clamp01(appear * 1.6f - i * 0.05f));
+                float rowIn = RowIn(i, items.Count, appear, 0.04f);
                 if (back) y += 10f;
                 var row = new Rect(x - 20f - (1f - rowIn) * 80f, y, 860f, rowH - 6f);
                 y += rowH;
@@ -92,7 +94,7 @@ namespace Roguelike
                     else
                     {
                         for (int k = 0; k < ranks; k++) Tinted(new Rect(row.x + 500f + k * 24f, row.y + 17f, 20f, 20f), diamondFill, WithAlpha(k < n.rank ? cfg.gold : new Color(1f, 1f, 1f, 0.18f), rowIn * (k < n.rank ? 1f : 0.18f)));
-                        Shadowed(new Rect(row.x + 590f, row.y + 11f, 110f, 34f), n.rank < ranks ? $"{n.research} / {campaignCfg.researchForRank[n.rank]}" : "full", count, WithAlpha(cfg.dimText, rowIn));
+                        Shadowed(new Rect(row.x + 590f, row.y + 11f, 110f, 34f), n.rank < ranks ? $"{n.research} / {campaignCfg.researchForRank[n.rank]}" : "max", count, WithAlpha(cfg.dimText, rowIn));
                         string trial = n.trialPassed ? "Passed" : n.trialOpen ? $"Trial {n.counted} / {n.of}" : "";
                         Shadowed(new Rect(row.x + 712f, row.y + 11f, 136f, 34f), trial, count, WithAlpha(n.trialPassed ? cfg.gold : cfg.text, rowIn));
                     }
@@ -100,12 +102,11 @@ namespace Roguelike
                 Shadowed(new Rect(text, row.y + 4f, 420f, rowH), items[i].label, itemStyle, ink);
                 if (e.type == EventType.MouseDown && e.button == 0 && over) { if (back || selected == i) pendingPress = i; selected = i; e.Use(); }
             }
-            if (selected < notes.Count && notes[selected].canTrack && campaignCfg.people != null)
-            {
-                float hx = KeyHint(x + 990f, ReferenceHeight - 44f, Buttons.Name(Act.Submit), appear);
-                HintText(hx + 2f, ReferenceHeight - 44f, notes[selected].tracked ? campaignCfg.people.untrack : campaignCfg.people.track, appear);
-            }
-            if (selected < notes.Count) DrawPage(notes[selected], x + 990f, ReferenceHeight * 0.075f, Mathf.Min(760f, w - x - 1030f), appear, ranks);
+            var hints = new List<(string, string)>();
+            if (selected < notes.Count && notes[selected].canTrack && campaignCfg.people != null) hints.Add((Buttons.Name(Act.Submit), notes[selected].tracked ? campaignCfg.people.untrack : campaignCfg.people.track));
+            hints.Add((Buttons.Name(Act.Back), "Close"));
+            Hints(x, ReferenceHeight - 48f, appear, hints);
+            if (selected < notes.Count) DrawPage(notes[selected], x + 990f, BookTop + 14f, Mathf.Min(780f, w - x - 1030f), appear, ranks);
         }
 
         // Before the gun: a big drawing, and something nice about it.
@@ -175,7 +176,7 @@ namespace Roguelike
             if (Fond || n.fond != null && !n.crossedOut) { DrawFondPage(n, x, y, wide, tall, pad, appear); return; }
             if (mapSite.Picture(n.species, n.met, print: false) is { } picture) Tinted(new Rect(x + wide - pad - size, py, size, size), picture, new Color(1f, 1f, 1f, appear));
             float left = inner - size - 10f;
-            Plain(new Rect(x + pad, py, inner, 110f), n.met ? n.Name : "Not yet", inkTitle, ink);
+            Plain(new Rect(x + pad, py, inner, 110f), n.met ? n.Name : "Not met yet", inkTitle, ink);
             float cy = py + 88f;
             void Line(string text, GUIStyle style, Color color, float within, float after = 10f)
             {
@@ -185,26 +186,28 @@ namespace Roguelike
             }
             if (!n.met)
             {
-                Line("Nobody's written anything down yet. Go and find one.", inkBody, faint, left);
+                Line("Kill or eat one to start this page.", inkBody, faint, left);
                 return;
             }
             if (!string.IsNullOrEmpty(n.fond)) cy += Struck(n.fond, new Rect(x + pad, cy, left, 0f), inkSmall, faint, WithAlpha(new Color(0.72f, 0.1f, 0.12f), 0.85f * appear)) + 12f;
             if (!string.IsNullOrEmpty(n.note)) Line(n.note, inkBody, ink, left, 14f);
-            if (n.where != null) Line("Mostly round " + n.where, inkSmall, faint, left);
+            if (n.where != null) Line("Found near " + n.where, inkSmall, faint, left);
             if (n.pip) return;
-            if (n.elder) Line("You've had the big one.", inkSmall, faint, left);
             cy = Mathf.Max(cy, py + size + 22f);
 
             void Head(string text) { Plain(new Rect(x + pad, cy, inner, 44f), text, new GUIStyle(inkTitle) { fontSize = 34 }, ink); cy += 54f; }
-            Head(n.rank < ranks ? $"Research {n.research} / {campaignCfg.researchForRank[n.rank]}" : "Nothing left to learn");
+            Head(n.rank < ranks ? $"Research {n.research} / {campaignCfg.researchForRank[n.rank]}" : "Research complete");
             float share = n.rank < ranks ? n.research / (float)campaignCfg.researchForRank[n.rank] : 1f;
             Fill(new Rect(x + pad, cy, inner, 8f), WithAlpha(hunts.ink, 0.18f * appear));
             Fill(new Rect(x + pad, cy, inner * Mathf.Clamp01(share), 8f), ink);
             cy += 26f;
-            foreach (var (part, rank) in n.parts) Line(rank > 0 ? $"{part}, up to rank {Roman(rank)}" : $"{part}, at {campaignCfg.researchForRank[0]} research", inkSmall, rank > 0 ? ink : faint, inner, 4f);
+            foreach (var (part, rank) in n.parts) Line(rank > 0 ? $"{part}: rank {Roman(rank)} unlocked" : $"{part}: unlocks at {campaignCfg.researchForRank[0]} research", inkSmall, rank > 0 ? ink : faint, inner, 4f);
             cy += 20f;
-            Head(n.trialPassed || n.trialOpen ? "Trial: " + n.trialTitle : "Its trial");
-            Line(n.trialPassed ? "Passed" : n.trialOpen ? $"{n.trial}. {n.counted} of {n.of} so far, and worth {hunts.pays} research" : $"Once you know it better, at {hunts.opensAt} research", inkBody, n.trialPassed || n.trialOpen ? ink : faint, inner);
+            Head(n.trialPassed || n.trialOpen ? "Trial: " + n.trialTitle : "Trial");
+            Line(n.trialPassed ? "Passed" : n.trialOpen ? $"{n.trial}. {n.counted} of {n.of} done. Worth {hunts.pays} research" : $"Opens at {hunts.opensAt} research, and is worth {hunts.pays}", inkBody, n.trialPassed || n.trialOpen ? ink : faint, inner, 18f);
+            if (hunts.elderPays <= 0) return;
+            Head("Elder");
+            Line(n.elder ? "Killed" : n.elderNear != null ? $"The biggest one lives near {n.elderNear}. Kill it for {hunts.elderPays} research" : $"Kill the biggest one for {hunts.elderPays} research", inkBody, n.elder || n.trialPassed ? ink : faint, inner);
         }
     }
 }

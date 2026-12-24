@@ -33,7 +33,7 @@ namespace Roguelike
             if (coop.Down is not { } d) return;
             float middle = w * 0.5f, y = ReferenceHeight * 0.76f;
             Pointed(new Rect(middle - 300f, y - 12f, 600f, 128f), Faded(look.panelBottom, 0.8f));
-            string who = coop.Helper != null ? $"{coop.Helper.Who.Look.name} is getting you up" : "You're down. Somebody can still get you up";
+            string who = coop.Helper != null ? $"{coop.Helper.Who.Look.name} is getting you up" : "You're down. A friend can still get you up";
             Write(new Rect(middle - 500f, y, 1000f, 40f), who, friendStyle, look.cream);
             var bar = new Rect(middle - 170f, y + 46f, 340f, 14f);
             if (coop.Helper != null || d.Helped > 0.01f) Bar(bar, d.Helped, look.gold);

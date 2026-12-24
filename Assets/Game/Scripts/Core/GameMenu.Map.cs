@@ -40,23 +40,30 @@ namespace Roguelike
             mapMiddle = mapWanted = campaignCfg.mapArea.Contains(new Vector2(at.x, at.z)) ? new Vector2(at.x, at.z) : Vector2.zero;
             mapDragging = false;
             Show(Screen.Map);
+            // On what they're following, if they're following anything.
+            int following = mapSite.Waypoint is { } w ? mapLeads.FindIndex(l => l.id == w.id) : -1;
+            if (following >= 0) selected = cueSelected = following;
+            leadShown = -1;
         }
+
+        // By group, then what's still to do, then as they came. (Sort doesn't keep the order of equals by itself.)
+        int Order(Lead l) => (int)l.kind * 2000 + (l.done ? 1000 : 0) + leadCame.IndexOf(l.id);
+        readonly List<string> leadCame = new();
 
         void BuildMapItems()
         {
             mapSite.Leads(mapLeads);
-            // What's finished goes to the end, in the order it was.
-            var over = mapLeads.FindAll(l => l.done);
-            mapLeads.RemoveAll(l => l.done);
-            mapLeads.AddRange(over);
+            leadCame.Clear();
+            foreach (var l in mapLeads) leadCame.Add(l.id);
             leadsDown = leadsWanted = 0f;
             mapSite.Marks(mapMarks);
+            // In groups, in the order they were found, with what's finished at the end of each.
+            mapLeads.Sort((a, b) => Order(a).CompareTo(Order(b)));
             for (int i = 0; i < mapLeads.Count; i++)
             {
                 int n = i;
-                Button(mapLeads[i].title, () => ChooseLead(n));
+                Button(mapLeads[i].title, mapLeads[i].at == null || mapLeads[i].done ? null : () => ChooseLead(n));
             }
-            Button("Back", () => Show(Screen.Playing));
             if (mapFog != null) Destroy(mapFog);
             mapFog = Session.ExploredPicture();
         }
@@ -79,6 +86,11 @@ namespace Roguelike
                 if (overLeads && Mathf.Abs(wheel) > 0.01f) leadsWanted -= Mathf.Sign(wheel) * 120f;
                 else if (Mathf.Abs(wheel) > 0.01f) mapWide = Mathf.Clamp(mapWide * (wheel > 0f ? 0.86f : 1.16f), MapNearest, MapFurthest);
             }
+            if (Keyboard.current is { } keys)
+            {
+                if (keys.equalsKey.isPressed || keys.numpadPlusKey.isPressed) mapWide = Mathf.Clamp(mapWide * (1f - 1.4f * dt), MapNearest, MapFurthest);
+                if (keys.minusKey.isPressed || keys.numpadMinusKey.isPressed) mapWide = Mathf.Clamp(mapWide * (1f + 1.4f * dt), MapNearest, MapFurthest);
+            }
             var pad = Gamepad.current;
             if (pad != null)
             {
@@ -96,13 +108,12 @@ namespace Roguelike
         {
             if (mapLabel == null)
             {
-                mapLabel = new GUIStyle(smallStyle) { alignment = TextAnchor.MiddleCenter, fontSize = 21, wordWrap = false };
-                leadTitle = new GUIStyle(smallStyle) { fontSize = 25, wordWrap = false };
-                leadLine = new GUIStyle(smallStyle) { fontSize = 19, wordWrap = true };
+                mapLabel = new GUIStyle(smallStyle) { alignment = TextAnchor.MiddleCenter, fontSize = cfg.mapLabelSize, wordWrap = false };
+                leadTitle = new GUIStyle(smallStyle) { fontSize = cfg.leadTitleSize, wordWrap = false, clipping = TextClipping.Clip };
+                leadLine = new GUIStyle(smallStyle) { fontSize = cfg.leadLineSize, wordWrap = true };
             }
-            Fill(new Rect(0, 0, w, ReferenceHeight), WithAlpha(cfg.panelBottom, 0.97f * appear));
-            const float side = 520f;
-            var view = new Rect(56f, 56f, w - side - 112f, ReferenceHeight - 150f);
+            const float side = 610f;
+            var view = new Rect(56f, BookTop + 12f, w - side - 100f, ReferenceHeight - BookTop - 92f);
             Fill(new Rect(view.x - 5f, view.y - 5f, view.width + 10f, view.height + 10f), WithAlpha(cfg.gold, appear));
             Fill(view, new Color(0.12f, 0.07f, 0.13f, 1f));
 
@@ -161,41 +172,36 @@ namespace Roguelike
             Tinted(new Rect(view.xMax - 54f, view.y + 50f, 20f, 18f), TriangleTexture(), WithAlpha(cfg.gold, appear));
 
             DrawLeads(w - side + 4f, side - 60f, appear);
-            float hy = ReferenceHeight - 62f, hx = view.x;
-            foreach (var (key, what) in Buttons.Pad ? new[] { (Buttons.Name(Act.Back), "Close"), ("Right stick", "Move"), ("Triggers", "Zoom"), (Buttons.Name(Act.Submit), "Show me the way") }
-                : new[] { ("M", "Close"), ("Drag", "Move"), ("Wheel", "Zoom"), ("Enter", "Show me the way") })
-            {
-                hx = KeyHint(hx, hy, key, appear);
-                hx = HintText(hx + 2f, hy, what, appear) + 26f;
-            }
+            bool on = selected >= 0 && selected < mapLeads.Count;
+            string follow = on && Marked(mapLeads[selected]) ? "Stop following" : "Follow";
+            Hints(view.x, ReferenceHeight - 52f, appear, Buttons.Pad
+                ? new List<(string, string)> { (Buttons.Name(Act.Submit), follow), ("Right stick", "Move"), ("Triggers", "Zoom"), (Buttons.Name(Act.Back), "Close") }
+                : new List<(string, string)> { ("Enter", follow), ("Drag", "Move"), ("Wheel", "Zoom"), ("Esc", "Close") });
         }
 
         float leadsDown, leadsWanted;   // how far the list's been pushed up, and is going
         int leadShown = -1;
         bool overLeads;
 
-        float LeadTall(int i, float wide) => 44f + leadLine.CalcHeight(new GUIContent(LeadLine(mapLeads[i])), wide - 48f);
-        bool Marked(in Lead l) => mapSite.Waypoint is { } w && w.title == l.title;
-        string LeadLine(in Lead l) => Marked(l) ? "Marked. " + l.line : l.line;
+        float LeadTall(int i, float wide) => 46f + leadLine.CalcHeight(new GUIContent(LeadLine(mapLeads[i])), wide - 48f);
+        // The first of its kind has the group's name over it.
+        float HeadTall(int i) => i == 0 || mapLeads[i].kind != mapLeads[i - 1].kind ? i == 0 ? 40f : 54f : 0f;
+        bool Marked(in Lead l) => mapSite.Waypoint is { } w && w.id == l.id;
+        string LeadLine(in Lead l) => Marked(l) ? Colour("Following.  ", cfg.gold) + l.line : l.line;
 
         void DrawLeads(float x, float wide, float appear)
         {
-            var size = panelTitle.CalcSize(new GUIContent("Leads"));
-            Plain(new Rect(x + 3f, 46f, wide, size.y), "Leads", panelTitle, WithAlpha(new Color(0.05f, 0.02f, 0.05f), 0.6f * appear));
-            Plain(new Rect(x, 42f, wide, size.y), "Leads", panelTitle, WithAlpha(cfg.cream, appear));
-            float y = 52f + size.y;
-            Fill(new Rect(x, y, 200f, 2f), WithAlpha(cfg.gold, 0.8f * appear));
-            y += 22f;
+            float y = BookTop + 14f;
             var e = Event.current;
             Vector2 mouse = e.mousePosition;
             bool moved = MouseMoved(mouse);
-            // The list moves under a fixed Back, and keeps the chosen one in sight.
-            var list = new Rect(x - 20f, y, wide + 32f, ReferenceHeight - y - 92f);
+            // The list moves, and keeps the chosen one in sight.
+            var list = new Rect(x - 20f, y, wide + 32f, ReferenceHeight - y - 40f);
             overLeads = list.Contains(mouse);
             float all = 0f;
             for (int i = 0; i < mapLeads.Count; i++)
             {
-                float t = LeadTall(i, wide);
+                float t = LeadTall(i, wide) + HeadTall(i);
                 if (i == selected && leadShown != selected)
                 {
                     leadsWanted = Mathf.Clamp(leadsWanted, all + t + 30f - list.height, Mathf.Max(0f, all - 30f));
@@ -219,14 +225,18 @@ namespace Roguelike
             More(list.yMax + 9f, true, Mathf.Clamp01((all - list.height - leadsDown) / 20f));
             GUI.BeginClip(list, -list.position, Vector2.zero, false);
             y -= leadsDown;
-            for (int i = 0; i < items.Count; i++)
+            for (int i = 0; i < Mathf.Min(items.Count, mapLeads.Count); i++)
             {
-                bool lead = i < mapLeads.Count;
-                float tall = lead ? LeadTall(i, wide) : 48f;
-                if (i == mapLeads.Count) { GUI.EndClip(); y = ReferenceHeight - 72f; }
+                float tall = LeadTall(i, wide), head = HeadTall(i);
+                if (head > 0f)
+                {
+                    string group = mapLeads[i].kind switch { LeadKind.Boss => "Bosses and hunts", LeadKind.People => "People", _ => "Things to find" };
+                    Shadowed(new Rect(x, y + head - 40f, wide, 36f), group, leadTitle, WithAlpha(cfg.gold, appear));
+                    y += head;
+                }
                 var row = new Rect(x - 14f, y, wide + 20f, tall);
                 y += tall + 6f;
-                bool over = row.Contains(mouse) && (!lead || overLeads);
+                bool over = row.Contains(mouse) && overLeads;
                 if (over && moved && !mapDragging && e.type == EventType.Repaint) selected = i;
                 float sl = i < slide.Count ? slide[i] : (i == selected ? 1f : 0f);
                 if (sl > 0f)
@@ -234,22 +244,23 @@ namespace Roguelike
                     Tinted(row, FadeTexture(false), new Color(cfg.gold.r, cfg.gold.g, cfg.gold.b, 0.3f * sl * appear));
                     Fill(new Rect(row.x, row.y, 5f, row.height), WithAlpha(cfg.gold, sl * appear));
                 }
-                if (lead)
+                var l = mapLeads[i];
+                float dim = l.done ? 0.5f : 1f, far = 0f;
+                Tinted(new Rect(row.x + 14f, row.y + 12f, 14f, 22f), diamondFill, WithAlpha(l.color, appear * dim));
+                // How far it is, at the right.
+                if (l.at is { } to && !l.done && player != null)
                 {
-                    var l = mapLeads[i];
-                    bool chosen = Marked(l);
-                    float dim = l.done ? 0.5f : 1f;
-                    Tinted(new Rect(row.x + 14f, row.y + 11f, 14f, 22f), diamondFill, WithAlpha(l.color, appear * dim));
-                    Shadowed(new Rect(row.x + 42f, row.y + 3f, wide - 40f, 36f), l.title, leadTitle, WithAlpha(chosen ? cfg.gold : cfg.cream, appear * dim));
-                    Plain(new Rect(row.x + 42f, row.y + 35f, wide - 48f, tall), LeadLine(l), leadLine, WithAlpha(cfg.dimText, appear * dim));
+                    string metres = $"{Mathf.RoundToInt(new Vector2(to.x - player.position.x, to.z - player.position.z).magnitude / 10f) * 10} m";
+                    far = leadLine.CalcSize(new GUIContent(metres)).x + 14f;
+                    Plain(new Rect(row.xMax - far - 6f, row.y + 7f, far, 32f), metres, leadLine, WithAlpha(cfg.dimText, appear));
                 }
-                else Shadowed(new Rect(row.x + 42f, row.y + 4f, wide, tall), items[i].label, leadTitle, WithAlpha(cfg.cream, appear));
+                Shadowed(new Rect(row.x + 42f, row.y + 3f, row.width - 48f - far, 38f), l.title, leadTitle, WithAlpha(Marked(l) ? cfg.gold : cfg.cream, appear * dim));
+                Plain(new Rect(row.x + 42f, row.y + 38f, wide - 48f, tall), LeadLine(l), leadLine, WithAlpha(cfg.dimText, appear * dim));
                 if (e.type == EventType.MouseDown && e.button == 0 && over) { selected = i; pendingPress = i; e.Use(); }
             }
+            GUI.EndClip();
         }
 
-        GUIStyle panelTitle => titleSmall ??= new GUIStyle(GUI.skin.label) { fontSize = 58, font = cfg.titleFont };
-        GUIStyle titleSmall;
         Texture2D diamondFill => whiteDiamond != null ? whiteDiamond : whiteDiamond = Diamonds();
         Texture2D whiteDiamond;
 

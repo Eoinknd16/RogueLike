@@ -257,7 +257,7 @@ MonoBehaviour:
     line: The air is thick with blue spores
   - marker: Rib Flats
     radius: 38
-    line: Something very large died here, a long time ago
+    line: Those aren't hills. Those are RIBS
   - marker: Springwell
     radius: 36
     line: You can hear water under the stones
@@ -332,6 +332,8 @@ MonoBehaviour:
     talkLine: She has two free parts for you, at the camp
     huntTitle: Kill something and let Pip eat it
     huntLine: That teaches you its parts
+    huskTitle: Get your body back
+    huskLine: Pip's walking about in it with all your parts. Beat him
     fitTitle: Fit a new part
     fitLine: Put it on Pip or on yourself, at a surgery table
     fitLabel: Surgery table
@@ -345,13 +347,13 @@ MonoBehaviour:
       deadLine: Dead. His bath is at your camp now, and it heals you
     - id: pack_thief
       line: Touch the pack north of the Sun Gate. Beat him to win the Scout frame
-      unmetTitle: 'Boss: a very suspicious backpack'
+      unmetTitle: 'Boss: a suspicious backpack'
       unmetLine: At the foot of the steps, just north of the Sun Gate. Go on. Touch it
       metLine: North of the Sun Gate. Touch his pack to fight him, and win the Scout frame
       deadLine: Dead. Everybody's stolen things are still lying there
     - id: mother_toad
       line: Asleep in the Crown, north of the Sun Gate. Bring a full flask
-      unmetTitle: 'Boss: something huge that croaks'
+      unmetTitle: 'Boss: a very big toad'
       unmetLine: In the Crown, north of the Sun Gate. Bring a full flask
       metLine: Asleep in the Crown with her eggs. Beat her to win a grappling tongue for Pip
       deadLine: Dead. The first socket at the Sun Gate is lit
@@ -606,8 +608,8 @@ MonoBehaviour:
     id: basin
     kicker: The first hunt
     title: Sunfall Basin
-    line: It's warm, and it beats. Pip won't look at it.
-    next: Four sockets to go. The next road runs east from Rib Flats, out on to the salt. That's as far as this goes for now.
+    line: It's warm, and it's beating like a heart. Pip has shut his eye and won't look.
+    next: One down, four to go! The road east of Rib Flats is next, but its creatures haven't moved in yet. See you soon!
     prompt: Put your hand on it
     reach: 2.4
     touched:
@@ -623,8 +625,8 @@ MonoBehaviour:
       maxVoices: 2
     leadTitle: Something's beating at the Sun Gate
     leadLine: The first socket has lit up. Go and see
-    nextTitle: The next road
-    nextLine: East from Rib Flats, to the salt. There's nobody to hunt out there yet
+    nextTitle: The next region
+    nextLine: East of Rib Flats. It isn't in the game yet
     nextMarker: Shade Exchange
   socketMarker: Sun Gate
   socket:
@@ -1225,7 +1227,7 @@ MonoBehaviour:
   - marker: Way_8
     displayName: the First Nest
     locked: 1
-    lockedText: Sealed. Five empty sockets wait for something
+    lockedText: Locked. Beat all 5 wardens to light the sockets and open it
   passageReach: 3.5
   fallMargin: 5
   guideAhead: 55

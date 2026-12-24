@@ -128,7 +128,7 @@ namespace Roguelike
                 GUI.Label(new Rect(0, ReferenceHeight * 0.4f, w, 80), "You died. Press R to restart.", big);
 
             if (Cursor.lockState != CursorLockMode.Locked && !health.IsDead && !GameMenu.Frozen)
-                GUI.Label(new Rect(24, ReferenceHeight - 52, 900, 32), "Click the game view to capture the mouse.", label);
+                GUI.Label(new Rect(24, ReferenceHeight - 52, 900, 32), "Click to play", label);
 
             if (!health.IsDead) DrawThreats(w);
             if (run.ShowCrosshair)

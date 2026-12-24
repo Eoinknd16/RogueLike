@@ -99,15 +99,15 @@ namespace Roguelike.Net
             started ??= time;
             link.Poll(time);
             if (over) return;
-            if (!In && time - started > cfg.knockSeconds) { End("Nobody answered."); return; }
+            if (!In && time - started > cfg.knockSeconds) { End("No answer. Check the code, and that their game's still open."); return; }
             if (Hosting && Sky != null && others.Count > 0 && Sky() is { } sky && (time >= skyDue || sky.weather != skyWas)) SendSky(sky);
             for (int i = others.Count - 1; i >= 0 && !over; i--)
             {
                 var p = others[i];
                 if (!p.Track.Any || time - p.Track.HeardAt < cfg.silentSeconds) continue;
                 // The host speaks for everybody, so a guest only ever loses the host.
-                if (Hosting) { link.Drop(p.link, "You went quiet."); Remove(p); }
-                else if (p.Slot == 0) End("The host has gone quiet.");
+                if (Hosting) { link.Drop(p.link, "You lost connection."); Remove(p); }
+                else if (p.Slot == 0) End("Lost connection to the host.");
             }
         }
 
@@ -180,7 +180,7 @@ namespace Roguelike.Net
         void OnLeft(ulong id, string why)
         {
             if (over) return;
-            if (!Hosting) { End(!string.IsNullOrEmpty(why) ? why : In ? "The host has left." : "Couldn't get in."); return; }
+            if (!Hosting) { End(!string.IsNullOrEmpty(why) ? why : In ? "The host has left." : "Couldn't join."); return; }
             if (others.Find(o => o.link == id) is { } p) Remove(p);
         }
 
@@ -217,7 +217,7 @@ namespace Roguelike.Net
             {
                 Debug.LogWarning($"Co-op: a message that made no sense ({e.Message}).");
                 if (!Hosting) return;
-                link.Drop(from, "The host couldn't understand your game.");
+                link.Drop(from, "Your game doesn't match the host's. You both need the same version.");
                 OnLeft(from, "");
             }
         }
@@ -301,7 +301,7 @@ namespace Roguelike.Net
             if (others.Exists(o => o.link == from)) return;
             int protocol = u.UShort();
             string theirs = u.Text();
-            string no = protocol != Protocol || theirs != version ? $"Your game is version {theirs}, and the host's is {version}."
+            string no = protocol != Protocol || theirs != version ? $"You have version {theirs} and the host has {version}. You both need the same one."
                 : others.Count + 1 >= cfg.mostPlayers ? "That game's full." : null;
             var look = no == null ? PlayerLook.Read(u) : null;
             var welcome = no == null ? Greeting?.Invoke() : null;

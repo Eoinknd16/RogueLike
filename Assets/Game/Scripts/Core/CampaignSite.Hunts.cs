@@ -119,7 +119,7 @@ namespace Roguelike
             var h = cfg.hunts;
             var c = Contract;
             if (!c.Active) return;
-            Announced?.Invoke(c.who, $"{h.wantedPays} {run.Config.families[family].displayName} research. There's always another on the board");
+            Announced?.Invoke(c.who, $"{h.wantedPays} {run.Config.families[family].displayName} research. The board at the camp has another job for you");
             session.FinishContract();
             run.Flask?.Regain();
             PlaySound?.Invoke(h.paid, at, 1f);
@@ -314,7 +314,7 @@ namespace Roguelike
                 (least, nearest) = (to.sqrMagnitude, o);
             }
             if (nearest == null) return false;
-            Prompt = $"Take it: {nearest.who}, for {nearest.crime}";
+            Prompt = $"Take the job: {nearest.who}, wanted for {nearest.crime}";
             if (!input.InteractPressed) return true;
             // Whoever they were after is nobody again.
             if (wanted >= 0 && run.Horde.IsAlive(wanted) && run.Horde.Generation[wanted] == wantedGeneration) run.Horde.Remove(wanted);
@@ -323,7 +323,7 @@ namespace Roguelike
             session.TakeContract(CampaignSession.SpeciesOf(nearest.hunt.species), nearest.who, nearest.crime);
             PlaySound?.Invoke(h.taken, nearest.sheet.position, 1f);
             string kind = nearest.hunt.species.displayName.ToLowerInvariant();
-            Announced?.Invoke($"Wanted: {nearest.who}", $"{("aeiou".IndexOf(kind[0]) >= 0 ? "An" : "A")} {kind} in a hat. It's marked");
+            Announced?.Invoke($"Wanted: {nearest.who}", $"{("aeiou".IndexOf(kind[0]) >= 0 ? "An" : "A")} {kind} in a hat. Kill it for +{h.wantedPays} research. It's marked on your map");
             return true;
         }
 

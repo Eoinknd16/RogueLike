@@ -95,7 +95,7 @@ namespace Roguelike
         [Min(0.05f)] public float flowerSize = 1f;
         public Vector3 flowerAt = new(0.3f, -0.05f, 0.05f), flowerLean = new(14f, 0f, -20f);
         public string pick = "Pick a flower", give = "Give it the flower";
-        public string givenTitle = "It's never had a flower before", givenLine = "It's coming with you";
+        public string givenTitle = "It's never had a flower before", givenLine = "It wants to come with you!";
         public SoundSet picked = new();
 
         [Header("Lost toadlets")]
@@ -115,14 +115,14 @@ namespace Roguelike
         [Min(0)] public float lostGlowRange = 4.5f, lostGlowIntensity = 2.2f;
         public SoundSet peep = new();
         public string lost = "Hold out your hand";
-        public string firstTitle = "Lost", firstLine = "It wants its mum. There might be more of them";
+        public string firstTitle = "Lost", firstLine = "A lost baby toad! It'll follow you now. There are 3 more to find";
         [Tooltip("{0} is how many so far, {1} how many there are.")]
-        public string nextTitle = "{0} of {1}", nextLine = "They seem to know each other";
-        public string allTitle = "That's everybody", allLine = "There's a pen by the camp. They'd be safe there";
+        public string nextTitle = "{0} of {1}", nextLine = "They're holding hands. Well, feet";
+        public string allTitle = "That's all of them!", allLine = "You found all 4! Walk them back to the pen at your camp";
         public string letIn = "Let them in";
-        public string homeTitle = "Safe and sound", homeLine = "Somebody will come for them";
+        public string homeTitle = "Safe and sound", homeLine = "They're home! I bet their mum's looking for them";
         [Tooltip("Under the Mother Toad's name when she wakes, if they've got her children. Empty: her usual line.")]
-        public string mumLine = "She's been looking everywhere for them";
+        public string mumLine = "MY BABIES! WHAT HAVE YOU DONE WITH MY BABIES?!";
 
         [Header("Fireflies")]
         [Range(0, 400)] public int fireflies = 130;

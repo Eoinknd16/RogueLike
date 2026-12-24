@@ -352,7 +352,7 @@ namespace Roguelike
 
             if (InRange)
             {
-                Prompt = "Change or finish the test build";
+                Prompt = "Change parts or finish testing";
                 if (input.InteractPressed) openTable();
                 respawnIn -= Time.deltaTime;
                 if (run.Horde.Count == 0 && respawnIn <= 0f) SpawnTargets();
@@ -395,7 +395,7 @@ namespace Roguelike
             if (new Vector2(to.x, to.z).magnitude > cfg.interactRange || Mathf.Abs(to.y) > 3f) { UseBefore(feet); return; }
             if (step < OpeningStep.FoundPip)
             {
-                Prompt = step == OpeningStep.Start ? "A surgery table. You have nothing to work on" : "The chassis is empty. There's nothing to put in it yet";
+                Prompt = step == OpeningStep.Start ? "You need a gun first. There's one in the sand by the pen" : "You need something alive to put in the gun. Try the Nursery door";
                 PromptBlocked = true;
                 return;
             }

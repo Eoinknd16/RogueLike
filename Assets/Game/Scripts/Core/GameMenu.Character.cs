@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Roguelike.Campaign;
 using UnityEngine;
 
@@ -6,20 +7,16 @@ namespace Roguelike
     /// <summary>The character screen (campaign): the level, and what to put its points into. Each point is saved as it's spent.</summary>
     public partial class GameMenu
     {
-        Screen characterReturn = Screen.Playing;
         string characterNote;
 
         LevelConfig LevelCfg => campaignCfg != null ? campaignCfg.levels : null;
         bool HasCharacterScreen => GameSession.Mode == GameMode.Campaign && Session != null && LevelCfg != null;
 
-        void OpenCharacter(Screen from)
+        void OpenCharacter()
         {
-            characterReturn = from;
             characterNote = null;
             Show(Screen.Character);
         }
-
-        void LeaveCharacter() => Show(characterReturn);
 
         string CharacterLabel()
         {
@@ -32,7 +29,7 @@ namespace Roguelike
             foreach (var a in LevelCfg.attributes)
             {
                 var attribute = a;
-                items.Add(new Item { label = a.displayName, attribute = a, press = () => SpendOn(attribute), cycle = s => { if (s > 0) SpendOn(attribute); } });
+                items.Add(new Item { label = a.displayName, attribute = a, press = () => SpendOn(attribute) });
             }
             // The ones with enough points offer something else as well.
             foreach (var a in LevelCfg.attributes)
@@ -47,15 +44,14 @@ namespace Roguelike
                     press = () => ChooseNext(attribute, 1), cycle = s => ChooseNext(attribute, s),
                 });
             }
-            if (Session.CanRespec) Button("Take every point back", TakePointsBack);
-            Button("Back", LeaveCharacter);
+            if (Session.CanRespec) Button("Reset all points", TakePointsBack, $"Free until level {LevelCfg.freeRespecBelow}. After that your choices are permanent.");
         }
 
         void SpendOn(AttributeDef attribute)
         {
             characterNote = null;
             if (Session.SpendPoint(attribute.id)) { RefreshCharacter(); return; }
-            characterNote = Session.Character.Points(attribute.id) >= LevelCfg.mostPoints ? $"{attribute.displayName} is as high as it goes" : "No points left. Find somewhere new, or something new to kill";
+            characterNote = Session.Character.Points(attribute.id) >= LevelCfg.mostPoints ? $"{attribute.displayName} is as high as it goes" : $"No points left. You get {LevelCfg.pointsPerLevel} every level. Bosses, new places and new creatures give the most XP";
         }
 
         void ChooseNext(AttributeDef a, int step)
@@ -72,7 +68,7 @@ namespace Roguelike
         {
             int left = LevelCfg.choiceAt - Session.Character.Points(a.id);
             if (a.choices.Count == 0 || left <= 0) return a.summary;
-            return $"{a.summary} {(left == LevelCfg.choiceAt ? $"At {left} points" : left == 1 ? "One more point" : $"In {left} more points")}, a choice: {string.Join(" or ", a.choices.ConvertAll(c => c.displayName))}.";
+            return $"{a.summary} {(left == LevelCfg.choiceAt ? $"At {left} points" : left == 1 ? "One more point" : $"In {left} more points")}, pick a perk: {string.Join(" or ", a.choices.ConvertAll(c => c.displayName))}.";
         }
 
         void TakePointsBack()
@@ -80,8 +76,8 @@ namespace Roguelike
             var result = Session.Respec();
             characterNote = result switch
             {
-                SurgeryResult.OverBiomass => "Pip is carrying more than he could without them. Rip a part off him first",
-                SurgeryResult.OverStability => "Your body is holding more than it could without them. Rip a part out first",
+                SurgeryResult.OverBiomass => "Pip needs those points to carry his parts. Take a part off him first",
+                SurgeryResult.OverStability => "Your body needs those points to hold its parts. Take a part out first",
                 _ => null,
             };
             RefreshCharacter();
@@ -99,7 +95,7 @@ namespace Roguelike
         {
             var c = Session.Character;
             var l = LevelCfg;
-            float y = Heading(x, ReferenceHeight * 0.07f, w, $"Level {c.level}", appear);
+            float y = Heading(x, BookTop, w, $"Level {c.level}", appear) + 6f;
             int free = Levels.PointsFree(c, l);
 
             // How far to the next level.
@@ -113,7 +109,7 @@ namespace Roguelike
 
             // Beside the panel: what the attributes with enough points offer, then what they've picked up along the way.
             const float rowH = 68f;
-            float kx = x + 1010f, ky = ReferenceHeight * 0.13f;
+            float kx = x + 1010f, ky = BookTop + 16f;
             // One column of them where there isn't the width for two.
             float asideWide = Mathf.Min(850f, w - kx - 40f);
             bool two = asideWide > 640f;
@@ -127,14 +123,14 @@ namespace Roguelike
             for (int i = 0; i < items.Count; i++)
             {
                 var it = items[i];
-                float rowIn = Ease(Mathf.Clamp01(appear * 1.6f - i * 0.1f));
+                float rowIn = RowIn(i, items.Count, appear, 0.06f);
                 bool aside = it.value != null;
                 if (it.attribute == null && !aside && i > 0 && items[i - 1].attribute == null != (items[i - 1].value == null)) y += 10f;
                 float h = it.attribute != null ? rowH : 52f;
                 var row = new Rect(x - 20f - (1f - rowIn) * 80f, y, 940f, h - 6f);
                 if (aside)
                 {
-                    if (!anyChoice) { Aside("Choices"); anyChoice = true; }
+                    if (!anyChoice) { Aside("Perks"); anyChoice = true; }
                     h = 38f + wrapped.CalcHeight(new GUIContent(it.value()), asideWide) + 12f;
                     row = new Rect(kx - 18f, ky, asideWide + 36f, h - 6f);
                     ky += h;
@@ -202,8 +198,12 @@ namespace Roguelike
                 if (right || !two) { ky += tallest; tallest = 0f; }
                 right = two && !right;
             }
-            string about = characterNote ?? (selected >= 0 && selected < items.Count && items[selected].attribute != null ? AboutAttribute(items[selected].attribute) : "");
-            Shadowed(new Rect(x + 4f, y + 14f, 900f, 80f), about, subStyle, WithAlpha(characterNote != null ? BadColour : cfg.text, appear));
+            bool any2 = selected >= 0 && selected < items.Count;
+            string about = characterNote ?? (!any2 ? "" : items[selected].attribute != null ? AboutAttribute(items[selected].attribute) : items[selected].about);
+            Shadowed(new Rect(x + 4f, y + 12f, 900f, 90f), about, subStyle, WithAlpha(characterNote != null ? BadColour : cfg.text, appear));
+            var hints = new List<(string, string)> { (Buttons.Name(Act.Submit), any2 && items[selected].attribute != null ? "Spend a point" : "Select") };
+            hints.Add((Buttons.Name(Act.Back), "Close"));
+            Hints(x, ReferenceHeight - 48f, appear, hints);
         }
     }
 }

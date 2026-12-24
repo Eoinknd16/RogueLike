@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Roguelike.Game::Roguelike.BrassbackConfig
   id: brassback
   displayName: The Brassback
-  line: That's his bath. He isn't sharing
+  line: OI! THIS IS MY BATH! GET YOUR OWN!
   marker: Springwell
   family: {fileID: 11400000, guid: 3218f2b6f563421c89ec87a90b2e69aa, type: 2}
   rig: {fileID: 11400000, guid: 24d6efd64f45b2d4ca509ee02a233c82, type: 2}
@@ -70,7 +70,7 @@ MonoBehaviour:
   frame: ironjaw
   keepsake: guard_plate
   deadTitle: The Brassback is dead
-  deadLine: Pip can wear the Ironjaw frame now
+  deadLine: You win the Ironjaw frame, and a guard plate worth +20 health
   tubModel:
     prefab: {fileID: 8962720678112440414, guid: 794b71d42fedbd24880b117afe748f40, type: 3}
     scale: 0.96

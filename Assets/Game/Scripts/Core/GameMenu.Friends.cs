@@ -45,23 +45,40 @@ namespace Roguelike
             var c = Coop.Current;
             if (JoiningSomebody)
             {
-                if (c.Knocking) Button("Give up", () => { c.Leave(); Show(Screen.Friends); });
-                else Button("Join", JoinTyped);
+                if (c.Knocking) Button("Cancel", () => { c.Leave(); Show(Screen.Friends); });
+                else
+                {
+                    if (typedAddress.Length == 0) Button("Paste the code", PasteCode);
+                    Button("Join", typedAddress.Length == 0 ? null : JoinTyped);
+                    if (typedAddress.Length > 0) Button("Paste another code", PasteCode);
+                }
             }
             else if (c.Hosting)
             {
                 if (c.Door?.Code is { } code) Button("Copy the code", () => { GUIUtility.systemCopyBuffer = code; copiedAt = Time.unscaledTime; });
-                Button(c.WithRobot ? "Send the robot home" : "Close it to everybody", () => { c.Leave(); Show(Screen.Friends); });
+                Button(c.WithRobot ? "Send the robot home" : "Close the game to friends", () =>
+                {
+                    void Shut() { c.Leave(); screen = Screen.Paused; OpenFriends(friendsReturn); }
+                    if (c.WithRobot || c.Players < 2) Shut();
+                    else Ask(c.Players == 2 ? "Send your friend home?" : $"Send {c.Players - 1} friends home?", "They keep everything they've got.", ("Close it", Shut));
+                });
             }
-            else if (c.Visiting) Button("Go home", GoToMainMenu);
-            else Button("Open to friends", () => { c.Open(); Show(Screen.Friends); });
+            else if (c.Visiting) Button("Leave their world", GoToMainMenu);
+            else Button("Let friends join", () => { c.Open(); Show(Screen.Friends); });
             Button("Back", LeaveFriends);
         }
 
         void LeaveFriends()
         {
             if (Coop.Current is { Knocking: true } c) c.Leave();
-            Show(friendsReturn);
+            Return(friendsReturn);
+        }
+
+        void PasteCode()
+        {
+            typedAddress = "";
+            foreach (char c in GUIUtility.systemCopyBuffer ?? "") Typed(c);
+            Refresh();
         }
 
         void JoinTyped()
@@ -113,6 +130,7 @@ namespace Roguelike
             if (keys.ctrlKey.isPressed && keys.vKey.wasPressedThisFrame) foreach (char c in GUIUtility.systemCopyBuffer ?? "") Typed(c);
             if (!keys.backspaceKey.wasPressedThisFrame || typedAddress.Length == 0) return false;
             typedAddress = typedAddress.Substring(0, typedAddress.Length - 1);
+            if (typedAddress.Length == 0) Refresh();
             return true;
         }
 
@@ -121,6 +139,8 @@ namespace Roguelike
             c = char.ToUpperInvariant(c);
             if ((c is >= '0' and <= '9' or >= 'A' and <= 'Z' or '.' or ':' or '-') && typedAddress.Length < 24) typedAddress += c;
         }
+
+        int typedThen;   // there's something to join with now, or there isn't any more
 
         // From OnGUI, which hears characters whatever the keyboard's layout is.
         void HearTyping()
@@ -134,8 +154,9 @@ namespace Roguelike
             friendLine ??= new GUIStyle(smallStyle) { fontSize = 27, wordWrap = true };
             friendBig ??= new GUIStyle(smallStyle) { fontSize = 46, wordWrap = false };
             HearTyping();
+            if (typedThen == 0 != (typedAddress.Length == 0) && Event.current.type == EventType.Repaint) { typedThen = typedAddress.Length; pendingAct = Refresh; }
             var c = Coop.Current;
-            float wide = Mathf.Min(820f, w * 0.72f - x - 40f);
+            float wide = Mathf.Min(820f, StageUp ? w - x - 40f : w * 0.72f - x - 40f);
             void Line(string text, Color colour)
             {
                 float h = friendLine.CalcHeight(new GUIContent(text), wide);
@@ -145,7 +166,7 @@ namespace Roguelike
 
             if (JoiningSomebody)
             {
-                Line("Type or paste (Ctrl+V) the code your friend's game shows them." + (friendsReturn == Screen.Party ? "" : " You bring your own character, and keep whatever you learn. The world's theirs."), cfg.text);
+                Line("Type or paste (Ctrl+V) the code from your friend's screen. If it's their campaign, you bring your own character and keep whatever you earn.", cfg.text);
                 var box = new Rect(x, y, 620f, 72f);
                 Fill(box, WithAlpha(cfg.panelBottom, 0.9f));
                 Fill(new Rect(box.x, box.yMax - 3f, box.width, 3f), cfg.gold);
@@ -160,22 +181,22 @@ namespace Roguelike
             else if (c.WithRobot) Line("A robot's here, for testing.", cfg.text);
             else if (c.Hosting)
             {
-                Line("Your world's open. Friends join from Campaign > Join a friend, with this code:", cfg.text);
+                Line("Friends can join now. They pick Multiplayer, then Join a friend, and enter this code:", cfg.text);
                 var door = c.Door;
-                Shadowed(new Rect(x, y, wide, 60f), door?.Code ?? "Asking the router...", friendBig, cfg.gold);
+                Shadowed(new Rect(x, y, wide, 60f), door?.Code ?? "Getting your code...", friendBig, cfg.gold);
                 y += 66f;
-                if (Time.unscaledTime - copiedAt < 3f) Line("Copied. Paste it to your friends, and nobody else: it says where your house is on the internet.", cfg.gold);
+                if (Time.unscaledTime - copiedAt < 3f) Line("Copied. Only send it to friends: it has your internet address in it.", cfg.gold);
                 else if (door != null && door.State != FrontDoor.How.Asking) Line(door.State switch
                 {
-                    FrontDoor.How.Open => "Your router's letting them in, so it works from anywhere.",
-                    FrontDoor.How.Unsure => $"It works in this house. From anywhere else, only if you've set your router to send port {c.Config.port} (UDP) to this PC, {c.Addresses[0].address}.",
-                    _ => "There's no internet, so it only works in this house.",
+                    FrontDoor.How.Open => "Friends can join from anywhere.",
+                    FrontDoor.How.Unsure => $"This works on your home network. For friends anywhere else, forward UDP port {c.Config.port} to {c.Addresses[0].address} in your router.",
+                    _ => "No internet, so it only works on your home network.",
                 }, cfg.text);
                 for (int i = 1; i < Mathf.Min(3, c.Addresses.Count); i++) Line($"Or on {c.Addresses[i].network}: {c.Addresses[i].address}", cfg.dimText);
             }
             else
             {
-                Line("Up to " + c.Config.mostPlayers + " of you, each with your own character, in this world. Nothing stops while you're in a menu.", cfg.text);
+                Line($"Up to {c.Config.mostPlayers} of you in this world, each with your own character. The game doesn't pause while friends are here.", cfg.text);
                 if (c.News != null && Time.unscaledTime - c.NewsAt < 12f) Line(c.News, cfg.gold);
             }
             foreach (var f in c.Friends)

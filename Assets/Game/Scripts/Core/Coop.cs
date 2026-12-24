@@ -153,17 +153,18 @@ namespace Roguelike
         /// <param name="typed">Their code, or their address.</param>
         public bool Join(string typed, bool party = false)
         {
+            typedLast = typed;
             Leave();
             forParty = party;
             if (!party)
             {
                 GameSession.Campaign ??= CampaignSession.Latest(SaveStore.Default(config.campaign.saveFolder)) != null
                     ? CampaignSession.LoadOrCreate(SaveStore.Default(config.campaign.saveFolder), config.campaign) : null;
-                if (GameSession.Campaign == null) { Tell("Start a campaign of your own first, so there's somebody to take."); return false; }
+                if (GameSession.Campaign == null) { Tell("That's a campaign, and you need a character to bring. Start one under Campaign first."); return false; }
                 GameSession.Campaign.Save();
             }
             if (!RoomCode.TryRead(typed, out string outside, out string home, out int port)) return Knock(typed);
-            Tell("Finding the way there...");
+            Tell("Looking for their game...");
             (way, wayPort) = (FrontDoor.Way(outside, home), port);
             return true;
         }
@@ -178,7 +179,7 @@ namespace Roguelike
                 return false;
             }
             Begin(link, Me());
-            Tell("Knocking...");
+            Tell("Connecting...");
             return true;
         }
 
@@ -336,7 +337,7 @@ namespace Roguelike
             if (forParty)
             {
                 // Not from inside the message that says so.
-                refused = "That's somebody's campaign. Join it from the Campaign menu, with a character of your own.";
+                (refused, asCampaign) = ("", true);
                 return;
             }
             var mine = GameSession.Campaign;
@@ -400,9 +401,11 @@ namespace Roguelike
             if (refused != null)
             {
                 string why = refused;
-                refused = null;
+                bool campaign = asCampaign;
+                (refused, asCampaign) = (null, false);
                 Leave();
-                Tell(why);
+                if (campaign) Join(typedLast, party: false);   // it's a campaign they've got open: knock again, with a character
+                else Tell(why);
                 return;
             }
             // Somebody pressed New campaign, or the test character came or went.
@@ -425,7 +428,8 @@ namespace Roguelike
             foreach (var f in friends) if (f != null) f.Step(now, Time.deltaTime);
         }
 
-        string refused;
+        string refused, typedLast;
+        bool asCampaign;
 
         bool AnybodyStanding()
         {

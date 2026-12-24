@@ -18,26 +18,26 @@ namespace Roguelike
         static readonly (string what, string keys, string pad)[] CampaignControls =
         {
             ("Sprint", "Shift", "Click left stick"),
-            ("Dodge (safe as it starts)", "Right mouse or Alt", "B or RB"),
+            ("Dodge", "Right mouse or Alt", "B or RB"),
             ("Slide", "Ctrl or C", "X"),
             ("Swap shoulder", "Q", "Click right stick"),
-            ("Use, take, open, rip", "E", "Y"),
-            ("Drink from the flask", "F", "D-pad down"),
-            ("Take hold of a ring", "G", "LB"),
-            ("Map and leads", "M", "D-pad left"),
-            ("Character: spend points", "Tab", "D-pad up"),
-            ("Field notes", "J", "D-pad right"),
+            ("Interact", "E", "Y"),
+            ("Drink from your flask", "F", "D-pad down"),
+            ("Grapple to a ring", "G", "LB"),
+            ("Map", "M", "D-pad left"),
+            ("Character", "Tab", "D-pad up"),
+            ("Notebook", "J", "D-pad right"),
         };
 
         static readonly (string what, string keys, string pad)[] PartyControls =
         {
-            ("Dive at somebody (no gun)", "Left mouse", "Right trigger"),
+            ("Tackle (with no gun)", "Left mouse", "Right trigger"),
             ("Sprint", "Shift", "Click left stick"),
-            ("Dodge (safe as it starts)", "Right mouse or Alt", "B or RB"),
+            ("Dodge", "Right mouse or Alt", "B or RB"),
             ("Slide", "Ctrl or C", "X"),
             ("Swap shoulder", "Q", "Click right stick"),
             ("Grab Pip, rip a part off, help up", "E", "Y"),
-            ("Take a card between nights", "1, 2, 3", "D-pad left, up, right"),
+            ("Vote, or pick a card", "1, 2, 3", "D-pad left, up, right"),
             ("Start the match (host)", "Enter", "D-pad down"),
         };
 
@@ -50,7 +50,7 @@ namespace Roguelike
 
         static readonly (string what, string keys, string pad)[] LastControls =
         {
-            ("Next look, last look", "F2, Shift + F2", ""),
+            ("Change art style", "F2, Shift + F2", ""),
             ("Pause", "Esc", "Start"),
         };
 
@@ -67,12 +67,13 @@ namespace Roguelike
             Head("Keys and mouse", x + 400f);
             Head("Controller", x + 690f);
             y += 36f;
-            foreach (var group in new[] { Controls, GameSession.Mode switch { GameMode.Campaign => CampaignControls, GameMode.Party => PartyControls, _ => SurvivalControls }, LastControls })
+            // From the main menu, the campaign's: it's what most people are about to play.
+            foreach (var group in new[] { Controls, StageUp && hasCampaign ? CampaignControls : GameSession.Mode switch { GameMode.Campaign => CampaignControls, GameMode.Party => PartyControls, _ => SurvivalControls }, LastControls })
                 foreach (var (what, keys, pad) in group)
                 {
                     Shadowed(new Rect(x + 4f, y, 395f, 36f), what, key, WithAlpha(cfg.cream, appear));
-                    Shadowed(new Rect(x + 400f, y, 285f, 36f), keys, key, WithAlpha(cfg.text, appear));
-                    Shadowed(new Rect(x + 690f, y, 240f, 36f), pad, key, WithAlpha(cfg.dimText, appear));
+                    Shadowed(new Rect(x + 400f, y, 285f, 36f), keys, key, WithAlpha(Buttons.Pad ? cfg.dimText : cfg.text, appear));
+                    Shadowed(new Rect(x + 690f, y, 240f, 36f), Buttons.Theirs(pad), key, WithAlpha(Buttons.Pad ? cfg.text : cfg.dimText, appear));
                     y += 37f;
                 }
             DrawItems(x, y + 18f, appear);

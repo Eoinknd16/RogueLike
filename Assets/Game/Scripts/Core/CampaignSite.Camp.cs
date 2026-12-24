@@ -78,7 +78,7 @@ namespace Roguelike
             session.Save();
             ClearNests();
             run.Gun.Gulp(1.2f, 0.4f, true);
-            Announced?.Invoke(n == 1 ? "One egg" : $"{n} eggs", "They'll need somewhere to live. There's room at the camp");
+            Announced?.Invoke(n == 1 ? "One egg" : $"{n} eggs", "They'll be looked after in the pen at your camp");
         }
 
         void ClearNests()
@@ -225,7 +225,7 @@ namespace Roguelike
             if (cfg.camp == null) return false;
             if (Orphans > 0 && NearAnEgg(feet))
             {
-                Prompt = Orphans == 1 ? "Take the egg home" : $"Take the {Orphans} eggs home";
+                Prompt = Orphans == 1 ? "Take the egg back to camp" : $"Take the {Orphans} eggs back to camp";
                 if (input.InteractPressed) TakeEggs();
                 return true;
             }
@@ -239,7 +239,7 @@ namespace Roguelike
                 run.Fx.SpawnShard(tub + new Vector3(off.x, 0.9f * cfg.camp.bathScale, off.y), new Vector3(0.15f, 0.9f, 0.1f), -0.2f, 0.8f, 1.9f, run.SoftFx(new Color(1f, 1f, 1f, 0.3f)));
             }
             if (!Near(feet, tub, cfg.camp.reach) || run.PlayerHealth.Current >= run.PlayerHealth.Max - 0.5f) return false;
-            Prompt = "Get in the bath";
+            Prompt = "Have a bath (heals you)";
             if (input.InteractPressed) Bathe(tub);
             return true;
         }
@@ -255,7 +255,7 @@ namespace Roguelike
                 way.y = 0.8f + Random.value;
                 run.Fx.SpawnShard(tub + Vector3.up * cfg.camp.bathScale, way * (3f + 4f * Random.value), 13f, 0.1f + 0.14f * Random.value, 1f, drops);
             }
-            Announced?.Invoke("Clean", "It won't last");
+            Announced?.Invoke("Clean", "Fully healed! Try to keep the blood off for five minutes");
         }
     }
 }

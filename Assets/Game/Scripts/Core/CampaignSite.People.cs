@@ -96,6 +96,8 @@ namespace Roguelike
                 case SaidWhen.ThiefDead: return cfg.thief != null && session.WasAtHunt(cfg.thief.id);
                 case SaidWhen.ThiefAbout: return cfg.thief != null && !session.WasAtHunt(cfg.thief.id);
                 case SaidWhen.BrassbackDead: return cfg.brassback != null && session.WasAtHunt(cfg.brassback.id);
+                case SaidWhen.BrassbackAbout: return step == OpeningStep.Joined && cfg.brassback != null && !session.WasAtHunt(cfg.brassback.id);
+                case SaidWhen.ToadLast: return step == OpeningStep.Joined && !Holds(SaidWhen.BrassbackAbout, who) && !Holds(SaidWhen.ThiefAbout, who) && cfg.toad != null && !session.WasAtWarden(cfg.toad.id);
                 case SaidWhen.ToadDead: return cfg.toad != null && session.WasAtWarden(cfg.toad.id);
                 case SaidWhen.ByDay: return session.Sky != null && session.Sky.Night01 <= 0f;
                 case SaidWhen.ByNight: return session.Sky == null || session.Sky.Night01 >= 1f;

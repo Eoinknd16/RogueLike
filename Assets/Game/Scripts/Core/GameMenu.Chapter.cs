@@ -16,8 +16,8 @@ namespace Roguelike
 
         void BuildChapterItems()
         {
-            Button("Carry on", () => Show(Screen.Playing));
-            if (HasMap) Button("What's left", OpenMap);
+            Button("Keep playing", () => Show(Screen.Playing));
+            if (HasMap) Button("See what's left", () => OpenBook(Screen.Map, Screen.Playing));
         }
 
         void DrawChapter(float x, float w, float appear)

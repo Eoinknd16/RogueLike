@@ -227,6 +227,16 @@ namespace Roguelike
         public bool SkipPressed => Keyboard.current != null && (Keyboard.current.enterKey.wasPressedThisFrame || Keyboard.current.numpadEnterKey.wasPressedThisFrame)
             || Gamepad.current != null && Gamepad.current.startButton.wasPressedThisFrame;
         public bool BackPressed => back.WasPressedThisFrame();
+        /// <summary>Turn to the tab on the left (-1) or the right (1). Only menus ask: Q and E do other things in the game.</summary>
+        public int TabStep
+        {
+            get
+            {
+                var (k, g) = (Keyboard.current, Gamepad.current);
+                if (k != null && k.qKey.wasPressedThisFrame || g != null && g.leftShoulder.wasPressedThisFrame) return -1;
+                return k != null && k.eKey.wasPressedThisFrame || g != null && g.rightShoulder.wasPressedThisFrame ? 1 : 0;
+            }
+        }
 
         bool DebugKey(InputAction a) => DebugAllowed && !Blocked && a.WasPressedThisFrame();
         public bool DebugTogglePressed => DebugKey(debugToggle);

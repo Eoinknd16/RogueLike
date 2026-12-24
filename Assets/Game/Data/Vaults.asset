@@ -17,7 +17,7 @@ MonoBehaviour:
     marker: Lung Room
     rewardMarker: Reward_0
     kind: 0
-    hint: It breathes. Stand where the air is still, and shoot the fans when it lets go
+    hint: 'Breathing in: hide in the clear air. Breathing out: shoot all 3 fans!'
     keepsake: filter_scarf
     specimen: {fileID: 0}
     light: {r: 0.54901963, g: 0.9411765, b: 0.47843137, a: 1}
@@ -25,7 +25,7 @@ MonoBehaviour:
     marker: Nursery
     rewardMarker: Reward_1
     kind: 1
-    hint: Something is counting under the floor
+    hint: The eggs are hatching! Survive 3 waves of frogs
     keepsake: tadpole_jar
     specimen: {fileID: 11400000, guid: 3691ef4e252046f78bf3abfe9befc632, type: 2}
     light: {r: 0.49803922, g: 0.9098039, b: 0.8156863, a: 1}
@@ -33,7 +33,7 @@ MonoBehaviour:
     marker: The Cask
     rewardMarker: Reward_3
     kind: 2
-    hint: Keep to the shadows. Mostly
+    hint: The light burns! Dodge the beams to reach the prize. And don't trust that rock
     keepsake: glass_flask
     specimen: {fileID: 0}
     light: {r: 1, g: 0.8235294, b: 0.47843137, a: 1}
@@ -41,7 +41,7 @@ MonoBehaviour:
     marker: Spill Room
     rewardMarker: Reward_4
     kind: 3
-    hint: Jump the rings. Shoot what holds the crown up
+    hint: Jump the shock rings, and shoot all 4 chains to drop the crown!
     keepsake: insulated_boots
     specimen: {fileID: 0}
     light: {r: 0.4, g: 0.9019608, b: 1, a: 1}
@@ -49,7 +49,7 @@ MonoBehaviour:
     marker: Surgery Six
     rewardMarker: Reward_5
     kind: 4
-    hint: Three rings, and three marks on the wall. The outer two drag the middle one round
+    hint: Turn the 3 rings to match the wall. The middle one moves with the other two!
     keepsake: eye_adapter
     specimen: {fileID: 0}
     light: {r: 1, g: 0.6039216, b: 0.41960785, a: 1}
@@ -57,7 +57,7 @@ MonoBehaviour:
     marker: Bone Choir
     rewardMarker: Reward_6
     kind: 5
-    hint: Listen first. Then sing it back with whatever you're holding
+    hint: Listen to the tune, then shoot the teeth to play it back. 3 tunes to go!
     keepsake: twin_bell
     specimen: {fileID: 0}
     light: {r: 1, g: 0.7137255, b: 0.9490196, a: 1}
@@ -65,7 +65,7 @@ MonoBehaviour:
     marker: Furnace Mail
     rewardMarker: Reward_7
     kind: 6
-    hint: Carry it to the plinth. It gets hot. The pools are cold
+    hint: Carry the canister to the plinth. Cool it in the pools or it'll burn you!
     keepsake: feed_plan
     specimen: {fileID: 0}
     light: {r: 1, g: 0.41568628, b: 0.22745098, a: 1}

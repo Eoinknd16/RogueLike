@@ -24,7 +24,7 @@ MonoBehaviour:
   attributes:
   - id: vitality
     displayName: Vitality
-    summary: Takes more to put you down.
+    summary: More health.
     gains:
     - effect: 0
       perPoint: 4
@@ -35,21 +35,21 @@ MonoBehaviour:
     choices:
     - id: stubborn
       displayName: Stubborn
-      line: Nearly dead, hits do 60% less for 3 seconds. Once a minute
+      line: When you're nearly dead, take 60% less damage for 3 seconds. Works once a minute
       perk: 1
       amount: 0.6
       seconds: 3
       every: 60
     - id: pickings
       displayName: Rich pickings
-      line: An elder going down, or anything bigger, fills a flask swig
+      line: Killing an elder or a boss refills one flask drink
       perk: 2
       amount: 0
       seconds: 0
       every: 0
   - id: endurance
     displayName: Endurance
-    summary: Run further, dodge more often.
+    summary: Sprint for longer and dodge more often.
     gains:
     - effect: 1
       perPoint: 2
@@ -66,7 +66,7 @@ MonoBehaviour:
     choices:
     - id: air_step
       displayName: Second thoughts
-      line: Jump once more in mid-air
+      line: Jump again in mid-air
       perk: 3
       amount: 1
       seconds: 0
@@ -80,7 +80,7 @@ MonoBehaviour:
       every: 0
   - id: strength
     displayName: Strength
-    summary: Heavy guns weigh less, and hits shove you less.
+    summary: Heavy guns slow you less, and hits don't knock you about as much.
     gains:
     - effect: 4
       perPoint: 0.015
@@ -91,13 +91,13 @@ MonoBehaviour:
     - effect: 5
       perPoint: 0.02
       most: 0.8
-      text: Shoved {0:0.#}% less by hits
+      text: Knocked back {0:0.#}% less by hits
       percent: 1
       whole: 0
     choices:
     - id: braced
       displayName: Braced
-      line: Standing or going slowly, hits don't shove you and hurt 15% less
+      line: While you're still or walking, you can't be knocked back and take 15% less damage
       perk: 5
       amount: 0.15
       seconds: 4
@@ -111,7 +111,7 @@ MonoBehaviour:
       every: 0
   - id: agility
     displayName: Agility
-    summary: Faster on your feet.
+    summary: Sprint faster.
     gains:
     - effect: 2
       perPoint: 0.005
@@ -122,57 +122,57 @@ MonoBehaviour:
     choices:
     - id: slippery
       displayName: Slippery
-      line: Slides go further, and turn however you like
+      line: Slides go further, and you can steer them
       perk: 7
       amount: 1.5
       seconds: 0
       every: 0
     - id: slip_away
       displayName: Slip away
-      line: The safe part of a dodge lasts half as long again
+      line: Dodges protect you for 50% longer
       perk: 8
       amount: 0.5
       seconds: 0
       every: 0
   - id: ingenuity
     displayName: Ingenuity
-    summary: The mechanical half of the gun runs smoother.
+    summary: Your guns fire faster.
     gains:
     - effect: 6
       perPoint: 0.008
       most: 0.35
-      text: Ready to fire {0:0.#}% sooner
+      text: '{0:0.#}% less wait between shots'
       percent: 1
       whole: 0
     choices:
     - id: chamber
       displayName: One in the chamber
-      line: After 1.5 seconds without firing, the next shot does double
+      line: After 1.5 seconds without firing, your next shot does double damage
       perk: 9
       amount: 2
       seconds: 1.5
       every: 0
     - id: quick_hands
       displayName: Quick hands
-      line: A kill readies the gun at once
+      line: After a kill you can fire again straight away
       perk: 10
       amount: 0
       seconds: 0
       every: 0
   - id: biology
     displayName: Biology
-    summary: Room for more parts, on Pip and in you.
+    summary: Room for more parts, on Pip and on you.
     gains:
     - effect: 7
       perPoint: 1
       most: 0
-      text: +{0:0.#} biomass
+      text: +{0:0.#} biomass (room on Pip)
       percent: 0
       whole: 1
     - effect: 8
       perPoint: 0.5
       most: 35
-      text: +{0:0.#} body stability
+      text: +{0:0.#} stability (room on you)
       percent: 0
       whole: 1
     choices:
@@ -185,14 +185,14 @@ MonoBehaviour:
       every: 0
     - id: long_neck
       displayName: Long neck
-      line: Pip eats what's dropped from 3 metres further away
+      line: Pip picks up food from 3 metres further away
       perk: 12
       amount: 3
       seconds: 0
       every: 0
   - id: fortune
     displayName: Fortune
-    summary: Sometimes a body has more to teach.
+    summary: A chance for a kill to give double research.
     gains:
     - effect: 9
       perPoint: 0.01
@@ -203,26 +203,26 @@ MonoBehaviour:
     choices:
     - id: nose
       displayName: A nose for it
-      line: The map shows doors, guns and trouble before you've been near
+      line: The map shows rooms, guns and road events you haven't found yet
       perk: 13
       amount: 0
       seconds: 0
       every: 0
     - id: lesson
       displayName: Lesson learned
-      line: One kill in ten teaches five times as much
+      line: Every tenth kill gives five times the research
       perk: 14
       amount: 5
       seconds: 0
       every: 10
   - id: symbiosis
     displayName: Symbiosis
-    summary: What feeds Pip feeds you.
+    summary: Pip eats faster, and his meals heal you.
     gains:
     - effect: 10
       perPoint: 0.01
       most: 0.35
-      text: Tongue ready {0:0.#}% sooner
+      text: '{0:0.#}% less wait between tongue lashes'
       percent: 1
       whole: 0
     - effect: 11
@@ -249,17 +249,17 @@ MonoBehaviour:
   keepsakes:
   - id: filter_scarf
     displayName: the filter scarf
-    line: +20 stamina. It smells of someone else
+    line: +20 stamina. Smells like someone else
     effect: 1
     amount: 20
   - id: tadpole_jar
     displayName: a tadpole in a jar
-    line: 10% chance that a kill teaches you twice as much
+    line: 10% chance for a kill to give double research. The tadpole's very clever
     effect: 9
     amount: 0.1
   - id: glass_flask
     displayName: the glass flask
-    line: One more swig
+    line: One more drink in your flask
     effect: 12
     amount: 1
   - id: insulated_boots
@@ -269,27 +269,27 @@ MonoBehaviour:
     amount: 0.15
   - id: eye_adapter
     displayName: the eye adapter
-    line: +6 biomass. Pip can carry more
+    line: +6 biomass, so Pip can carry more
     effect: 7
     amount: 6
   - id: twin_bell
     displayName: the twin bell amulet
-    line: +15 health. One bell rings before you're hit
+    line: +15 health. You jingle now, sorry
     effect: 0
     amount: 15
   - id: feed_plan
     displayName: the mechanical feed plan
-    line: Ready to fire 6% sooner
+    line: 6% less wait between shots
     effect: 6
     amount: 0.06
   - id: guard_plate
     displayName: the guard plate
-    line: +20 health. It was part of a bath
+    line: +20 health. Used to be part of a bath
     effect: 0
     amount: 20
   - id: second_pocket
     displayName: the second pocket
-    line: The flask is quick to reach now, and hardly slows you down
+    line: Drinking from your flask is quicker, and hardly slows you down
     effect: 13
     amount: 0.6
   - id: brood_reel
@@ -299,12 +299,12 @@ MonoBehaviour:
     amount: 0
   - id: soft_soles
     displayName: the soft soles
-    line: Creatures have to be a fifth nearer to notice you
+    line: You can get 20% closer before creatures notice you
     effect: 14
     amount: 0.2
   - id: map_pin
     displayName: Tern's pin
-    line: Stuck in a page of your notebook, it shows where they live
+    line: Stick it in a creature's page in your notebook, and the map shows where they live
     effect: 0
     amount: 0
   chassis: 100

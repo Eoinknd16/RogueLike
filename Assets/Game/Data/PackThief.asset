@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Roguelike.Game::Roguelike.PackThiefConfig
   id: pack_thief
   displayName: The Pack Thief
-  line: It wasn't your pack
+  line: HANDS OFF! I STOLE THAT FAIR AND SQUARE!
   marker: Sun Gate
   offset: {x: -10, y: 0, z: -50}
   family: {fileID: 11400000, guid: ed26d8b79d4ee8d43a8a8277ee95347b, type: 2}
@@ -75,7 +75,7 @@ MonoBehaviour:
   frame: scout
   keepsake: second_pocket
   deadTitle: The Pack Thief is dead
-  deadLine: There's a second pocket on one of these that would fit you
+  deadLine: You win the Scout frame, and a pocket that makes your flask quicker to drink
   bait:
     prefab: {fileID: 3165740957194970822, guid: 9f45a82f18369b543903b754883169d3, type: 3}
     scale: 1

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Roguelike.Game::Roguelike.ToadConfig
   id: mother_toad
   displayName: The Mother Toad
-  line: She counts them every night
+  line: WHO'S BEEN TOUCHING MY EGGS?!
   marker: The Crown
   family: {fileID: 11400000, guid: 3691ef4e252046f78bf3abfe9befc632, type: 2}
   rig: {fileID: 11400000, guid: 1ad1b677503e4f9428cfd26f07db268c, type: 2}
@@ -110,14 +110,14 @@ MonoBehaviour:
   sluiceReach: 3
   water: {fileID: 2100000, guid: 43a65eb5485025243b5f88231484d956, type: 2}
   foam: 0.065
-  sluiceDry: A sluice, and nothing in it. Something ought to be pumping
+  sluiceDry: No water yet. Beat the crab at the High Aqueduct pump first
   sluiceIn: Let the water in
   sluiceOut: Let the water out
-  sluiceBusy: Not with her awake
+  sluiceBusy: Not while she's awake
   floodTitle: High water
-  floodLine: Her tongue sticks fast in a raft. Every landing makes a wave
+  floodLine: Hide behind a raft and her tongue gets stuck! Jump the waves when she lands
   drainTitle: Low water
-  drainLine: Dry sand, and nothing to hide behind
+  drainLine: The arena's dry again, with nothing to hide behind
   gush:
     clips:
     - {fileID: 8300000, guid: ef45a50bc3904a74c8995b5cc7a43a20, type: 3}
@@ -154,7 +154,7 @@ MonoBehaviour:
     maxVoices: 3
   research: 50
   deadTitle: The Mother Toad is dead
-  deadLine: At the Sun Gate, the first of five sockets lights up
+  deadLine: The first of 5 sockets is lit at the Sun Gate. Go and touch it!
   crown:
     prefab: {fileID: 2082390487466909115, guid: b06ddc2018c654541aff1fd7c27d0520, type: 3}
     scale: 0.62

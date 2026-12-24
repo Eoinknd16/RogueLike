@@ -28,20 +28,20 @@ namespace Roguelike
             foreach (PartyGame g in Enum.GetValues(typeof(PartyGame)))
             {
                 var game = g;
-                Button(partyCfg.About(game).title, () => { partyPick = game; Show(Screen.PartyHost); });
+                Button(partyCfg.About(game).title, () => { partyPick = game; Show(Screen.PartyHost); }, partyCfg.About(game).pitch);
             }
-            Button("Join a friend", () => OpenFriends(Screen.Party));
-            items.Add(new Item { label = $"Play as: {PartyHero?.displayName}", press = () => NextHero(1), cycle = NextHero });
+            Button("Join a friend", () => OpenFriends(Screen.Party), "Type or paste the code they send you. It works for party games and for their campaign.");
+            items.Add(new Item { label = $"<  {PartyHero?.displayName}  >", press = () => NextHero(1), cycle = NextHero, about = "Who you play as. Looks only: everybody plays the same." });
             nameRow = items.Count;
-            Button("Name: " + PartyNameShown, () => { });
+            items.Add(new Item { label = "Name: " + PartyNameShown, about = Buttons.Pad ? "You need a keyboard to change it." : "Type a name. The others see it over your head." });
             Button("Back", LeaveParty);
         }
 
         void BuildPartyHostItems()
         {
-            Button("With friends", () => StartParty(friends: true));
-            Button("With robots", () => StartParty(friends: false));
-            Button("Back", () => Show(Screen.Party));
+            Button("With friends", () => StartParty(friends: true), $"Up to {campaignCfg.coop?.mostPlayers ?? 4} of you. You get a code to send them, and robots can fill the gaps.");
+            Button("With robots", () => StartParty(friends: false), $"You and {partyCfg.practiseWith} robots.");
+            Button("Back", () => Return(Screen.Party));
         }
 
         HeroDef PartyHero => campaignCfg.Hero(GameSettings.PartyHero);
@@ -93,9 +93,9 @@ namespace Roguelike
 
         void LeaveParty()
         {
-            previewHero?.Invoke(null);
-            screen = Screen.Main;
-            restart();   // the menu's own character comes back
+            previewHero?.Invoke("");   // the menu's own character comes back
+            shownHero = null;
+            Return(Screen.Main);
         }
 
         /// <summary>Sets one up and goes in: the arena's there, and nothing counts until it's started.</summary>
@@ -133,37 +133,25 @@ namespace Roguelike
         {
             var site = PartySite.Current;
             var coop = Coop.Current;
-            Button("Back to the game", () => Show(Screen.Playing));
+            Button("Resume", () => Show(Screen.Playing));
             if (site != null && site.Hosting)
             {
                 if (site.Sim.Phase is PartyPhase.Lobby or PartyPhase.Over) Button("Start the match", () => { site.Begin(); Show(Screen.Playing); });
-                else Button("Stop this match", () => { site.Choose(site.Sim.Game); Refresh(); });
+                else Button("Stop this match", () => Ask("Stop this match?", "Nobody wins it. You can pick another game afterwards.", ("Stop it", () => { site.Choose(site.Sim.Game); Return(Screen.Paused); })));
                 void Step(int by) { site.Choose((PartyGame)(((int)site.Sim.Game + by + 3) % 3)); Refresh(); }
-                items.Add(new Item { label = "Game", value = () => partyCfg.About(site.Sim.Game).title, cycle = Step, press = () => Step(1) });
+                // Not while they're playing: it would end the match for everybody.
+                if (site.Sim.Phase is PartyPhase.Lobby or PartyPhase.Over) items.Add(new Item { label = "Game", value = () => partyCfg.About(site.Sim.Game).title, cycle = Step, press = () => Step(1), gap = true });
                 items.Add(new Item
                 {
                     label = "Robots", value = () => coop.Bots.ToString(), cycle = s => { if (s > 0) coop.AddBot(); else coop.DropBot(); },
                     press = () => { if (coop.RoomForBot) coop.AddBot(); else while (coop.Bots > 0) coop.DropBot(); },
                 });
-                if (coop.Door != null) Button(Time.unscaledTime - copiedAt < 3f ? "Copied" : "Copy the code", () => { if (coop.Door?.Code is { } code) { GUIUtility.systemCopyBuffer = code; copiedAt = Time.unscaledTime; Refresh(); } });
+                if (coop.Door != null) Button(coop.Door.Code == null ? "Getting your code..." : Time.unscaledTime - copiedAt < 3f ? "Copied" : "Copy the code", coop.Door.Code == null ? null : () => { if (coop.Door?.Code is { } code) { GUIUtility.systemCopyBuffer = code; copiedAt = Time.unscaledTime; Refresh(); } });
             }
-            Button("Controls", () => OpenControls(Screen.Paused));
-            Button("Settings", () => OpenSettings(Screen.Paused));
-            Button("Leave", GoToMainMenu);
+            Button("Settings", () => OpenSettings(Screen.Paused), gap: true);
+            Button("Quit", AskToQuit);
         }
 
-        // What the highlighted row's about, under the buttons.
-        void DrawPartyPitch(float cx, float y, float wide, float appear)
-        {
-            string text = null;
-            if (screen == Screen.PartyHost)
-                text = selected == 0 ? "Up to four of you. You'll get a code to send them, and robots can fill the gaps." : selected == 1 ? "Just you and some robots. They're not very bright." : null;
-            else if (selected >= 0 && selected < 3) text = partyCfg.About((PartyGame)selected).pitch;
-            else if (selected == nameRow - 1) text = "Left and right to change. They all play the same.";
-            else if (selected == nameRow) text = "Type what the others should call you.";
-            if (text == null) return;
-            var style = new GUIStyle(smallStyle) { alignment = TextAnchor.UpperCenter, wordWrap = true, fontSize = 24 };
-            Plain(new Rect(cx - wide * 0.5f, y, wide, 120f), text, style, WithAlpha(cfg.cream, 0.85f * appear));
-        }
+
     }
 }

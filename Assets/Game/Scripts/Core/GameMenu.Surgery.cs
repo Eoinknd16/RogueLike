@@ -77,8 +77,7 @@ namespace Roguelike
                 return;
             }
             bool body = surgery != null && surgery.Mode == SurgeryStage.Patient.Body;
-            Button(body ? "Operate on Pip" : "Operate on yourself", SwitchPatient);
-            if (!Testing && Session.CanCallHusk) Button("Call him home", CallHome);
+            if (!Testing && Session.CanCallHusk) Button("Call your body back", CallHome);
             if (!body) items.Add(new Item { label = "Frame", value = FrameName, press = () => CycleFrame(1), cycle = CycleFrame });
             if (!body && campaignCfg.patterns.Count > 1) items.Add(new Item { label = "Gun", value = PatternName, press = () => CyclePattern(1), cycle = CyclePattern });
             foreach (var mount in campaignCfg.mounts)
@@ -93,14 +92,14 @@ namespace Roguelike
             }
             if (!Testing)
             {
-                Button("Try parts in the range", EnterRange);
-                if (Session.Character.hasPreviousBuild) Button("Undo the last operation", UndoSurgery);
+                Button("Test any part (nothing is saved)", EnterRange);
+                if (Session.Character.hasPreviousBuild) Button("Undo the last change", UndoSurgery);
                 Button("Leave", CancelSurgery);
             }
             else
             {
                 Button("Keep testing", CancelSurgery);
-                Button("Make it real and leave", KeepTest);
+                Button("Keep these parts and leave", KeepTest);
                 Button("Leave without changes", LeaveRange);
             }
         }
@@ -213,7 +212,7 @@ namespace Roguelike
                 Commit(next);
                 surgery.Refresh();
                 surgery.Jolt(lost);
-                if (lost) Note("Whatever had no mount on this frame came off with the old one.", false);
+                if (lost) Note("Parts that don't fit this frame came off. You still own them.", false);
                 return;
             }
             if (locked == null) return;
@@ -339,7 +338,7 @@ namespace Roguelike
             SurgeryResult.PatternLocked => "You haven't found that gun yet.",
             SurgeryResult.WrongMount => "A part doesn't fit its mount.",
             SurgeryResult.SaveFailed => "The save couldn't be written, so nothing was changed.",
-            SurgeryResult.OnTheHusk => "Pip walked off wearing that. Get your body back first.",
+            SurgeryResult.OnTheHusk => "That's on your lost body. Get your body back first.",
             _ => "",
         };
 
@@ -385,7 +384,7 @@ namespace Roguelike
                             surgery.PickUp(it.graft);
                             fromCard = surgery.Holding;
                         }
-                        else if (it.cycle != null) it.cycle(ui.x < itemRects[over].center.x ? -1 : 1);
+                        else if (it.cycle != null) { if (ui.x > itemRects[over].x + 92f) it.cycle(ui.x < itemRects[over].x + 140f ? -1 : 1); }
                         else { Press(over); return; }
                     }
                     else if (ui.x > ListLeft + ListWidth && !surgery.Grab(cam, at)) turning = true;
@@ -414,7 +413,8 @@ namespace Roguelike
                 if (stick.sqrMagnitude > 0.04f) surgery.Spin(stick, dt);
                 if (pad.leftShoulder.wasPressedThisFrame || pad.rightShoulder.wasPressedThisFrame) { SwitchPatient(); return; }
             }
-            if (Keyboard.current != null && Keyboard.current.tabKey.wasPressedThisFrame) { SwitchPatient(); return; }
+            // Not with the E that opened the table.
+            if (shownFor > 0.2f && Keyboard.current is { } k && (k.tabKey.wasPressedThisFrame || k.qKey.wasPressedThisFrame || k.eKey.wasPressedThisFrame)) { SwitchPatient(); return; }
 
             int move = NavigatePress();
             if (move != 0) MoveSelection(move);
@@ -466,7 +466,7 @@ namespace Roguelike
         {
             surgeryScale = UnityEngine.Screen.height / ReferenceHeight;
             itemRects.Clear();
-            float y = Joining ? 170f : 168f, x = ListLeft;
+            float y = Joining ? 190f : 208f, x = ListLeft;
             string mount = null;
             float buttonsY = ReferenceHeight - 72f;
             int tail = 0;
@@ -498,7 +498,7 @@ namespace Roguelike
             rowStyle ??= new GUIStyle(itemStyle) { fontSize = cfg.itemSize - 8, wordWrap = false };
             lineStyle ??= new GUIStyle(smallStyle) { wordWrap = false };
             noteStyle ??= new GUIStyle(smallStyle) { wordWrap = true };
-            cardStyle ??= new GUIStyle(smallStyle) { fontSize = Mathf.Max(12, smallStyle.fontSize - 9), alignment = TextAnchor.LowerCenter, wordWrap = true };
+            cardStyle ??= new GUIStyle(smallStyle) { fontSize = cfg.cardNameSize, alignment = TextAnchor.LowerCenter, wordWrap = true };
             LayOutSurgery();
             var old = GUI.color;
             GUI.color = new Color(cfg.backdrop.r, cfg.backdrop.g, cfg.backdrop.b, 0.92f * appear);
@@ -507,16 +507,27 @@ namespace Roguelike
 
             float x = ListLeft;
             bool body = surgery.Mode == SurgeryStage.Patient.Body;
-            Shadowed(new Rect(x, 36f, 900, 70), Testing ? "Practice range" : body ? "Your turn" : "Surgery table", statStyle, WithAlpha(cfg.accent, appear));
-            string sub = Joining ? "The clamps are the right size. Pip hasn't stopped looking at you."
-                : Testing ? "Every part is free to try. Nothing is saved until you make it real."
+            if (Joining) Shadowed(new Rect(x, 36f, 900, 70), "Surgery table", statStyle, WithAlpha(cfg.accent, appear));
+            else
+            {
+                // Two patients, and the same tabs as the book.
+                MakePanelArt();
+                void Turn_() { if (surgery != null) SwitchPatient(); }
+                DrawTabs(new (string, string, bool, Action)[] { ("Pip", null, !body, Turn_), ("You", null, body, Turn_) }, ListLeft - 20f, ListWidth + 40f, appear);
+                Shadowed(new Rect(ListLeft + ListWidth + 60f, 22f, 700f, 50f), Testing ? "Practice range" : "Surgery table", rowStyle, WithAlpha(cfg.accent, appear));
+            }
+            string sub = Joining ? "Be brave, Pip! Drag him onto the chassis. Try not to look him in the eye."
+                : Testing ? "Try any part. Nothing is saved until you choose to keep it."
                 : body ? "Drag a part onto yourself. Grab one and pull to rip it out."
                 : "Drag a part onto Pip. Grab one and pull to rip it off.";
-            Shadowed(new Rect(x, 90f, 1000, 40), sub, lineStyle, WithAlpha(cfg.dimText, appear));
+            Shadowed(new Rect(x, Joining ? 110f : 92f, 1000, 40), sub, lineStyle, WithAlpha(cfg.dimText, appear));
             if (!Joining)
             {
                 int load = Surgery.Load(NowFitted, campaignCfg, body), room = Room(NowFitted, body);
-                Shadowed(new Rect(x, 126f, 900, 40), body ? $"Body stability {load} / {room}" : $"Pip's biomass {load} / {room}", lineStyle, WithAlpha(load > room ? BadColour : cfg.text, appear));
+                Shadowed(new Rect(x, 134f, 900, 40), $"Room used: {load} of {room} {(body ? "stability" : "biomass")}", lineStyle, WithAlpha(load > room ? BadColour : cfg.text, appear));
+                var bar = new Rect(x + 4f, 176f, 420f, 8f);
+                Fill(bar, new Color(1f, 1f, 1f, 0.15f * appear));
+                Fill(new Rect(bar.x, bar.y, bar.width * Mathf.Clamp01(load / Mathf.Max(1f, room)), bar.height), WithAlpha(load > room ? BadColour : cfg.gold, appear));
             }
 
             string mount = null;
@@ -535,7 +546,11 @@ namespace Roguelike
                     DrawCard(r, it.graft, sel, appear);
                     continue;
                 }
-                if (sel) Fill(new Rect(r.x - 14f, r.y, r.width, r.height), new Color(cfg.accent.r, cfg.accent.g, cfg.accent.b, 0.28f * appear));
+                if (sel)
+                {
+                    Tinted(new Rect(r.x - 14f, r.y, r.width, r.height), FadeTexture(false), new Color(cfg.gold.r, cfg.gold.g, cfg.gold.b, 0.32f * appear));
+                    Fill(new Rect(r.x - 14f, r.y, 5f, r.height), WithAlpha(cfg.gold, appear));
+                }
                 string label = it.cycle != null ? $"{it.label}   <  {it.value()}  >" : it.label;
                 Shadowed(new Rect(r.x, r.y - 2f, 640f, 52f), label, rowStyle, WithAlpha(sel ? cfg.text : cfg.dimText, appear));
             }
@@ -555,14 +570,13 @@ namespace Roguelike
                 else if (items[selected].cycle != null) DrawFrameDetails(w - DetailsWide - 50f, 60f, appear);
             }
 
-            string leave = $"     {Buttons.Name(Act.Back)}: leave", other = body ? "Pip" : "yourself";
-            string hint = Buttons.Pad ? $"{Buttons.Name(Act.Submit)}: do it for me     Right stick: turn     {(Joining ? "" : $"{Buttons.Name(Act.Grapple)}: {other}")}{leave}"
-                : Joining ? "Drag Pip onto the chassis" + leave
-                : $"Drag: turn / attach / rip     Click: do it for me     Tab: {other}{leave}";
             Fill(new Rect(0f, ReferenceHeight - 58f, w, 58f), new Color(0.03f, 0.01f, 0.03f, 0.7f * appear));
-            // Beside the list, or as far along as it'll fit.
-            float hintWide = lineStyle.CalcSize(new GUIContent(hint)).x;
-            Shadowed(new Rect(Mathf.Min(ListLeft + ListWidth + 60f, w - hintWide - 36f), ReferenceHeight - 50f, hintWide + 20f, 40), hint, lineStyle, WithAlpha(cfg.text, appear));
+            var hints = Buttons.Pad ? new List<(string, string)> { (Buttons.Name(Act.Submit), Joining ? "Join them" : "Fit or remove"), ("Right stick", "Turn") }
+                : Joining ? new List<(string, string)> { ("Drag", "Pip onto the chassis") }
+                : new List<(string, string)> { ("Drag", "Attach, rip or turn"), ("Click", "Fit or remove") };
+            hints.Add((Buttons.Name(Act.Back), "Leave"));
+            MakePanelArt();
+            Hints(ListLeft, ReferenceHeight - 44f, appear, hints);
         }
 
         // "Your legs" is just "Legs" on this screen.
@@ -590,7 +604,7 @@ namespace Roguelike
             Fill(new Rect(r.x, r.yMax - nameTall - 2f, r.width, nameTall + 2f), new Color(0.05f, 0.02f, 0.04f, 0.72f * appear));
             Plain(new Rect(r.x + 1f, r.yMax - nameTall - 1f, r.width - 2f, nameTall), graft.displayName, cardStyle, WithAlpha(owned > 0 ? cfg.text : cfg.dimText, appear));
             bool onHim = !Testing && Surgery.OnHusk(Session.Character, graft.id);
-            string corner = onHim ? "ON HIM" : fitted ? "FITTED " + Roman(NowFitted.Get(graft.mount).rank)
+            string corner = onHim ? "LOST" : fitted ? "FITTED " + Roman(NowFitted.Get(graft.mount).rank)
                 : owned > 0 ? Roman(owned)
                 : $"{Session.Character.Research(CampaignSession.SpeciesOf(graft.species))}/{campaignCfg.researchForRank[0]}";
             Plain(new Rect(r.x + 5f, r.y + 2f, r.width - 8f, 24f), corner, new GUIStyle(cardStyle) { alignment = TextAnchor.UpperLeft }, WithAlpha(fitted || onHim ? BadColour : cfg.accent, appear));

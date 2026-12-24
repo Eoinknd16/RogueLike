@@ -20,7 +20,7 @@ MonoBehaviour:
   catcher: {fileID: 11400000, guid: 3691ef4e252046f78bf3abfe9befc632, type: 2}
   catchers: 5
   catcherName: The Catcher
-  catcherHint: That one catches shots and gives them back. Stop shooting while its mouth's open, or burst it once it's full
+  catcherHint: Stop shooting while his mouth's open! He eats your shots and spits them back
   gapeRange: {x: 4, y: 20}
   gapeSeconds: 2.8
   gapeRests: 3.5
@@ -48,7 +48,7 @@ MonoBehaviour:
   bracer: {fileID: 11400000, guid: 3218f2b6f563421c89ec87a90b2e69aa, type: 2}
   bracers: 5
   bracerName: The Doorman
-  bracerHint: He's covering somebody. Nothing gets through the front of him, and there's nothing on the back
+  bracerHint: He's shielding his mate! Nothing gets through the front. Shoot him in the back
   bracesFor:
   - {fileID: 11400000, guid: 3691ef4e252046f78bf3abfe9befc632, type: 2}
   - {fileID: 11400000, guid: 7b22e9036df54ac59eef30c44a8f646a, type: 2}

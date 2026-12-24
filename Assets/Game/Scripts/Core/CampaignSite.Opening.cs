@@ -116,7 +116,7 @@ namespace Roguelike
                     TheTurn();
                     run.Fx.Spawn(run.Gun.transform.position, 0.3f, 2.2f, 0.4f, crackColor);
                     run.Gun.Startle();
-                    Announced?.Invoke("Pip is in the gun", "Kill or eat creatures to learn their parts, then fit them at a table");
+                    Announced?.Invoke("Pip is in the gun", "Kill creatures and let Pip eat them to unlock their parts. Then fit those at a surgery table");
                 }
             }
             if (step == OpeningStep.Joined) return false;
@@ -126,17 +126,17 @@ namespace Roguelike
             {
                 case OpeningStep.Start:
                     ObjectiveAt = chassisAt;
-                    ObjectiveLabel = "Something metal";
+                    ObjectiveLabel = "Gun chassis";
                     if (!Near(feet, chassisAt, o.reach)) return false;
                     Prompt = "Pick up the gun chassis";
-                    if (input.InteractPressed) Advance(OpeningStep.HasChassis, "Scrapframe chassis", "It's empty. It needs something living inside it");
+                    if (input.InteractPressed) Advance(OpeningStep.HasChassis, "Scrapframe chassis", "It's empty! It needs a living creature inside. Follow the marker to the Nursery door");
                     return true;
                 case OpeningStep.HasChassis:
                     ObjectiveAt = pipAt;
-                    ObjectiveLabel = "Something moving";
+                    ObjectiveLabel = "Squeaking noise";
                     if (!Near(feet, pipAt, o.reach)) return false;
                     Prompt = "Hold out your hand";
-                    if (input.InteractPressed) Advance(OpeningStep.FoundPip, "Pip", "It trusts you. It'll follow wherever you go");
+                    if (input.InteractPressed) Advance(OpeningStep.FoundPip, "Pip", "He thinks you're the best thing EVER! He'll follow you anywhere");
                     return true;
                 default:
                     ObjectiveAt = TablePosition;

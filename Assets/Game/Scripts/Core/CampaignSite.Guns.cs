@@ -79,7 +79,7 @@ namespace Roguelike
                 if (!input.InteractPressed || !session.UnlockPattern(g.pattern.id)) return true;
                 Pocket(g.root, new Color(1f, 0.78f, 0.35f));
                 guns.RemoveAt(i);
-                Announced?.Invoke(g.pattern.displayName, step == OpeningStep.Joined ? "Put Pip in it at a surgery table" : "It's empty, like the other one");
+                Announced?.Invoke(g.pattern.displayName, step == OpeningStep.Joined ? "Put Pip in it at a surgery table" : "A better gun! It's empty too, so it still needs somebody in it");
                 return true;
             }
             return false;

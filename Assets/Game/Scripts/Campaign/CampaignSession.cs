@@ -65,17 +65,29 @@ namespace Roguelike.Campaign
         /// <summary>The most recently played character, or null if there's none.</summary>
         public static CharacterRecord Latest(SaveStore store)
         {
-            foreach (var id in store.CharacterIds())
-            {
-                var character = store.LoadCharacter(id);
-                if (character == null) continue;
-                // Older saves load with the new fields empty, which is what they mean, except that
-                // anyone from before the opening existed has long had Pip.
-                if (character.schemaVersion < 3) character.opening = OpeningStep.Joined;
-                character.schemaVersion = Math.Max(character.schemaVersion, CharacterRecord.CurrentVersion);
-                return character;
-            }
+            foreach (var id in store.CharacterIds()) if (Upgrade(store.LoadCharacter(id)) is { } character) return character;
             return null;
+        }
+
+        /// <summary>Every character there is, the last one played first.</summary>
+        public static List<CharacterRecord> All(SaveStore store)
+        {
+            var all = new List<CharacterRecord>();
+            foreach (var id in store.CharacterIds()) if (Upgrade(store.LoadCharacter(id)) is { } character) all.Add(character);
+            return all;
+        }
+
+        /// <summary>Carries on with one of them. Null if it's gone.</summary>
+        public static CampaignSession Load(SaveStore store, CampaignConfig config, string id) => Upgrade(store.LoadCharacter(id)) is { } character ? Open(store, config, character) : null;
+
+        // Older saves load with the new fields empty, which is what they mean, except that
+        // anyone from before the opening existed has long had Pip.
+        static CharacterRecord Upgrade(CharacterRecord character)
+        {
+            if (character == null) return null;
+            if (character.schemaVersion < 3) character.opening = OpeningStep.Joined;
+            character.schemaVersion = Math.Max(character.schemaVersion, CharacterRecord.CurrentVersion);
+            return character;
         }
 
         static CampaignSession Open(SaveStore store, CampaignConfig config, CharacterRecord character)
