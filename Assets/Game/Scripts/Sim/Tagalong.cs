@@ -76,6 +76,23 @@ namespace Roguelike
             return dropped + best * Spacing;
         }
 
+        /// <summary>
+        /// The same for somebody who's joining now, beside whoever's walking it: the nearest since they last came near.
+        /// They may have been this way before, and that isn't the way they're going.
+        /// </summary>
+        public float Join(Vector3 p, float near = 4f)
+        {
+            float least = float.MaxValue;
+            int best = -1;
+            for (int i = at.Count - 1; i >= 0; i--)
+            {
+                float d = Flat(at[i] - p);
+                if (d > near) break;
+                if (d < least) (least, best) = (d, i);
+            }
+            return best >= 0 ? dropped + best * Spacing : Nearest(p);
+        }
+
         static float Flat(Vector3 v) => new Vector2(v.x, v.z).magnitude;
     }
 
@@ -120,7 +137,14 @@ namespace Roguelike
         {
             if (trail.Empty || dt <= 0f) return;
             landed += dt;
-            if (!begun) (begun, along) = (true, trail.Nearest(at));
+            // They've only just got here, or only just set off: it stays where it was put until there's a line to be in.
+            if (hop < 0f && trail.Length - back < trail.Start)
+            {
+                Settled = true;
+                Face(leader - at, dt);
+                return;
+            }
+            if (!begun) (begun, along) = (true, trail.Join(at));
             float want = Mathf.Max(trail.Start, trail.Length - back);
             // Left behind, or they've gone through a door.
             if (lost > 0f && hop < 0f && (want - along > lost || along < trail.Start - 1f || Flat(at - trail.At(along)) > lost))

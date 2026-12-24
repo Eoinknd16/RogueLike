@@ -39,6 +39,8 @@ namespace Roguelike
         public event Action AllIn;
 
         public int Count => all.Count;
+        /// <summary>Which are home, or nearly: one bit each. For saving.</summary>
+        public int HomeMask { get; private set; }
         /// <summary>How many are behind the player now, and how many are, or are about to be, in the pen.</summary>
         public int Following { get; private set; }
         public int Homeward { get; private set; }
@@ -48,7 +50,7 @@ namespace Roguelike
         /// <summary>How far back the last of them is: whoever's next goes behind that.</summary>
         public float LineLength => Following > 0 ? cfg.firstBehind * 0.6f + Following * cfg.toadletGap : 0f;
 
-        public static Ducklings Build(BeforeConfig config, ToadConfig toadConfig, MaterialFactory mats, Transform parent, Transform follow, Trail footsteps, Func<Vector3, Vector3> onGround, Vector3 penAt, float radius)
+        public static Ducklings Build(BeforeConfig config, ToadConfig toadConfig, MaterialFactory mats, Transform parent, Transform follow, Trail footsteps, Func<Vector3, Vector3> onGround, Vector3 penAt, float radius, int home)
         {
             var d = new GameObject("Lost Toadlets").AddComponent<Ducklings>();
             d.transform.SetParent(parent, false);
@@ -60,6 +62,14 @@ namespace Roguelike
                 Vector3 at = onGround(new Vector3(config.toadletsAt[i].x, 0f, config.toadletsAt[i].y));
                 var t = new Toadlet { walk = new Tagalong(at, i * 97f), seed = i * 2.3f + 0.7f, size = 0.86f + 0.09f * (i * 3 % 4), call = i * 0.8f };
                 d.all.Add(t);
+                if ((home & 1 << i) != 0)
+                {
+                    // Taken home another day. The pen draws it.
+                    (t.doing, t.settled) = (Doing.In, true);
+                    d.HomeMask |= 1 << i;
+                    d.Homeward++;
+                    continue;
+                }
                 if (config.lostGlowRange <= 0f) continue;
                 t.glow = new GameObject("Glow").AddComponent<Light>();
                 t.glow.transform.SetParent(d.transform, false);
@@ -82,6 +92,8 @@ namespace Roguelike
             all[i].doing = Doing.Along;
             PutOut(all[i]);
             all[i].joy = 1f;
+            // It may have been jumping up and down on the spot, which is no way to set off.
+            all[i].walk.Put(all[i].walk.at);
             all[i].call = 0f;
             Following++;
         }
@@ -90,11 +102,22 @@ namespace Roguelike
         public void LetIn(bool frightened = false)
         {
             int n = 0;
-            foreach (var t in all)
-                if (t.doing == Doing.Along) (t.doing, t.wait) = (Doing.Home, (frightened ? 0.12f : 0.32f) * n++);
+            for (int i = 0; i < all.Count; i++)
+            {
+                if (all[i].doing != Doing.Along) continue;
+                (all[i].doing, all[i].wait) = (Doing.Home, (frightened ? 0.12f : 0.32f) * n++);
+                HomeMask |= 1 << i;
+            }
             Homeward += Following;
             OnTheWay += Following;
             Following = 0;
+        }
+
+        /// <summary>The player's somewhere else all of a sudden: each of these to a place of its own.</summary>
+        public void Gather(Func<int, Vector3> place)
+        {
+            int n = 0;
+            foreach (var t in all) if (t.doing == Doing.Along) t.walk.Put(place(n++));
         }
 
         /// <summary>The ones nobody found aren't there any more.</summary>
@@ -156,6 +179,12 @@ namespace Roguelike
             var w = t.walk;
             if (t.leap < 0f)
             {
+                if (w.hop >= 0f)
+                {
+                    // Called half way through a hop: down it comes first.
+                    w.at.y = Mathf.MoveTowards(w.at.y, ground(w.at).y, 3f * dt);
+                    if (w.at.y <= ground(w.at).y + 0.01f) (w.hop, w.landed) = (-1f, 0f);
+                }
                 if ((t.wait -= dt) > 0f) return;
                 Vector3 to = Flat(pen - w.at);
                 float far = to.magnitude;

@@ -105,8 +105,9 @@ namespace Roguelike
         // True when the opening has the prompt.
         bool UpdateOpening(Vector3 feet)
         {
-            // The surgery screen does the joining, so notice when it has.
-            if (step != session.Character.opening)
+            // The surgery screen does the joining, so notice when it has. With friends about nothing stops for the
+            // cutscene, so it waits until they can see.
+            if (step != session.Character.opening && GameMenu.Current is not (GameMenu.Screen.Surgery or GameMenu.Screen.Intro))
             {
                 step = session.Character.opening;
                 EnterStep();

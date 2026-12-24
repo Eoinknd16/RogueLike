@@ -404,6 +404,25 @@ MonoBehaviour:
     mirror: 0
   hearts: 5
   heartSeconds: 1.5
+  petPip: Pet Pip
+  pipWaits: 0.9
+  pipAgain: 9
+  pipSeconds: 2.8
+  pipSound:
+    clips:
+    - {fileID: 8300000, guid: 6e9d9789d2d929347834af845d61a838, type: 3}
+    - {fileID: 8300000, guid: d5e934fe3d5f11946bc0f65840ef3464, type: 3}
+    - {fileID: 8300000, guid: 85d276d55baf4504191d0b55a2022cc7, type: 3}
+    - {fileID: 8300000, guid: a137e16ffa87fab4eb1825a0227bfa9a, type: 3}
+    - {fileID: 8300000, guid: bf87e2eb8c4f2c348b4ff9a72c498250, type: 3}
+    volume: 0.6
+    pitchJitter: 0.08
+    pitch: 1.12
+    spatial: 1
+    minGap: 0.05
+    maxVoices: 2
+  pipNote: Small. Warm. Holds up his seed to show me. When I walk, he walks.
+  pipAfter: Fires seeds. Sulks. Doesn't like the table.
   mostAlong: 5
   firstBehind: 3.4
   gap: 1.9
@@ -453,6 +472,9 @@ MonoBehaviour:
   penReach: 6.5
   calls: {x: 1.6, y: 4}
   heard: 30
+  lostGlow: {r: 1, g: 0.8, b: 0.5, a: 1}
+  lostGlowRange: 4.5
+  lostGlowIntensity: 2.2
   peep:
     clips:
     - {fileID: 8300000, guid: 12b9cecd7930a524c948d86c5ba85c44, type: 3}

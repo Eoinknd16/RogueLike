@@ -33,6 +33,20 @@ namespace Roguelike
         /// <summary>Only the picture, which can be printed at once. A stranger's all ink.</summary>
         public PosterPrinter(HuntConfig config, EnemyFamilyConfig family, bool stranger, MaterialFactory mats) : this(config, family, mats, 9, Wide, 0f, 3.1f) => this.stranger = stranger;
 
+        /// <summary>Only the picture, of Pip as he was.</summary>
+        public PosterPrinter(HuntConfig config, LoosePipLook look, MaterialFactory mats) : this(config, (EnemyFamilyConfig)null, mats, 11, Wide, 0f, 3.1f)
+        {
+            var pip = LoosePip.Build(look, mats, root.transform);
+            pip.Pose();
+            pip.transform.localRotation = Quaternion.Euler(-6f, 180f + 24f, 0f);
+            Bounds box = default;
+            bool any = false;
+            foreach (var r in pip.GetComponentsInChildren<Renderer>()) if (!any) (box, any) = (r.bounds, true); else box.Encapsulate(r.bounds);
+            float fit = Mathf.Min(3.2f / Mathf.Max(0.01f, box.size.x), 3.1f / Mathf.Max(0.01f, box.size.y));
+            pip.transform.localScale = Vector3.one * fit;
+            pip.transform.position = root.transform.position - (box.center - root.transform.position) * fit;
+        }
+
         PosterPrinter(HuntConfig config, EnemyFamilyConfig family, MaterialFactory mats, int number, int tall, float pictureAt, float pictureHigh)
         {
             cfg = config;
@@ -52,7 +66,7 @@ namespace Roguelike
             camera.clearFlags = CameraClearFlags.SolidColor;
             camera.backgroundColor = Color.white;
 
-            if (family.rig == null) return;
+            if (family == null || family.rig == null) return;
             rig = new RigDrawer(family.rig, family.anim, family.movement == EnemyMovement.Hop, mats, 1);
             // Whatever shape it is, it fills the frame.
             var box = family.model.mesh != null ? family.model.mesh.bounds : new Bounds(Vector3.zero, Vector3.one);

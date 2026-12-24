@@ -18,6 +18,8 @@ namespace Roguelike
         Vector3 from, to;
 
         public bool Following { get; set; }
+        /// <summary>Somebody's petting him: he stays put, and can't quite keep still.</summary>
+        public bool Petted { get; set; }
 
         public static PipPet Build(CampaignOpening config, MaterialFactory mats, Transform parent, Transform follow, GroundMap map, Vector3 at)
         {
@@ -50,7 +52,12 @@ namespace Roguelike
             float dt = Time.deltaTime;
             if (cfg == null || leader == null || dt <= 0f) return;
 
-            if (Following && hop < 0f)
+            if (Petted && hop < 0f)
+            {
+                // Up and down on the spot.
+                if ((rest -= dt) <= 0f) (from, to, hop) = (transform.position, transform.position, 0f);
+            }
+            else if (Following && hop < 0f)
             {
                 rest -= dt;
                 Vector3 gap = leader.position - transform.position;
@@ -61,8 +68,8 @@ namespace Roguelike
             {
                 hop += dt;
                 float t = Mathf.Clamp01(hop / cfg.pipHopSeconds);
-                transform.position = Vector3.Lerp(from, to, t) + Vector3.up * (Mathf.Sin(t * Mathf.PI) * cfg.pipHopHeight);
-                if (t >= 1f) { hop = -1f; rest = cfg.pipRestSeconds; }
+                transform.position = Vector3.Lerp(from, to, t) + Vector3.up * (Mathf.Sin(t * Mathf.PI) * cfg.pipHopHeight * (Petted ? 0.45f : 1f));
+                if (t >= 1f) { hop = -1f; rest = Petted ? 0.34f : cfg.pipRestSeconds; }
             }
             Face(1f - Mathf.Exp(-cfg.pipTurnSharpness * dt));
             // Sits square to the slope, so no foot hangs in the air.
@@ -79,7 +86,7 @@ namespace Roguelike
             // Up at whoever it is, and very glad once he's coming along.
             float near = (leader.position - transform.position).magnitude;
             pip.LookAt = near < 14f ? leader.position + Vector3.up * 1.4f : null;
-            pip.Pleased = Mathf.MoveTowards(pip.Pleased, Following ? 0.85f : near < 5f ? 0.55f : 0f, dt * 1.5f);
+            pip.Pleased = Mathf.MoveTowards(pip.Pleased, Petted ? 1.35f : Following ? 0.85f : near < 5f ? 0.55f : 0f, dt * 1.5f);
         }
         LoosePip pip;
         float size = 1f;

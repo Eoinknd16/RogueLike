@@ -1,6 +1,6 @@
 # What's new, and how to try it
 
-Built from 22 to 24 December 2026. Everything is committed and pushed, and all 520 tests pass, but **no person has played any of this yet**, so treat every difficulty number as a first guess.
+Built from 22 to 24 December 2026. Everything is committed and pushed, and all 522 tests pass, but **no person has played any of this yet**, so treat every difficulty number as a first guess.
 
 ## Your first real playtest
 
@@ -19,6 +19,7 @@ You asked for the start to feel like a cute little game, and then carnage. Start
 
 - **Pet anything (E).** All twelve species have their own reaction. Most of them come along behind you afterwards, up to five.
 - **Pick a flower,** then give it to somebody. There are three patches: before the first frogs, further down the same road, and by Pip.
+- **Pet Pip** as well, once you have found him: stand still beside him.
 - **Four lost toadlets** are sitting along the road with a light over them, calling. They hop after you in a line. Take them to the pen by the camp and let them in.
 - **J is a notebook about your friends** until there's a gun.
 

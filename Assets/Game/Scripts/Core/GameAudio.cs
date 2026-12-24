@@ -99,6 +99,7 @@ namespace Roguelike
         public void Bind(RunController runController, CharacterAnimator characterAnimator, Transform listenerTransform)
         {
             run = runController;
+            hushed = 0f;
             player = run.Player;
             animator = characterAnimator;
             listener = listenerTransform;

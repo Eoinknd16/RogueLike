@@ -68,6 +68,7 @@ Eoin's decisions on 2026-12-22:
     - **Coming along:** `Trail` is where the player's walked, and each `Tagalong` walks down it, so there's no path finding and they stay in a line. The creatures are real ones from the dens, led (`HordeSim.Befriend`, `Lead`).
     - **Flowers** grow in three places. Anybody who comes along can have one.
     - **Four lost toadlets** (`Ducklings`) on the way to Pip. They go in the pen by the camp, which stands from the start now. Their mum's the Mother Toad: she has another line when she wakes if you've got them (*Mum Line*), and they're still in the pen afterwards. The Crown's 430 m from the start, which is why they go to the pen and not to her.
+    - **Pip can be petted too,** when you stand still beside him on the way to the table. He has a page of his own in the notebook.
     - **The notebook (J)** is "My friends" until there's a gun. After that a page stays friendly until you kill one of them, and then it's crossed out in red over the field note.
     - **The turn:** the moment Pip's in the gun the fireflies go out, everything's silent for nine seconds, whoever came along backs away staring, and then they come for you: the ones wearing flowers first. The flower's left where it falls. The toadlets run for the pen, and keep to the far side of it from then on.
     - The words are mine: rewrite them freely.
@@ -317,6 +318,7 @@ Eoin's decisions on 2026-12-22:
   - **Mara** the surgeon is by the camp's table from the start. She recognises the clamps, and gives enough frog research to fit Frog Tongue or Frog Tendons straight away (the plan's free fitting). **The spore picker** is stuck on a mushroom on the way to the Hollow, with four mushroom crawlers going round it (`RescueRoad`, a road like the others). Torn scarves lead there. Afterwards they work at the camp. **The bootmaker** on the causeway wants soft soles back from the Pack Thief: they're a keepsake that makes creatures notice you a fifth later (`AttributeEffect.Quiet`). **The keeper** has a fire on the road to Glass Reach.
   - **Talking (E):** a line says when it can be said (`SaidWhen`), so nobody has to be met in any order. New ones first, once each, saved as receipts (`once/said/...`: never change a line's *id*). A gold diamond means there's something new. *Chatter* is what's left when that's run out.
   - **Fires** at the camp and the keeper's: sit until morning, or until dark. It heals and fills the flask. Not in a friend's world, and not while something's hunting you.
+  - **Known gap:** soft soles do nothing in a friend's world. The host judges what sees whom, and isn't told what a guest has on their feet. It needs a field in `PlayerLook` and a new `CoopSession.Protocol`.
   - **Not from the plan yet:** Tern, Odo and Iri, who belong to later regions. The words are mine: rewrite them freely.
 - **Not built:** two more gun bases. Still to come: the other routes.
 - **The Canopy map is in (2026-12-22)** and replaces the Basin copy in `CampaignBasinMap.asset`. Files: `Art/Maps/Canopy/` (six FBXs, two textures) from `Canopy_Campaign_Unity.zip`. Survival keeps the Sunfall map.

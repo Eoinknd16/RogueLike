@@ -13,6 +13,9 @@ namespace Roguelike
         public string fond;
         /// <summary>They've killed one since, so that's crossed out.</summary>
         public bool crossedOut;
+        /// <summary>It's Pip's page: he isn't a species.</summary>
+        public bool pip;
+        public string Name => pip ? "Pip" : species.displayName;
         /// <summary>They've learned something about it, and they've had the big one.</summary>
         public bool met, elder;
         public int research, rank;
@@ -32,6 +35,8 @@ namespace Roguelike
         {
             var notes = new List<FieldNote>();
             if (cfg.hunts == null) return notes;
+            if (cfg.before != null && step >= OpeningStep.FoundPip && !string.IsNullOrEmpty(cfg.before.pipNote) && cfg.opening.pipLook.IsSet)
+                notes.Add(new FieldNote { pip = true, met = true, fond = cfg.before.pipNote, crossedOut = step == OpeningStep.Joined, note = cfg.before.pipAfter, parts = new List<(string, int)>() });
             foreach (var h in cfg.hunts.species)
             {
                 if (h.species == null) continue;
@@ -46,7 +51,7 @@ namespace Roguelike
                     fond = cfg.before != null && WasFriendly(h.species) ? cfg.before.Find(h.species)?.note : null,
                 };
                 // It's another sort of notebook until there's a gun.
-                (n.met, n.crossedOut) = (n.met || n.fond != null, n.met && n.fond != null);
+                (n.met, n.crossedOut) = (n.met || n.fond != null, n.fond != null && session.HasKilled(id));
                 if (InOpening) (n.met, n.where) = (n.fond != null, null);
                 foreach (var g in cfg.grafts) if (g != null && g.species == h.species) n.parts.Add((g.displayName, Mathf.Min(n.rank, g.MaxRank)));
                 notes.Add(n);
@@ -84,7 +89,7 @@ namespace Roguelike
         {
             if (pictures.TryGetValue((species, met), out var made)) return made;
             if (!print || cfg.hunts == null) return null;
-            made = new PosterPrinter(cfg.hunts, species, !met, mats).Print();
+            made = species == null ? new PosterPrinter(cfg.hunts, cfg.opening.pipLook, mats).Print() : new PosterPrinter(cfg.hunts, species, !met, mats).Print();
             pictures[(species, met)] = made;
             printed.Add(made);
             return made;

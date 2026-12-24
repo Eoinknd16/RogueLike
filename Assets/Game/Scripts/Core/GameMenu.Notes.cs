@@ -28,7 +28,7 @@ namespace Roguelike
 
         void BuildNoteItems()
         {
-            foreach (var n in notes) Button(n.met ? n.species.displayName : "Not met yet", () => { });
+            foreach (var n in notes) Button(n.met ? n.Name : "Not met yet", () => { });
             Button("Back", () => Show(notesReturn));
         }
 
@@ -42,7 +42,8 @@ namespace Roguelike
         void DrawNotes(float x, float w, float appear)
         {
             float y = Heading(x, ReferenceHeight * 0.05f, w, Fond ? "My friends" : "Field notes", appear);
-            const float rowH = 60f;
+            // Pip makes thirteen of them, and they've all got to fit.
+            float rowH = Mathf.Min(60f, (ReferenceHeight - 36f - y) / Mathf.Max(1, items.Count));
             int ranks = campaignCfg.researchForRank.Length;
             var e = Event.current;
             Vector2 mouse = e.mousePosition;
@@ -70,7 +71,7 @@ namespace Roguelike
                     var n = notes[i];
                     if (mapSite.Picture(n.species, n.met, print: false) is { } thumb) Tinted(new Rect(row.x + 26f, row.y + 3f, 48f, 48f), thumb, new Color(1f, 1f, 1f, rowIn * (n.met ? 1f : 0.45f)));
                     if (!n.met) ink = WithAlpha(cfg.dimText, rowIn * 0.6f);
-                    else if (Fond || n.fond != null && !n.crossedOut) { }
+                    else if (Fond || n.pip || n.fond != null && !n.crossedOut) { }
                     else
                     {
                         for (int k = 0; k < ranks; k++) Tinted(new Rect(row.x + 500f + k * 24f, row.y + 17f, 20f, 20f), diamondFill, WithAlpha(k < n.rank ? cfg.gold : new Color(1f, 1f, 1f, 0.18f), rowIn * (k < n.rank ? 1f : 0.18f)));
@@ -92,7 +93,7 @@ namespace Roguelike
             var ink = WithAlpha(hunts.ink, appear);
             float inner = wide - pad * 2f, size = Mathf.Min(inner, tall * 0.56f), top = y + 36f;
             var name = new GUIStyle(inkTitle) { alignment = TextAnchor.UpperCenter };
-            Plain(new Rect(x + pad, top, inner, 110f), n.met ? n.species.displayName : "Somebody", name, ink);
+            Plain(new Rect(x + pad, top, inner, 110f), n.met ? n.Name : "Somebody", name, ink);
             if (mapSite.Picture(n.species, n.met, print: false) is { } picture) Tinted(new Rect(x + (wide - size) * 0.5f, top + 100f, size, size), picture, new Color(1f, 1f, 1f, appear * (n.met ? 1f : 0.5f)));
             float cy = top + 116f + size;
             var body = new GUIStyle(inkBody) { alignment = TextAnchor.UpperCenter, fontSize = inkBody.fontSize + 5 };
@@ -152,7 +153,7 @@ namespace Roguelike
             if (Fond || n.fond != null && !n.crossedOut) { DrawFondPage(n, x, y, wide, tall, pad, appear); return; }
             if (mapSite.Picture(n.species, n.met, print: false) is { } picture) Tinted(new Rect(x + wide - pad - size, py, size, size), picture, new Color(1f, 1f, 1f, appear));
             float left = inner - size - 10f;
-            Plain(new Rect(x + pad, py, inner, 110f), n.met ? n.species.displayName : "Not yet", inkTitle, ink);
+            Plain(new Rect(x + pad, py, inner, 110f), n.met ? n.Name : "Not yet", inkTitle, ink);
             float cy = py + 88f;
             void Line(string text, GUIStyle style, Color color, float within, float after = 10f)
             {
@@ -168,6 +169,7 @@ namespace Roguelike
             if (!string.IsNullOrEmpty(n.fond)) cy += Struck(n.fond, new Rect(x + pad, cy, left, 0f), inkSmall, faint, WithAlpha(new Color(0.72f, 0.1f, 0.12f), 0.85f * appear)) + 12f;
             if (!string.IsNullOrEmpty(n.note)) Line(n.note, inkBody, ink, left, 14f);
             if (n.where != null) Line("Mostly round " + n.where, inkSmall, faint, left);
+            if (n.pip) return;
             if (n.elder) Line("You've had the big one.", inkSmall, faint, left);
             cy = Mathf.Max(cy, py + size + 22f);
 

@@ -21,6 +21,8 @@ namespace Roguelike
             run.Sim.Shots ??= new HostileShots(run.Horde);
             foreach (var sight in roads.sights)
             {
+                // Done in a friend's world: that counts here, and whoever visits has to be told.
+                if (!session.Visiting && session.GetFlag("road", sight.id) == 0 && RoadDone(sight)) session.SetFlag("road", sight.id, 1);
                 var sim = RoadSim.Make(roads, sight, run.Horde, run.Sim.Shots, run.Config.families, RoadDone(sight), session.GetFlag("road", sight.id) == 2);
                 run.Sim.Roads.Add(sim);
                 if (sim.Together) run.Sim.Share(16 + roads.sights.IndexOf(sight), sim);

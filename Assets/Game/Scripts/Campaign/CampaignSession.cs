@@ -131,6 +131,7 @@ namespace Roguelike.Campaign
                     times *= UnityEngine.Mathf.Max(1, UnityEngine.Mathf.RoundToInt(lesson.amount));
                 }
                 Gain(family, cfg.researchPerKill * times);
+                if (family >= 0 && family < families.Count) Once("killed/" + SpeciesOf(families[family]));
                 if (cfg.levels == null || family < 0 || family >= families.Count) return;
                 string species = SpeciesOf(families[family]), name = families[family].displayName;
                 Award("species/" + species, cfg.levels.species, "First " + name);
@@ -450,6 +451,12 @@ namespace Roguelike.Campaign
             Character.receipts.Add(key);
             return true;
         }
+
+        /// <summary>They've killed one of these themselves. Research doesn't say so: some of it's given.</summary>
+        public bool HasKilled(string species) => HasReceipt("once/killed/" + species);
+        /// <summary>This character was there when a hunt or a warden was finished, in whoever's world.</summary>
+        public bool WasAtHunt(string id) => HasReceipt("hunt/" + id);
+        public bool WasAtWarden(string id) => HasReceipt("warden/" + id);
 
         public static string KeepsakeKey(string id) => "keepsake/" + id;
         public bool HasKeepsake(string id) => Character.unlocks.Contains(KeepsakeKey(id));

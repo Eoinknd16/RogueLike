@@ -69,7 +69,8 @@ namespace Roguelike
             to = to.sqrMagnitude > 0.01f ? to.normalized : Vector3.forward;
             view.Stand(OnGround(road.At + to * (cfg.roads.perchRadius + 0.8f)), Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg, stuck: false);
             rescue = null;
-            Say(view, Next(view));
+            // From too far off to hear it, it keeps until they've come over, or till they meet at the camp.
+            if ((view.transform.position - run.Player.transform.position).magnitude < 12f) Say(view, Next(view));
         }
 
         PersonView Person(string id) => people.Find(p => p.Who.id == id);
@@ -87,12 +88,13 @@ namespace Roguelike
                 case SaidWhen.PipLoose: return step == OpeningStep.FoundPip;
                 case SaidWhen.Armed: return step == OpeningStep.Joined;
                 case SaidWhen.Fitted: return step == OpeningStep.Joined && c.build.fitted.Count > 0;
-                case SaidWhen.Toadlets: return session.GetFlag(CampRegion, ToadletsFlag) > 0;
+                case SaidWhen.Toadlets: return !session.Visiting && session.GetFlag(CampRegion, ToadletsFlag) > 0;
                 case SaidWhen.HuskAbout: return HuskAbout;
-                case SaidWhen.ThiefDead: return cfg.thief != null && session.HuntDone(cfg.thief.id);
-                case SaidWhen.ThiefAbout: return cfg.thief != null && !session.HuntDone(cfg.thief.id);
-                case SaidWhen.BrassbackDead: return cfg.brassback != null && session.HuntDone(cfg.brassback.id);
-                case SaidWhen.ToadDead: return cfg.toad != null && WardenBeaten;
+                // Whoever they're talking to was there or they weren't, whichever world it was in.
+                case SaidWhen.ThiefDead: return cfg.thief != null && session.WasAtHunt(cfg.thief.id);
+                case SaidWhen.ThiefAbout: return cfg.thief != null && !session.WasAtHunt(cfg.thief.id);
+                case SaidWhen.BrassbackDead: return cfg.brassback != null && session.WasAtHunt(cfg.brassback.id);
+                case SaidWhen.ToadDead: return cfg.toad != null && session.WasAtWarden(cfg.toad.id);
                 case SaidWhen.ByDay: return session.Sky != null && session.Sky.Night01 <= 0f;
                 case SaidWhen.ByNight: return session.Sky == null || session.Sky.Night01 >= 1f;
                 case SaidWhen.Rescued: return !who.Stuck;
@@ -100,7 +102,7 @@ namespace Roguelike
                 case SaidWhen.KilledAFriend:
                     if (cfg.before != null)
                         foreach (var s in cfg.before.species)
-                            if (s.species != null && c.Research(CampaignSession.SpeciesOf(s.species)) > 0 && WasFriendly(s.species)) return true;
+                            if (s.species != null && WasFriendly(s.species) && session.HasKilled(CampaignSession.SpeciesOf(s.species))) return true;
                     return false;
                 default: return false;
             }

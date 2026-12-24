@@ -68,6 +68,13 @@ namespace Roguelike
             return pip;
         }
 
+        /// <summary>For a drawing of him: looking at whoever's drawing, wide awake.</summary>
+        public void Pose()
+        {
+            lid.localRotation = Quaternion.Euler(-50f, 0f, 0f);
+            tail.localRotation = Quaternion.Euler(-6f, 18f, 0f);
+        }
+
         void Update()
         {
             float dt = Time.unscaledDeltaTime, time = Time.unscaledTime;

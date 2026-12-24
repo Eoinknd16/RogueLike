@@ -80,23 +80,28 @@ namespace Roguelike
         public Vector3? Beside { get; set; }
         /// <summary>Which side of them to see it from: 1 their right, -1 their left, 0 whichever's nearer.</summary>
         public float BesideFrom { get; set; }
-        float beside, besideYaw;
+        float beside, besideYaw, besideWants;
         Vector3 besideMiddle;
+        bool wasBeside;
 
         void LookFromTheSide(float dt)
         {
             if (Beside is { } other)
             {
-                Vector3 to = other - target.position;
+                Vector3 to = other - target.position, middle = Vector3.ProjectOnPlane(to, Vector3.up) * 0.5f;
                 // Whichever side's nearer, and then it stays there.
-                if (beside <= 0f)
+                if (!wasBeside)
                 {
                     float line = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg, right = Mathf.DeltaAngle(Yaw, line + cfg.besideAngle), left = Mathf.DeltaAngle(Yaw, line - cfg.besideAngle);
                     // Looking off to their right, it's on their left.
-                    besideYaw = BesideFrom < 0f ? right : BesideFrom > 0f ? left : Mathf.Abs(right) < Mathf.Abs(left) ? right : left;
+                    besideWants = BesideFrom < 0f ? right : BesideFrom > 0f ? left : Mathf.Abs(right) < Mathf.Abs(left) ? right : left;
                 }
-                besideMiddle = Vector3.ProjectOnPlane(to, Vector3.up) * 0.5f;
+                // Still on its way back from the last one: round to this one from there.
+                float ease = beside <= 0f ? 1f : 1f - Mathf.Exp(-7f * dt);
+                besideYaw = Mathf.Lerp(besideYaw, besideWants, ease);
+                besideMiddle = Vector3.Lerp(besideMiddle, middle, ease);
             }
+            wasBeside = Beside != null;
             beside = Mathf.MoveTowards(beside, Beside != null ? 1f : 0f, dt / Mathf.Max(0.05f, cfg.besideSeconds));
         }
 

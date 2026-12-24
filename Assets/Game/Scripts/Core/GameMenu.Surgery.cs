@@ -312,6 +312,7 @@ namespace Roguelike
             // It's saved already, so quitting or skipping the cutscene can't lose it. Afterwards CampaignSite
             // notices and shows the living gun.
             afterCutscene = () => Show(Screen.Playing);
+            if (mapSite != null) mapSite.HideToadlets();
             Show(Screen.Intro);
         }
 

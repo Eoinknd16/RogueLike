@@ -62,6 +62,15 @@ namespace Roguelike
         [Min(0)] public int hearts = 5;
         [Min(0.1f)] public float heartSeconds = 1.5f;
 
+        [Header("Pip, before he's in anything")]
+        [Tooltip("Offered when they stand still beside him for this long, seconds. Then not again for a while.")]
+        public string petPip = "Pet Pip";
+        [Min(0)] public float pipWaits = 0.9f, pipAgain = 9f;
+        [Min(0.5f)] public float pipSeconds = 2.8f;
+        public SoundSet pipSound = new();
+        [Tooltip("His page in the notebook, and what's under it once he's a gun.")]
+        [TextArea] public string pipNote, pipAfter;
+
         [Header("Coming along")]
         [Tooltip("The most creatures behind them at once. One more, and the first goes home.")]
         [Range(0, 12)] public int mostAlong = 5;

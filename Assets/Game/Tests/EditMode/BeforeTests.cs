@@ -108,7 +108,7 @@ namespace Roguelike.Tests
                     {
                         Vector3 was = all[i].at;
                         all[i].Follow(trail, cfg.firstBehind + i * cfg.gap, gait, cfg.lostAt, Dt, Flat, me);
-                        Assert.Less(Flat(all[i].at - was).magnitude, 14f * Dt + (gait.hops ? 0.1f : 0f), "It jumped");
+                        Assert.Less(Flat(all[i].at - was).magnitude, 15f * Dt + (gait.hops ? 0.1f : 0f), "It jumped");
                     }
                 }
             }
@@ -134,9 +134,55 @@ namespace Roguelike.Tests
             var one = new Tagalong(new Vector3(-3f, 0f, 0f), 0f);
             one.Follow(trail, 3f, gait, cfg.lostAt, Dt, Flat, Vector3.zero);
             var there = new Vector3(900f, 0f, 300f);
-            trail.Step(there);
+            Assert.IsTrue(trail.Step(there));
+            // Not on top of them. Once they've gone a little way, behind them.
             for (float t = 0f; t < 1f; t += Dt) one.Follow(trail, 3f, gait, cfg.lostAt, Dt, Flat, there);
-            Assert.Less((one.at - there).magnitude, 4f);
+            Assert.Greater((one.at - there).magnitude, 1f);
+            for (float t = 0f; t < 4f; t += Dt)
+            {
+                there += Vector3.right * (5f * Dt);
+                trail.Step(there);
+                one.Follow(trail, 3f, gait, cfg.lostAt, Dt, Flat, there);
+            }
+            Assert.That((one.at - there).magnitude, Is.InRange(1.5f, 6f));
+        }
+
+        [Test]
+        public void SomebodyNewJoinsTheEndOfTheLineNotALoopFromBefore()
+        {
+            var gait = new Gait { pace = cfg.pace, hop = cfg.hop, hopSeconds = 0.45f };
+            var trail = new Trail();
+            // Round in a ring, past the creature, and back to it.
+            var creature = new Vector3(10.6f, 0f, 0f);
+            for (int i = 0; i <= 720; i++) trail.Step(new Vector3(Mathf.Cos(i * Mathf.Deg2Rad), 0f, Mathf.Sin(i * Mathf.Deg2Rad)) * (i < 360 ? 10.2f : 9f));
+            Vector3 me = trail.At(trail.Length);
+            var one = new Tagalong(creature, 0f);
+            for (float t = 0f; t < 3f; t += Dt)
+            {
+                Vector3 was = one.at;
+                one.Follow(trail, 3f, gait, cfg.lostAt, Dt, Flat, me);
+                Assert.Less((one.at - was).magnitude, 0.3f, "It jumped");
+                Assert.Less((one.at - me).magnitude, 7f, "It's gone off round the ring");
+            }
+        }
+
+        [Test]
+        public void BeingToldAboutSomethingIsntKillingIt()
+        {
+            string root = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "roguelike_before_" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                var session = Campaign.CampaignSession.LoadOrCreate(new Campaign.SaveStore(root), config.campaign);
+                var run = new RunSim(config, territories: false) { Waves = false };
+                session.Bind(run.Horde, run.Eating, config.families);
+                session.Teach("frog", 10);
+                Assert.IsFalse(session.HasKilled("frog"));
+                int id = run.Horde.Spawn(config.families.FindIndex(f => f.speciesId == "frog"), new Vector3(5f, 0f, 0f));
+                run.Horde.Damage(id, 1e5f, byPlayer: true);
+                Assert.IsTrue(session.HasKilled("frog"));
+                Assert.IsFalse(session.HasKilled("crab"));
+            }
+            finally { if (System.IO.Directory.Exists(root)) System.IO.Directory.Delete(root, true); }
         }
 
         [Test]

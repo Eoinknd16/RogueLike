@@ -10,7 +10,7 @@ namespace Roguelike
     /// </summary>
     public partial class CampaignSite
     {
-        const string ToadletsFlag = "toadlets";
+        const string ToadletsFlag = "toadlets", WhichToadletsFlag = "toadlets_which";   // how many are home, and one bit for each
 
         sealed class Friend
         {
@@ -52,7 +52,10 @@ namespace Roguelike
         /// <summary>Everything stops making a noise, for this many seconds.</summary>
         public event System.Action<float> Hushed;
 
-        bool Petting_ => petId >= 0;
+        // Pip's no creature of the horde's, so he's petted by himself.
+        float pipFor = -1f, pipPettedAt = -100f, stoodFor;
+
+        bool Petting_ => petId >= 0 || pipFor >= 0f;
         static string PetKey(EnemyFamilyConfig species) => "once/pet/" + CampaignSession.SpeciesOf(species);
         /// <summary>They made friends with one of these once, before they had a gun.</summary>
         public bool WasFriendly(EnemyFamilyConfig species) => session.HasReceipt(PetKey(species));
@@ -67,11 +70,19 @@ namespace Roguelike
             trail.Step(run.Player.transform.position);
             foreach (var p in b.species) WroteItDown |= p.species != null && WasFriendly(p.species);
             if (b.fireflies > 0) flies = Fireflies.Build(b, mats, transform, run.Player.transform, OnGround);
-            if (cfg.toad != null && cfg.toad.family != null && hasCamp && b.toadletsAt.Count > 0 && session.GetFlag(CampRegion, ToadletsFlag) == 0)
+            int home = session.GetFlag(CampRegion, ToadletsFlag), which = session.GetFlag(CampRegion, WhichToadletsFlag);
+            if (which == 0 && home > 0) which = (1 << home) - 1;   // from before it was written down which
+            if (cfg.toad != null && cfg.toad.family != null && hasCamp && home < b.toadletsAt.Count)
             {
-                ducklings = Ducklings.Build(b, cfg.toad, mats, transform, run.Player.transform, trail, OnGround, InCamp(cfg.camp.penAt), cfg.camp.penRadius);
+                ducklings = Ducklings.Build(b, cfg.toad, mats, transform, run.Player.transform, trail, OnGround, InCamp(cfg.camp.penAt), cfg.camp.penRadius, which);
                 ducklings.Called += (p, pitch) => PlaySound?.Invoke(b.peep, p, pitch);
-                ducklings.AllIn += () => { shownKeeps = -1; ShowKeeps(); Announced?.Invoke(b.homeTitle, b.homeLine); };
+                ducklings.AllIn += () =>
+                {
+                    shownKeeps = -1;
+                    ShowKeeps();
+                    // Not in the middle of all that.
+                    if (turnedAt < 0f) Announced?.Invoke(b.homeTitle, b.homeLine);
+                };
             }
             for (int i = 0; b.flower.IsSet && i < b.flowersAt.Count; i++)
                 for (int k = 0; k < b.flowersEach; k++)
@@ -105,13 +116,38 @@ namespace Roguelike
         {
             if (trail == null) return;
             float dt = Time.deltaTime;
-            trail.Step(feet);
-            if (Petting_) TickPetting(dt);
+            if (trail.Step(feet)) GatherRound(feet);
+            stoodFor = input.Move.sqrMagnitude > 0.02f ? 0f : stoodFor + dt;
+            if (petId >= 0) TickPetting(dt);
+            else if (pipFor >= 0f) TickPip(dt);
             if (turnedAt >= 0f) TickTurn(feet, dt);
             else LeadFriends(feet, dt);
         }
 
         // ---------- coming along ----------
+
+        // They've gone through a door, and so has everybody with them. Behind them, not on top of them.
+        void GatherRound(Vector3 feet)
+        {
+            Vector3 back = -run.Player.transform.forward;
+            Vector3 Place(int n)
+            {
+                // Rows of four, spreading out.
+                for (float far = 2.2f + 1.3f * (n / 4); far > 0.5f; far *= 0.6f)
+                {
+                    Vector3 p = feet + Quaternion.Euler(0f, (n % 4 - 1.5f) * 34f + n / 4 * 15f, 0f) * back * far;
+                    if (ground == null || ground.Walkable(p) && Mathf.Abs(ground.Height(p) - feet.y) < 1.5f) return OnGround(p);
+                }
+                return feet;
+            }
+            int first = 0;
+            if (ducklings != null)
+            {
+                ducklings.Gather(Place);
+                first = ducklings.Following;
+            }
+            for (int i = 0; i < friends.Count; i++) friends[i].walk.Put(Place(first + i) + Vector3.up * friends[i].gait.hover);
+        }
 
         Gait GaitOf(EnemyFamilyConfig f) => new()
         {
@@ -172,9 +208,15 @@ namespace Roguelike
             int who = Nearest(feet, out var how, out var friend);
             if (who >= 0)
             {
-                bool give = heldFlower != null && how.follows && friend?.flower == null;
+                bool give = heldFlower != null && how.follows && friend?.flower == null && !run.Horde.IsElder(who);
                 Prompt = give ? b.give : how.verb;
                 if (input.InteractPressed) BePetted(who, how, friend, give);
+                return true;
+            }
+            if (step == OpeningStep.FoundPip && pip != null && stoodFor >= b.pipWaits && Time.time - pipPettedAt > b.pipAgain && Near(feet, pip.transform.position, b.reach + 1.2f))
+            {
+                Prompt = b.petPip;
+                if (input.InteractPressed) PetPip();
                 return true;
             }
             if (heldFlower != null || flowers.Count == 0) return false;
@@ -283,6 +325,47 @@ namespace Roguelike
                 for (int i = 0; i < b.hearts; i++) Love(at + Vector3.up * (r * 2f), r);
                 if (giving) PutOn(petId);
             }
+        }
+
+        void PetPip()
+        {
+            (pipFor, petSince, strokeIn, petLoved, petHurry) = (0f, 0f, 0f, false, false);
+            pip.Petted = true;
+            run.Player.ControlEnabled = false;
+            run.Player.Kneeling = true;
+            PlaySound?.Invoke(cfg.before.pipSound, pip.transform.position, 1f);
+        }
+
+        void TickPip(float dt)
+        {
+            var b = cfg.before;
+            if (pip == null) { StopPip(); return; }
+            petSince += dt;
+            pipFor += dt * (petHurry ? 3f : 1f) / b.pipSeconds;
+            if (petSince > 0.7f && input.Move.sqrMagnitude > 0.2f) LeaveOff();
+            if (pipFor >= 1f) { StopPip(); return; }
+            Vector3 at = pip.transform.position;
+            if (petHurry) return;
+            run.Player.LookHere = at;
+            if (View != null) (View.BesideFrom, View.Beside) = (BodyMotion != null ? BodyMotion.FreeSide : 0f, at);
+            if ((strokeIn -= dt) <= 0f && pipFor < 0.8f)
+            {
+                strokeIn = b.strokeEvery;
+                if (BodyMotion != null) BodyMotion.Reach(at + Vector3.up * 0.75f + 0.1f * Random.insideUnitSphere);
+            }
+            if (petLoved || pipFor < 0.4f) return;
+            petLoved = true;
+            for (int i = 0; i < b.hearts; i++) Love(at + Vector3.up * 0.9f, 0.5f);
+            PlaySound?.Invoke(b.pipSound, at, 1.2f);
+        }
+
+        void StopPip()
+        {
+            LeaveOff();
+            pipFor = -1f;
+            pipPettedAt = Time.time;
+            if (pip != null) pip.Petted = false;
+            WroteItDown = true;
         }
 
         bool petDone;
@@ -421,7 +504,7 @@ namespace Roguelike
             foreach (var f in friends) if (f.flower != null && Still(f)) Wear(f.flower, f.id);
             if (worn != null)
             {
-                if (Petting_) Wear(worn, petId);
+                if (petId >= 0) Wear(worn, petId);
                 else { fallen.Add(new Fallen { t = worn, way = Vector3.up * 3f, spin = Vector3.one * 60f }); worn = null; }
             }
             foreach (var f in fallen)
@@ -480,8 +563,12 @@ namespace Roguelike
             if (ducklings == null || ducklings.Following == 0) return;
             ducklings.LetIn(frightened);
             session.SetFlag(CampRegion, ToadletsFlag, ducklings.Homeward);
+            session.SetFlag(CampRegion, WhichToadletsFlag, ducklings.HomeMask);
             session.Save();
         }
+
+        /// <summary>The surgery's done, and saved. So is where the toadlets go, whatever happens while they watch it.</summary>
+        public void HideToadlets() => LetToadletsIn(true);
 
         // ---------- and then there's a gun ----------
 
@@ -489,7 +576,8 @@ namespace Roguelike
         {
             if (trail == null || turnedAt >= 0f) return;
             var b = cfg.before;
-            if (Petting_) StopPetting(false);
+            if (petId >= 0) StopPetting(false);
+            else if (pipFor >= 0f) StopPip();
             turnedAt = 0f;
             shotAt = false;
             Hushed?.Invoke(b.quiet);
