@@ -16,6 +16,17 @@ namespace Roguelike
         public float length;
         /// <summary>0 when it appears, 1 when it lands.</summary>
         public float t;
+
+        /// <summary>This is somewhere it'll hit.</summary>
+        public readonly bool Holds(Vector3 p)
+        {
+            Vector3 off = p - at;
+            off.y = 0f;
+            if (length <= 0f) return off.magnitude < radius;
+            Vector3 way = new Vector3(along.x, 0f, along.z).normalized;
+            float far = Vector3.Dot(off, way);
+            return far > 0f && far < length && (off - way * far).magnitude < radius;
+        }
     }
 
     /// <summary>

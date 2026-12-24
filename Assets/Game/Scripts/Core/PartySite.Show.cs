@@ -67,8 +67,10 @@ namespace Roguelike
                     lamps.model.Spawn(post, "Model");
                     mats.Convert(post.gameObject, scenery: true);
                 }
-                MakeLight(post, lamps != null ? lamps.jar : Vector3.up * 3f, cfg.lampColour, cfg.lampRange, cfg.lampBright);
+                this.lamps.Add(MakeLight(post, lamps != null ? lamps.jar : Vector3.up * 3f, cfg.lampColour, cfg.lampRange, cfg.lampBright));
+                posts.Add(post);
             }
+            BuildSpot();
             Physics.SyncTransforms();
             BuildFire();
 
@@ -94,6 +96,50 @@ namespace Roguelike
             return light;
         }
 
+        readonly List<Light> lamps = new();
+        readonly List<Transform> posts = new();
+
+        // ---------- his warm spot ----------
+
+        Transform spot;
+        Light spotLight;
+        Renderer spotFace;
+        Material spotDim, spotBright;
+
+        void BuildSpot()
+        {
+            spot = new GameObject("Warm Spot").transform;
+            spot.SetParent(transform, false);
+            var disc = mats.Primitive(PrimitiveType.Cylinder, Gold, spot, "Light on the ground", keepCollider: false);
+            disc.transform.localScale = new Vector3(cfg.spotWide * 2f, 0.03f, cfg.spotWide * 2f);
+            spotFace = disc.GetComponent<Renderer>();
+            spotFace.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            (spotDim, spotBright) = (mats.Get(new Color(0.5f, 0.38f, 0.26f)), mats.Glow(new Color(1f, 0.62f, 0.3f)));
+            for (int i = 0; i < 12; i++)
+            {
+                var stone = mats.Primitive(PrimitiveType.Sphere, new Color(1f, 0.8f, 0.45f), spot, "Edge", keepCollider: false);
+                stone.GetComponent<Renderer>().sharedMaterial = spotBright;
+                stone.transform.localPosition = Quaternion.Euler(0f, i * 30f, 0f) * Vector3.forward * cfg.spotWide + Vector3.up * 0.1f;
+                stone.transform.localScale = Vector3.one * 0.34f;
+            }
+            spotLight = MakeLight(spot, Vector3.up * 3.4f, new Color(1f, 0.7f, 0.35f), cfg.spotWide * 2.4f, 0f);
+            spot.gameObject.SetActive(false);
+        }
+
+        // It's marked out before it's lit.
+        void ShowSpot()
+        {
+            bool there = Sim.Game == PartyGame.HotPip && Sim.Phase == PartyPhase.Playing && (Sim.SpotLeft > 0f || Sim.SpotLeft < 0f && Sim.SpotLeft > -cfg.spotWarns);
+            if (spot.gameObject.activeSelf != there) spot.gameObject.SetActive(there);
+            if (!there) return;
+            spot.position = Sim.SpotAt + Vector3.up * 0.04f;
+            bool lit = Sim.SpotLit;
+            var face = lit ? spotBright : spotDim;
+            if (spotFace.sharedMaterial != face) spotFace.sharedMaterial = face;
+            // It gutters as it's going out.
+            spotLight.intensity = lit ? (Sim.InSpot ? 9f : 6f) * (Sim.SpotLeft < 4f ? 0.6f + 0.4f * Mathf.Sin(Time.time * 18f) : 1f) : 0.8f;
+        }
+
         // ---------- the fire ----------
 
         Campfire fire;
@@ -101,7 +147,7 @@ namespace Roguelike
         // Last Camp's: it's what they're camped round. Sitting by it does you good.
         void Fire(float dt)
         {
-            bool lit = Sim.Game == PartyGame.LastCamp;
+            bool lit = Sim.Game == PartyGame.LastCamp && !(Sim.NoFire && Sim.Phase == PartyPhase.Playing);
             if (fire.gameObject.activeSelf != lit) fire.gameObject.SetActive(lit);
             if (!lit) return;
             if (health.IsDead || Time.time - hurtAt < cfg.fireAfter || Flat(run.Player.transform.position - fire.transform.position).magnitude > cfg.fireReach) return;
@@ -225,7 +271,7 @@ namespace Roguelike
                 case PartyWord.Grabbed:
                     Line($"{who} jammed Pip in {(me ? "your" : "their")} gun", colour);
                     if (there is { } g) { run.Gush(g + Vector3.up * 1.2f, 0.8f); Play(s?.surgerySlam, g); Play(s?.surgeryScream, g); }
-                    if (me) Headline?.Invoke("You've got Pip!", counts ? "Everything wants you dead. Run" : "Nothing counts until the host starts it", Gold);
+                    if (me) Headline?.Invoke("You've got Pip!", counts ? "Everything's after you now. RUN" : "Nothing counts until the match starts", Gold);
                     squealIn = 4f;
                     break;
                 case PartyWord.Loose:
@@ -252,6 +298,7 @@ namespace Roguelike
                     if (!mine && theirs is { } dead) run.Gush(dead + Vector3.up * 0.9f, 1.5f);
                     Play(s?.enemyDeath, theirs, 1f, 0.8f);
                     if (me) run.GotOne();
+                    if (me && Sim.Seat(Me) is { monster: > 0f }) { health.Heal(cfg.monsterEats); Line($"You ate {other}. +{cfg.monsterEats:0} health", Gold); }
                     break;
                 case PartyWord.Fell:
                     Line(me ? "You died" : $"{who} died", colour);
@@ -263,20 +310,47 @@ namespace Roguelike
                     if (me) Headline?.Invoke(Called(n.what) + "!", $"It was {other}'s", Gold);
                     break;
                 case PartyWord.Monster:
-                    Headline?.Invoke(me ? "You're the monster!" : $"{who} is a monster!", me ? $"Stay alive for {cfg.monsterSeconds:0} seconds" : $"Kill them in {cfg.monsterSeconds:0} seconds, or they win", Blood);
+                    Headline?.Invoke(me ? "You're the monster!" : $"{who} is the monster!", me ? $"Stay alive for {cfg.monsterSeconds:0} seconds. Eat somebody" : $"Kill them in {cfg.monsterSeconds:0} seconds! Everybody who helps gets a part", Blood);
                     Play(s?.angry, null);
                     break;
                 case PartyWord.MonsterFell:
                     Headline?.Invoke("The monster's down!", null, Gold);
                     break;
                 case PartyWord.Night:
-                    Headline?.Invoke($"Night {n.what}", n.what % cfg.bigEvery == 0 ? "Something big's coming" : null, Cream);
+                    string big = n.what % cfg.bigEvery == 0 ? "Something big's coming" : null;
+                    if (Sim.BossOn(n.what)) Headline?.Invoke($"Night {n.what}: {cfg.bossNightTitle}", Sim.ToadOn(n.what) ? cfg.toadLine : cfg.brassLine, Blood);
+                    else Headline?.Invoke(Sim.T is { } on ? $"Night {n.what}: {on.title}" : $"Night {n.what}", Sim.T is { } what ? big != null ? $"{what.line} And something big" : what.line : big, Cream);
+                    if (Seat is { half: true } && !health.IsDead) health.Restore(health.Max * cfg.bargainHalf);
                     Play(s?.runStart, null);
                     break;
                 case PartyWord.Dawn:
-                    Headline?.Invoke("Dawn", "Patch yourself up, and take something", Gold);
-                    if (!health.IsDead) health.Heal(health.Max);
+                    bool earned = n.what < PartySim.BadDawn;
+                    Headline?.Invoke(earned ? "Dawn" : "Dawn, just about", earned ? "You lived! Now choose one of these" : "You didn't kill them all. No reward, and they'll be back tomorrow", earned ? Gold : Blood);
                     if (health.Down) health.GetUp(1f);
+                    if (!health.IsDead) health.Heal(health.Max * cfg.dawnHeals);
+                    break;
+                case PartyWord.Picked:
+                    Play(s?.runStart, null);   // it's up with the countdown
+                    break;
+                case PartyWord.Spot:
+                    Headline?.Invoke("Pip likes it over there!", $"He counts {cfg.spotTimes:0.#} times as fast in the light", Gold);
+                    Play(s?.mutationGain, Sim.SpotAt, 1f, 0.8f);
+                    break;
+                case PartyWord.Prize:
+                    if (n.what >= 1 && n.what <= cfg.prices.Count) Line($"{who} took a bargain. {cfg.prices[n.what - 1]}", Blood);
+                    break;
+                case PartyWord.Swapped:
+                    Headline?.Invoke("Swap!", "You're wearing somebody else's parts now", Gold);
+                    Play(s?.surgeryRip, null);
+                    run.Gush(run.Player.transform.position + Vector3.up, 1.1f);
+                    break;
+                case PartyWord.NewGuns:
+                    Headline?.Invoke(Called(n.what) + "!", Sim.Game == PartyGame.HotPip ? "Pip's changed again" : "That's everybody's gun now", Gold);
+                    Play(s?.mutationGain, null);
+                    break;
+                case PartyWord.Big:
+                    Headline?.Invoke("Something big!", Sim.Game == PartyGame.OrganGrinder ? "Hurt it and you grow a part. Kill it and you grow two" : null, Blood);
+                    Play(s?.angry, null);
                     break;
                 case PartyWord.Hot:
                     Line(me ? "Pip's burning you" : $"Pip's burning {who}", Blood);
@@ -361,11 +435,11 @@ namespace Roguelike
 
         void Over(in PartyNews n, bool me, string who)
         {
-            if (Sim.Game != PartyGame.LastCamp && n.who < 0) { Headline?.Invoke("Nobody wins!", "Dead level", Cream); return; }
+            if (Sim.Game != PartyGame.LastCamp && n.who < 0) { Headline?.Invoke("Nobody wins!", "It's a tie", Cream); return; }
             if (Sim.Game != PartyGame.LastCamp)
             {
                 int now = Champion;
-                string crownSays = now < 0 ? "It's level. Nobody gets the crown" : now != n.who ? $"{(now == Me ? "You've" : NameOf(now) + " has")} still got the crown"
+                string crownSays = now < 0 ? "Tied on wins, so nobody gets the crown" : now != n.who ? $"{(now == Me ? "You've" : NameOf(now) + " has")} still got the crown"
                     : crowned == now ? me ? "You keep the crown" : "They keep the crown" : me ? "The crown's yours" : "And takes the crown";
                 Headline?.Invoke(me ? "You win!" : $"{who} wins!", crownSays, me ? Gold : ColourOf(Mathf.Max(0, n.who)));
                 return;

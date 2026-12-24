@@ -121,6 +121,8 @@ namespace Roguelike
         public event Action<int, int> WentOff;
         /// <summary>position, radius</summary>
         public event Action<Vector3, float> Exploded;
+        /// <summary>Something that was thrown has landed: where, how wide, how hard, and whose throw it was.</summary>
+        public event Action<Vector3, float, float, int> Crashed;
         /// <summary>True while Exploded is raised for an elder hitting the ground: dust and stones, not fire.</summary>
         public bool BlastIsSlam { get; private set; }
         /// <summary>A calm creature just woke up and is coming for the player. Its id.</summary>
@@ -379,6 +381,9 @@ namespace Roguelike
 
         /// <summary>Takes something away without killing it: nobody was looking.</summary>
         public void Remove(int id) { if (pool.IsLive(id) && EchoOf[id] < 0) pool.Release(id); }
+
+        /// <summary>The same for a body that's driven, whoever's machine it's on.</summary>
+        public void Release(int id) { if (pool.IsLive(id) && Driven[id]) pool.Release(id); }
 
         /// <summary>Puts a driven body somewhere.</summary>
         public void Place(int id, Vector3 at, Vector3 facing)
@@ -1123,7 +1128,9 @@ namespace Roguelike
             {
                 if (!pool.IsLive(id)) continue;
                 Attacker = thrownBy[id];
-                Blast(Position[id] + Vector3.up * Radius(id), flyRadius[id], flyDamage[id], null);
+                Vector3 lands = Position[id] + Vector3.up * Radius(id);
+                Blast(lands, flyRadius[id], flyDamage[id], null);
+                Crashed?.Invoke(lands, flyRadius[id], flyDamage[id], Attacker);
             }
             Attacker = 0;
             foreach (int id in pendingCharmEnd)

@@ -195,6 +195,7 @@ namespace Roguelike
         // A boss's name, their health with a notch where they change, and what to do while they're open.
         void DrawFoeBar(float w, string foe, float health01, Color color, float notchAt, bool passed, bool open, string hint)
         {
+            bossBarAt = Time.frameCount;
             var bar = new Rect((w - 820f) * 0.5f, 80f, 820f, 26f);
             Write(new Rect(0f, 28f, w, 44f), foe.ToUpperInvariant(), bossName, look.cream, 2f);
             var c = open ? Color.Lerp(look.gold, new Color(1f, 0.45f, 0.1f), 0.5f + 0.5f * Mathf.Sin(Time.time * 12f)) : color;
@@ -219,6 +220,8 @@ namespace Roguelike
             if (down) WriteOutlined(new Rect(0f, 108f, w, 34f), "He's down. Get close and rip Pip off!", number, look.gold);
         }
 
+        int bossBarAt = -10;   // the last frame something big's bar was up
+
         void DrawWantedBar(float w, string who, float health01, Color color)
         {
             Write(new Rect(0f, 30f, w, 40f), who.ToUpperInvariant(), bossName, look.cream, 2f);
@@ -227,6 +230,7 @@ namespace Roguelike
 
         void DrawBossBar(float w, int id)
         {
+            bossBarAt = Time.frameCount;
             var h = run.Horde;
             var def = run.Config.territory.elders[h.Elder[id]];
             float frac = Mathf.Clamp01(h.Health[id] / Mathf.Max(1f, h.MaxHealth(id)));

@@ -4,6 +4,59 @@ using UnityEngine;
 
 namespace Roguelike
 {
+    /// <summary>
+    /// Something different about a match. Three are drawn before each one and everybody votes; in Last Camp they're what
+    /// the nights are called. A 0 or an empty list leaves things as they usually are.
+    /// </summary>
+    [Serializable]
+    public class PartyTwist
+    {
+        public string title, line;
+        [Tooltip("The games it can come up in, and in Last Camp the first night it can be.")]
+        public bool hotPip, organGrinder, lastCamp;
+        [Min(1)] public int fromNight = 2;
+        [Tooltip("The look it's played in. Empty: the game's own.")]
+        public LookStyle look;
+
+        [Header("Creatures")]
+        [Tooltip("Only these come.")]
+        public List<EnemyFamilyConfig> only = new();
+        [Tooltip("Times as many, times the health, times the bite and times the size.")]
+        [Min(0.05f)] public float creatures = 1f, tough = 1f, bites = 1f, size = 1f;
+        [Tooltip("A big one every so many seconds.")]
+        [Min(0)] public float bigEvery;
+        [Tooltip("Acid comes down every so many seconds, so many globs for each player.")]
+        [Min(0)] public float rainEvery;
+        [Min(0)] public int rainDrops;
+
+        [Header("Players")]
+        [Tooltip("Their health.")]
+        [Min(0)] public float health;
+        [Tooltip("Meals don't heal anybody, and this share of the damage they do to other players does.")]
+        public bool noMeals;
+        [Range(0, 2)] public float drains;
+        [Tooltip("Everybody's gun changes every so many seconds, and everything everybody's wearing goes to the next one along.")]
+        [Min(0)] public float gunsEvery, swapEvery;
+        [Tooltip("Organ Grinder: parts everybody starts with. And whoever has the most is marked, and worth two.")]
+        [Min(0)] public int startParts;
+        public bool bounty;
+
+        [Header("Hot Pip")]
+        [Min(0)] public float holdToWin, hotAfter, grabAgain;
+        [Tooltip("Times he's grown before it starts, and what he has to eat to grow again.")]
+        [Min(0)] public int startGrown, growsOn;
+        [Tooltip("One good dive has him loose. And whoever hasn't got him can jump twice.")]
+        public bool oneDive, chasersJump;
+
+        [Header("The arena")]
+        [Tooltip("The edge comes in to this far from the middle, metres, over so many seconds.")]
+        [Min(0)] public float closesTo, closesIn;
+        [Tooltip("The lamps are out, and nobody can see a name from further than a few metres.")]
+        public bool dark;
+
+        public bool For(PartyGame game, int night) => game switch { PartyGame.HotPip => hotPip, PartyGame.OrganGrinder => organGrinder, _ => lastCamp && night >= fromNight };
+    }
+
     /// <summary>The party games: short matches with friends (or robots) in one arena. Nothing in them touches the campaign or Survival.</summary>
     [CreateAssetMenu(menuName = "Roguelike/Party")]
     public class PartyConfig : ScriptableObject
@@ -98,6 +151,24 @@ namespace Roguelike
         [Header("Every match")]
         [Tooltip("Seconds of counting down before it starts.")]
         [Min(0)] public float readySeconds = 3.5f;
+        [Tooltip("Seconds everybody has to vote on what's different about it, and seconds after one ends before the next begins by itself. 0: when the host says.")]
+        [Min(0)] public float pickSeconds = 10f, nextIn = 20f;
+        public List<PartyTwist> twists = new();
+        [Tooltip("The one that isn't one.")]
+        public string plainTitle = "No surprises", plainLine = "Just the game, as it comes.";
+        [Tooltip("What acid rain does: damage, how wide, metres, and seconds of warning.")]
+        [Min(0)] public float rainHurts = 16f, rainWide = 2.4f, rainWarns = 1.1f;
+        [Tooltip("What being outside the edge costs, once it's come in: health a second.")]
+        [Min(0)] public float edgeHurts = 8f;
+
+        [Header("Kicking things (with no gun)")]
+        [Tooltip("Diving into a creature sends it where you're looking: how fast along and up, m/s, and what it does where it lands, how wide. And a bomb.")]
+        public Vector2 bootWay = new(17f, 7f);
+        [Min(0)] public float bootGravity = 20f, bootHurts = 16f, bootWide = 1.8f, bombHurts = 34f, bombWide = 3.5f;
+        [Tooltip("Share of a dive's damage somebody takes who's only just been floored: they can't be floored again yet, but it isn't nothing.")]
+        [Range(0, 1)] public float diveAgain = 0.2f;
+        [Tooltip("What a dive does when there are only two of them.")]
+        [Min(0)] public float diveHurtsOfTwo = 51f;
 
         [Header("Hot Pip")]
         [Tooltip("Seconds of holding him, altogether, that wins, and the longest a match goes on.")]
@@ -130,6 +201,15 @@ namespace Roguelike
         [Tooltip("Every so many times he grows, it's into a different gun.")]
         [Min(0)] public int pipGunEvery = 3;
 
+        [Header("Hot Pip: his warm spot")]
+        [Tooltip("Held in it he counts this many times over. How wide it is, metres, seconds before the first, how long each stays, and how long between.")]
+        [Min(0)] public float spotTimes = 3f;
+        [Min(0.5f)] public float spotWide = 6f;
+        [Min(0)] public float spotFirst = 18f, spotStays = 20f, spotGap = 8f;
+        [Tooltip("How far each is from the last, and the furthest it can be from the middle, metres. And how long before it lights it's marked, seconds.")]
+        public Vector2 spotFrom = new(26f, 44f);
+        [Min(0)] public float spotMost = 40f, spotWarns = 6f;
+
         [Header("Organ Grinder")]
         [Tooltip("Parts that make a monster, and how long they have to live to win.")]
         [Min(1)] public int monsterParts = 8;
@@ -139,6 +219,13 @@ namespace Roguelike
         [Min(1)] public int killsForPart = 3;
         [Min(0)] public float killsMore = 0.8f;
         [Min(0)] public float ripSeconds = 0.9f, ripReach = 2.6f;
+        [Tooltip("The most that can be ripped off one body.")]
+        [Min(1)] public int mostRips = 3;
+        [Tooltip("The monster: how big, how much more health, and health back for each player it kills. And how soon everybody else is back while there is one, seconds.")]
+        [Min(1)] public float monsterSize = 1.35f;
+        [Min(0)] public float monsterHealth = 150f, monsterEats = 50f, monsterBack = 3f;
+        [Tooltip("Something big turns up after this long, and every so often after that, seconds. Everybody who hurts it grows a part, and whoever kills it grows two. 0: never.")]
+        [Min(0)] public float prizeFirst = 35f, prizeEvery = 50f;
         [Tooltip("With this many parts on, their gun turns into another.")]
         public List<int> newGunAt = new() { 3, 6 };
 
@@ -153,12 +240,31 @@ namespace Roguelike
         [Min(0)] public float tougherNightly = 0.09f;
         [Tooltip("A big one comes every so many nights, and one more of them every so many after that.")]
         [Min(1)] public int bigEvery = 3, moreBigEvery = 6;
+        [Tooltip("A boss comes every so many nights, the Mother Toad and the Brassback by turns. 0: never.")]
+        [Min(0)] public int bossEvery = 4;
+        [Tooltip("Share of its campaign health, how much more each time round, how far from the fire it turns up, metres, and share of the usual creatures that night.")]
+        [Min(0.01f)] public float bossHealth = 0.3f, bossAgain = 0.5f, bossFrom = 26f, bossCrowd = 0.4f;
+        [Tooltip("What a boss night's called, and what to do about each.")]
+        public string bossNightTitle = "Boss night", toadLine = "Shoot her throat while it's open. Hit a bell to stun her", brassLine = "Make him charge a rock, then shoot his belly", bossTomorrow = "Tomorrow: a boss. Get ready";
         [Tooltip("How much of an elder's usual health it has.")]
         [Range(0.02f, 2)] public float bigHealth = 0.4f;
         [Tooltip("The most there can be about at once.")]
         [Min(1)] public int mostAtOnceAlive = 70;
-        [Tooltip("Every so many nights the choice is between guns.")]
+        [Tooltip("Every so many dawns, one of the choices is a gun.")]
         [Min(1)] public int gunsEvery = 3;
+        [Tooltip("Dawn gives back this share of their health, and whoever was dead comes back with this much.")]
+        [Range(0, 1)] public float dawnHeals = 0.35f, dawnWakes = 0.5f;
+        [Tooltip("They come in so many waves, each from one side: this many degrees of it.")]
+        [Range(1, 8)] public int waves = 3;
+        [Range(10, 360)] public float waveArc = 70f;
+        [Tooltip("The third choice is a rank better, at a price: so many more tomorrow, a share of their health gone, or no fire.")]
+        [Min(0)] public float bargainMore = 0.25f;
+        [Range(0.05f, 1)] public float bargainHalf = 0.5f;
+        [Tooltip("What those are called, in that order.")]
+        public List<string> prices = new() { "But a quarter more of them come tomorrow", "But you start tomorrow on half health", "But there's no fire tomorrow" };
+        [Tooltip("If the sun comes up on a night that isn't finished there's nothing to choose, a short rest, and up to this many of what's left come back tomorrow.")]
+        [Min(0)] public int mostCarried = 30;
+        [Min(0)] public float badRest = 9f;
 
         [Header("Creatures in the other two")]
         [Tooltip("How many there are about at the start and by the end, how many more for each player past two, and seconds between them.")]
@@ -169,6 +275,10 @@ namespace Roguelike
         [Min(1)] public float nightWorth = 22f;
         [Tooltip("Nothing turns up closer to anybody than this, metres.")]
         [Min(0)] public float notWithin = 15f;
+        [Tooltip("When somebody has Pip, or somebody's the monster, they come up this far round them, metres.")]
+        public Vector2 comeRound = new(24f, 32f);
+        [Tooltip("Times the damage they do: at the start and once it's busy, and in Last Camp on the first night and so much more each night.")]
+        [Min(0)] public float bitesFrom = 1.25f, bitesTo = 2f, bitesFirstNight = 1.15f, bitesNightly = 0.07f;
         public List<Guest> creatures = new();
 
         [Header("Afterwards")]

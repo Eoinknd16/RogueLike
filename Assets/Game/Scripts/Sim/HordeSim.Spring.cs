@@ -47,6 +47,15 @@ namespace Roguelike
         /// <summary>How many may be at one player at once. 0: as many as the threat says.</summary>
         public int MostAtOnce { get; set; }
         int AtOnce => MostAtOnce > 0 ? MostAtOnce : threat.mostAtOnce;
+        /// <summary>Times the damage the ones that turn up from now on do (party games). Survival has no threat, so it's nothing to it.</summary>
+        public float Bites { get; set; } = 1f;
+
+        /// <summary>Host: something comes down out of the sky and bursts, with a ring where it'll land first. Friends see it too.</summary>
+        public void Rain(Vector3 at, float seconds, float damage, float wide, Color colour)
+        {
+            at.y = GroundHeight(at);
+            Spat?.Invoke(new Spit { from = at + Vector3.up * 16f, at = at, seconds = seconds, damage = damage, size = 0.34f, burst = wide, colour = colour });
+        }
         float[] stunOk;
 
         ThreatConfig.Spring SpringOf(int id) => threat == null || Elder[id] >= 0 || Driven[id] ? null : springOf[Family[id]];
@@ -81,7 +90,7 @@ namespace Roguelike
         {
             if (threat == null) return 1f;
             float far = Mathf.Clamp01(Mathf.Sqrt(Flat(at - ThreatFrom)) / threat.farMetres);
-            bite[id] = Mathf.Lerp(threat.nearDamage, threat.farDamage, far);
+            bite[id] = Mathf.Lerp(threat.nearDamage, threat.farDamage, far) * Bites;
             quick[id] = Mathf.Lerp(1f, threat.farSpeed, far);
             return (springOf[Family[id]]?.health ?? 1f) * Mathf.Lerp(threat.nearHealth, threat.farHealth, far);
         }

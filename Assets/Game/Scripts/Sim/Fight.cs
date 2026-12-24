@@ -185,6 +185,9 @@ namespace Roguelike
             horde.HeardHealth(id, Mathf.Max(0.001f, share) * max);
         }
 
+        /// <summary>It's gone, and nobody killed it: its body goes with it.</summary>
+        public void Leave() { if (Alive) horde.Release(id); }
+
         /// <summary>The host says it's dead.</summary>
         protected void Drop() { if (Alive) horde.Kill(id, byPlayer: true); }
     }

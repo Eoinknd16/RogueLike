@@ -15,33 +15,35 @@ MonoBehaviour:
   hotPip:
     title: Hot Pip
     pitch: There's one gun, and everybody wants him. Hold on to him the longest.
-    rules: 'Grab Pip and jam him in your gun. Then everything wants you dead.
+    rules: 'Grab Pip and he goes in your gun. Now everything''s after you, so RUN.
 
-      No gun? {fire} to dive at whoever has him. Three hits and he''s loose.
+      No gun? {fire} to dive. Hit whoever has Pip three times and he drops. Hit a creature and you kick it.
 
-      He grows as he eats, and keeps it. But he gets hot: hang on too long and you''ll cook.
+      Pip counts three times as fast in his warm spot, and it moves.
 
-      Hold him for 75 seconds altogether to win.'
+      Hold on too long and he burns you. {take} throws him away.'
     look: {fileID: 11400000, guid: 65af9f4aba53f594d9f479fb473253d6, type: 2}
     dawnLook: {fileID: 0}
   organGrinder:
     title: Organ Grinder
     pitch: Kill each other, wear the parts, become the monster.
-    rules: 'Creatures you kill grow you a part. Each part takes more of them than the last.
+    rules: 'Kill creatures to grow their parts.
 
-      Kill a player, then hold {take} over the body to rip a part off and wear it.
+      Kill a player, then hold {take} over the body to rip parts off and wear them.
 
-      Wear 8 parts and live for 20 seconds to win.'
+      Wear 8 and you''re the monster: huge, and everybody''s after you. Live for 20 seconds to win.'
     look: {fileID: 11400000, guid: f0a2ca9dad9740844b8b9452a6ee7b03, type: 2}
     dawnLook: {fileID: 0}
   lastCamp:
     title: Last Camp
     pitch: All of you against everything. Last as many nights as you can.
-    rules: 'More of them come every night. Something big comes every third.
+    rules: 'They come in waves, each from one side. Kill every one before the sun comes up.
+
+      Every night''s different, and you can see what tomorrow is.
 
       Hold {take} by a friend who''s down to get them up. The fire heals you.
 
-      Take a part or a gun each dawn. How many nights can you last?'
+      Choose a reward each dawn. The best ones have a price.'
     look: {fileID: 11400000, guid: 65af9f4aba53f594d9f479fb473253d6, type: 2}
     dawnLook: {fileID: 11400000, guid: 8b8b02da462a2564ba1b4ee4de0357f0, type: 2}
   marker: The Crown
@@ -242,15 +244,679 @@ MonoBehaviour:
   floorSeconds: 0.85
   floorAgain: 1.5
   readySeconds: 3.5
-  holdToWin: 75
-  pipMatch: 330
+  pickSeconds: 10
+  nextIn: 20
+  twists:
+  - title: Bombs Away
+    line: Only bombs are coming. Lots of them.
+    hotPip: 1
+    organGrinder: 1
+    lastCamp: 1
+    fromNight: 2
+    look: {fileID: 11400000, guid: dd6a56d2df1c7b542be69d8ac70a0565, type: 2}
+    only:
+    - {fileID: 11400000, guid: 7b22e9036df54ac59eef30c44a8f646a, type: 2}
+    creatures: 1.5
+    tough: 1
+    bites: 1
+    size: 1
+    bigEvery: 0
+    rainEvery: 0
+    rainDrops: 0
+    health: 0
+    noMeals: 0
+    drains: 0
+    gunsEvery: 0
+    swapEvery: 0
+    startParts: 0
+    bounty: 0
+    holdToWin: 0
+    hotAfter: 0
+    grabAgain: 0
+    startGrown: 0
+    growsOn: 0
+    oneDive: 0
+    chasersJump: 0
+    closesTo: 0
+    closesIn: 0
+    dark: 0
+  - title: Acid Rain
+    line: Watch the ground, not the sky.
+    hotPip: 1
+    organGrinder: 1
+    lastCamp: 1
+    fromNight: 3
+    look: {fileID: 11400000, guid: b3de94857c47c7b4cad2e9e085e1611c, type: 2}
+    only: []
+    creatures: 1
+    tough: 1
+    bites: 1
+    size: 1
+    bigEvery: 0
+    rainEvery: 3.5
+    rainDrops: 2
+    health: 0
+    noMeals: 0
+    drains: 0
+    gunsEvery: 0
+    swapEvery: 0
+    startParts: 0
+    bounty: 0
+    holdToWin: 0
+    hotAfter: 0
+    grabAgain: 0
+    startGrown: 0
+    growsOn: 0
+    oneDive: 0
+    chasersJump: 0
+    closesTo: 0
+    closesIn: 0
+    dark: 0
+  - title: Short Fuse
+    line: Pip's hot already. Pass him on!
+    hotPip: 1
+    organGrinder: 0
+    lastCamp: 0
+    fromNight: 2
+    look: {fileID: 0}
+    only: []
+    creatures: 1
+    tough: 1
+    bites: 1
+    size: 1
+    bigEvery: 0
+    rainEvery: 0
+    rainDrops: 0
+    health: 0
+    noMeals: 0
+    drains: 0
+    gunsEvery: 0
+    swapEvery: 0
+    startParts: 0
+    bounty: 0
+    holdToWin: 60
+    hotAfter: 8
+    grabAgain: 2
+    startGrown: 0
+    growsOn: 0
+    oneDive: 0
+    chasersJump: 0
+    closesTo: 0
+    closesIn: 0
+    dark: 0
+  - title: Butterfingers
+    line: One good dive and he's dropped him.
+    hotPip: 1
+    organGrinder: 0
+    lastCamp: 0
+    fromNight: 2
+    look: {fileID: 0}
+    only: []
+    creatures: 1
+    tough: 1
+    bites: 1
+    size: 1
+    bigEvery: 0
+    rainEvery: 0
+    rainDrops: 0
+    health: 0
+    noMeals: 0
+    drains: 0
+    gunsEvery: 0
+    swapEvery: 0
+    startParts: 0
+    bounty: 0
+    holdToWin: 60
+    hotAfter: 0
+    grabAgain: 0
+    startGrown: 0
+    growsOn: 0
+    oneDive: 1
+    chasersJump: 0
+    closesTo: 0
+    closesIn: 0
+    dark: 0
+  - title: Big Appetite
+    line: Pip's been eating without you. He starts enormous.
+    hotPip: 1
+    organGrinder: 0
+    lastCamp: 0
+    fromNight: 2
+    look: {fileID: 0}
+    only: []
+    creatures: 1
+    tough: 1
+    bites: 1
+    size: 1
+    bigEvery: 0
+    rainEvery: 0
+    rainDrops: 0
+    health: 0
+    noMeals: 0
+    drains: 0
+    gunsEvery: 0
+    swapEvery: 0
+    startParts: 0
+    bounty: 0
+    holdToWin: 80
+    hotAfter: 0
+    grabAgain: 0
+    startGrown: 4
+    growsOn: 2
+    oneDive: 0
+    chasersJump: 0
+    closesTo: 0
+    closesIn: 0
+    dark: 0
+  - title: Hop It
+    line: Everybody can double jump. Except whoever has Pip.
+    hotPip: 1
+    organGrinder: 0
+    lastCamp: 0
+    fromNight: 2
+    look: {fileID: 0}
+    only: []
+    creatures: 1
+    tough: 1
+    bites: 1
+    size: 1
+    bigEvery: 0
+    rainEvery: 0
+    rainDrops: 0
+    health: 0
+    noMeals: 0
+    drains: 0
+    gunsEvery: 0
+    swapEvery: 0
+    startParts: 0
+    bounty: 0
+    holdToWin: 0
+    hotAfter: 0
+    grabAgain: 0
+    startGrown: 0
+    growsOn: 0
+    oneDive: 0
+    chasersJump: 1
+    closesTo: 0
+    closesIn: 0
+    dark: 0
+  - title: Fidgety
+    line: Nobody keeps a gun for long.
+    hotPip: 1
+    organGrinder: 1
+    lastCamp: 0
+    fromNight: 2
+    look: {fileID: 0}
+    only: []
+    creatures: 1
+    tough: 1
+    bites: 1
+    size: 1
+    bigEvery: 0
+    rainEvery: 0
+    rainDrops: 0
+    health: 0
+    noMeals: 0
+    drains: 0
+    gunsEvery: 20
+    swapEvery: 0
+    startParts: 0
+    bounty: 0
+    holdToWin: 0
+    hotAfter: 0
+    grabAgain: 0
+    startGrown: 0
+    growsOn: 0
+    oneDive: 0
+    chasersJump: 0
+    closesTo: 0
+    closesIn: 0
+    dark: 0
+  - title: Musical Organs
+    line: Every 40 seconds, everybody's parts move one player along.
+    hotPip: 0
+    organGrinder: 1
+    lastCamp: 0
+    fromNight: 2
+    look: {fileID: 11400000, guid: 34eeeabf84e2fb64e93860462c0f6a18, type: 2}
+    only: []
+    creatures: 1
+    tough: 1
+    bites: 1
+    size: 1
+    bigEvery: 0
+    rainEvery: 0
+    rainDrops: 0
+    health: 0
+    noMeals: 0
+    drains: 0
+    gunsEvery: 0
+    swapEvery: 40
+    startParts: 0
+    bounty: 0
+    holdToWin: 0
+    hotAfter: 0
+    grabAgain: 0
+    startGrown: 0
+    growsOn: 0
+    oneDive: 0
+    chasersJump: 0
+    closesTo: 0
+    closesIn: 0
+    dark: 0
+  - title: Head Start
+    line: You all start with five parts. Three to go!
+    hotPip: 0
+    organGrinder: 1
+    lastCamp: 0
+    fromNight: 2
+    look: {fileID: 0}
+    only: []
+    creatures: 1
+    tough: 1
+    bites: 1
+    size: 1
+    bigEvery: 0
+    rainEvery: 0
+    rainDrops: 0
+    health: 0
+    noMeals: 0
+    drains: 0
+    gunsEvery: 0
+    swapEvery: 0
+    startParts: 5
+    bounty: 0
+    holdToWin: 0
+    hotAfter: 0
+    grabAgain: 0
+    startGrown: 0
+    growsOn: 0
+    oneDive: 0
+    chasersJump: 0
+    closesTo: 0
+    closesIn: 0
+    dark: 0
+  - title: Bounty
+    line: Whoever's winning is worth two parts, dead.
+    hotPip: 0
+    organGrinder: 1
+    lastCamp: 0
+    fromNight: 2
+    look: {fileID: 0}
+    only: []
+    creatures: 1
+    tough: 1
+    bites: 1
+    size: 1
+    bigEvery: 0
+    rainEvery: 0
+    rainDrops: 0
+    health: 0
+    noMeals: 0
+    drains: 0
+    gunsEvery: 0
+    swapEvery: 0
+    startParts: 0
+    bounty: 1
+    holdToWin: 0
+    hotAfter: 0
+    grabAgain: 0
+    startGrown: 0
+    growsOn: 0
+    oneDive: 0
+    chasersJump: 0
+    closesTo: 0
+    closesIn: 0
+    dark: 0
+  - title: Bloodthirsty
+    line: Eating won't heal you. Hurting people will.
+    hotPip: 0
+    organGrinder: 1
+    lastCamp: 0
+    fromNight: 2
+    look: {fileID: 11400000, guid: b3de94857c47c7b4cad2e9e085e1611c, type: 2}
+    only: []
+    creatures: 1
+    tough: 1
+    bites: 1
+    size: 1
+    bigEvery: 0
+    rainEvery: 0
+    rainDrops: 0
+    health: 0
+    noMeals: 1
+    drains: 0.6
+    gunsEvery: 0
+    swapEvery: 0
+    startParts: 0
+    bounty: 0
+    holdToWin: 0
+    hotAfter: 0
+    grabAgain: 0
+    startGrown: 0
+    growsOn: 0
+    oneDive: 0
+    chasersJump: 0
+    closesTo: 0
+    closesIn: 0
+    dark: 0
+  - title: Glass Bones
+    line: Nobody can take a hit.
+    hotPip: 1
+    organGrinder: 1
+    lastCamp: 0
+    fromNight: 2
+    look: {fileID: 0}
+    only: []
+    creatures: 1
+    tough: 1
+    bites: 1
+    size: 1
+    bigEvery: 0
+    rainEvery: 0
+    rainDrops: 0
+    health: 35
+    noMeals: 0
+    drains: 0
+    gunsEvery: 0
+    swapEvery: 0
+    startParts: 0
+    bounty: 0
+    holdToWin: 0
+    hotAfter: 0
+    grabAgain: 0
+    startGrown: 0
+    growsOn: 0
+    oneDive: 0
+    chasersJump: 0
+    closesTo: 0
+    closesIn: 0
+    dark: 0
+  - title: The Walls Are Closing In
+    line: Stay inside the lamps. They're coming in.
+    hotPip: 1
+    organGrinder: 1
+    lastCamp: 1
+    fromNight: 6
+    look: {fileID: 0}
+    only: []
+    creatures: 1
+    tough: 1
+    bites: 1
+    size: 1
+    bigEvery: 0
+    rainEvery: 0
+    rainDrops: 0
+    health: 0
+    noMeals: 0
+    drains: 0
+    gunsEvery: 0
+    swapEvery: 0
+    startParts: 0
+    bounty: 0
+    holdToWin: 0
+    hotAfter: 0
+    grabAgain: 0
+    startGrown: 0
+    growsOn: 0
+    oneDive: 0
+    chasersJump: 0
+    closesTo: 16
+    closesIn: 150
+    dark: 0
+  - title: Lights Out
+    line: Who's that behind you?
+    hotPip: 1
+    organGrinder: 1
+    lastCamp: 1
+    fromNight: 3
+    look: {fileID: 11400000, guid: 65af9f4aba53f594d9f479fb473253d6, type: 2}
+    only: []
+    creatures: 1
+    tough: 1
+    bites: 1
+    size: 1
+    bigEvery: 0
+    rainEvery: 0
+    rainDrops: 0
+    health: 0
+    noMeals: 0
+    drains: 0
+    gunsEvery: 0
+    swapEvery: 0
+    startParts: 0
+    bounty: 0
+    holdToWin: 0
+    hotAfter: 0
+    grabAgain: 0
+    startGrown: 0
+    growsOn: 0
+    oneDive: 0
+    chasersJump: 0
+    closesTo: 0
+    closesIn: 0
+    dark: 1
+  - title: Tadpoles
+    line: They're only small. There are only hundreds of them.
+    hotPip: 0
+    organGrinder: 1
+    lastCamp: 1
+    fromNight: 3
+    look: {fileID: 0}
+    only:
+    - {fileID: 11400000, guid: 3691ef4e252046f78bf3abfe9befc632, type: 2}
+    creatures: 1.7
+    tough: 0.5
+    bites: 0.6
+    size: 0.6
+    bigEvery: 0
+    rainEvery: 0
+    rainDrops: 0
+    health: 0
+    noMeals: 0
+    drains: 0
+    gunsEvery: 0
+    swapEvery: 0
+    startParts: 0
+    bounty: 0
+    holdToWin: 0
+    hotAfter: 0
+    grabAgain: 0
+    startGrown: 0
+    growsOn: 0
+    oneDive: 0
+    chasersJump: 0
+    closesTo: 0
+    closesIn: 0
+    dark: 0
+  - title: Hard Shells
+    line: Crabs and snails. Bring something heavy.
+    hotPip: 0
+    organGrinder: 1
+    lastCamp: 1
+    fromNight: 4
+    look: {fileID: 0}
+    only:
+    - {fileID: 11400000, guid: 3218f2b6f563421c89ec87a90b2e69aa, type: 2}
+    - {fileID: 11400000, guid: 52cae8b3fae977c4ca6708fa84d65bad, type: 2}
+    creatures: 0.6
+    tough: 1
+    bites: 1.3
+    size: 1
+    bigEvery: 0
+    rainEvery: 0
+    rainDrops: 0
+    health: 0
+    noMeals: 0
+    drains: 0
+    gunsEvery: 0
+    swapEvery: 0
+    startParts: 0
+    bounty: 0
+    holdToWin: 0
+    hotAfter: 0
+    grabAgain: 0
+    startGrown: 0
+    growsOn: 0
+    oneDive: 0
+    chasersJump: 0
+    closesTo: 0
+    closesIn: 0
+    dark: 0
+  - title: Something in the Sand
+    line: You can't shoot it until it's too late.
+    hotPip: 1
+    organGrinder: 0
+    lastCamp: 1
+    fromNight: 5
+    look: {fileID: 0}
+    only:
+    - {fileID: 11400000, guid: ed26d8b79d4ee8d43a8a8277ee95347b, type: 2}
+    creatures: 0.45
+    tough: 1
+    bites: 1.4
+    size: 1
+    bigEvery: 0
+    rainEvery: 0
+    rainDrops: 0
+    health: 0
+    noMeals: 0
+    drains: 0
+    gunsEvery: 0
+    swapEvery: 0
+    startParts: 0
+    bounty: 0
+    holdToWin: 0
+    hotAfter: 0
+    grabAgain: 0
+    startGrown: 0
+    growsOn: 0
+    oneDive: 0
+    chasersJump: 0
+    closesTo: 0
+    closesIn: 0
+    dark: 0
+  - title: Spiky Cuddles
+    line: Cactuses. All of them want a hug.
+    hotPip: 1
+    organGrinder: 0
+    lastCamp: 1
+    fromNight: 3
+    look: {fileID: 0}
+    only:
+    - {fileID: 11400000, guid: b4e9616082b70ba4c8be9c2a0d7fcc07, type: 2}
+    creatures: 0.9
+    tough: 1
+    bites: 1.2
+    size: 1
+    bigEvery: 0
+    rainEvery: 0
+    rainDrops: 0
+    health: 0
+    noMeals: 0
+    drains: 0
+    gunsEvery: 0
+    swapEvery: 0
+    startParts: 0
+    bounty: 0
+    holdToWin: 0
+    hotAfter: 0
+    grabAgain: 0
+    startGrown: 0
+    growsOn: 0
+    oneDive: 0
+    chasersJump: 0
+    closesTo: 0
+    closesIn: 0
+    dark: 0
+  - title: Bird Trouble
+    line: Look up. Keep looking up.
+    hotPip: 0
+    organGrinder: 1
+    lastCamp: 1
+    fromNight: 3
+    look: {fileID: 11400000, guid: fa468daa5886eae4383eabc35ed3c4e5, type: 2}
+    only:
+    - {fileID: 11400000, guid: 4898d2663c1028b48b179905c67e53de, type: 2}
+    creatures: 0.9
+    tough: 1
+    bites: 1
+    size: 1
+    bigEvery: 0
+    rainEvery: 0
+    rainDrops: 0
+    health: 0
+    noMeals: 0
+    drains: 0
+    gunsEvery: 0
+    swapEvery: 0
+    startParts: 0
+    bounty: 0
+    holdToWin: 0
+    hotAfter: 0
+    grabAgain: 0
+    startGrown: 0
+    growsOn: 0
+    oneDive: 0
+    chasersJump: 0
+    closesTo: 0
+    closesIn: 0
+    dark: 0
+  - title: The Big Ones
+    line: A big one every 35 seconds, ready or not.
+    hotPip: 0
+    organGrinder: 1
+    lastCamp: 1
+    fromNight: 7
+    look: {fileID: 0}
+    only: []
+    creatures: 0.6
+    tough: 1
+    bites: 1
+    size: 1
+    bigEvery: 35
+    rainEvery: 0
+    rainDrops: 0
+    health: 0
+    noMeals: 0
+    drains: 0
+    gunsEvery: 0
+    swapEvery: 0
+    startParts: 0
+    bounty: 0
+    holdToWin: 0
+    hotAfter: 0
+    grabAgain: 0
+    startGrown: 0
+    growsOn: 0
+    oneDive: 0
+    chasersJump: 0
+    closesTo: 0
+    closesIn: 0
+    dark: 0
+  plainTitle: No surprises
+  plainLine: Just the game, as it comes.
+  rainHurts: 16
+  rainWide: 2.4
+  rainWarns: 1.1
+  edgeHurts: 8
+  bootWay: {x: 17, y: 7}
+  bootGravity: 20
+  bootHurts: 16
+  bootWide: 1.8
+  bombHurts: 34
+  bombWide: 3.5
+  diveAgain: 0.2
+  diveHurtsOfTwo: 51
+  holdToWin: 90
+  pipMatch: 240
   pipHotAfter: 20
   pipBurns: 6
   pipBurnsMore: 3.5
   pipCools: 4
   quietFor: 1.5
   grabAgain: 5
-  lastSeconds: 60
+  lastSeconds: 45
   lastTimes: 2
   jamSeconds: 1.1
   pipBack: 4
@@ -271,37 +937,78 @@ MonoBehaviour:
   pipGrowsOn: 3
   pipGrowsMore: 0.5
   pipGunEvery: 3
+  spotTimes: 3
+  spotWide: 6
+  spotFirst: 18
+  spotStays: 20
+  spotGap: 8
+  spotFrom: {x: 26, y: 44}
+  spotMost: 40
+  spotWarns: 6
   monsterParts: 8
   monsterSeconds: 20
-  organMatch: 480
+  organMatch: 360
   organBack: 6
-  killsForPart: 3
-  killsMore: 0.8
+  killsForPart: 4
+  killsMore: 1.4
   ripSeconds: 0.9
   ripReach: 2.6
+  mostRips: 3
+  monsterSize: 1.35
+  monsterHealth: 150
+  monsterEats: 50
+  monsterBack: 3
+  prizeFirst: 35
+  prizeEvery: 50
   newGunAt: 0300000006000000i
-  firstNight: 12
-  eachNight: 6
+  firstNight: 16
+  eachNight: 5
   perPlayer: 0.6
-  nightArrives: 32
+  nightArrives: 24
   nightLasts: 60
-  restSeconds: 18
-  fireHeals: 5
+  restSeconds: 20
+  fireHeals: 3
   fireReach: 5.5
   fireAfter: 3
   tougherNightly: 0.09
   bigEvery: 3
   moreBigEvery: 6
+  bossEvery: 4
+  bossHealth: 0.22
+  bossAgain: 0.5
+  bossFrom: 26
+  bossCrowd: 0.4
+  bossNightTitle: Boss night
+  toadLine: Shoot her throat while it's open. Hit a bell to stun her
+  brassLine: Make him charge a rock, then shoot his belly
+  bossTomorrow: 'Tomorrow: a boss. Get ready'
   bigHealth: 0.4
   mostAtOnceAlive: 70
   gunsEvery: 3
-  fewAbout: 9
-  manyAbout: 24
+  dawnHeals: 0.35
+  dawnWakes: 0.5
+  waves: 3
+  waveArc: 70
+  bargainMore: 0.25
+  bargainHalf: 0.5
+  prices:
+  - But a quarter more of them come tomorrow
+  - But you start tomorrow on half health
+  - But there's no fire tomorrow
+  mostCarried: 30
+  badRest: 9
+  fewAbout: 14
+  manyAbout: 34
   morePerPlayer: 4
-  comeEvery: 0.55
-  busyBy: 200
-  nightWorth: 22
-  notWithin: 15
+  comeEvery: 0.35
+  busyBy: 120
+  nightWorth: 14
+  notWithin: 12
+  comeRound: {x: 24, y: 32}
+  bitesFrom: 1.25
+  bitesTo: 2
+  bitesFirstNight: 1.15
+  bitesNightly: 0.07
   creatures:
   - family: {fileID: 11400000, guid: 3691ef4e252046f78bf3abfe9befc632, type: 2}
     weight: 5

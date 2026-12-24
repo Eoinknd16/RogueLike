@@ -10,6 +10,8 @@ namespace Roguelike
     {
         public PartyGame game;
         public bool hosting;
+        /// <summary>There's somebody to wait for.</summary>
+        public bool friends;
         public string hero = "", name = "";
         /// <summary>What they have on now, and whether they've a gun that works. The arena sets these as it goes.</summary>
         public BuildRecord build = new();

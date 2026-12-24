@@ -43,6 +43,8 @@ namespace Roguelike.Tests
         {
             var sim = Make(kind, players);
             sim.Begin();
+            // As it comes: nothing different about it.
+            if (sim.Phase == PartyPhase.Picking) { sim.Offered[0] = sim.Offered[1] = sim.Offered[2] = -1; sim.Begin(); }
             Run(sim, cfg.readySeconds + 0.1f);
             Assert.AreEqual(PartyPhase.Playing, sim.Phase);
             return sim;
@@ -106,6 +108,206 @@ namespace Roguelike.Tests
             foreach (var c in cfg.creatures) Assert.Contains(c.family, game.families);
             foreach (var g in cfg.perGun) Assert.IsNotNull(game.campaign.Pattern(g.pattern), g.pattern);
             foreach (var p in game.campaign.patterns) Assert.IsTrue(cfg.perGun.Exists(g => g.pattern == p.id), $"Nobody's said how much {p.id} hurts players");
+        }
+
+        // A match with this twist on.
+        PartySim With(PartyGame kind, System.Predicate<PartyTwist> which, int players = 3)
+        {
+            int at = cfg.twists.FindIndex(which);
+            Assert.GreaterOrEqual(at, 0);
+            var sim = Make(kind, players);
+            sim.Begin();
+            sim.Offered[0] = sim.Offered[1] = sim.Offered[2] = at;
+            sim.Begin();
+            Run(sim, cfg.readySeconds + 0.1f);
+            Assert.AreEqual((PartyPhase.Playing, at), (sim.Phase, sim.Twist));
+            return sim;
+        }
+
+        [Test]
+        public void ThereAreEnoughTwistsAndEachSaysWhatItIs()
+        {
+            Assert.AreEqual(cfg.twists.Count, cfg.twists.Select(t => t.title).Distinct().Count());
+            foreach (var t in cfg.twists)
+            {
+                Assert.IsNotEmpty(t.title);
+                Assert.IsNotEmpty(t.line, t.title);
+                Assert.IsTrue(t.hotPip || t.organGrinder || t.lastCamp, t.title + " never comes up");
+                foreach (var f in t.only) Assert.Contains(f, game.families, t.title);
+            }
+            foreach (PartyGame g in System.Enum.GetValues(typeof(PartyGame))) Assert.GreaterOrEqual(cfg.twists.Count(t => t.For(g, 99)), 7, g.ToString());
+            Assert.AreEqual(3, cfg.prices.Count);
+        }
+
+        [Test]
+        public void EverybodyVotesAndTheMostVotesWin()
+        {
+            var sim = Make(PartyGame.HotPip);
+            sim.Begin();
+            Assert.AreEqual(PartyPhase.Picking, sim.Phase);
+            Assert.AreEqual(3, sim.Offered.Distinct().Count());
+            foreach (int o in sim.Offered) if (o >= 0) Assert.IsTrue(cfg.twists[o].hotPip);
+            int wanted = sim.Offered[1];
+            sim.Vote(0, 0);
+            sim.Vote(1, 1);
+            sim.Vote(2, 1);
+            Run(sim, 2f);   // nobody's left to wait for
+            Assert.AreEqual((PartyPhase.Ready, wanted), (sim.Phase, sim.Twist));
+            // It isn't offered again straight away.
+            sim.Choose(PartyGame.HotPip);
+            for (int i = 0; i < 4; i++) { sim.Begin(); CollectionAssert.DoesNotContain(sim.Offered, wanted); sim.Choose(PartyGame.HotPip); }
+        }
+
+        [Test]
+        public void TheNextOneStartsByItselfUnlessTheHostsBusy()
+        {
+            var sim = Started(PartyGame.HotPip, 2);
+            Run(sim, cfg.pipMatch + 0.5f);
+            Assert.AreEqual(PartyPhase.Over, sim.Phase);
+            sim.Waits = true;
+            Run(sim, cfg.nextIn + 5f);
+            Assert.AreEqual(PartyPhase.Over, sim.Phase);
+            sim.Waits = false;
+            Run(sim, cfg.nextIn + 1f);
+            Assert.AreEqual(PartyPhase.Picking, sim.Phase);
+        }
+
+        [Test]
+        public void PipCountsForMoreInHisWarmSpot()
+        {
+            var sim = Started(PartyGame.HotPip, 2);
+            sim.Grab(0, sim.PipAt);
+            for (int i = 0; i < 1000 && !sim.SpotLit; i++) Run(sim, Step * 0.5f);
+            Assert.IsTrue(sim.SpotLit);
+            Assert.Less(new Vector2(sim.SpotAt.x, sim.SpotAt.z).magnitude, cfg.radius);
+            at[0] = sim.SpotAt + Vector3.right * (cfg.spotWide + 3f);
+            Run(sim, 0.2f);
+            float had = sim.Seat(0).held;
+            Run(sim, 2f);
+            Assert.AreEqual(2f, sim.Seat(0).held - had, 0.2f);
+            at[0] = sim.SpotAt;
+            Run(sim, 0.1f);
+            had = sim.Seat(0).held;
+            Run(sim, 2f);
+            Assert.IsTrue(sim.InSpot);
+            Assert.AreEqual(2f * cfg.spotTimes, sim.Seat(0).held - had, 0.4f);
+            Vector3 was = sim.SpotAt;
+            Run(sim, cfg.spotStays + cfg.spotGap + 1f);
+            Assert.AreNotEqual(was, sim.SpotAt);
+        }
+
+        [Test]
+        public void TwistsDoWhatTheySay()
+        {
+            var sim = With(PartyGame.HotPip, t => t.startGrown > 0);
+            Assert.Greater(sim.PipBuild.fitted.Count, 1, "He's been eating already");
+            Assert.AreNotEqual(cfg.holdToWin, sim.HoldToWin);
+
+            sim = With(PartyGame.OrganGrinder, t => t.startParts > 0);
+            foreach (var s in sim.Seats) Assert.AreEqual(sim.T.startParts, s.Parts);
+
+            sim = With(PartyGame.OrganGrinder, t => t.swapEvery > 0f);
+            for (int i = 0; i < 30; i++) sim.Fed(1 << 1, i % game.families.Count);
+            var worn = sim.Seat(1).build;
+            Assert.Greater(worn.fitted.Count, 0);
+            Run(sim, sim.T.swapEvery + 1f);
+            Assert.IsTrue(Heard(news, PartyWord.Swapped));
+            Assert.AreSame(worn, sim.Seat(2).build, "It's the next one's now");
+
+            sim = With(PartyGame.HotPip, t => t.closesTo > 0f);
+            Assert.AreEqual(cfg.radius, sim.Edge, 0.01f);
+            Run(sim, 20f + sim.T.closesIn + 1f);
+            Assert.AreEqual(sim.T.closesTo, sim.Edge, 0.5f);
+
+            sim = With(PartyGame.OrganGrinder, t => t.bounty);
+            for (int i = 0; i < 40; i++) sim.Fed(1 << 1, i % game.families.Count);
+            Assert.AreEqual(1, sim.Marked);
+            sim.Fell(1, 0, Vector3.zero);
+            Assert.AreEqual(2, sim.Seat(0).Parts, "Worth two");
+        }
+
+        [Test]
+        public void HelpingToKillTheMonsterPays()
+        {
+            var sim = Started(PartyGame.OrganGrinder, 4);
+            for (int i = 0; i < 400 && sim.Seat(3).Parts < cfg.monsterParts; i++) sim.Fed(1 << 3, i % game.families.Count);
+            Run(sim, 1f);
+            sim.Hurting(1, 3);
+            sim.Fell(3, 0, Vector3.zero);
+            Assert.AreEqual((1, 1, 0), (sim.Seat(0).Parts, sim.Seat(1).Parts, sim.Seat(2).Parts));
+            // And something big pays everybody who hurt it.
+            sim.Big(1 << 2 | 1, 2);
+            Assert.AreEqual((2, 2), (sim.Seat(0).Parts, sim.Seat(2).Parts));
+        }
+
+        [Test]
+        public void ANightThatsHiddenFromPaysNothingAndComesBack()
+        {
+            var sim = Started(PartyGame.LastCamp, 2);
+            sim.Dawn(12);
+            Assert.AreEqual(12, sim.Carried);
+            Assert.IsFalse(sim.Seat(0).dealt);
+            Assert.Less(sim.Left, cfg.restSeconds);
+            Run(sim, cfg.badRest + 0.2f);
+            Assert.AreEqual((PartyPhase.Playing, 2), (sim.Phase, sim.Night));
+        }
+
+        [Test]
+        public void ABuildCanBeBuiltAndABargainCosts()
+        {
+            var sim = Started(PartyGame.LastCamp, 2);
+            sim.Dawn();
+            sim.Choose(0, 0);
+            sim.Choose(1, 2);
+            int price = sim.Seat(1).cards[2].price;
+            Assert.That(price, Is.InRange(1, cfg.prices.Count));
+            Assert.IsTrue(Heard(news, PartyWord.Prize));
+            Run(sim, 3f);
+            Assert.AreEqual(2, sim.Night);
+            Assert.AreEqual((price == 1, price == 2, price == 3), (sim.MoreTonight > 1f, sim.Seat(1).half, sim.NoFire));
+            Assert.GreaterOrEqual(sim.Twist, 0, "Every night but the first is something");
+            sim.Dawn();
+            // The first card's always more of something they've got.
+            Assert.AreEqual(2, sim.Seat(0).cards[0].rank);
+            Assert.AreEqual(sim.Seat(0).build.fitted[0].graftId, game.campaign.grafts[sim.Seat(0).cards[0].which].id);
+        }
+
+        [Test]
+        public void ABossNightEndsWhenTheBossDoes()
+        {
+            var sim = Started(PartyGame.LastCamp, 1);
+            Assert.IsFalse(sim.BossOn(cfg.bossEvery - 1));
+            Assert.IsTrue(sim.ToadOn(cfg.bossEvery));
+            Assert.IsTrue(sim.BossOn(cfg.bossEvery * 2) && !sim.ToadOn(cfg.bossEvery * 2), "They take turns");
+            for (int night = 1; night < cfg.bossEvery; night++) { sim.Dawn(); Run(sim, cfg.restSeconds + 0.1f); }
+            Assert.AreEqual((cfg.bossEvery, -1), (sim.Night, sim.Twist));
+            var horde = Horde();
+            horde.Territory = game.territory;
+            var herd = new PartyHerd(cfg, horde, sim, game.families, Vector3.zero) { Boss = true };
+            var near = new List<Vector3> { Vector3.zero };
+            for (float t = 0f; t < 200f; t += Step) herd.Tick(Step, near);
+            Assert.AreEqual(PartyPhase.Playing, sim.Phase, "It doesn't get bored");
+            herd.Boss = false;
+            herd.Tick(Step, near);
+            Assert.AreEqual((PartyPhase.Rest, 0), (sim.Phase, herd.About));
+            foreach (var c in sim.Seat(0).cards) Assert.AreEqual(0, c.price, "Nothing costs anything after that");
+        }
+
+        [Test]
+        public void SomethingKickedIntoSomebodyHurtsThem()
+        {
+            var horde = Horde();
+            int id = horde.Spawn(0, new Vector3(0f, 0f, 1f));
+            horde.SpawnRival(2, 0, new Vector3(0f, 0f, 9f), cfg.bodyRadius);
+            var crashes = new List<int>();
+            horde.Crashed += (where, wide, hurts, by) => crashes.Add(by);
+            horde.Attacker = 1;
+            horde.Throw(id, Vector3.forward * cfg.bootWay.x + Vector3.up * cfg.bootWay.y, cfg.bootHurts, 3f, cfg.bootGravity);
+            horde.Attacker = 0;
+            var me = new PlayerTarget { radius = 0.4f, height = 1.8f, position = Vector3.back * 40f };
+            for (int i = 0; i < 100; i++) horde.Tick(0.02f, me);
+            CollectionAssert.Contains(crashes, 1);
+            Assert.IsTrue(horde.RivalHits.ContainsKey((1, 2)));
         }
 
         [Test]

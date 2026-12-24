@@ -30,7 +30,7 @@ namespace Roguelike
             partyBig = new GUIStyle(big) { fontSize = 170 };
             partyLine = new GUIStyle(row) { alignment = TextAnchor.MiddleCenter, fontSize = 25 };
             partyRight = new GUIStyle(row) { alignment = TextAnchor.MiddleRight };
-            partyWrap = new GUIStyle(row) { alignment = TextAnchor.UpperCenter, wordWrap = true, fontSize = 20 };
+            partyWrap = new GUIStyle(row) { alignment = TextAnchor.UpperCenter, wordWrap = true, fontSize = 22 };
         }
 
         string PartyName(int slot) => slot == party.Me ? "You" : party.NameOf(slot);
@@ -55,7 +55,7 @@ namespace Roguelike
             MakePartyLook();
             var cfg = party.Config;
             Rank();
-            Kicker(ref y, Rules.Game switch { PartyGame.HotPip => $"Hold Pip for {cfg.holdToWin:0} s", PartyGame.OrganGrinder => $"{cfg.monsterParts} parts, then live", _ => Rules.Night > 0 ? $"Night {Rules.Night}" : "Last Camp" });
+            Kicker(ref y, Rules.Game switch { PartyGame.HotPip => $"Hold Pip for {Rules.HoldToWin:0} s", PartyGame.OrganGrinder => $"Wear {cfg.monsterParts} parts, then survive", _ => Rules.Night > 0 ? $"Night {Rules.Night}" : "Last Camp" });
             foreach (var s in ranked)
             {
                 var colour = party.ColourOf(s.slot);
@@ -67,13 +67,13 @@ namespace Roguelike
                 {
                     case PartyGame.HotPip:
                         bool has = Rules.Holder == s.slot;
-                        Bar(bar, s.held / cfg.holdToWin, has ? Color.Lerp(colour, Color.white, 0.35f + 0.35f * Mathf.Sin(Time.time * 9f)) : colour, a);
+                        Bar(bar, s.held / Rules.HoldToWin, has ? Color.Lerp(colour, Color.white, 0.35f + 0.35f * Mathf.Sin(Time.time * 9f)) : colour, a);
                         Write(new Rect(400f, y, 90f, 30f), has ? $"{s.held:0}  Pip!" : $"{s.held:0}", row, Faded(has ? look.gold : look.cream, a));
                         break;
                     case PartyGame.OrganGrinder:
                         Pips(240f, y + 15f, Mathf.Min(s.Parts, cfg.monsterParts), cfg.monsterParts);
                         if (s.monster > 0f && s.alive) Write(new Rect(385f, y, 110f, 30f), $"{Mathf.CeilToInt(s.monster)} s!", row, new Color(1f, 0.45f, 0.35f));
-                        else if (s.slot == party.Me) Write(new Rect(385f, y, 130f, 30f), $"next {s.toward} / {Rules.Needs(s)}", small, Faded(look.cream, 0.75f * a));
+                        else if (s.slot == party.Me) Write(new Rect(385f, y, 130f, 30f), $"kills {s.toward} / {Rules.Needs(s)}", small, Faded(look.cream, 0.75f * a));
                         else Write(new Rect(385f, y, 110f, 30f), s.kills > 0 ? $"{s.kills} killed" : "", small, Faded(look.cream, 0.6f * a));
                         break;
                     default:
@@ -101,9 +101,15 @@ namespace Roguelike
             switch (phase)
             {
                 case PartyPhase.Lobby: DrawLobby(w); break;
+                case PartyPhase.Picking: DrawPicking(w); break;
                 case PartyPhase.Ready:
                     WriteOutlined(new Rect(0f, ReferenceHeight * 0.3f, w, 200f), Mathf.CeilToInt(Rules.Left).ToString(), partyBig, look.gold);
-                    Write(new Rect(0f, ReferenceHeight * 0.3f + 190f, w, 40f), party.Config.About(Rules.Game).pitch, partyLine, look.cream);
+                    if (Rules.T is { } twist)
+                    {
+                        WriteOutlined(new Rect(0f, ReferenceHeight * 0.3f - 60f, w, 60f), twist.title, partyTitle, look.gold);
+                        WriteOutlined(new Rect(0f, ReferenceHeight * 0.3f + 190f, w, 40f), twist.line, partyLine, look.cream);
+                    }
+                    else WriteOutlined(new Rect(0f, ReferenceHeight * 0.3f + 190f, w, 40f), party.Config.About(Rules.Game).pitch, partyLine, look.cream);
                     break;
                 case PartyPhase.Over: DrawOver(w); break;
                 case PartyPhase.Rest: DrawCards(w); break;
@@ -127,15 +133,30 @@ namespace Roguelike
                 ? Rules.Phase == PartyPhase.Rest ? $"Night {Rules.Night + 1} in {Mathf.CeilToInt(Rules.Left)}" : $"Night {Rules.Night}      {Rules.ToKill} left"
                 : PartyClock(Rules.Left);
             var c = Rules.LastBit ? Color.Lerp(look.gold, new Color(1f, 0.35f, 0.25f), 0.5f + 0.5f * Mathf.Sin(Time.time * 6f)) : look.cream;
-            var box = new Rect(w * 0.5f - 150f, 24f, 300f, 50f);
+            // Under anything big's name and health.
+            float top = Time.frameCount - bossBarAt <= 1 ? 150f : 24f;
+            var box = new Rect(w * 0.5f - 150f, top, 300f, 50f);
             Pointed(box, Faded(look.panelBottom, 0.72f));
             Write(box, text, bossName, c);
+            top += 54f;
+            // What's different, and whatever's about to happen because of it.
+            string say = Rules.Phase == PartyPhase.Rest ? null : Rules.BossOn(Rules.Night) ? party.Config.bossNightTitle : Rules.T?.title;
+            bool soon = false;
+            if (party.Outside) (say, soon) = ("Get back inside the lamps!", true);
+            else if (Rules.SwapIn < 5f) (say, soon) = ($"Swapping parts in {Mathf.CeilToInt(Rules.SwapIn)}", true);
+            else if (Rules.GunsIn < 4f) (say, soon) = ($"New guns in {Mathf.CeilToInt(Rules.GunsIn)}", true);
+            else if (Rules.SpotLit) say = Rules.InSpot ? $"In the light: x{party.Config.spotTimes:0.#}" : say;
+            if (!string.IsNullOrEmpty(say))
+            {
+                WriteOutlined(new Rect(w * 0.5f - 300f, top, 600f, 28f), say, partyLine, soon ? Color.Lerp(new Color(1f, 0.45f, 0.35f), look.cream, 0.5f + 0.5f * Mathf.Sin(Time.time * 9f)) : Faded(look.gold, 0.95f));
+                top += 32f;
+            }
             if (Rules.Game != PartyGame.HotPip || Rules.Heat <= 0.02f) return;
             // How hot he is, for everybody waiting for whoever has him to give up.
             bool burning = Rules.Heat >= 1f;
             var hot = Color.Lerp(new Color(1f, 0.75f, 0.35f), new Color(1f, 0.2f, 0.1f), Rules.Heat);
-            Bar(new Rect(w * 0.5f - 130f, 84f, 260f, 12f), Mathf.Min(1f, Rules.Heat), burning ? Color.Lerp(hot, Color.white, 0.4f + 0.4f * Mathf.Sin(Time.time * 14f)) : hot);
-            Write(new Rect(w * 0.5f - 150f, 98f, 300f, 26f), burning ? "Burning!" : "Pip's getting hot", number, Faded(burning ? hot : look.cream, 0.9f));
+            Bar(new Rect(w * 0.5f - 130f, top + 4f, 260f, 12f), Mathf.Min(1f, Rules.Heat), burning ? Color.Lerp(hot, Color.white, 0.4f + 0.4f * Mathf.Sin(Time.time * 14f)) : hot);
+            Write(new Rect(w * 0.5f - 150f, top + 18f, 300f, 26f), burning ? "Burning!" : "Pip's getting hot", number, Faded(burning ? hot : look.cream, 0.9f));
         }
 
         // Names over heads, and the one everybody wants, wherever they are.
@@ -151,6 +172,9 @@ namespace Roguelike
                     var seat = Rules.Seat(f.Who.Slot);
                     if (seat is not { alive: true }) continue;
                     bool prize = Rules.Game == PartyGame.HotPip && Rules.Holder == f.Who.Slot;
+                    // In the dark, whoever everybody's after only shows for a moment now and then.
+                    if (party.Dark && (prize || seat.monster > 0f) && Mathf.Repeat(Time.time, 5f) > 1.1f && Vector3.Distance(me, f.transform.position) > 10f) continue;
+                    if (Rules.Marked == f.Who.Slot) { PartyMark(cam, w, f.Over, $"{f.Who.Look.name}: worth two", look.gold); HealthOver(cam, w, f); continue; }
                     if (prize || seat.monster > 0f)
                     {
                         PartyMark(cam, w, f.Over, prize ? $"{f.Who.Look.name} has Pip" : $"{f.Who.Look.name}, the monster", prize ? look.gold : new Color(1f, 0.35f, 0.25f));
@@ -158,7 +182,7 @@ namespace Roguelike
                         continue;
                     }
                     // Only somebody you could see anyway.
-                    if (Vector3.Distance(me, f.transform.position) > 38f || ground != null && !ground.LineClear(cam.transform.position, f.Over)) continue;
+                    if (Vector3.Distance(me, f.transform.position) > (party.Dark ? 10f : 38f) || ground != null && !ground.LineClear(cam.transform.position, f.Over)) continue;
                     Vector3 v = cam.WorldToViewportPoint(f.Over);
                     if (v.z <= 0f || v.x < 0f || v.x > 1f || v.y < 0f || v.y > 1f) continue;
                     WriteOutlined(new Rect(v.x * w - 200f, (1f - v.y) * ReferenceHeight - 40f, 400f, 32f), f.Who.Look.name, friendStyle, f.Colour);
@@ -166,6 +190,16 @@ namespace Roguelike
                 }
             if (Rules.Game == PartyGame.HotPip && Rules.Holder < 0 && Rules.Phase != PartyPhase.Over)
                 PartyMark(cam, w, Rules.PipAt + Vector3.up * 1.7f, "Pip", new Color(1f, 0.6f, 0.85f));
+            if (Rules.Game == PartyGame.HotPip && Rules.Phase == PartyPhase.Playing && (Rules.SpotLeft > 0f || Rules.SpotLeft < 0f && Rules.SpotLeft > -party.Config.spotWarns) && Vector3.Distance(me, Rules.SpotAt) > party.Config.spotWide)
+                PartyMark(cam, w, Rules.SpotAt + Vector3.up * 2.6f, Rules.SpotLit ? $"Warm spot x{party.Config.spotTimes:0.#}" : $"Warm spot in {Mathf.CeilToInt(-Rules.SpotLeft)}", new Color(1f, 0.7f, 0.35f));
+            // Something big, for whoever wants a piece of it.
+            if (Rules.Game == PartyGame.OrganGrinder)
+                for (int k = 0; k < run.Horde.Count; k++)
+                {
+                    int id = run.Horde.Live[k];
+                    if (run.Horde.Elder[id] < 0 || Vector3.Distance(me, run.Horde.Position[id]) < 12f) continue;
+                    PartyMark(cam, w, run.Horde.Center(id) + Vector3.up * (run.Horde.Radius(id) + 1f), "Something big", new Color(1f, 0.45f, 0.35f));
+                }
         }
 
         void HealthOver(Camera cam, float w, FriendView f)
@@ -198,7 +232,7 @@ namespace Roguelike
                 var (text, at, colour) = party.Feed[i];
                 float left = 7f - (Time.time - at);
                 if (left <= 0f) continue;
-                Write(new Rect(w - 640f, y, 600f, 28f), text, partyRight, Faded(Color.Lerp(colour, look.cream, 0.35f), Mathf.Clamp01(left)));
+                WriteOutlined(new Rect(w - 640f, y, 600f, 28f), text, partyRight, Faded(Color.Lerp(colour, look.cream, 0.35f), Mathf.Clamp01(left)));
                 y += 30f;
             }
         }
@@ -217,7 +251,7 @@ namespace Roguelike
             // Nothing in their hands: what they can do about it.
             if (run.Armed || !Rules.Live || Rules.Game != PartyGame.HotPip) return;
             float foot = ReferenceHeight - 78f, cx = w * 0.5f, a = party.DiveReady >= 1f ? 0.9f : 0.45f;
-            Write(new Rect(cx - 300f, foot, 600f, 34f), $"{Buttons.Name(Act.Fire)} to dive at somebody", partyLine, Faded(look.cream, a));
+            WriteOutlined(new Rect(cx - 400f, foot, 800f, 34f), $"{Buttons.Name(Act.Fire)} to dive. Hit a player to floor them, or a creature to kick it", partyLine, Faded(look.cream, a));
             Bar(new Rect(cx - 90f, foot + 38f, 180f, 8f), party.DiveReady, look.gold, a);
         }
 
@@ -245,16 +279,45 @@ namespace Roguelike
             }
             if (door != null)
             {
-                Write(new Rect(x - 460f, y + 2f, 920f, 40f), door.Code != null ? $"Friends join with   {door.Code}" : "Asking the router for a way in...", bossName, look.gold);
+                Write(new Rect(x - 460f, y + 2f, 920f, 40f), door.Code != null ? $"Friends join with   {door.Code}" : "Getting your code...", bossName, look.gold);
                 y += 46f;
             }
             int players = Rules.Seats.Count;
-            string start = party.Hosting ? $"{players} here.   {Buttons.Name(Act.Begin)} to start.   {Buttons.Name(Act.Pause)} for robots and other games" : $"{players} here.   Waiting for {party.NameOf(0)} to start";
+            string people = players == 1 ? "1 player" : players + " players";
+            string start = party.Hosting ? $"{people}.   {Buttons.Name(Act.Begin)}: start.   {Buttons.Name(Act.Pause)}: add robots or change game" : $"{people}.   Waiting for {party.NameOf(0)} to start";
             Write(new Rect(x - 460f, y + 8f, 920f, 34f), start, partyLine, Faded(look.cream, 0.75f + 0.25f * Mathf.Sin(Time.time * 4f)));
+        }
+
+        // Three things that might be different about the next one, and who wants which.
+        void DrawPicking(float w)
+        {
+            const float wide = 400f, tall = 190f, gap = 26f;
+            float x = (w - wide * 3f - gap * 2f) * 0.5f, y = ReferenceHeight * 0.36f;
+            WriteOutlined(new Rect(0f, y - 128f, w, 70f), "Vote!", partyTitle, look.gold);
+            WriteOutlined(new Rect(0f, y - 60f, w, 40f), $"What's different about the next {party.Config.About(Rules.Game).title}?   {Mathf.CeilToInt(Rules.Left)}", partyLine, look.cream);
+            for (int i = 0; i < 3; i++, x += wide + gap)
+            {
+                var twist = Rules.At(Rules.Offered[i]);
+                bool mine = party.Seat is { } me && me.vote == i;
+                var box = new Rect(x, mine ? y - 12f : y, wide, tall);
+                Fill(new Rect(box.x - 3f, box.y - 3f, box.width + 6f, box.height + 6f), mine ? look.gold : look.goldDark);
+                Fill(box, Faded(look.panelBottom, 0.96f));
+                string pick = Buttons.Name(Act.First + i);
+                Key(box.x + 14f, box.y + 12f, pick, 1f);
+                float after = KeyWide(pick) + 24f;
+                Write(new Rect(box.x + after, box.y + 12f, wide - after - 16f, 36f), twist?.title ?? party.Config.plainTitle, row, look.gold);
+                Write(new Rect(box.x + 16f, box.y + 62f, wide - 32f, 80f), twist?.line ?? party.Config.plainLine, partyWrap, Faded(look.cream, 0.9f));
+                float dx = box.x + 28f;
+                foreach (var s in Rules.Seats) if (s.vote == i) { Diamond(dx, box.yMax - 24f, 22f, party.ColourOf(s.slot)); dx += 30f; }
+            }
+            if (party.Hosting) WriteOutlined(new Rect(0f, y + tall + 26f, w, 34f), $"{Buttons.Name(Act.Begin)}: start now", partyLine, Faded(look.cream, 0.75f));
         }
 
         void DrawCards(float w)
         {
+            // What's coming, so there's something to choose for.
+            string next = Rules.BossOn(Rules.Night + 1) ? party.Config.bossTomorrow : Rules.At(Rules.Tomorrow) is { } night ? $"Tomorrow: {night.title}.  {night.line}" : $"Tomorrow: night {Rules.Night + 1}";
+            WriteOutlined(new Rect(0f, 84f, w, 40f), next, partyLine, look.cream);
             if (party.Seat is not { dealt: true } seat) return;
             const float wide = 350f, tall = 208f, gap = 26f;
             float x = (w - wide * 3f - gap * 2f) * 0.5f, y = ReferenceHeight - tall - 70f;
@@ -285,6 +348,7 @@ namespace Roguelike
                 }
                 Write(new Rect(box.x + after, box.y + 12f, wide - after - 16f, 36f), name, row, Faded(look.gold, a));
                 Write(new Rect(box.x + 16f, box.y + 58f, wide - 32f, tall - 66f), about ?? "", partyWrap, Faded(look.cream, 0.85f * a));
+                if (c.price > 0 && c.price <= party.Config.prices.Count) Write(new Rect(box.x + 16f, box.yMax - 58f, wide - 32f, 52f), party.Config.prices[c.price - 1], partyWrap, new Color(1f, 0.45f, 0.36f, a));
             }
             if (seat.chose < 0) WriteOutlined(new Rect(0f, y - 50f, w, 40f), "Take one", bossName, look.cream);
         }
@@ -302,8 +366,8 @@ namespace Roguelike
             y += 22f;
             string[] heads = Rules.Game switch
             {
-                PartyGame.HotPip => new[] { "Held Pip", "Killed", "Died", "Won" },
-                PartyGame.OrganGrinder => new[] { "Parts", "Ripped", "Killed", "Won" },
+                PartyGame.HotPip => new[] { "Held Pip", "Killed", "Died", "Wins" },
+                PartyGame.OrganGrinder => new[] { "Parts", "Rips", "Killed", "Wins" },
                 _ => new[] { "Killed", "Parts", "Died", "" },
             };
             for (int i = 0; i < 4; i++) Write(new Rect(x - 20f + i * 118f, y, 118f, 30f), heads[i], number, Faded(look.gold, shown));
@@ -323,7 +387,7 @@ namespace Roguelike
                 Write(new Rect(x - 405f, y + 31f, 420f, 26f), party.TitleOf(s.slot) ?? "", small, Faded(party.ColourOf(s.slot), 0.9f * shown));
                 y += each;
             }
-            Write(new Rect(x - 460f, y + 14f, 920f, 36f), party.Hosting ? $"{Buttons.Name(Act.Begin)} to go again.   {Buttons.Name(Act.Pause)} for another game" : $"Waiting for {party.NameOf(0)}", partyLine, Faded(look.cream, shown * (0.75f + 0.25f * Mathf.Sin(Time.time * 4f))));
+            Write(new Rect(x - 460f, y + 14f, 920f, 36f), (party.Config.nextIn > 0f ? $"Next one in {Mathf.CeilToInt(Rules.Left)}.   " : party.Hosting ? "" : $"Waiting for {party.NameOf(0)}.   ") + (party.Hosting ? $"{Buttons.Name(Act.Begin)}: go again.   {Buttons.Name(Act.Pause)}: another game" : $"{Buttons.Name(Act.Pause)}: leave"), partyLine, Faded(look.cream, shown * (0.75f + 0.25f * Mathf.Sin(Time.time * 4f))));
         }
     }
 }

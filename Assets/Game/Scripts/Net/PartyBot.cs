@@ -30,11 +30,16 @@ namespace Roguelike.Net
         float floored, flooredAgain, diving, diveIn, thinkIn, shootIn, askIn, ripFor, stuck, dodgeFor, cardIn = -1f, down, helped, circle = 1f, safe;
         Vector3 diveWay, goal;
         int prey = -1, foe = -1;   // a creature, or a player's slot
+        int restAt = -1, nightAt = -1;
+        float voteIn;
+        bool wasMonster;
         double lastAt, byAt;
 
         // What creatures have spat, on its way.
         struct Spit { public Vector3 at, way; public float left, damage, size, burst; }
         readonly List<Spit> spits = new();
+        readonly List<int> near = new();
+        float kickIn;
 
         PartySim Sim => site.Sim;
         PartySeat Seat => Sim.Seat(session.Me);
@@ -84,11 +89,14 @@ namespace Roguelike.Net
                     int by = u.Byte();
                     var hit = PartyTalk.ReadWant(u);
                     if (hit.what == PartyWant.Hit) { Hurt(by, hit.damage); break; }
-                    if (flooredAgain > 0f || dead || safe > 0f) break;
+                    if (dead || safe > 0f) break;
+                    float dived = Sim.Seats.Count == 2 ? cfg.diveHurtsOfTwo : cfg.diveHurts;
+                    if (flooredAgain > 0f) { if (armed) Hurt(by, dived * cfg.diveAgain); break; }
+                    if (Sim.Holder == session.Me && Sim.T is { oneDive: true }) Want(new PartyTalk.Want { what = PartyWant.Drop, whom = -1, v = at });
                     (floored, flooredAgain, diving) = (cfg.floorSeconds, cfg.floorSeconds + cfg.floorAgain, 0f);
                     velocity = Flat(hit.v).normalized * cfg.diveThrows;
                     lift = cfg.diveLifts;
-                    if (armed) Hurt(by, cfg.diveHurts);
+                    if (armed) Hurt(by, dived);
                     else (lastBy, byAt) = (by, lastAt);
                     break;
             }
@@ -118,7 +126,7 @@ namespace Roguelike.Net
         {
             if (dead || safe > 0f || !Sim.Live || damage <= 0f) return;
             if (by >= 0) (lastBy, byAt) = (by, lastAt);
-            health -= damage / Mathf.Max(1f, run.PlayerHealth.Max);
+            health -= damage / MostHealth;
             if (health > 0f)
             {
                 if (!slowly && dodgeFor <= 0f && Next() < 0.5f) (dodgeFor, dodge) = (0.35f, Quaternion.Euler(0f, Next() < 0.5f ? 90f : -90f, 0f) * Flat(velocity).normalized);
@@ -130,6 +138,9 @@ namespace Roguelike.Net
             if (Sim.Helping) { (down, helped) = (coop.downSeconds, 0f); return; }
             Want(new PartyTalk.Want { what = PartyWant.Fell, whom = lastBy >= 0 && lastAt - byAt < cfg.creditFor ? lastBy : -1, life = life & 0xffff, v = at });
         }
+
+        // As much as anybody'd have in its place.
+        float MostHealth => Mathf.Max(1f, (Sim.T is { health: > 0f } t ? t.health : 100f) + (Seat is { monster: > 0f } ? cfg.monsterHealth : 0f));
 
         void Want(in PartyTalk.Want w)
         {
@@ -151,9 +162,26 @@ namespace Roguelike.Net
                 (life, at, yaw, health, dead, down, floored, diving, velocity, lastBy, ripFor) = (seat.life, seat.at, seat.yaw, 1f, false, 0f, 0f, 0f, Vector3.zero, -1, 0f);
                 (high, lift, safe, thinkIn) = (0f, 0f, cfg.safeFor, Next() * cfg.robotThinks);
             }
-            // Dawn does it as much good as anybody.
-            if (Sim.Phase == PartyPhase.Rest && seat.alive) (health, dead, down) = (1f, false, 0f);
-            else if (Sim.Game == PartyGame.LastCamp && !dead && Flat(at - Middle).magnitude < cfg.fireReach) health = Mathf.Min(1f, health + dt * cfg.fireHeals / 100f);
+            // Dawn does it as much good as anybody, and a bargain costs it as much.
+            if (Sim.Phase == PartyPhase.Rest && restAt != Sim.Night)
+            {
+                restAt = Sim.Night;
+                health = dead ? cfg.dawnWakes : Mathf.Min(1f, health + cfg.dawnHeals);
+                (dead, down) = (false, 0f);
+            }
+            if (Sim.Phase == PartyPhase.Playing && nightAt != Sim.Night) { nightAt = Sim.Night; if (seat.half) health *= cfg.bargainHalf; }
+            bool monster = seat.monster > 0f && seat.alive;
+            if (monster && !wasMonster) health = 1f;
+            wasMonster = monster;
+            // Out past the edge of what's left.
+            if (Sim.Phase == PartyPhase.Playing && Flat(at - Middle).magnitude > Sim.Edge + 0.5f) Hurt(-1, cfg.edgeHurts * dt, slowly: true);
+            // It doesn't much mind what's different.
+            if (Sim.Phase == PartyPhase.Picking && seat.vote < 0)
+            {
+                if (voteIn <= 0f) voteIn = 1f + 3f * Next();
+                else if ((voteIn -= dt) <= 0f) Want(new PartyTalk.Want { what = PartyWant.Pick, whom = rng.Next(3) });
+            }
+            if (Sim.Game == PartyGame.LastCamp && !dead && Flat(at - Middle).magnitude < cfg.fireReach) health = Mathf.Min(1f, health + dt * cfg.fireHeals / 100f);
             bool arm = Sim.Armed(session.Me);
             if (arm != armed || worn != seat.worn) { (armed, worn) = (arm, seat.worn); session.Wear(Look()); }
             safe = Mathf.Max(0f, safe - dt);
@@ -161,7 +189,7 @@ namespace Roguelike.Net
             Fly(dt);
             floored = Mathf.Max(0f, floored - dt);
             flooredAgain = Mathf.Max(0f, flooredAgain - dt);
-            (diveIn, askIn, shootIn, dodgeFor) = (diveIn - dt, askIn - dt, shootIn - dt, dodgeFor - dt);
+            (diveIn, askIn, shootIn, dodgeFor, kickIn) = (diveIn - dt, askIn - dt, shootIn - dt, dodgeFor - dt, kickIn - dt);
 
             if (dead && Sim.Helping && down > 0f) LieThere(dt);
             bool free = !dead && floored <= 0f && Sim.Live;
@@ -198,7 +226,8 @@ namespace Roguelike.Net
             if (seat.dealt && seat.chose < 0)
             {
                 if (cardIn < 0f) cardIn = 2f + 5f * Next();
-                else if ((cardIn -= dt) <= 0f) { cardIn = -1f; Want(new PartyTalk.Want { what = PartyWant.Pick, whom = rng.Next(3) }); }
+                // Nobody thanks a robot for a bargain that costs everybody.
+                else if ((cardIn -= dt) <= 0f) { cardIn = -1f; Want(new PartyTalk.Want { what = PartyWant.Pick, whom = rng.Next(seat.cards[2].price == 0 ? 3 : 2) }); }
             }
             if ((thinkIn -= dt) <= 0f)
             {
@@ -219,6 +248,9 @@ namespace Roguelike.Net
         void Choose()
         {
             (foe, prey) = (-1, -1);
+            // There's something a good deal bigger about.
+            atBoss = armed && site.Boss != null && Next() < 0.7f;
+            if (atBoss) return;
             float best = float.MaxValue;
             if (Sim.Fighting)
                 foreach (var s in Sim.Seats)
@@ -256,8 +288,11 @@ namespace Roguelike.Net
                 // Away from whoever's nearest, round the outside.
                 Vector3 threat = foe >= 0 && Where(foe) is { } f ? f : Middle, away = Flat(at - threat).normalized;
                 Vector3 round = Quaternion.Euler(0f, 90f * circle, 0f) * Flat(at - Middle).normalized;
-                float out01 = Flat(at - Middle).magnitude / cfg.radius;
+                float out01 = Flat(at - Middle).magnitude / Mathf.Max(6f, Sim.Edge);
                 goal = at + (away + round * 0.9f - Flat(at - Middle).normalized * (out01 * out01 * 1.8f)) * 8f;
+                // Where he counts for more, if it's not too far and he isn't about to burn it.
+                if (Sim.SpotLit && Sim.Heat < 0.9f && Flat(Sim.SpotAt - at).magnitude < 34f)
+                    goal = Sim.InSpot ? Sim.SpotAt + Quaternion.Euler(0f, Time.time * 90f * circle, 0f) * Vector3.forward * (cfg.spotWide * 0.55f) : Sim.SpotAt;
                 return;
             }
             if (Sim.Holder < 0)
@@ -274,6 +309,28 @@ namespace Roguelike.Net
             }
             if (Where(Sim.Holder) is not { } him) return;
             Vector3 to = Flat(him - at);
+            // One or two of them wait where he's going to want to be.
+            if (session.Me % 2 == 0 && to.magnitude > 14f && (Sim.SpotLit || Sim.SpotLeft < 0f && Sim.SpotLeft > -3f) && Flat(Sim.SpotAt - him).magnitude > cfg.spotWide * 1.4f) { goal = Sim.SpotAt; return; }
+            // Something to kick at him, if it's in the way.
+            if (to.magnitude is > 5f and < 14f && kickIn <= 0f && world >= 0 && session.Player(0) is { } host)
+            {
+                var horde = run.Horde;
+                horde.QueryRadius(at + Vector3.up * 0.5f, 1.3f, near);
+                foreach (int id in near)
+                {
+                    if (!horde.Hostile(id) || horde.Driven[id] || horde.IsElder(id) || horde.Flying[id]) continue;
+                    kickIn = 3f + 3f * Next();
+                    bool bomb = horde.FamilyConfig(horde.Family[id]).explosionRadius > 0f;
+                    Vector3 way = Quaternion.Euler(0f, (Next() - 0.5f) * 24f, 0f) * to.normalized;
+                    HerdWords.Write(session.Word(HerdWord.Did).Byte(world), new Claim
+                    {
+                        deed = Deed.Throw, id = id, generation = horde.Generation[id], v = way * cfg.bootWay.x + Vector3.up * cfg.bootWay.y, byPlayer = true,
+                        a = bomb ? cfg.bombHurts : cfg.bootHurts, b = bomb ? cfg.bombWide : cfg.bootWide, c = cfg.bootGravity,
+                    });
+                    session.Post(host, sure: true);
+                    break;
+                }
+            }
             goal = him + Quaternion.Euler(0f, 90f, 0f) * to.normalized * (Mathf.Sin(Time.time * 1.7f + session.Me * 2f) * Mathf.Min(4f, to.magnitude * 0.4f));
             if (to.magnitude > cfg.robotDives || diveIn > 0f) return;
             (diving, diveIn, diveWay) = (cfg.diveSeconds, cfg.diveEvery * (1.3f + Next()), to.normalized);
@@ -286,7 +343,7 @@ namespace Roguelike.Net
             // A body with something on it, and nobody at it yet.
             foreach (var s in Sim.Seats)
             {
-                if (s.slot == session.Me || s.alive || s.Parts == 0 || Where(s.slot) is not { } p || Flat(p - at).magnitude > 13f || s.backIn < 1f) continue;
+                if (s.slot == session.Me || s.alive || s.Parts == 0 || s.ripped >= cfg.mostRips || Where(s.slot) is not { } p || Flat(p - at).magnitude > 13f || s.backIn < 1f) continue;
                 goal = p;
                 if (Flat(p - at).magnitude > cfg.ripReach * 0.7f) { ripFor = 0f; return; }
                 goal = at;
@@ -306,6 +363,11 @@ namespace Roguelike.Net
                     goal = p.Track.Newest.at;
                     return;
                 }
+            // Out from under whatever's about to land.
+            if (site.Boss is { } boss && dodgeFor <= 0f)
+                foreach (var w in boss.Warnings)
+                    if (w.Holds(at)) { (dodgeFor, dodge) = (0.45f, Flat(at - w.at).sqrMagnitude > 0.1f ? Flat(at - w.at).normalized : Vector3.right); break; }
+            if (atBoss && site.Boss != null) { Circle(11f); return; }
             if (prey < 0) { goal = Middle + Quaternion.Euler(0f, session.Me * 120f + Time.time * 6f, 0f) * Vector3.forward * 5f; return; }
             Circle(7.5f);
             if (Flat(at - Middle).magnitude > 20f) goal = Vector3.Lerp(goal, Middle, 0.6f);
@@ -322,14 +384,16 @@ namespace Roguelike.Net
             if (far > keep * 2.2f) goal = p;
         }
 
-        Vector3? Target() => foe >= 0 ? Where(foe) : prey >= 0 && run.Horde.IsAlive(prey) ? run.Horde.Position[prey] : null;
+        bool atBoss;
+        Vector3? Target() => atBoss && site.Boss is { } boss ? boss.Position : foe >= 0 ? Where(foe) : prey >= 0 && run.Horde.IsAlive(prey) ? run.Horde.Position[prey] : null;
 
         // ---------- shooting ----------
 
         void Shoot(float dt)
         {
             if (Target() is not { } p || Flat(p - at).magnitude > cfg.robotShoots) return;
-            Vector3 chest = at + Vector3.up * 1.1f, aim = foe >= 0 ? p + Vector3.up * 0.9f : run.Horde.Center(prey);
+            bool big = atBoss && site.Boss != null;
+            Vector3 chest = at + Vector3.up * 1.1f, aim = big ? p + Vector3.up * site.Boss.Radius : foe >= 0 ? p + Vector3.up * 0.9f : run.Horde.Center(prey);
             Vector3 to = Quaternion.LookRotation(aim - chest).eulerAngles;
             (pitch, yaw) = (Mathf.LerpAngle(pitch, to.x, 12f * dt), Mathf.LerpAngle(yaw, to.y, 12f * dt));
             if (shootIn > 0f || dt <= 0f || run.Horde.Ground != null && !run.Horde.Ground.LineClear(chest, aim)) return;
@@ -344,6 +408,12 @@ namespace Roguelike.Net
             Vector3 lands = hits ? aim : aim + UnityEngine.Random.insideUnitSphere * 1.6f;
             session.Say(new Shot { time = lastAt + ClockIsOut, at = lands });
             if (!hits) return;
+            if (big)
+            {
+                // It isn't clever enough to wait for the soft bit.
+                if (world >= 0 && session.Player(0) is { } theirs) { session.Word(HerdWord.Struck).Byte(world).UShort(site.BossKey * FightGuest.MostBodies).Float(damage * 0.5f); session.Post(theirs, sure: true); }
+                return;
+            }
             if (foe >= 0) { Want(new PartyTalk.Want { what = PartyWant.Hit, whom = foe, damage = damage * cfg.Times(pattern), v = at }); return; }
             if (world < 0 || session.Player(0) is not { } host) return;
             HerdWords.Write(session.Word(HerdWord.Did).Byte(world), new Claim
@@ -385,7 +455,8 @@ namespace Roguelike.Net
 
             Vector3 next = at + Flat(velocity) * dt;
             Vector3 off = Flat(next - Middle);
-            if (off.magnitude > cfg.radius - 1f) next = Middle + off.normalized * (cfg.radius - 1f) + Vector3.up * (at.y - Middle.y);
+            float edge = Mathf.Max(4f, Sim.Edge - 1f);
+            if (off.magnitude > edge) next = Middle + off.normalized * Mathf.Max(edge, off.magnitude - 6f * dt) + Vector3.up * (at.y - Middle.y);
             if (ground != null)
             {
                 Vector3 moved = ground.Move(at, next);

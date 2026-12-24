@@ -130,7 +130,8 @@ namespace Roguelike.Net
         readonly List<Action> unhook = new();
         readonly Dictionary<int, int> newest = new();
         readonly List<int> bodies = new();
-        int world = -1, hooked;
+        int world = -1;
+        readonly HashSet<IShared> hooked = new();   // they come and go, in party games
         bool asked;
         double due;
 
@@ -160,9 +161,9 @@ namespace Roguelike.Net
                 session.Word(HerdWord.Fresh);
                 session.Post(host, sure: true);
             }
-            for (; hooked < shared.Count; hooked++)
+            foreach (var (key, sim) in shared)
             {
-                var (key, sim) = shared[hooked];
+                if (!hooked.Add(sim)) continue;
                 Action<int, int, Vector3, string> tell = (what, which, way, text) => Say(key, what, which, way, text);
                 sim.Tell += tell;
                 unhook.Add(() => sim.Tell -= tell);
