@@ -12,6 +12,32 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a9a5db6d377e4b44092bf300b8861c8e, type: 3}
   m_Name: Campaign
   m_EditorClassIdentifier: Roguelike.Game::Roguelike.CampaignConfig
+  feelings:
+    calmFrom: 20
+    tableWithin: 7
+    tableDread: 0.75
+    surgeon: mara
+    surgeonWithin: 6
+    surgeonDread: 0.5
+    flowerWithin: 7
+    penWithin: 9
+    looksUpEvery: {x: 7, y: 15}
+    looksUpFor: 1.7
+    whimpersAt: 0.35
+    whimperEvery: {x: 9, y: 18}
+    whimper:
+      clips:
+      - {fileID: 8300000, guid: ab5f2349603a4494a872303dc5427d8f, type: 3}
+      - {fileID: 8300000, guid: 110973fce5283134b9fe5523ff957cb4, type: 3}
+      - {fileID: 8300000, guid: 739101b050ac3c340a78f077bb967008, type: 3}
+      - {fileID: 8300000, guid: f3bfbee011c48f249a613545932cc5a2, type: 3}
+      - {fileID: 8300000, guid: cd2d4aef92f1c9c49ae797fd460ea519, type: 3}
+      volume: 0.33
+      pitchJitter: 0.06
+      pitch: 1.45
+      spatial: 1
+      minGap: 0.05
+      maxVoices: 1
   people: {fileID: 11400000, guid: 24aa5d685b97f0347acd9f1ed14d710f, type: 2}
   before: {fileID: 11400000, guid: b30d327b7d614aa45a2b5a709659ff50, type: 2}
   map: {fileID: 11400000, guid: 899b3c067f3c08548b33142532738ca5, type: 2}

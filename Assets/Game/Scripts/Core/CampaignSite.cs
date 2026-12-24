@@ -343,6 +343,7 @@ namespace Roguelike
         {
             Prompt = null;
             PromptBlocked = false;
+            if (run.PlayerHealth.IsDead) StopFeeling();
             if (GameMenu.Frozen || run.PlayerHealth.IsDead) return;
             Vector3 feet = run.Player.transform.position;
             if (going) return;
@@ -380,6 +381,7 @@ namespace Roguelike
             Explore(feet);
             TickBefore(feet);
             TickPeople(feet);
+            Feel(feet, Time.deltaTime);
             if (Petting_) return;
             if (RipPipOff(feet) || UseVaults(feet) || LookInPack(feet) || UseRoads(feet) || UseShortcuts(feet) || OpenChests(feet) || UseSluice(feet) || UseSocket(feet) || UseBoard(feet) || UsePeople(feet) || UseCamp(feet)) return;
             if (KeepOnMap(feet) || UpdateOpening(feet) || TakeGun(feet) || UseDoors(feet)) return;

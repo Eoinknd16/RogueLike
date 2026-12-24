@@ -219,6 +219,30 @@ namespace Roguelike
         public PrefabModel model;
     }
 
+    /// <summary>What Pip minds, and what he looks at, while he's carried about. Looks and a whimper only: it never touches how he shoots.</summary>
+    [Serializable]
+    public class PipFeelings
+    {
+        [Tooltip("With anything awake this near he's got other things to think about, metres.")]
+        [Min(0)] public float calmFrom = 20f;
+        [Tooltip("How near an operating table has to be, metres, and how frightened he gets right beside it, 0 to 1.")]
+        [Min(0)] public float tableWithin = 7f;
+        [Range(0f, 1f)] public float tableDread = 0.75f;
+        [Tooltip("Whose hands he watches, by their ID in People, from how near, and how much he minds.")]
+        public string surgeon = "mara";
+        [Min(0)] public float surgeonWithin = 6f;
+        [Range(0f, 1f)] public float surgeonDread = 0.5f;
+        [Tooltip("From how near he'll look at a flower nobody's wearing any more, and at the pen, metres.")]
+        [Min(0)] public float flowerWithin = 7f, penWithin = 9f;
+        [Tooltip("Seconds between looking up at whoever's carrying him, when they're standing about, and for how long.")]
+        public Vector2 looksUpEvery = new(7f, 15f);
+        [Min(0)] public float looksUpFor = 1.7f;
+        [Tooltip("How frightened he has to be to say so, and how often he does, seconds.")]
+        [Range(0f, 1f)] public float whimpersAt = 0.35f;
+        public Vector2 whimperEvery = new(9f, 18f);
+        public SoundSet whimper = new();
+    }
+
     /// <summary>The start of the campaign: a chassis to find, then Pip, then the surgery that joins them.</summary>
     [Serializable]
     public class CampaignOpening
@@ -285,6 +309,8 @@ namespace Roguelike
     [CreateAssetMenu(menuName = "Roguelike/Campaign Config")]
     public class CampaignConfig : ScriptableObject
     {
+        [Header("Pip's feelings")]
+        public PipFeelings feelings = new();
         [Tooltip("Who lives here, what they say, and the fires. Empty: nobody.")]
         public PeopleConfig people;
         [Tooltip("What there is to do before there's a gun: petting, flowers, lost toadlets. Empty: nothing.")]

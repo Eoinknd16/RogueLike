@@ -25,6 +25,8 @@ You asked for the start to feel like a cute little game, and then carnage. Start
 
 Then do the surgery **with everybody still behind you**, and stand still for a few seconds afterwards. After you've killed one of them, look at its page in the notebook again.
 
+**Watch Pip's eye** when you carry him near the operating table, or past Mara. He hasn't forgotten.
+
 **Tell me:** whether petting takes too long, whether anybody gets stuck behind you, and whether the turn lands. Every word and number is in `Assets/Game/Data/Before.asset`.
 
 ## People
