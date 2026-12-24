@@ -1,0 +1,593 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39c10b061c7234a40b3e03eb50f4657e, type: 3}
+  m_Name: People
+  m_EditorClassIdentifier: Roguelike.Game::Roguelike.PeopleConfig
+  people:
+  - id: mara
+    displayName: Mara
+    hero: alchemist
+    paint:
+    - material: paleBlue
+      color: {r: 0.65882355, g: 0.19607843, b: 0.24313726, a: 1}
+    - material: coral
+      color: {r: 0.95686275, g: 0.9137255, b: 0.8235294, a: 1}
+    without: []
+    size: 1.02
+    at: {x: 3.3, y: 229.8}
+    yaw: 180
+    worksAt: {x: 0, y: 0.95, z: 0.7}
+    stall:
+      prefab: {fileID: 5345805993220735577, guid: d6ba212d1f7c13142a58a694b178f379, type: 3}
+      scale: 1
+      offset: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: 0, z: 0}
+      mirror: 0
+    stallAt: {x: 0, y: 0, z: 0.85}
+    stallYaw: 180
+    stallSolid: {x: 0.8, y: 0.3}
+    holds:
+      prefab: {fileID: 0}
+      scale: 0
+      offset: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: 0, z: 0}
+      mirror: 0
+    stuckOn: 
+    voice: 0.95
+    startled: Not near the jars.
+    lines:
+    - id: start
+      when: 1
+      text: The table's clean, if you've something to put on it. You haven't. There's a frame lying in the sand by the pen.
+      chatter: 0
+      gift: 0
+      giftSpecies: {fileID: 0}
+      giftKeepsake: 
+      giftTitle: 
+      giftLine: 
+    - id: empty
+      when: 2
+      text: That one's empty. It wants somebody living in it. There's a noise down by the Nursery door, most nights.
+      chatter: 0
+      gift: 0
+      giftSpecies: {fileID: 0}
+      giftKeepsake: 
+      giftTitle: 
+      giftLine: 
+    - id: little
+      when: 3
+      text: Oh. He's only little.
+      chatter: 0
+      gift: 0
+      giftSpecies: {fileID: 0}
+      giftKeepsake: 
+      giftTitle: 
+      giftLine: 
+    - id: likes
+      when: 3
+      text: He likes you. That's the difficult bit. Lift him up when you're ready, and don't let him see the tray.
+      chatter: 0
+      gift: 0
+      giftSpecies: {fileID: 0}
+      giftKeepsake: 
+      giftTitle: 
+      giftLine: 
+    - id: clamps
+      when: 4
+      text: I know those clamps. I fitted that pattern once, to somebody who'd said yes.
+      chatter: 0
+      gift: 0
+      giftSpecies: {fileID: 0}
+      giftKeepsake: 
+      giftTitle: 
+      giftLine: 
+    - id: changed
+      when: 4
+      text: He changed his mind afterwards. They don't put that in the manual.
+      chatter: 0
+      gift: 0
+      giftSpecies: {fileID: 0}
+      giftKeepsake: 
+      giftTitle: 
+      giftLine: 
+    - id: tray
+      when: 4
+      text: Two things on the tray, both off a frog. The tongue fetches. The tendon jumps. Put either on him, or on you. I won't charge.
+      chatter: 0
+      gift: 1
+      giftSpecies: {fileID: 11400000, guid: 3691ef4e252046f78bf3abfe9befc632, type: 2}
+      giftKeepsake: 
+      giftTitle: Two frog parts
+      giftLine: 'Fit one at the table: Frog Tongue on Pip, or Frog Tendons on you'
+    - id: fitted
+      when: 5
+      text: It's healed clean. He hasn't stopped watching your hands, though.
+      chatter: 0
+      gift: 0
+      giftSpecies: {fileID: 0}
+      giftKeepsake: 
+      giftTitle: 
+      giftLine: 
+    - id: toadlets
+      when: 6
+      text: Whose are the little ones? No. Don't tell me.
+      chatter: 0
+      gift: 0
+      giftSpecies: {fileID: 0}
+      giftKeepsake: 
+      giftTitle: 
+      giftLine: 
+    - id: friend
+      when: 15
+      text: You had a flower for one of those, a while back. I'm not saying anything.
+      chatter: 0
+      gift: 0
+      giftSpecies: {fileID: 0}
+      giftKeepsake: 
+      giftTitle: 
+      giftLine: 
+    - id: husk
+      when: 7
+      text: There's one of you walking about out there with your gun. I'd want that back.
+      chatter: 0
+      gift: 0
+      giftSpecies: {fileID: 0}
+      giftKeepsake: 
+      giftTitle: 
+      giftLine: 
+    - id: brassback
+      when: 9
+      text: That was his bath. He only wanted a bath.
+      chatter: 0
+      gift: 0
+      giftSpecies: {fileID: 0}
+      giftKeepsake: 
+      giftTitle: 
+      giftLine: 
+    - id: toad
+      when: 10
+      text: There were numbers on those eggs. Nobody numbers eggs for fun.
+      chatter: 0
+      gift: 0
+      giftSpecies: {fileID: 0}
+      giftKeepsake: 
+      giftTitle: 
+      giftLine: 
+    - id: c1
+      when: 0
+      text: Wipe your feet.
+      chatter: 1
+      gift: 0
+      giftSpecies: {fileID: 0}
+      giftKeepsake: 
+      giftTitle: 
+      giftLine: 
+    - id: c2
+      when: 0
+      text: I boil everything twice. It helps me, not them.
+      chatter: 1
+      gift: 0
+      giftSpecies: {fileID: 0}
+      giftKeepsake: 
+      giftTitle: 
+      giftLine: 
+    - id: c3
+      when: 4
+      text: If it's still moving it isn't a specimen. It's a patient.
+      chatter: 1
+      gift: 0
+      giftSpecies: {fileID: 0}
+      giftKeepsake: 
+      giftTitle: 
+      giftLine: 
+    - id: c4
+      when: 4
+      text: Eat something. Him first.
+      chatter: 1
+      gift: 0
+      giftSpecies: {fileID: 0}
+      giftKeepsake: 
+      giftTitle: 
+      giftLine: 
+    - id: c5
+      when: 11
+      text: You can see it all, in the daylight. I prefer the night.
+      chatter: 1
+      gift: 0
+      giftSpecies: {fileID: 0}
+      giftKeepsake: 
+      giftTitle: 
+      giftLine: 
+  - id: picker
+    displayName: The spore picker
+    hero: hivekeeper
+    paint:
+    - material: leafLime
+      color: {r: 0.29803923, g: 0.76862746, b: 0.8627451, a: 1}
+    - material: leafDark
+      color: {r: 0.12156863, g: 0.43137255, b: 0.5764706, a: 1}
+    - material: wingCream
+      color: {r: 0.7490196, g: 0.9372549, b: 0.96862745, a: 1}
+    - material: greenGlow
+      color: {r: 0.43529412, g: 0.8784314, b: 1, a: 1}
+    without:
+    - Wing_
+    size: 0.94
+    at: {x: 17.5, y: 223}
+    yaw: 250
+    worksAt: {x: 0, y: 0.55, z: 0.7}
+    stall:
+      prefab: {fileID: 6591115761238813405, guid: e73302284af941c4993bc26b323aeae9, type: 3}
+      scale: 1
+      offset: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: 0, z: 0}
+      mirror: 0
+    stallAt: {x: 0, y: 0, z: 0.9}
+    stallYaw: 0
+    stallSolid: {x: 0.45, y: 0.45}
+    holds:
+      prefab: {fileID: 0}
+      scale: 0
+      offset: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: 0, z: 0}
+      mirror: 0
+    stuckOn: picker
+    voice: 1.35
+    startled: They'll hear you! They're only little!
+    lines:
+    - id: s1
+      when: 14
+      text: Down there! I mean, up here!
+      chatter: 1
+      gift: 0
+      giftSpecies: {fileID: 0}
+      giftKeepsake: 
+      giftTitle: 
+      giftLine: 
+    - id: s2
+      when: 14
+      text: I only wanted the caps! They want them back!
+      chatter: 1
+      gift: 0
+      giftSpecies: {fileID: 0}
+      giftKeepsake: 
+      giftTitle: 
+      giftLine: 
+    - id: s3
+      when: 14
+      text: Mind the big one! They're all the big one!
+      chatter: 1
+      gift: 0
+      giftSpecies: {fileID: 0}
+      giftKeepsake: 
+      giftTitle: 
+      giftLine: 
+    - id: saved
+      when: 13
+      text: I only wanted the caps. Here, you have these. I'll get my breath, and see you at the camp.
+      chatter: 0
+      gift: 3
+      giftSpecies: {fileID: 11400000, guid: 274fba8355c61044f81e7430e7b75a5e, type: 2}
+      giftKeepsake: 
+      giftTitle: A handful of caps
+      giftLine: You know mushrooms better than you did
+    - id: camp
+      when: 13
+      text: They come if you hum. They'll dance for you, too. Then you feel dreadful about it.
+      chatter: 0
+      gift: 0
+      giftSpecies: {fileID: 0}
+      giftKeepsake: 
+      giftTitle: 
+      giftLine: 
+    - id: lever
+      when: 13
+      text: There's a gully full of spores past the Hollow. There's a lever. There's always a lever.
+      chatter: 0
+      gift: 0
+      giftSpecies: {fileID: 0}
+      giftKeepsake: 
+      giftTitle: 
+      giftLine: 
+    - id: toad
+      when: 10
+      text: It's quiet over by the Crown. I didn't think I'd miss the croaking.
+      chatter: 0
+      gift: 0
+      giftSpecies: {fileID: 0}
+      giftKeepsake: 
+      giftTitle: 
+      giftLine: 
+    - id: c1
+      when: 13
+      text: Never pick the blue ones. These are the blue ones.
+      chatter: 1
+      gift: 0
+      giftSpecies: {fileID: 0}
+      giftKeepsake: 
+      giftTitle: 
+      giftLine: 
+    - id: c2
+      when: 13
+      text: It isn't stealing if they grow back.
+      chatter: 1
+      gift: 0
+      giftSpecies: {fileID: 0}
+      giftKeepsake: 
+      giftTitle: 
+      giftLine: 
+    - id: c3
+      when: 6
+      text: The little ones in the pen like it when you whistle. They used to.
+      chatter: 1
+      gift: 0
+      giftSpecies: {fileID: 0}
+      giftKeepsake: 
+      giftTitle: 
+      giftLine: 
+    - id: c4
+      when: 12
+      text: They glow, a bit. You have to not look at them.
+      chatter: 1
+      gift: 0
+      giftSpecies: {fileID: 0}
+      giftKeepsake: 
+      giftTitle: 
+      giftLine: 
+  - id: bootmaker
+    displayName: The bootmaker
+    hero: scrapper
+    paint:
+    - material: coral
+      color: {r: 0.8784314, g: 0.627451, b: 0.16862746, a: 1}
+    - material: coralLight
+      color: {r: 0.9647059, g: 0.7882353, b: 0.36078432, a: 1}
+    - material: coralDark
+      color: {r: 0.6117647, g: 0.39215687, b: 0.078431375, a: 1}
+    - material: red
+      color: {r: 0.37254903, g: 0.49803922, b: 0.22745098, a: 1}
+    - material: redDark
+      color: {r: 0.24705882, g: 0.3529412, b: 0.15686275, a: 1}
+    without: []
+    size: 1.03
+    at: {x: 112, y: 33}
+    yaw: 180
+    worksAt: {x: -0.4, y: 1.02, z: 0.65}
+    stall:
+      prefab: {fileID: 9052136086378024518, guid: 6ac4c3a4f2d75d4408c1131af67285cc, type: 3}
+      scale: 1
+      offset: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: 0, z: 0}
+      mirror: 0
+    stallAt: {x: 0, y: 0, z: 0.95}
+    stallYaw: 180
+    stallSolid: {x: 1, y: 0.32}
+    holds:
+      prefab: {fileID: 0}
+      scale: 0
+      offset: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: 0, z: 0}
+      mirror: 0
+    stuckOn: 
+    voice: 0.72
+    startled: I'll be deaf as well, in a minute.
+    lines:
+    - id: loud
+      when: 0
+      text: You're loud. I heard you from the Gate. So did everything else.
+      chatter: 0
+      gift: 0
+      giftSpecies: {fileID: 0}
+      giftKeepsake: 
+      giftTitle: 
+      giftLine: 
+    - id: thief
+      when: 16
+      text: I'd soft soles that would fit you. Something's had them. Big pack, mask, no manners. It lives under the plaza steps.
+      chatter: 0
+      gift: 0
+      giftSpecies: {fileID: 0}
+      giftKeepsake: 
+      giftTitle: 
+      giftLine: 
+    - id: soles
+      when: 8
+      text: You've got them back! Keep them on. You'll hear the difference. Nothing else will.
+      chatter: 0
+      gift: 2
+      giftSpecies: {fileID: 0}
+      giftKeepsake: soft_soles
+      giftTitle: Soft soles
+      giftLine: Creatures have to be a fifth nearer before they notice you
+    - id: toad
+      when: 10
+      text: She wore no shoes at all. I'd have liked to try.
+      chatter: 0
+      gift: 0
+      giftSpecies: {fileID: 0}
+      giftKeepsake: 
+      giftTitle: 
+      giftLine: 
+    - id: c1
+      when: 0
+      text: Left. Right. It isn't a complicated business.
+      chatter: 1
+      gift: 0
+      giftSpecies: {fileID: 0}
+      giftKeepsake: 
+      giftTitle: 
+      giftLine: 
+    - id: c2
+      when: 0
+      text: People bring me one. I always ask about the other, and I always wish I hadn't.
+      chatter: 1
+      gift: 0
+      giftSpecies: {fileID: 0}
+      giftKeepsake: 
+      giftTitle: 
+      giftLine: 
+    - id: c3
+      when: 4
+      text: Has he got feet, your gun? I could do him a boot.
+      chatter: 1
+      gift: 0
+      giftSpecies: {fileID: 0}
+      giftKeepsake: 
+      giftTitle: 
+      giftLine: 
+  - id: keeper
+    displayName: The keeper
+    hero: stalker
+    paint:
+    - material: mauve
+      color: {r: 0.8509804, g: 0.4392157, b: 0.18039216, a: 1}
+    - material: stem
+      color: {r: 1, g: 0.8862745, b: 0.6901961, a: 1}
+    - material: greenGlow
+      color: {r: 1, g: 0.7882353, b: 0.2901961, a: 1}
+    without: []
+    size: 1
+    at: {x: -98, y: -160}
+    yaw: 90
+    worksAt: {x: -0.2, y: 1, z: 0.7}
+    stall:
+      prefab: {fileID: 1460535818562125750, guid: 55ae2e12b9e80cc4a90bcccb973bb9a3, type: 3}
+      scale: 1
+      offset: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: 0, z: 0}
+      mirror: 0
+    stallAt: {x: 0, y: 0, z: 3.5}
+    stallYaw: 0
+    stallSolid: {x: 0, y: 0}
+    holds:
+      prefab: {fileID: 0}
+      scale: 0
+      offset: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: 0, z: 0}
+      mirror: 0
+    stuckOn: 
+    voice: 0.82
+    startled: It's only weather. That wasn't weather.
+    lines:
+    - id: sit
+      when: 0
+      text: Sit down. It's only weather.
+      chatter: 0
+      gift: 0
+      giftSpecies: {fileID: 0}
+      giftKeepsake: 
+      giftTitle: 
+      giftLine: 
+    - id: two
+      when: 0
+      text: There are two ways on from here to the furnaces. One's hot, and one's a lie. I've forgotten which.
+      chatter: 0
+      gift: 0
+      giftSpecies: {fileID: 0}
+      giftKeepsake: 
+      giftTitle: 
+      giftLine: 
+    - id: fire
+      when: 4
+      text: Stop by the fire as long as you like. It'll be morning when you get up. Or it won't. You choose.
+      chatter: 0
+      gift: 0
+      giftSpecies: {fileID: 0}
+      giftKeepsake: 
+      giftTitle: 
+      giftLine: 
+    - id: toad
+      when: 10
+      text: I used to set my clock by her.
+      chatter: 0
+      gift: 0
+      giftSpecies: {fileID: 0}
+      giftKeepsake: 
+      giftTitle: 
+      giftLine: 
+    - id: c1
+      when: 12
+      text: I leave the light on. Nobody's asked me to.
+      chatter: 1
+      gift: 0
+      giftSpecies: {fileID: 0}
+      giftKeepsake: 
+      giftTitle: 
+      giftLine: 
+    - id: c2
+      when: 11
+      text: I don't trust it when you can see that far.
+      chatter: 1
+      gift: 0
+      giftSpecies: {fileID: 0}
+      giftKeepsake: 
+      giftTitle: 
+      giftLine: 
+    - id: c3
+      when: 0
+      text: It's nearly boiled. It's been nearly boiled for years.
+      chatter: 1
+      gift: 0
+      giftSpecies: {fileID: 0}
+      giftKeepsake: 
+      giftTitle: 
+      giftLine: 
+    - id: c4
+      when: 4
+      text: He can have some, if he sits nicely.
+      chatter: 1
+      gift: 0
+      giftSpecies: {fileID: 0}
+      giftKeepsake: 
+      giftTitle: 
+      giftLine: 
+  reach: 2.9
+  notices: 7
+  named: 15
+  turns: 260
+  busyEvery: {x: 1.1, y: 2.6}
+  staysFor: 1.6
+  perLetter: 0.05
+  mumble:
+    clips:
+    - {fileID: 8300000, guid: ebfd5e79276ae7f459b90a849d49c009, type: 3}
+    - {fileID: 8300000, guid: 62de1d6450adc4148a8d971a6e690d04, type: 3}
+    - {fileID: 8300000, guid: 604c2d33588712d47b6105dfbcf47756, type: 3}
+    - {fileID: 8300000, guid: 2c193b464918e984fb64606e28b52ede, type: 3}
+    - {fileID: 8300000, guid: 08612a9d0093b1b478fc55ae3fa7f8a5, type: 3}
+    - {fileID: 8300000, guid: 11f9ded69a5a913429ba82dd839d8dae, type: 3}
+    volume: 0.34
+    pitchJitter: 0.05
+    pitch: 1
+    spatial: 1
+    minGap: 0.04
+    maxVoices: 2
+  syllable: {x: 0.1, y: 0.17}
+  mumblesFor: 1.5
+  jumpy: 6
+  turnSaidBy: mara
+  turnSays: Oh, now you've done it.
+  fires:
+  - {x: -94.5, y: -160}
+  - {x: -3.6, y: 222.6}
+  fireReach: 2.4
+  tillMorning: Sit by the fire until morning
+  tillDark: Sit by the fire until it's dark
+  hunted: Not while something's after you
+  sleptTitle: Morning
+  sleptLine: Everything still hurts, but less
+  darkTitle: Night
+  darkLine: They're all awake
+  sleepSeconds: 1.6
+  flame: {r: 1, g: 0.6, b: 0.28, a: 1}
+  fireLight: 15
+  fireBright: 4

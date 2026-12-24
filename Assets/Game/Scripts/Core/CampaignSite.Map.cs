@@ -86,6 +86,7 @@ namespace Roguelike
             }
             foreach (var r in run.Sim.Roads) if (!r.Done && (nose || Explored(r.At))) marks.Add(new MapMark { at = r.At, label = "", kind = MapMarkKind.Unknown });
             foreach (var r in run.Sim.Roads) if (r is PumpRoad { Running: true } p) marks.Add(new MapMark { at = p.Pump, label = "Water", kind = MapMarkKind.Place });
+            foreach (var view in people) if (!view.Stuck && Explored(view.transform.position)) marks.Add(new MapMark { at = view.transform.position, label = view.Who.displayName, kind = MapMarkKind.Place });
             foreach (var (at, _, _) in tables) if (Explored(at)) marks.Add(new MapMark { at = at, kind = MapMarkKind.Table });
             foreach (var d in doors)
             {
@@ -148,6 +149,7 @@ namespace Roguelike
             }
 
             HuntLeads(leads);
+            if (rescue != null) leads.Add(new Lead { title = "Somebody's calling", line = "Out east, on the way to the Hollow. They've left a scarf on something", at = rescue.At, color = new Color(0.4f, 0.8f, 1f) });
 
             if (HasReel && ledges.Count > 0)
             {

@@ -1,6 +1,6 @@
 # What's new, and how to try it
 
-Built from 22 to 24 December 2026. Everything is committed and pushed, and all 513 tests pass, but **no person has played any of this yet**, so treat every difficulty number as a first guess.
+Built from 22 to 24 December 2026. Everything is committed and pushed, and all 520 tests pass, but **no person has played any of this yet**, so treat every difficulty number as a first guess.
 
 ## Your first real playtest
 
@@ -25,6 +25,18 @@ You asked for the start to feel like a cute little game, and then carnage. Start
 Then do the surgery **with everybody still behind you**, and stand still for a few seconds afterwards. After you've killed one of them, look at its page in the notebook again.
 
 **Tell me:** whether petting takes too long, whether anybody gets stuck behind you, and whether the turn lands. Every word and number is in `Assets/Game/Data/Before.asset`.
+
+## People
+
+There's somebody at the camp now. **E** talks to them, and a gold diamond over a name means they've something new to say.
+
+- **Mara,** the surgeon, is next to the operating table. Talk to her before Pip, with Pip loose, and after. The third time after the surgery she gives you a frog's tongue or tendons to fit, for nothing.
+- **The spore picker** needs rescuing. Follow the torn scarves east from the camp towards Spore Hollow. Then find them at the camp.
+- **The bootmaker** is on the road from the Sun Gate to Springwell, and wants something back from the Pack Thief.
+- **The keeper** has a fire on the road from the Crown to Glass Reach.
+- **Fires:** sit by the one at the camp, or the keeper's, to sleep until morning or until dark. It heals you and fills your flask.
+
+In the editor, **Page Down** steps through them. **Tell me** what you think of the mumbling: it's in `Assets/Game/Data/People.asset` > *Mumble*, and turning its volume to 0 stops it. All the words are in there too.
 
 ## Multiplayer: three party games
 

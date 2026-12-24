@@ -31,6 +31,8 @@ namespace Roguelike
         FlaskSwigs,
         /// <summary>Share quicker to drink from the flask, and less slowed down by it.</summary>
         FlaskEase,
+        /// <summary>Share nearer they get before anything that's minding its own business sees them.</summary>
+        Quiet,
     }
 
     /// <summary>Something found once that helps from then on.</summary>

@@ -95,6 +95,8 @@ namespace Roguelike.Campaign
         public System.Collections.Generic.List<AttributeChoice> perks;
         public int flaskSwigs;
         public float flaskEase;
+        /// <summary>Share nearer they get before they're seen.</summary>
+        public float quiet;
 
         public static CharacterStats Of(CharacterRecord c, LevelConfig cfg)
         {
@@ -107,6 +109,7 @@ namespace Roguelike.Campaign
                 perks = perks,
                 health = T(AttributeEffect.Health), stamina = T(AttributeEffect.Stamina), sprintSpeed = T(AttributeEffect.SprintSpeed),
                 dodgeCost = T(AttributeEffect.DodgeCost), heavyPace = perks.Exists(x => x.perk == Perk.StrongWrist) ? 1f : T(AttributeEffect.HeavyPace), steadiness = T(AttributeEffect.Steadiness),
+                quiet = Mathf.Clamp(T(AttributeEffect.Quiet), 0f, 0.8f),
                 flaskSwigs = (int)T(AttributeEffect.FlaskSwigs), flaskEase = Mathf.Clamp01(T(AttributeEffect.FlaskEase)),
                 fireRate = T(AttributeEffect.FireRate), tongueSpeed = T(AttributeEffect.TongueSpeed), mealHealing = T(AttributeEffect.MealHealing) + Extra(Perk.GoodMeal),
             };

@@ -173,7 +173,7 @@ namespace Roguelike
         {
             if (cfg.roads == null) return;
             foreach (var s in cfg.roads.sights)
-                if (s.kind is RoadKind.Twins or RoadKind.Puffer or RoadKind.Convoy or RoadKind.Pump or RoadKind.Choir or RoadKind.Worm or RoadKind.Belt or RoadKind.Mirrors or RoadKind.Plume) sim.Territory.KeepClear.Add((new Vector3(s.at.x, 0f, s.at.y), s.kind is RoadKind.Convoy or RoadKind.Worm or RoadKind.Plume ? 28f : 18f));
+                if (s.kind is RoadKind.Rescue or RoadKind.Twins or RoadKind.Puffer or RoadKind.Convoy or RoadKind.Pump or RoadKind.Choir or RoadKind.Worm or RoadKind.Belt or RoadKind.Mirrors or RoadKind.Plume) sim.Territory.KeepClear.Add((new Vector3(s.at.x, 0f, s.at.y), s.kind is RoadKind.Convoy or RoadKind.Worm or RoadKind.Plume ? 28f : 18f));
         }
     }
 }

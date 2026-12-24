@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Roguelike
 {
-    public enum RoadKind { Bell, Convoy, Caps, Twins, Puffer, Pump, Choir, Worm, Belt, Mirrors, Plume }
+    public enum RoadKind { Bell, Convoy, Caps, Twins, Puffer, Pump, Choir, Worm, Belt, Mirrors, Plume, Rescue }
 
     /// <summary>One thing to meet on a road between districts.</summary>
     [Serializable]
@@ -37,6 +37,20 @@ namespace Roguelike
         [Min(1)] public float hintRange = 17f;
         [Tooltip("Pays the first time only.")]
         [Min(0)] public int xp = 25;
+
+        [Header("Somebody up a mushroom")]
+        [Tooltip("What's going round it, how many, how far out and how fast, metres a second.")]
+        public EnemyFamilyConfig rescuers;
+        [Range(1, 12)] public int rescueCount = 6;
+        [Min(1f)] public float rescueRing = 3.4f, rescuePace = 1.1f;
+        [Tooltip("How near somebody gets before they'd sooner have them, metres.")]
+        [Min(1f)] public float rescueNotices = 11f;
+        public PrefabModel perch;
+        [Tooltip("How high whoever it is sits, and how wide it is, metres.")]
+        [Min(0)] public float perchHeight = 1.5f, perchRadius = 2.4f;
+        [Tooltip("Torn off on the way, at each place on the path: what it's tied to, and what blows about.")]
+        public PrefabModel scarfPole, scarf;
+        [Min(0)] public float scarfHigh = 1.62f;
 
         [Header("The fallen bell")]
         public PrefabModel bell;

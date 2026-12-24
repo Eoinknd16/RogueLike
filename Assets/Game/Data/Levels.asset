@@ -297,6 +297,11 @@ MonoBehaviour:
     line: G takes hold of a ring and pulls you up to it
     effect: 0
     amount: 0
+  - id: soft_soles
+    displayName: the soft soles
+    line: Creatures have to be a fifth nearer to notice you
+    effect: 14
+    amount: 0.2
   chassis: 100
   foundPip: 200
   joined: 300

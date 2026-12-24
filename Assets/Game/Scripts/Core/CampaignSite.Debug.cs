@@ -13,6 +13,8 @@ namespace Roguelike
             var stops = new List<(string, Func<(Vector3, float, float)>)>();
             void Add(string name, Vector3 at, float back, Vector3 from) => stops.Add((name, () => Facing(at, back, from)));
             if (board != null) Add("The wanted board", board.position, 3.2f, board.forward);
+            foreach (var view in people) Add(view.Who.displayName, view.transform.position, view.Stuck ? 16f : 3.4f, Quaternion.Euler(0f, view.Who.yaw, 0f) * Vector3.forward);
+            foreach (var f in fires) Add("A fire", f.transform.position, 3f, Vector3.forward);
             if (hasCamp && cfg.camp != null) Add("The camp's keeps", InCamp(cfg.camp.rackAt), 7f, Vector3.back);
             foreach (var r in run.Sim.Roads)
                 if (r is CapsRoad caps && caps.Count > 1) Add("Road: caps", caps.Cap(0), 6f, caps.Cap(0) - caps.Cap(1));

@@ -408,6 +408,8 @@ namespace Roguelike
         public bool Peaceful { get; set; }
         /// <summary>Share of their normal sight creatures have of the player (stone skin). 1: normal.</summary>
         public float PlayerSight { get; set; } = 1f;
+        /// <summary>And the same from what they've got on their feet. The two multiply.</summary>
+        public float PlayerQuiet { get; set; } = 1f;
         /// <summary>While above 0, hunters that aren't close lose the player after this many seconds.</summary>
         public float PlayerForgetSeconds { get; set; }
         /// <summary>Multiplier on the player's damage to a creature that hasn't noticed them (sandworm spine).</summary>
@@ -868,7 +870,7 @@ namespace Roguelike
                 var player = me;
                 int whose = Nearest(p, ref player);
                 // Hiding and passing for a rock are the player here's own tricks.
-                float sight = whose == 0 ? PlayerSight : 1f, forgets = whose == 0 ? PlayerForgetSeconds : 0f;
+                float sight = whose == 0 ? PlayerSight * PlayerQuiet : 1f, forgets = whose == 0 ? PlayerForgetSeconds : 0f;
                 Vector3 toPlayer = player.position - p;
                 toPlayer.y = 0f;
                 float dist = toPlayer.magnitude;

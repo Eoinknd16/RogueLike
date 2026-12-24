@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a9a5db6d377e4b44092bf300b8861c8e, type: 3}
   m_Name: Campaign
   m_EditorClassIdentifier: Roguelike.Game::Roguelike.CampaignConfig
+  people: {fileID: 11400000, guid: 24aa5d685b97f0347acd9f1ed14d710f, type: 2}
   before: {fileID: 11400000, guid: b30d327b7d614aa45a2b5a709659ff50, type: 2}
   map: {fileID: 11400000, guid: 899b3c067f3c08548b33142532738ca5, type: 2}
   player: {fileID: 11400000, guid: 80470c28b9adbd74bba2129851e64d78, type: 2}

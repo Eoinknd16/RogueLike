@@ -138,10 +138,49 @@ MonoBehaviour:
     doneLine: It's a walk from here on
     otherTitle: Over the lot
     otherLine: It works from both ends
+  - id: picker
+    kind: 11
+    at: {x: 194, y: 211}
+    yaw: 290
+    path:
+    - {x: 144, y: 236}
+    - {x: 161, y: 231}
+    - {x: 178, y: 222}
+    hint: Somebody's torn a scarf and tied it to a stick
+    doneTitle: They can get down now
+    doneLine: Whoever that was, they'll be at the camp
+    otherTitle: 
+    otherLine: 
   wakeRange: 55
   resetSeconds: 12
   hintRange: 17
   xp: 10
+  rescuers: {fileID: 11400000, guid: 274fba8355c61044f81e7430e7b75a5e, type: 2}
+  rescueCount: 4
+  rescueRing: 4.1
+  rescuePace: 1.1
+  rescueNotices: 10
+  perch:
+    prefab: {fileID: 8880353038453068481, guid: b642527ad416a2045aaf032d0ada1626, type: 3}
+    scale: 1.25
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  perchHeight: 1.35
+  perchRadius: 2.45
+  scarfPole:
+    prefab: {fileID: 7330115052723277151, guid: c2e31b2d608f3af4aa25338d879056cc, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  scarf:
+    prefab: {fileID: 4135191533591157566, guid: ad511d12b66655b4db087e141104ad7b, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  scarfHigh: 1.62
   bell:
     prefab: {fileID: 5167474166368779217, guid: c14da8c815c4cad478dea304467edb97, type: 3}
     scale: 2.1

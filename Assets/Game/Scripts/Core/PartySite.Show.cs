@@ -96,9 +96,7 @@ namespace Roguelike
 
         // ---------- the fire ----------
 
-        Transform fire;
-        Light fireLight;
-        float flameIn;
+        Campfire fire;
 
         // Last Camp's: it's what they're camped round. Sitting by it does you good.
         void Fire(float dt)
@@ -106,43 +104,13 @@ namespace Roguelike
             bool lit = Sim.Game == PartyGame.LastCamp;
             if (fire.gameObject.activeSelf != lit) fire.gameObject.SetActive(lit);
             if (!lit) return;
-            float flicker = 0.75f + 0.35f * Mathf.PerlinNoise(Time.time * 6f, 0.3f);
-            fireLight.intensity = 5f * flicker;
-            if ((flameIn -= dt) <= 0f)
-            {
-                flameIn = 0.045f;
-                Vector2 off = UnityEngine.Random.insideUnitCircle * 0.42f;
-                Vector3 from = fire.position + new Vector3(off.x, 0.25f, off.y);
-                var h = run.Config.horde;
-                run.Fx.SpawnShard(from, new Vector3(-off.x * 0.9f, 1.7f + UnityEngine.Random.value, -off.y * 0.9f), -1.5f, 0.55f + 0.35f * UnityEngine.Random.value, 0.5f, run.SoftFx(UnityEngine.Random.value < 0.6f ? h.explosionFire : h.explosionFlash));
-                if (UnityEngine.Random.value < 0.25f) run.Fx.SpawnShard(from + Vector3.up, new Vector3(UnityEngine.Random.value - 0.5f, 2.6f, UnityEngine.Random.value - 0.5f), -0.5f, 0.05f, 1.3f, run.FxColor(new Color(1f, 0.7f, 0.25f)));
-            }
-            if (health.IsDead || Time.time - hurtAt < cfg.fireAfter || Flat(run.Player.transform.position - fire.position).magnitude > cfg.fireReach) return;
+            if (health.IsDead || Time.time - hurtAt < cfg.fireAfter || Flat(run.Player.transform.position - fire.transform.position).magnitude > cfg.fireReach) return;
             health.Heal(cfg.fireHeals * dt);
         }
 
         void BuildFire()
         {
-            fire = new GameObject("Fire").transform;
-            fire.SetParent(transform, false);
-            fire.position = middle;
-            var wood = new Color(0.32f, 0.17f, 0.12f);
-            var stone = new Color(0.5f, 0.42f, 0.5f);
-            for (int i = 0; i < 6; i++)
-            {
-                var log = mats.Primitive(PrimitiveType.Cylinder, wood, fire, "Log", keepCollider: false).transform;
-                var turn = Quaternion.Euler(0f, i * 60f + 12f, 0f);
-                log.localPosition = turn * new Vector3(0f, 0.24f, 0.36f);
-                log.localRotation = turn * Quaternion.Euler(-52f, 0f, 0f);
-                log.localScale = new Vector3(0.17f, 0.44f, 0.17f);
-            }
-            for (int i = 0; i < 11; i++)
-            {
-                var rock = mats.Primitive(PrimitiveType.Sphere, stone, fire, "Stone", keepCollider: false).transform;
-                rock.localPosition = Quaternion.Euler(0f, i * 360f / 11f, 0f) * Vector3.forward * 0.95f + Vector3.up * 0.07f;
-                rock.localScale = new Vector3(0.42f, 0.3f, 0.36f) * (0.85f + 0.3f * ((i * 7) % 5) / 5f);
-            }
-            fireLight = MakeLight(fire, Vector3.up * 1.5f, new Color(1f, 0.6f, 0.28f), 19f, 5f);
+            fire = Campfire.Build(run, mats, transform, middle, new Color(1f, 0.6f, 0.28f), 19f, 5f);
             fire.gameObject.SetActive(false);
         }
 

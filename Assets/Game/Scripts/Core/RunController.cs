@@ -467,6 +467,7 @@ namespace Roguelike
         {
             Sim.Stats = stats;
             Sim.Health.Resize(baseHealth + stats.health);
+            Horde.PlayerQuiet = 1f - stats.quiet;
             var motor = player.Motor;
             if (motor == null) return;
             motor.SetStats(stats.stamina, stats.sprintSpeed, stats.dodgeCost);

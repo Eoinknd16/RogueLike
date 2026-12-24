@@ -71,6 +71,7 @@ namespace Roguelike
                 RoadKind.Worm => new WormRoad(cfg, sight, horde, seed, Index(cfg.worm)),
                 RoadKind.Belt => new BeltRoad(cfg, sight, horde, seed),
                 RoadKind.Mirrors => new MirrorRoad(cfg, sight, horde, seed, Index(cfg.vain)),
+                RoadKind.Rescue => new RescueRoad(cfg, sight, horde, seed, Index(cfg.rescuers)),
                 RoadKind.Plume => new PlumeRoad(cfg, sight, horde, seed, shut: done && !otherwise),
                 _ => new PufferRoad(cfg, sight, horde, seed, Index(cfg.puffer), shots),
             };

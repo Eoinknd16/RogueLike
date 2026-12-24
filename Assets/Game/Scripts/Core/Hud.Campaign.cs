@@ -73,6 +73,12 @@ namespace Roguelike
 
         void DrawTip(float w)
         {
+            // Not while somebody's talking. It waits.
+            if (site.Speech != null)
+            {
+                if (Event.current.type == EventType.Repaint && tipUntil > Time.time) tipUntil += Time.deltaTime;
+                return;
+            }
             if (Event.current.type == EventType.Repaint) LookForTips();
             float left = tipUntil - Time.time;
             if (left <= 0f || string.IsNullOrEmpty(tipText)) return;
@@ -83,6 +89,44 @@ namespace Roguelike
             Pointed(new Rect(x - 40f, y - 6f, wide + 80f, 48f), Faded(look.panelBottom, 0.94f * a));
             Key(x, y, tipKey, a, keyWide);
             Write(new Rect(x + keyWide + 14f, y, text + 20f, 36f), tipText, promptStyle, Faded(look.cream, a));
+        }
+
+        readonly System.Collections.Generic.List<(Vector3 at, string name, bool news)> names = new();
+        GUIStyle speechStyle, speakerStyle;
+
+        // Whoever's about, over their heads, with a gold diamond if they've something to say.
+        void DrawNames(Camera cam, float w)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            site.Names(names);
+            foreach (var (at, name, news) in names)
+            {
+                Vector3 v = cam.WorldToViewportPoint(at);
+                if (v.z <= 0f || v.x < 0f || v.x > 1f || v.y < 0f || v.y > 1f) continue;
+                var box = new Rect(v.x * w - 200f, (1f - v.y) * ReferenceHeight - 34f, 400f, 32f);
+                WriteOutlined(box, name, markerStyle, look.cream);
+                if (!news) continue;
+                float y = box.y - 12f + 3f * Mathf.Sin(Time.time * 3f);
+                Diamond(box.center.x, y, 24f, look.goldDark);
+                Diamond(box.center.x, y, 16f, look.gold);
+            }
+        }
+
+        // What somebody's saying, across the bottom.
+        void DrawSpeech(float w)
+        {
+            if (site.Speech is not { } said) return;
+            speechStyle ??= new GUIStyle(promptStyle) { alignment = TextAnchor.UpperCenter, wordWrap = true, fontSize = 27 };
+            speakerStyle ??= new GUIStyle(kicker) { alignment = TextAnchor.MiddleCenter };
+            const float widest = 1000f;
+            // Lines about as long as each other, so there's never one word left over.
+            float whole = speechStyle.CalcSize(new GUIContent(said.text)).x, rows = Mathf.Ceil(whole / widest);
+            float text = rows <= 1f ? whole + 8f : Mathf.Min(widest, whole / rows * 1.13f + 8f), tall = speechStyle.CalcHeight(new GUIContent(said.text), text);
+            float wide = Mathf.Max(text, 260f), x = (w - wide) * 0.5f, y = ReferenceHeight - 58f - tall;
+            Fill(new Rect(x - 36f, y - 46f, wide + 72f, tall + 62f), Faded(look.panelBottom, 0.88f));
+            Fill(new Rect(x - 36f, y - 46f, wide + 72f, 3f), look.gold);
+            Write(new Rect(x, y - 38f, wide, 34f), said.who, speakerStyle, look.gold);
+            Write(new Rect((w - text) * 0.5f, y, text, tall + 6f), said.text, speechStyle, look.cream);
         }
 
         const float XpSeconds = 4f;
@@ -271,7 +315,9 @@ namespace Roguelike
             }
 
             DrawTip(w);
+            DrawSpeech(w);
             var cam = Camera.main;
+            if (cam != null) DrawNames(cam, w);
             if (cam != null && Event.current.type == EventType.Repaint) DrawSensed(cam, w);
             if (site.InRange || cam == null) return;
             if (site.RingAt is { } ring && Event.current.type == EventType.Repaint)

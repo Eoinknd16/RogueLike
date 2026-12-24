@@ -144,6 +144,7 @@ namespace Roguelike
             ApplyStats();   // the flask is there now
             InitOpening();
             InitBefore();
+            InitPeople();
             run.Horde.Exploded += OnExploded;
             run.Bullets.HitWall += OnBulletWall;
             session.FlagHeard += Hear;
@@ -159,6 +160,7 @@ namespace Roguelike
             }
 
             EndBefore();
+            EndPeople();
             if (run != null && run.Sim != null)
             {
                 run.Horde.Exploded -= OnExploded;
@@ -377,8 +379,9 @@ namespace Roguelike
             Grapple(feet);
             Explore(feet);
             TickBefore(feet);
+            TickPeople(feet);
             if (Petting_) return;
-            if (RipPipOff(feet) || UseVaults(feet) || LookInPack(feet) || UseRoads(feet) || UseShortcuts(feet) || OpenChests(feet) || UseSluice(feet) || UseSocket(feet) || UseBoard(feet) || UseCamp(feet)) return;
+            if (RipPipOff(feet) || UseVaults(feet) || LookInPack(feet) || UseRoads(feet) || UseShortcuts(feet) || OpenChests(feet) || UseSluice(feet) || UseSocket(feet) || UseBoard(feet) || UsePeople(feet) || UseCamp(feet)) return;
             if (KeepOnMap(feet) || UpdateOpening(feet) || TakeGun(feet) || UseDoors(feet)) return;
 
             Vector3 tableAt = TablePosition;

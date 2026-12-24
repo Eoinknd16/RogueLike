@@ -77,6 +77,9 @@ namespace Roguelike
         /// <summary>That much later, all at once.</summary>
         public void Skip(float hours) => Pass(Mathf.Max(0f, hours));
 
+        /// <summary>The next time it's this o'clock, all at once.</summary>
+        public void Till(float hour) => Pass(Mathf.Repeat(hour - record.hour, 24f));
+
         /// <summary>The weather starts turning into this.</summary>
         public void Turn(WeatherDef to)
         {

@@ -233,6 +233,14 @@ namespace Roguelike.Campaign
             return SurgeryResult.Ok;
         }
 
+        /// <summary>Somebody's told them, or shown them.</summary>
+        public void Teach(string species, int points)
+        {
+            if (points <= 0 || string.IsNullOrEmpty(species)) return;
+            Character.AddResearch(species, points);
+            ResearchGained?.Invoke(species, points);
+        }
+
         /// <summary>Killing one that knew something extra teaches a bit more.</summary>
         public void LearnFromElite(int family, int points) => Gain(family, points);
 
@@ -565,13 +573,6 @@ namespace Roguelike.Campaign
             Save();
             Award(TrialKey(species), cfg.hunts.xp, title);
             return true;
-        }
-
-        void Teach(string species, int points)
-        {
-            if (points <= 0) return;
-            Character.AddResearch(species, points);
-            ResearchGained?.Invoke(species, points);
         }
 
         /// <summary>Takes a poster off the board, in place of any they had.</summary>

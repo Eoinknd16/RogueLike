@@ -70,6 +70,30 @@ namespace Roguelike.EditorTools
         {
             Takes("Purr", 3, (r, i) => Purr(r, 1.7, 24.0 + 2.0 * i));
             Takes("Coo", 4, (r, i) => Coo(r, 0.34 + 0.05 * (i % 2), 250.0 + 28.0 * i, i % 2 == 0));
+            Takes("Mumble", 6, (r, i) => Mumble(r, 0.1 + 0.02 * (i % 3), 168.0 + 7.0 * (i * 5 % 6), i));
+        }
+
+        // One syllable of nothing, said through a scarf. Each take has a vowel of its own.
+        static double[] Mumble(System.Random r, double seconds, double low, int vowel)
+        {
+            (double first, double second)[] said = { (520, 1050), (420, 1500), (610, 1250), (360, 850), (480, 1700), (560, 950) };
+            var (first, second) = said[vowel % said.Length];
+            var x = New(seconds + 0.03);
+            double phase = 0;
+            for (int i = 0; i < x.Length; i++)
+            {
+                double u = Math.Min(1, i / (seconds * Rate)), f = low * (1.05 - 0.14 * u + 0.03 * Math.Sin(Tau * 1.5 * u));
+                phase += Tau * f / Rate;
+                double s = 0;
+                for (int k = 1; k <= 14; k++)
+                {
+                    double h = k * f;
+                    s += Math.Sin(phase * k) / Math.Pow(k, 0.7) * (0.12 + Math.Exp(-Math.Pow((h - first) / 170, 2)) + 0.32 * Math.Exp(-Math.Pow((h - second) / 230, 2)));
+                }
+                // Lips closed at either end, and a bit of breath.
+                x[i] = (s + 0.08 * (r.NextDouble() - 0.5)) * Math.Pow(Math.Sin(Math.PI * Math.Min(1, u * 1.02)), 0.7);
+            }
+            return Finish(x, 0.008, 0.03);
         }
 
         // A big throat, contented: a soft low thump two dozen times a second, breathing in and out.

@@ -36,6 +36,7 @@ namespace Roguelike
                 case BeltRoad belt: view.Belt(belt); break;
                 case MirrorRoad mirrors: view.Mirrors(mirrors); break;
                 case PlumeRoad plume: view.Plume(plume); break;
+                case RescueRoad rescue: view.Rescue(rescue); break;
             }
             return view;
         }
@@ -72,6 +73,33 @@ namespace Roguelike
                 way.y = Mathf.Abs(way.y) + 0.25f;
                 run.Fx.SpawnShard(at, way * (speed * (0.4f + 0.7f * UnityEngine.Random.value)), 15f, size * (0.6f + UnityEngine.Random.value), 0.9f, color);
             }
+        }
+
+        // ---------- somebody up a mushroom ----------
+
+        void Rescue(RescueRoad road)
+        {
+            var perch = Model(cfg.perch, road.At, Quaternion.Euler(0f, road.Sight.yaw, 0f));
+            var solid = perch.gameObject.AddComponent<CapsuleCollider>();
+            (solid.radius, solid.height, solid.center) = (cfg.perchRadius * 0.92f, cfg.perchRadius * 2f, Vector3.up * (cfg.perchHeight - cfg.perchRadius));
+            var scarves = new List<(Transform cloth, float yaw, float seed)>();
+            float Floor(Vector3 p) => run.Horde.Ground != null ? run.Horde.Ground.Height(p) : 0f;
+            for (int i = 0; i < road.Sight.path.Count; i++)
+            {
+                var at = new Vector3(road.Sight.path[i].x, 0f, road.Sight.path[i].y);
+                at.y = Floor(at);
+                // They blow the way to go.
+                var next = i + 1 < road.Sight.path.Count ? new Vector3(road.Sight.path[i + 1].x, 0f, road.Sight.path[i + 1].y) : road.At;
+                float yaw = Mathf.Atan2(next.x - at.x, next.z - at.z) * Mathf.Rad2Deg;
+                Model(cfg.scarfPole, at, Quaternion.Euler(4f, i * 80f, -5f));
+                scarves.Add((Model(cfg.scarf, at + Vector3.up * cfg.scarfHigh, Quaternion.Euler(0f, yaw, 0f)), yaw, i * 1.7f));
+            }
+            draw = () =>
+            {
+                float t = Time.time;
+                foreach (var (cloth, yaw, seed) in scarves)
+                    cloth.rotation = Quaternion.Euler(12f + 9f * Mathf.Sin(t * 2.3f + seed), yaw + 14f * Mathf.Sin(t * 1.4f + seed) + 5f * Mathf.Sin(t * 5.1f + seed), 11f * Mathf.Sin(t * 3.2f + seed));
+            };
         }
 
         // ---------- the mirrors ----------

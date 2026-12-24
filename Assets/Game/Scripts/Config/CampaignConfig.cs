@@ -285,6 +285,8 @@ namespace Roguelike
     [CreateAssetMenu(menuName = "Roguelike/Campaign Config")]
     public class CampaignConfig : ScriptableObject
     {
+        [Tooltip("Who lives here, what they say, and the fires. Empty: nobody.")]
+        public PeopleConfig people;
         [Tooltip("What there is to do before there's a gun: petting, flowers, lost toadlets. Empty: nothing.")]
         public BeforeConfig before;
         [Tooltip("The campaign's copy of the map. Same art as survival; campaign-only layers go on top.")]

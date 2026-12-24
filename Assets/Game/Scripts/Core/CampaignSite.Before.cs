@@ -506,6 +506,7 @@ namespace Roguelike
                 heldFlower = null;
             }
             friends.RemoveAll(f => !Still(f));
+            if (friends.Count > 0 && cfg.people != null && Person(cfg.people.turnSaidBy) is { } witness && (witness.transform.position - run.Player.transform.position).magnitude < 14f) StartCoroutine(SayLater(witness));
             // Whoever they gave a flower to, first.
             friends.Sort((x, y) => (y.flower != null).CompareTo(x.flower != null));
             for (int i = 0; i < friends.Count; i++)
@@ -516,6 +517,12 @@ namespace Roguelike
                 off.y = 0f;
                 friends[i].backsTo = Mathf.Max(b.backsTo, off.magnitude + 1.6f);
             }
+        }
+
+        System.Collections.IEnumerator SayLater(PersonView who)
+        {
+            yield return new WaitForSeconds(cfg.before.backsAway * 0.6f);
+            Speak(who, cfg.people.turnSays);
         }
 
         void TickTurn(Vector3 feet, float dt)
