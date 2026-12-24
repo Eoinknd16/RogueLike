@@ -773,6 +773,7 @@ namespace Roguelike
         GunInput BuildGunInput()
         {
             var gi = GunInput.None;
+            follow.OnTarget = 0f;
             if (!Armed || !player.ControlEnabled || player.Autopilot != null || player.Input == null) return gi;
             bool locked = Cursor.lockState == CursorLockMode.Locked;
             var pad = UnityEngine.InputSystem.Gamepad.current;
@@ -793,6 +794,7 @@ namespace Roguelike
                 if (h.collider.transform.IsChildOf(player.transform)) continue;
                 dist = Mathf.Min(dist, start + h.distance);
             }
+            if (Buttons.Pad && GameSettings.AimHelp) follow.OnTarget = Horde.NearLine(ray.origin, ray.direction, start, end, follow.SlowsWithin);
             int enemy = Horde.Raycast(ray.origin, ray.direction, start, dist, out float enemyDist);
             if (enemy >= 0) dist = enemyDist;
             gi.aimEnemy = enemy;

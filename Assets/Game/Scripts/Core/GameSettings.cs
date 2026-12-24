@@ -33,6 +33,7 @@ namespace Roguelike
             mouse = PlayerPrefs.GetFloat(MouseKey, 1f);
             stick = PlayerPrefs.GetFloat(StickKey, 1f);
             invert = PlayerPrefs.GetInt(InvertKey, 0) != 0;
+            aimHelp = PlayerPrefs.GetInt(AimHelpKey, 1) != 0;
             gore = PlayerPrefs.GetInt(GoreKey, 1) != 0;
             sound = PlayerPrefs.GetFloat(SoundKey, 1f);
             ambience = PlayerPrefs.GetFloat(AmbienceKey, 1f);
@@ -56,6 +57,15 @@ namespace Roguelike
             get { Load(); return invert; }
             set { Load(); invert = value; PlayerPrefs.SetInt(InvertKey, value ? 1 : 0); PlayerPrefs.Save(); }
         }
+
+        /// <summary>A stick turns slower while the crosshair's on something. On unless the player turns it off.</summary>
+        public static bool AimHelp
+        {
+            get { Load(); return aimHelp; }
+            set { Load(); aimHelp = value; PlayerPrefs.SetInt(AimHelpKey, value ? 1 : 0); PlayerPrefs.Save(); }
+        }
+        const string AimHelpKey = "settings.aimHelp";
+        static bool aimHelp = true;
 
         /// <summary>Blood and chunks. On unless the player turns it off.</summary>
         public static bool Gore

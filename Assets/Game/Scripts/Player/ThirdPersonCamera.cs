@@ -120,6 +120,18 @@ namespace Roguelike
             if (feel != null) fovExtra += degrees;
         }
 
+        /// <summary>How nearly the crosshair's on something hostile, 0 to 1. A stick turns slower for it.</summary>
+        public float OnTarget { get; set; }
+        /// <summary>How near is near.</summary>
+        public float SlowsWithin => cfg != null ? cfg.stickSlowsWithin : 0f;
+
+        /// <summary>The stick as it counts: gentle near the middle, all of it at the edge.</summary>
+        public static Vector2 Bend(Vector2 stick, float curve)
+        {
+            float far = Mathf.Min(1f, stick.magnitude);
+            return far < 1e-4f ? Vector2.zero : stick.normalized * Mathf.Pow(far, Mathf.Max(1f, curve));
+        }
+
         void LateUpdate()
         {
             if (cfg == null || target == null) return;
@@ -131,13 +143,14 @@ namespace Roguelike
             Zoom = Mathf.Lerp(Zoom, ZoomTo, 1f - Mathf.Exp(-ZoomSharpness * dt));
             if (Cursor.lockState == CursorLockMode.Locked)
                 Yaw += input.LookMouse.x * cfg.mouseSensitivity * GameSettings.MouseSensitivity * Zoom;
-            Yaw += input.LookStick.x * cfg.stickYawSpeed * GameSettings.StickSensitivity * dt * Zoom;
+            Vector2 stick = Bend(input.LookStick, cfg.stickCurve) * (1f - cfg.stickSlows * Mathf.Clamp01(OnTarget));
+            Yaw += stick.x * cfg.stickYawSpeed * GameSettings.StickSensitivity * dt * Zoom;
             Yaw = Mathf.Repeat(Yaw, 360f);
 
             float ySign = cfg.invertY != GameSettings.InvertY ? 1f : -1f;
             if (Cursor.lockState == CursorLockMode.Locked)
                 Pitch += input.LookMouse.y * cfg.mouseSensitivity * GameSettings.MouseSensitivity * ySign * Zoom;
-            Pitch += input.LookStick.y * cfg.stickPitchSpeed * GameSettings.StickSensitivity * dt * ySign * Zoom;
+            Pitch += stick.y * cfg.stickPitchSpeed * GameSettings.StickSensitivity * dt * ySign * Zoom;
             Pitch = Mathf.Clamp(Pitch, Mathf.Min(cfg.minPitch, cfg.maxPitch), Mathf.Max(cfg.minPitch, cfg.maxPitch));
 
             grief = Mathf.MoveTowards(grief, Mourning ? 1f : 0f, dt / Mathf.Max(0.1f, cfg.mournSeconds));

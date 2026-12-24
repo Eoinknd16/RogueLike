@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEditor;
+using UnityEngine;
 
 namespace Roguelike.Tests
 {
@@ -36,6 +37,33 @@ namespace Roguelike.Tests
                 Assert.IsFalse(said.Contains("{") || said.Contains("}"), said);
                 foreach (string key in new[] { "old E ", "ress E ", "Click " }) Assert.IsFalse(rules.Contains(key), $"{game} says {key}");
             }
+        }
+
+        [Test]
+        public void AStickIsGentleInTheMiddleAndAllThereAtTheEdge()
+        {
+            Assert.AreEqual(Vector2.zero, ThirdPersonCamera.Bend(Vector2.zero, 1.7f));
+            Assert.AreEqual(1f, ThirdPersonCamera.Bend(Vector2.right, 1.7f).x, 1e-4f);
+            Assert.AreEqual(1f, ThirdPersonCamera.Bend(new Vector2(1f, 1f), 1.7f).magnitude, 1e-4f, "The corners aren't faster");
+            Assert.Less(ThirdPersonCamera.Bend(new Vector2(0.5f, 0f), 1.7f).x, 0.35f);
+            var way = ThirdPersonCamera.Bend(new Vector2(0.3f, 0.6f), 1.7f);
+            Assert.AreEqual(2f, way.y / way.x, 1e-3f, "It went off another way");
+        }
+
+        [Test]
+        public void TheCrosshairKnowsWhenItsNearlyOnSomething()
+        {
+            var config = AssetDatabase.LoadAssetAtPath<GameConfig>("Assets/Game/Data/GameConfig.asset");
+            var run = new RunSim(config, territories: false) { Waves = false };
+            int id = run.Horde.Spawn(0, new Vector3(0f, 0f, 20f));
+            Vector3 eye = run.Horde.Center(id) + Vector3.back * 20f;
+            float At(float degrees) => run.Horde.NearLine(eye, Quaternion.Euler(0f, degrees, 0f) * Vector3.forward, 1f, 60f, 5f);
+            Assert.AreEqual(1f, At(0f), 1e-3f);
+            Assert.That(At(4f), Is.InRange(0.2f, 0.8f));
+            Assert.AreEqual(0f, At(12f), 1e-3f);
+            Assert.AreEqual(0f, At(180f), 1e-3f, "Behind them");
+            // Something in between.
+            Assert.AreEqual(0f, run.Horde.NearLine(eye, Vector3.forward, 1f, 10f, 5f), 1e-3f);
         }
     }
 }

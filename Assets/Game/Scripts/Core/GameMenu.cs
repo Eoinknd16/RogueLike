@@ -283,6 +283,7 @@ namespace Roguelike
                 case Screen.Settings:
                     Slider("Mouse sensitivity", () => GameSettings.MouseSensitivity, v => GameSettings.MouseSensitivity = v);
                     Slider("Controller sensitivity", () => GameSettings.StickSensitivity, v => GameSettings.StickSensitivity = v);
+                    Toggle("Controller aim help", () => GameSettings.AimHelp, v => GameSettings.AimHelp = v);
                     Toggle("Invert look Y", () => GameSettings.InvertY, v => GameSettings.InvertY = v);
                     Volume("Sound volume", () => GameSettings.SoundVolume, v => GameSettings.SoundVolume = v);
                     Volume("Ambience volume", () => GameSettings.AmbienceVolume, v => GameSettings.AmbienceVolume = v);
@@ -595,7 +596,7 @@ namespace Roguelike
                     y = Heading(x, y, w, "Paused", appear);
                     break;
                 case Screen.Settings:
-                    y = Heading(x, y, w, "Settings", appear);
+                    y = Heading(x, ReferenceHeight * 0.1f, w, "Settings", appear);
                     break;
                 case Screen.Friends:
                     y = Heading(x, ReferenceHeight * 0.12f, w, JoiningSomebody ? "Join a friend" : "Play together", appear);
@@ -1022,7 +1023,7 @@ namespace Roguelike
 
                 Rect bar = new(row.x + 520, row.y + row.height * 0.5f - 7, 220, 14);
                 if (it.cycle != null && it.value != null)
-                    Shadowed(new Rect(row.x + 520, row.y + 4, 330, row.height), $"<  {it.value()}  >", itemStyle, sel ? cfg.gold : cfg.dimText);
+                    Shadowed(new Rect(row.x + 520, row.y + 4, 460, row.height), $"<  {it.value()}  >", valueStyle ??= new GUIStyle(itemStyle) { wordWrap = false, clipping = TextClipping.Overflow }, sel ? cfg.gold : cfg.dimText);
                 else if (it.toggle)
                 {
                     bool on = it.get() > 0.5f;
@@ -1089,6 +1090,8 @@ namespace Roguelike
             tex.Apply();
             return tex;
         }
+
+        GUIStyle valueStyle;   // a setting's, all on one line
 
         void MakeStyles()
         {

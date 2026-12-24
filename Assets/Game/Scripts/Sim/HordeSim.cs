@@ -708,6 +708,25 @@ namespace Roguelike
             return best;
         }
 
+        /// <summary>How near a line comes to somebody hostile: 1 on them, down to 0 this many degrees off.</summary>
+        public float NearLine(Vector3 origin, Vector3 dir, float minDistance, float maxDistance, float within)
+        {
+            if (within <= 0f) return 0f;
+            float best = within;
+            int[] live = pool.Live;
+            for (int k = 0; k < pool.Count; k++)
+            {
+                int id = live[k];
+                Vector3 to = Center(id) - origin;
+                float along = Vector3.Dot(to, dir);
+                if (along < minDistance || along > maxDistance || !Hostile(id)) continue;
+                float off = Mathf.Max(0f, (to - dir * along).magnitude - Radius(id)) / along * Mathf.Rad2Deg;   // small enough for its own tangent
+                // Not through a rock. The line itself may well be in the sand at their feet: that's no matter.
+                if (off < best && (Ground == null || Ground.LineClear(origin, origin + to))) best = off;
+            }
+            return 1f - best / within;
+        }
+
         /// <summary>
         /// First live enemy body (a sphere at Center) along a ray, between minDistance and maxDistance.
         /// Returns its id and the distance to where the ray enters it, or -1.

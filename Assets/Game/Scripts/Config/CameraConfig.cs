@@ -36,6 +36,11 @@ namespace Roguelike
         [Min(0)] public float stickYawSpeed;
         [Tooltip("Degrees per second of pitch at full right-stick tilt.")]
         [Min(0)] public float stickPitchSpeed = 120f;
+        [Tooltip("How gentle the stick is near its middle. 1: a straight line. 2: half way over turns at a quarter of the speed.")]
+        [Range(1f, 3f)] public float stickCurve = 1.7f;
+        [Tooltip("With a pad, how much slower it turns while the crosshair's on something hostile, and from how far off it that starts, degrees. It never turns by itself.")]
+        [Range(0f, 0.9f)] public float stickSlows = 0.45f;
+        [Range(0f, 15f)] public float stickSlowsWithin = 5f;
 
         [Header("Follow")]
         [Tooltip("How tightly the camera follows. Higher is snappier.")]
