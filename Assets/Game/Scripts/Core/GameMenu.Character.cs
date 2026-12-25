@@ -162,18 +162,18 @@ namespace Roguelike
                     Shadowed(new Rect(row.x + 268f, row.y + 9f, 70f, h), points.ToString(), new GUIStyle(itemStyle) { alignment = TextAnchor.UpperRight }, WithAlpha(points > 0 ? cfg.gold : cfg.dimText, rowIn));
                     // What it gives now, and with one more point under the cursor.
                     bool more = free > 0 && i == selected && points < l.mostPoints;
-                    float gy = row.y + (it.attribute.gains.Count > 1 ? 1f : 15f);
+                    float gy = row.y + (it.attribute.gains.Count > 1 ? -2f : 15f);
                     foreach (var g in it.attribute.gains)
                     {
                         string now = points > 0 ? Levels.Describe(g, points, l) : Levels.DescribeOne(g) + " a point", next = Levels.Describe(g, points + 1, l);
-                        var at = new Rect(row.x + 372f, gy, 560f, 34f);
+                        var at = new Rect(row.x + 372f, gy, 560f, 44f);   // room for the tails of the letters
                         Shadowed(at, now, smallStyle, WithAlpha(points > 0 ? cfg.cream : cfg.dimText, rowIn * (points > 0 ? 1f : 0.8f)));
                         if (more && points > 0 && next != now)
                         {
                             at.x += smallStyle.CalcSize(new GUIContent(now)).x + 16f;
                             Shadowed(at, "then " + next, smallStyle, WithAlpha(cfg.gold, rowIn));
                         }
-                        gy += 28f;
+                        gy += 31f;
                     }
                 }
                 if (e.type == EventType.MouseDown && e.button == 0 && over)

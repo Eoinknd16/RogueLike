@@ -176,7 +176,11 @@ namespace Roguelike
             if (Fond || n.fond != null && !n.crossedOut) { DrawFondPage(n, x, y, wide, tall, pad, appear); return; }
             if (mapSite.Picture(n.species, n.met, print: false) is { } picture) Tinted(new Rect(x + wide - pad - size, py, size, size), picture, new Color(1f, 1f, 1f, appear));
             float left = inner - size - 10f;
-            Plain(new Rect(x + pad, py, inner, 110f), n.met ? n.Name : "Not met yet", inkTitle, ink);
+            // As big as it can be beside the picture.
+            string title = n.met ? n.Name : "Not met yet";
+            var titled = new GUIStyle(inkTitle);
+            titled.fontSize = Mathf.FloorToInt(inkTitle.fontSize * Mathf.Min(1f, left / Mathf.Max(1f, inkTitle.CalcSize(new GUIContent(title)).x)));
+            Plain(new Rect(x + pad, py, inner, 110f), title, titled, ink);
             float cy = py + 88f;
             void Line(string text, GUIStyle style, Color color, float within, float after = 10f)
             {

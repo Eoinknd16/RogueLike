@@ -93,7 +93,7 @@ namespace Roguelike
             y += 14f;
             float listTop = y;
             // Shade behind the list, as tall as it was a moment ago, so it reads on bright sand.
-            if (listHeight > 0f) Fill(new Rect(0f, listTop - 26f, 540f, listHeight + 52f), Faded(look.panelBottom, 0.62f), shadeTex);
+            if (listHeight > 0f) Fill(new Rect(0f, listTop - 30f, 760f, listHeight + 60f), Faded(look.panelBottom, 0.8f), shadeTex);
             if (party != null) DrawScores(ref y);
             else if (site != null) DrawCampaignLines(ref y);
             else DrawEaten(ref y);
