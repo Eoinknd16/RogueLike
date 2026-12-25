@@ -56,7 +56,7 @@ namespace Roguelike
                 carts.Add(cart);
                 jolt.Add(0f);
                 var joint = Model(cfg.jointModel, cart, "Joint");
-                joint.localPosition = new Vector3(0f, 0.55f, 2.1f);
+                joint.localPosition = new Vector3(0f, KingSim.JointAbove, KingSim.JointAhead);
                 joints.Add(joint);
                 var hot = mats.Primitive(PrimitiveType.Sphere, Color.yellow, joint, "Hot", keepCollider: false);
                 hot.GetComponent<Renderer>().sharedMaterial = mats.Glow(new Color(1f, 0.55f, 0.15f));

@@ -15,7 +15,7 @@ namespace Roguelike
         ToolDef inHand;
         Transform stand, seat;
         float standLeft, standFor;
-        int seedling = -1, seedlingGeneration;
+        readonly List<(int id, int generation)> called = new();   // by the whistle, and still here
 
         /// <summary>The tool on the button, for the HUD. Null: they haven't got one.</summary>
         public ToolDef Tool => inHand;
@@ -38,6 +38,7 @@ namespace Roguelike
             if (cfg.tools == null || tools.Count == 0) return;
             foreach (var t in tools) if (resting.TryGetValue(t, out float left) && left > 0f) resting[t] = Mathf.Max(0f, left - dt);
             if (stand != null) TickStand(feet, dt);
+            SendHome();
             if (!run.Armed || !run.Player.ControlEnabled) return;
             if (input.NextToolPressed && tools.Count > 1)
             {
@@ -118,10 +119,26 @@ namespace Roguelike
                 if (id < 0) continue;
                 run.Horde.Grow(id, t.allyScale);
                 run.Horde.Rouse(id);
-                bool bombs = run.Mutations.Level(run.Config.bombSacs) > 0;
-                run.Horde.Charm(id, t.seconds, t.bite, bombs);
-                (seedling, seedlingGeneration) = (id, run.Horde.Generation[id]);
+                run.Horde.Charm(id, t.seconds, t.bite, burstAtEnd: false);
+                called.Add((id, run.Horde.Generation[id]));
                 Puff(OnGround(at), t);
+            }
+        }
+
+        // They've done what they came for, and it's back into the ground before they think of anything else.
+        void SendHome()
+        {
+            for (int i = called.Count - 1; i >= 0; i--)
+            {
+                var (id, generation) = called[i];
+                bool here = run.Horde.IsAlive(id) && run.Horde.Generation[id] == generation;
+                if (here && run.Horde.CharmLeft[id] > 0f) continue;
+                if (here)
+                {
+                    Puff(run.Horde.Position[id], cfg.tools.Find(ToolKind.Whistle));
+                    run.Horde.Remove(id);
+                }
+                called.RemoveAt(i);
             }
         }
 

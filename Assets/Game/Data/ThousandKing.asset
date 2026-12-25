@@ -113,6 +113,7 @@ MonoBehaviour:
   pause: {x: 3, y: 1.9}
   marchPace: 8.5
   marchMetres: 34
+  chases: 46
   winded: 5.5
   joints: 3
   sacks: 5

@@ -423,7 +423,7 @@ namespace Roguelike
             if (dropped) return;   // it isn't in their hand to be followed
             float facing = Yaw(Forward);
             aimYawWorld = facing;
-            if (gun != null)
+            if (gun != null && gunHeld())
             {
                 Vector3 aim = Vector3.ProjectOnPlane(gun.forward, Vector3.up);
                 if (aim.sqrMagnitude > 1e-4f) aimYawWorld = Yaw(aim);

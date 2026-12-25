@@ -189,7 +189,7 @@ namespace Roguelike
         void DrawTool(ref float y)
         {
             if (site.Tool is not { } tool || site.InRange) return;
-            float ready = site.ToolReady, stood = site.StandLeft01;
+            float ready = site.ToolReady, stood = tool.kind == ToolKind.Legs ? site.StandLeft01 : -1f;
             string key = Buttons.Name(Act.Tool);
             float wide = Mathf.Max(30f, keyCap.CalcSize(new GUIContent(key)).x + 16f);
             float alpha = ready >= 1f || stood >= 0f ? 1f : 0.55f;

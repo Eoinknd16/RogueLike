@@ -188,26 +188,25 @@ namespace Roguelike
         {
             if (sim == null) return;
             float dt = Time.deltaTime, t = Time.time;
-            bool near = (sim.Mounds[0] - run.Player.transform.position).sqrMagnitude < 170f * 170f;
-            if (near != wasNear) foreach (Transform child in transform) child.gameObject.SetActive(near);
-            wasNear = near;
-            if (!near) { body.gameObject.SetActive(false); vine.gameObject.SetActive(false); return; }
-            bool over = sim.Move == ShepherdMove.Dead;
-            if (over && dying >= 0f)
+            bool near = (sim.Mounds[0] - run.Player.transform.position).sqrMagnitude < 170f * 170f, over = sim.Move == ShepherdMove.Dead;
+            // She pays wherever they are: a friend may have done it from the other side of the map.
+            if (over && dying >= 0f && (dying += dt) > 1.6f)
             {
-                dying += dt;
-                if (dying > 1.6f)
+                dying = -1f;
+                if (near)
                 {
-                    dying = -1f;
                     Vector3 at = body.position + Vector3.up;
                     run.BurstOpen(at, 1.6f);
                     Spray(at, 60, 9f, petals, 0.2f);
                     Spray(at, 40, 8f, leaves, 0.22f);
-                    body.gameObject.SetActive(false);
-                    dead?.Invoke();
-                    dead = null;
                 }
+                body.gameObject.SetActive(false);
+                dead?.Invoke();
+                dead = null;
             }
+            if (near != wasNear) foreach (Transform child in transform) child.gameObject.SetActive(near);
+            wasNear = near;
+            if (!near) { body.gameObject.SetActive(false); vine.gameObject.SetActive(false); return; }
             Herself(dt, t, over);
             for (int i = 0; i < dolls.Count; i++) Pose(dolls[i], sim.Puppets[i], i, dt, t, over);
             // The one that isn't her goes to nobody in particular.

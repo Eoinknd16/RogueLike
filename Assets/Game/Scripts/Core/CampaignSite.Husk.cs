@@ -142,6 +142,13 @@ namespace Roguelike
                 float clear = cfg.brassback.leaveRange + 4f;
                 if (off.magnitude < clear) fell = bath + (off.sqrMagnitude > 1f ? off.normalized : Vector3.forward) * clear;
             }
+            Vector3 Clear(Vector2 middle, float clear)
+            {
+                Vector3 off = fell - new Vector3(middle.x, fell.y, middle.y);
+                return off.sqrMagnitude >= clear * clear ? fell : new Vector3(middle.x, fell.y, middle.y) + (off.sqrMagnitude > 1f ? off.normalized : Vector3.forward) * clear;
+            }
+            if (king is { Alive: true, Tame: false }) fell = Clear(cfg.king.court, cfg.king.roam + 6f);
+            if (shepherd is { Alive: true }) fell = Clear(cfg.shepherd.glade, cfg.shepherd.leaveRange + 4f);
             if (thief != null && thief.Alive && (fell - thief.Bait).sqrMagnitude < 12f * 12f)
             {
                 Vector3 off = Vector3.ProjectOnPlane(fell - thief.Bait, Vector3.up);   // not on top of the bait

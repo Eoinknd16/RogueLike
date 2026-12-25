@@ -613,7 +613,7 @@ MonoBehaviour:
     kicker: The first hunt
     title: Sunfall Basin
     line: It's warm, and it's beating like a heart. Pip has shut his eye and won't look.
-    next: One down, four to go! The road east of Rib Flats is next, but its creatures haven't moved in yet. See you soon!
+    next: One down, four to go! The Salt Flats are out past Rib Flats, and the Hollowroot's the other way, past Spore Hollow. Take something to drink!
     prompt: Put your hand on it
     reach: 2.4
     touched:

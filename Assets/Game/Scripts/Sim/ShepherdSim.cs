@@ -27,7 +27,16 @@ namespace Roguelike
             public float time;
             /// <summary>What it's about to throw. 0: it's going to hit them with its arms.</summary>
             public int seeds;
+            /// <summary>It's been seen to fall, here.</summary>
+            [Own] public bool shownDown;
             public float T(ShepherdConfig c) => mood == Mood.Rearing ? Mathf.Clamp01(time / c.rears) : 0f;
+        }
+
+        /// <summary>Poison on its way down.</summary>
+        public sealed class Blob
+        {
+            public Vector3 from, at;
+            public float time;
         }
 
         public sealed class Thorn
@@ -47,12 +56,14 @@ namespace Roguelike
         readonly HostileShots shots;
         readonly Strikes strikes;
         [Own] readonly List<float> heard = new();   // how long ago each shot was
-        [Own] float stungIn, clock;
+        [Own] float stungIn;
         [Own] bool wasWild;
+        [Own] int hadDecoy = -1;
+        [Own] Vector3 lobbedAt;   // the last one thrown on this machine
         float turnIn, ringIn, thornIn, poisonIn, tetherLeft, fallsAt, had;
         int next;
         [Own] public readonly List<Vector3> Mounds = new();
-        [Own] readonly List<(Vector3 at, float left)> coming = new();   // poison on its way down
+        const float Lobs = 1.2f;   // seconds poison's in the air
 
         public ShepherdConfig Config { get; }
         public ShepherdMove Move { get; private set; } = ShepherdMove.Asleep;
@@ -61,6 +72,7 @@ namespace Roguelike
         public readonly List<Puppet> Puppets = new();
         public readonly List<Thorn> Thornbushes = new();
         public readonly List<Pool> Pools = new();
+        public readonly List<Blob> Coming = new();
         /// <summary>The mound she's in, or over.</summary>
         public int Where { get; private set; }
         /// <summary>The one she isn't in that beats as if she were. -1: none.</summary>
@@ -125,15 +137,17 @@ namespace Roguelike
             (turnIn, ringIn, thornIn, poisonIn, next) = (2f, 0f, Config.thornsEvery * 0.6f, Config.poisonEvery * 0.8f, 0);
             Thornbushes.Clear();
             Pools.Clear();
-            coming.Clear();
+            Coming.Clear();
             heard.Clear();
+            (hadDecoy, lobbedAt) = (-1, Vector3.zero);
             // Stood round like scarecrows, looking in.
             for (int i = 0; i < Puppets.Count; i++)
             {
                 var p = Puppets[i];
                 p.at = Spot(i * 360f / Puppets.Count + 60f, 6.5f);
                 p.facing = (home - p.at).normalized;
-                (p.mood, p.time, p.seeds) = (Mood.Limp, 0f, 0);
+                (p.mood, p.time, p.seeds, p.shownDown) = (Mood.Limp, 0f, 0, false);
+                if (Lives(p)) horde.Health[p.id] = horde.SpawnHealth[p.id];
             }
             Position = Mounds[Where];
             Begin(ShepherdMove.Asleep);
@@ -166,11 +180,19 @@ namespace Roguelike
         {
             if (Wild && !wasWild) Wilded?.Invoke();
             wasWild = Wild;
+            foreach (var p in Puppets)
+            {
+                bool down = p.mood == Mood.Down;
+                if (down && !p.shownDown) Crumble(p);
+                p.shownDown = down;
+            }
+            // Somebody's hit the mound that wasn't her. Each machine has its own seeds, for its own player.
+            if (hadDecoy >= 0 && Decoy < 0 && Move == ShepherdMove.Herding && (Gifts & Decoys) != 0) Spill(Mounds[hadDecoy]);
+            hadDecoy = Decoy;
             if (Move == ShepherdMove.Dead)
             {
                 Drop();
-                Thornbushes.Clear();
-                Pools.Clear();
+                Clear();
                 Put();
             }
             if (!anew) return;
@@ -184,6 +206,14 @@ namespace Roguelike
         public override void Told(int slot, int what, int which, Vector3 way, string text)
         {
             if (what == Decoys && Decoy >= 0) Burst();
+        }
+
+        // Nothing of hers goes on once she's dead.
+        void Clear()
+        {
+            Thornbushes.Clear();
+            Pools.Clear();
+            Coming.Clear();
         }
 
         void Put()
@@ -223,14 +253,12 @@ namespace Roguelike
         protected override float Step(float dt)
         {
             Warnings.Clear();
-            clock += dt;
             if (Move == ShepherdMove.Dead) return 0f;
             if (!Alive)
             {
                 if (Following) return 0f;
                 Begin(ShepherdMove.Dead);
-                Thornbushes.Clear();
-                Pools.Clear();
+                Clear();
                 Put();
                 Died?.Invoke();
                 return 0f;
@@ -239,9 +267,10 @@ namespace Roguelike
 
             bool anyone = Seek(out var prey);
             Pass(dt);
+            bool poked = Mend(dt);
             if (Move == ShepherdMove.Asleep)
             {
-                if (anyone && !Following && !horde.Peaceful && (Hurt || InTheGlade(Config.wakeRange)))
+                if (anyone && !Following && !horde.Peaceful && (Hurt || poked || InTheGlade(Config.wakeRange)))
                 {
                     Rouse();
                     Pick();
@@ -315,7 +344,7 @@ namespace Roguelike
                     }
                     if (Following) break;
                     if (horde.Health[id] <= fallsAt) { Limp(); Begin(ShepherdMove.Fallen, Config.fallenSeconds); }
-                    else if (T >= 1f) Begin(ShepherdMove.Burrowing, Config.burrowSeconds);
+                    else if (T >= 1f) { Limp(); Begin(ShepherdMove.Burrowing, Config.burrowSeconds); }
                     break;
             }
             if (Move == ShepherdMove.Burrowing) Up = Mathf.MoveTowards(Up, 0f, dt * 9f);
@@ -354,6 +383,36 @@ namespace Roguelike
 
         // ---------- the puppets ----------
 
+        // The ones that have been cut down, whatever she's doing, and the ones that have had long enough to grow back. True if anybody's had a go at one.
+        bool Mend(float dt)
+        {
+            bool poked = false;
+            foreach (var p in Puppets)
+            {
+                if (p.mood == Mood.Down)
+                {
+                    p.time += dt;
+                    if (p.time < Config.puppetBack || Following) continue;
+                    p.at = Spot(360f * (float)rng.NextDouble(), 7f);
+                    (p.mood, p.time, p.shownDown) = (Move is ShepherdMove.Herding or ShepherdMove.Swaying ? Mood.Walking : Mood.Limp, 0f, false);
+                    continue;
+                }
+                if (Following || p.id < 0) continue;
+                bool lives = Lives(p);
+                poked |= !lives || horde.Health[p.id] < horde.SpawnHealth[p.id] - 0.01f;
+                if (lives) continue;
+                (p.mood, p.time, p.id, p.shownDown) = (Mood.Down, 0f, -1, true);
+                Crumble(p);
+            }
+            return poked;
+        }
+
+        void Crumble(Puppet p)
+        {
+            Sounded?.Invoke(Config.crumble, p.at + Vector3.up);
+            Fell?.Invoke(p);
+        }
+
         float Herd(float dt, in PlayerTarget prey)
         {
             float hurt = 0f;
@@ -361,23 +420,8 @@ namespace Roguelike
             for (int i = 0; i < Puppets.Count; i++)
             {
                 var p = Puppets[i];
+                if (p.mood == Mood.Down) continue;
                 p.time += dt;
-                if (p.mood == Mood.Down)
-                {
-                    if (p.time >= Config.puppetBack && !Following)
-                    {
-                        p.at = Spot(360f * (float)rng.NextDouble(), 7f);
-                        (p.mood, p.time) = (Mood.Walking, 0f);
-                    }
-                    continue;
-                }
-                if (!Following && !Lives(p) && p.id >= 0)
-                {
-                    (p.mood, p.time, p.id) = (Mood.Down, 0f, -1);
-                    Sounded?.Invoke(Config.crumble, p.at + Vector3.up);
-                    Fell?.Invoke(p);
-                    continue;
-                }
                 Vector3 to = prey.position - p.at;
                 to.y = 0f;
                 float far = to.magnitude;
@@ -388,7 +432,7 @@ namespace Roguelike
                     {
                         // Round them, each on its own side, and only the one whose turn it is comes right up.
                         bool mine = next % Puppets.Count == i;
-                        Vector3 side = Quaternion.Euler(0f, i * 360f / Puppets.Count + clock * 9f, 0f) * Vector3.forward;
+                        Vector3 side = Quaternion.Euler(0f, i * 360f / Puppets.Count + MoveTime * 9f, 0f) * Vector3.forward;
                         Vector3 goal = mine ? prey.position - way * 2.6f : prey.position + side * 7.5f, go = goal - p.at;
                         go.y = 0f;
                         if (go.magnitude > 0.4f)
@@ -469,6 +513,11 @@ namespace Roguelike
             if (Decoy < 0) return;
             Vector3 at = Mounds[Decoy];
             Decoy = -1;
+            Spill(at);
+        }
+
+        void Spill(Vector3 at)
+        {
             for (int i = 0; i < 10; i++)
                 shots.Fire(at + Vector3.up * 0.9f, Quaternion.Euler(0f, i * 36f, 0f) * Vector3.forward * Config.seedSpeed, Config.seedDamage, Config.seedSize, Config.seedColor, 0f, 2.2f);
             DecoyBurst?.Invoke(at);
@@ -517,16 +566,20 @@ namespace Roguelike
                 // Out of one of the puppets, so it's seen coming.
                 Vector3 from = Position + Vector3.up * (Up + 1f);
                 foreach (var p in Puppets) if (p.mood != Mood.Down) { from = p.at + Vector3.up * 2f; break; }
-                shots.Lob(from, at, 1.2f, Config.poisonDamage, 0.4f, Config.poisonBurst, Config.poisonColor);
-                coming.Add((at, 1.2f));
+                Coming.Add(new Blob { from = from, at = at });
             }
-            for (int i = coming.Count - 1; i >= 0; i--)
+            for (int i = Coming.Count - 1; i >= 0; i--)
             {
-                var (at, left) = coming[i];
-                coming[i] = (at, left - dt);
-                if (left - dt > 0f) continue;
-                coming.RemoveAt(i);
-                Pools.Add(new Pool { at = at, left = Config.poisonLasts });
+                var blob = Coming[i];
+                // Everybody throws their own, since it's only their own player it can land on. One heard of late has less far to go.
+                if (blob.time < Lobs * 0.5f && (blob.at - lobbedAt).sqrMagnitude > 0.01f)
+                {
+                    lobbedAt = blob.at;
+                    shots.Lob(blob.from, blob.at, Lobs - blob.time, Config.poisonDamage, 0.4f, Config.poisonBurst, Config.poisonColor);
+                }
+                if ((blob.time += dt) < Lobs) continue;
+                Coming.RemoveAt(i);
+                Pools.Add(new Pool { at = blob.at, left = Config.poisonLasts });
             }
             float hurt = 0f;
             stungIn -= dt;

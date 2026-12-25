@@ -42,7 +42,7 @@ namespace Roguelike
                 string kit = sight.kind == RoadKind.Pump ? session.UseKit(sight.id) : null;
                 var knows = kit == null ? null : run.Config.families.Find(f => CampaignSession.SpeciesOf(f) == kit);
                 if (sim.Otherwise && !string.IsNullOrEmpty(sight.otherTitle)) Announced?.Invoke(sight.otherTitle, sight.otherLine);
-                else Announced?.Invoke(sight.doneTitle, knows != null ? $"{sight.doneLine}. {knows.displayName} parts can go up to rank II" : sight.doneLine);
+                else Announced?.Invoke(sight.doneTitle, knows != null ? $"{sight.doneLine}. {knows.displayName} parts can go up to rank II" : Over(sight.id) && !string.IsNullOrEmpty(sight.otherLine) ? sight.otherLine : sight.doneLine);
             };
             BindOuterRoad(sim, sight);
             if (sim is CapsRoad caps)
@@ -134,8 +134,7 @@ namespace Roguelike
             {
                 if (r.Done || string.IsNullOrEmpty(r.Sight.hint)) continue;
                 float reach = cfg.roads.hintRange;
-                Vector3 at = r is CapsRoad caps ? Nearest(caps, feet) : r is PlumeRoad plume ? (plume.Grate(0) - feet).sqrMagnitude < (plume.Grate(1) - feet).sqrMagnitude ? plume.Grate(0) : plume.Grate(1) : r.At;
-                if ((at - feet).sqrMagnitude < reach * reach) RoadHint = (r.Sight.id, r.Sight.hint);
+                if ((Meets(r, feet) - feet).sqrMagnitude < reach * reach) RoadHint = (r.Sight.id, r.Sight.hint);
             }
         }
 

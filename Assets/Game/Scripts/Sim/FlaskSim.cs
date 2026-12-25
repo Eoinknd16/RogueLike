@@ -15,6 +15,8 @@ namespace Roguelike
         public bool Drinking => left > 0f;
         /// <summary>A swig was taken.</summary>
         public event Action Drunk;
+        /// <summary>They want one for something besides being hurt (they're dry).</summary>
+        public Func<bool> Thirsty { get; set; }
 
         /// <param name="shareHealed">Of full health, from each swig.</param>
         public FlaskSim(PlayerHealth playerHealth, int swigs, float shareHealed, float drinkSeconds)
@@ -50,7 +52,7 @@ namespace Roguelike
         /// <summary>Starts a swig. False with none left, already drinking, dead or in no need of it.</summary>
         public bool Drink()
         {
-            if (Left <= 0 || Drinking || health.IsDead || health.Current >= health.Max - 0.01f) return false;
+            if (Left <= 0 || Drinking || health.IsDead || health.Current >= health.Max - 0.01f && Thirsty?.Invoke() != true) return false;
             Left--;
             left = seconds;
             Drunk?.Invoke();

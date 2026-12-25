@@ -51,7 +51,7 @@ namespace Roguelike
             var c = cfg.chapter;
             var gold = new Color(1f, 0.78f, 0.35f);
             if (!ChapterRead) leads.Add(new Lead { id = "chapter", title = c.leadTitle, line = c.leadLine, at = flames[0].parent.position, color = gold });
-            else leads.Add(new Lead { id = "chapter/next", kind = LeadKind.Explore, title = c.nextTitle, line = c.nextLine, at = run.Map != null && run.Map.TryMarker(c.nextMarker, out var road) ? road : null, color = gold });
+            else if (cfg.regions == null || !cfg.regions.regions.Exists(r => r.story.Count > 0)) leads.Add(new Lead { id = "chapter/next", kind = LeadKind.Explore, title = c.nextTitle, line = c.nextLine, at = run.Map != null && run.Map.TryMarker(c.nextMarker, out var road) ? road : null, color = gold });
         }
 
         /// <summary>Everything the page adds up.</summary>

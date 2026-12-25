@@ -40,7 +40,7 @@ namespace Roguelike
         /// <summary>A road event's been seen to, or a boss has, here.</summary>
         bool StepDone(string id) => session.GetFlag("road", id) != 0 || session.WardenBeaten(id) || session.HuntDone(id);
 
-        bool InTime(PersonLine l) => (string.IsNullOrEmpty(l.after) || StepDone(l.after)) && (string.IsNullOrEmpty(l.until) || !StepDone(l.until));
+        bool InTime(PersonLine l) => (string.IsNullOrEmpty(l.after) || StepDone(l.after)) && (string.IsNullOrEmpty(l.until) || !StepDone(l.until) && !Over(l.until));
 
         // Somebody, where they work, or up whatever they're stuck on.
         void Meet(PersonDef who)

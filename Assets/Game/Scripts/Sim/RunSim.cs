@@ -102,10 +102,13 @@ namespace Roguelike
         /// <summary>The kick of the player's own gun since this was last asked, for the view to apply.</summary>
         public Vector3 TakeRecoil()
         {
-            var kick = recoil;
+            var kick = GunStand == null ? recoil : Vector3.zero;
             recoil = Vector3.zero;
             return kick;
         }
+
+        // Where a shot's heard from: wherever the gun is.
+        Vector3 Bang => GunStand ?? lastFeet;
 
         /// <summary>The Spore Thrower's feed. Idle for every other gun.</summary>
         public SporeFeedSim SporeFeed { get; }
@@ -221,16 +224,16 @@ namespace Roguelike
 
             Horde.Killed += OnEnemyKilled;
             // Every shot is loud: calm creatures nearby wake up.
-            if (Territory != null) Gun.Fired += () => Horde.ShotHeard(lastFeet, config.territory.shotNoiseRadius);
-            Gun.Fired += () => Regions?.Heard(lastFeet);
-            SporeFeed.Thrown += () => Regions?.Heard(lastFeet);
+            if (Territory != null) Gun.Fired += () => Horde.ShotHeard(Bang, config.territory.shotNoiseRadius);
+            Gun.Fired += () => Regions?.Heard(Bang);
+            SporeFeed.Thrown += () => Regions?.Heard(Bang);
             Eating.Eaten += (family, total) => Regions?.Freshen(Regions.Config.mealFreshens);
             Bullets.HitWall += at => Regions?.Struck(at);
             // Spraying is quieter than shooting; a cloud isn't.
             if (Territory != null)
             {
-                SporeFeed.Sprayed += () => Horde.ShotHeard(lastFeet, config.territory.shotNoiseRadius * 0.5f);
-                SporeFeed.Thrown += () => Horde.ShotHeard(lastFeet, config.territory.shotNoiseRadius);
+                SporeFeed.Sprayed += () => Horde.ShotHeard(Bang, config.territory.shotNoiseRadius * 0.5f);
+                SporeFeed.Thrown += () => Horde.ShotHeard(Bang, config.territory.shotNoiseRadius);
             }
             if (Thorns != null) Gun.Fired += () => Thorns.OnFired(lastMuzzle, Gun.AimPoint - lastMuzzle, Mutations.Level(config.cactusThorns));
             Bullets.Hit += OnBulletHit;

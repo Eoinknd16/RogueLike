@@ -79,6 +79,20 @@ namespace Roguelike.Tests
             }
         }
 
+        [Test]
+        public void EitherRegionCanBeDoneFirst()
+        {
+            // Nothing in one waits for anything in the other, or for the Basin.
+            foreach (var r in regions.regions)
+            {
+                var own = roads.sights.Where(s => r.Holds(On(s.at))).ToList();
+                foreach (var s in own) if (!string.IsNullOrEmpty(s.needs)) Assert.IsTrue(own.Exists(x => x.id == s.needs), $"{s.id} needs {s.needs}, which isn't in {r.id}");
+            }
+            // And whoever comes straight from the Basin is strong enough for either.
+            int basin = Levels.LevelFor(1900, campaign.levels);
+            foreach (var r in regions.regions) Assert.That(basin, Is.InRange(r.levels.x, r.levels.y), r.id);
+        }
+
         // ---------- the salt ----------
 
         RegionSim Regions() => run.Regions = new RegionSim(regions, run.Horde);
@@ -429,6 +443,89 @@ namespace Roguelike.Tests
         }
 
         [Test]
+        public void ShootingTheMiddleOfAGlowingJointHitsIt()
+        {
+            var k = King();
+            Step(k.Court);
+            k.Pull();
+            Assert.IsTrue(Until(k, KingMove.Winded, () => k.Court));
+            Step(k.Court, 1.5f);   // he's sunk as far as he goes
+            foreach (var s in k.Segments)
+            {
+                if (!s.open) continue;
+                Vector3 glow = s.at + s.facing * KingSim.JointAhead + Vector3.up * (k.High + KingSim.JointAbove), side = Vector3.Cross(Vector3.up, s.facing);
+                foreach (float way in new[] { -1f, 1f }) Assert.AreEqual(s.id, run.Horde.Raycast(glow + side * (way * 12f), -side * way, 0f, 24f, out _), "From the side");
+            }
+        }
+
+        [Test]
+        public void NothingHurtsHimUntilHesStopped()
+        {
+            var k = King(called: false);
+            Step(k.Court);
+            int head = -1;
+            for (int i = 0; i < run.Horde.Count; i++) if (Mathf.Abs(run.Horde.SpawnHealth[run.Horde.Live[i]] - campaign.king.health) < 1f) head = run.Horde.Live[i];
+            run.Horde.Poison(head, 50f, 5f);
+            for (int i = 0; i < 300; i++) { run.Horde.Damage(head, 60f, byPlayer: true); Step(k.Court); }
+            Assert.AreEqual(KingMove.Walking, k.Move);
+            Assert.AreEqual(1f, k.Health01, 0.001f);
+        }
+
+        [Test]
+        public void PoisonDoesntGetInThroughThePlanks()
+        {
+            var k = King();
+            Step(k.Court);
+            k.Pull();
+            Assert.IsTrue(Until(k, KingMove.Circling, () => k.Court));
+            float had = k.Health01;
+            foreach (var s in k.Segments) run.Horde.Poison(s.id, 7f, 3f);
+            Step(k.Court, 2f);
+            Assert.AreEqual(had, k.Health01, 0.0005f);
+        }
+
+        [Test]
+        public void StandingWellBackIsntSafeEither()
+        {
+            var k = King();
+            Vector3 back = k.Court + Vector3.right * 34f;
+            Step(k.Court);
+            k.Pull();
+            float near = float.MaxValue;
+            for (float t = 0f; t < 25f; t += Dt) { Step(back); if (k.Move == KingMove.Marching) near = Mathf.Min(near, new Vector2(k.Position.x - back.x, k.Position.z - back.z).magnitude); }
+            Assert.Less(near, 4f, "He comes all the way");
+        }
+
+        [Test]
+        public void WhereHesLyingInAFriendsWorldTheMillsOnItsKneesInThisOne()
+        {
+            // The host saw him fall, and somebody's joined since: here he's only ever been the mill.
+            var theirs = King();
+            Step(theirs.Court);
+            theirs.Pull();
+            Assert.IsTrue(Until(theirs, KingMove.Winded, () => theirs.Court));
+            run.Horde.Damage(theirs.Segments.Find(s => s.open).id, 1e5f, byPlayer: true);
+            Assert.IsTrue(Until(theirs, KingMove.Dead, () => theirs.Court, 40f));
+            var here = new RunSim(config, territories: false) { Waves = false };
+            here.UseCampaignRules(false);
+            here.Horde.Visiting = true;
+            var mill = new KingSim(campaign.king, here.Horde, new HostileShots(here.Horde), config.families.IndexOf(campaign.king.family), called: true, tame: true);
+            here.AddBoss(4, mill);
+            int died = 0;
+            mill.Died += () => died++;
+            var said = new Roguelike.Net.Packer();
+            Roguelike.Net.SimState.Write(said, theirs);
+            var head = theirs.Headline;
+            mill.Lay(head, new float[0], fresh => Roguelike.Net.SimState.Read(new Roguelike.Net.Unpacker().Open(said.Message), mill, fresh));
+            for (int i = 0; i < 180; i++) here.Tick(Dt, mill.Court, mill.Court + Vector3.up, null);
+            Assert.AreEqual(0, died);
+            Assert.IsTrue(mill.Fallen);
+            Assert.AreEqual(KingMove.Waiting, mill.Move);
+            Assert.AreEqual(1f, mill.Sunk);
+            Assert.IsTrue(mill.Shades(mill.Brake));
+        }
+
+        [Test]
         public void StandingInTheGapIsSafeAndStandingInTheWallIsnt()
         {
             var k = King();
@@ -436,7 +533,7 @@ namespace Roguelike.Tests
             Step(at);
             k.Pull();
             Assert.IsTrue(Until(k, KingMove.Circling, () => at));
-            for (int i = 0; i < run.Horde.Count; i++) if (run.Horde.Health[run.Horde.Live[i]] < 1e5f) run.Horde.Health[run.Horde.Live[i]] = campaign.king.health * 0.4f;
+            for (int i = 0; i < run.Horde.Count; i++) if (Mathf.Abs(run.Horde.SpawnHealth[run.Horde.Live[i]] - campaign.king.health) < 1f) run.Horde.Health[run.Horde.Live[i]] = campaign.king.health * 0.4f;
             Assert.IsTrue(Until(k, KingMove.Spinning, () => at + Vector3.right * 30f));
             Assert.IsTrue(k.Changed);
             Vector3 Along(float r) => k.Court + Quaternion.Euler(0f, k.WallAngle, 0f) * Vector3.forward * r;
@@ -624,6 +721,40 @@ namespace Roguelike.Tests
         }
 
         [Test]
+        public void CutDownWhileItsHangingLimpItStaysDownToo()
+        {
+            var s = Shepherd();
+            Until(s, ShepherdMove.Herding, () => Glade);
+            run.Horde.Damage(Herself(s), campaign.shepherd.tether / campaign.shepherd.hidden + 5f, byPlayer: true);
+            Step(Glade, 0.1f);
+            Assert.AreEqual(ShepherdMove.Found, s.Move);
+            var p = s.Puppets[1];
+            int fell = 0;
+            s.Fell += _ => fell++;
+            run.Horde.Damage(p.id, campaign.shepherd.puppetHealth / campaign.shepherd.puppetSoft + 5f, byPlayer: true);
+            Step(Glade, 0.5f);
+            Assert.AreEqual(ShepherdSim.Mood.Down, p.mood);
+            Assert.AreEqual(1, fell);
+            Assert.AreEqual(3, run.Horde.Count, "Her, and the two that are left");
+        }
+
+        [Test]
+        public void HittingAScarecrowWakesHerAndLeavingPutsThemRight()
+        {
+            var s = Shepherd();
+            Vector3 off = Glade + Vector3.right * 30f;
+            Step(off, 1f);
+            Assert.AreEqual(ShepherdMove.Asleep, s.Move);
+            run.Horde.Damage(s.Puppets[0].id, 40f, byPlayer: true);
+            Step(off);
+            Assert.AreEqual(ShepherdMove.Waking, s.Move);
+            Step(Glade + Vector3.right * 200f, campaign.shepherd.forgetSeconds + 1f);
+            Assert.AreEqual(ShepherdMove.Asleep, s.Move);
+            Step(off, 1f);
+            Assert.AreEqual(ShepherdMove.Asleep, s.Move, "And she isn't woken again by the same hit");
+        }
+
+        [Test]
         public void SheDiesOnceAndTakesThemWithHer()
         {
             var s = Shepherd(7);
@@ -667,6 +798,34 @@ namespace Roguelike.Tests
             run.Horde.Awake[cross] = true;
             run.Tick(Dt, at + Vector3.back * 20f, at + Vector3.up, null);
             Assert.AreEqual(cross, run.Gun.Target, "From where he is, not from where they are");
+        }
+
+        [Test]
+        public void HisShotsAreHeardWhereHeIsAndDontKickThem()
+        {
+            Regions();
+            var ear = new RegionSim.Ear { region = regions.regions[1], at = new Vector3(0f, 0f, 3f) };
+            var theirs = new RegionSim.Ear { region = regions.regions[1], at = new Vector3(40f, 0f, 0f) };
+            run.Regions.Ears.AddRange(new[] { ear, theirs });
+            run.GunStand = Vector3.zero;
+            (run.Gun.AutoAim, run.Gun.AutoFire, run.Gun.AutoLeavesCalm) = (true, true, true);
+            int cross = run.Horde.Spawn(0, new Vector3(0f, 0f, 9f));
+            run.Horde.Awake[cross] = true;
+            for (int i = 0; i < 40; i++) { run.Horde.Health[cross] = 500f; run.Tick(Dt, new Vector3(40f, 0f, 1f), Vector3.up, null); }
+            Assert.Greater(ear.heard + (ear.screamed < 100f ? 1f : 0f), 0f);
+            Assert.AreEqual(0f, theirs.heard);
+            Assert.AreEqual(Vector3.zero, run.TakeRecoil());
+        }
+
+        [Test]
+        public void AFlaskIsWorthDrinkingWhenTheyreOnlyDry()
+        {
+            bool dry = false;
+            var flask = new FlaskSim(run.Health, 2, 0.4f, 1f) { Thirsty = () => dry };
+            Assert.IsFalse(flask.Drink(), "Whole, and not thirsty");
+            dry = true;
+            Assert.IsTrue(flask.Drink());
+            Assert.AreEqual(1, flask.Left);
         }
 
         [Test]

@@ -19,6 +19,7 @@ namespace Roguelike
             [Own] public Vector3 at, facing = Vector3.forward;
             /// <summary>Seconds since it turned out to be nothing.</summary>
             [Own] public float since = 100f;
+            [Own] public bool shown;
             /// <summary>Metres walked, for its feet.</summary>
             [Own] public float walked;
         }
@@ -57,7 +58,7 @@ namespace Roguelike
 
         protected override void Arrive()
         {
-            foreach (var c in Caravans) c.since = 100f;
+            foreach (var c in Caravans) (c.since, c.shown) = (100f, false);
             if (Following || Done) return;
             Real = Caravans.Count > 0 ? Mathf.Min(Caravans.Count - 1, (int)(horde.NextRandom() * Caravans.Count)) : 0;
             foreach (var c in Caravans) c.popped = false;
@@ -96,7 +97,7 @@ namespace Roguelike
 
         void Pop(Caravan c)
         {
-            (c.popped, c.since) = (true, 0f);
+            (c.popped, c.shown, c.since) = (true, true, 0f);
             Play(cfg.caravanPops, c.at + Vector3.up);
             Popped?.Invoke(c);
         }
@@ -108,7 +109,11 @@ namespace Roguelike
 
         protected override void Caught(int was, bool anew)
         {
-            foreach (var c in Caravans) if (c.popped && c.since > 99f) { c.since = 0f; Popped?.Invoke(c); }
+            foreach (var c in Caravans)
+            {
+                if (c.popped && !c.shown) Pop(c);
+                else if (!c.popped) c.shown = false;
+            }
         }
 
         protected override float Step(in VaultStep s)

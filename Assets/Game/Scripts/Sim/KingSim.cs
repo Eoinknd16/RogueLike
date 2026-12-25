@@ -15,7 +15,10 @@ namespace Roguelike
     public sealed class KingSim : Fight
     {
         const int Pulls = 1;
-        const float Whole = 1e6f;
+        // More than anything does in one step, and little enough that a scratch still counts.
+        const float Whole = 20000f;
+        /// <summary>How far ahead of its cart's middle a joint is, metres, and how far above. The models are made to it.</summary>
+        public const float JointAhead = 2.1f, JointAbove = 0.55f;
 
         /// <summary>One length of him: a body that takes the damage for all of him.</summary>
         public sealed class Segment
@@ -47,7 +50,7 @@ namespace Roguelike
         [Own] readonly List<Vector3> trail = new();   // where his head's been, newest first
         [Own] float walked, wallIn, sank;
         [Own] bool wasChanged, laid;
-        float gone, restIn, sackIn, spinIn, ran, spinAt, spinWay = 1f, side = 1f, boltIn;
+        float gone, restIn, sackIn, spinIn, ran, runUp, spinAt, spinWay = 1f, side = 1f, boltIn;
         Vector3 marchWay = Vector3.forward, bolt = Vector3.forward;
 
         public KingConfig Config { get; }
@@ -83,6 +86,8 @@ namespace Roguelike
 
         /// <summary>There's nobody driving, and it only goes where it's told: on its rounds, or down on its knees at the court.</summary>
         public bool Tame { get; }
+        /// <summary>It's only the mill here, but in the host's world he's still lying where he fell.</summary>
+        [Own] public bool Fallen { get; private set; }
 
         /// <param name="tame">Somebody's already seen to him, and this is only the mill.</param>
         public KingSim(KingConfig config, HordeSim hordeSim, HostileShots hostile, int familyIndex, bool called, bool tame = false, int seed = 11)
@@ -111,7 +116,7 @@ namespace Roguelike
         /// <summary>He's between them and the sun.</summary>
         public bool Shades(Vector3 feet)
         {
-            if (Move >= KingMove.Toppling) return false;
+            if (Move >= KingMove.Toppling && !Tame) return false;
             foreach (var s in Segments) if (Flat(s.at - feet) < Config.gap * 0.62f) return true;
             return false;
         }
@@ -318,8 +323,10 @@ namespace Roguelike
             {
                 horde.Place(id, Position + Vector3.up * (driver ? 0f : High - Config.headRadius * 0.4f), Facing);
                 horde.Awake[id] = !Resting;
-                horde.Softness[id] = (driver ? 1f : Config.head) / share;
+                // On his rounds he doesn't notice, and nothing gets through.
+                horde.Softness[id] = Resting ? 0f : (driver ? 1f : Config.head) / share;
                 horde.BlastShare[id] = driver ? 1f : Config.blasts;
+                if (Resting && !Following) horde.Health[id] = horde.SpawnHealth[id];
             }
             foreach (var s in Segments)
             {
@@ -336,8 +343,10 @@ namespace Roguelike
                     if (s.id < 0) continue;
                     s.generation = horde.Generation[s.id];
                 }
-                horde.Place(s.id, s.at + Vector3.up * (High - Config.segmentRadius * 0.5f), s.facing);
+                // An open joint's what there is to hit, so that's where its body goes.
+                horde.Place(s.id, s.open ? s.at + s.facing * (JointAhead * 0.85f) + Vector3.up * (High + JointAbove - Config.segmentRadius) : s.at + Vector3.up * (High - Config.segmentRadius * 0.5f), s.facing);
                 horde.Awake[s.id] = !Resting;
+                if (!s.open) horde.PoisonLeft[s.id] = 0f;   // it doesn't get in through the planks
                 horde.Softness[s.id] = (s.open ? Config.joint : Config.hide) / share;
                 horde.BlastShare[s.id] = Config.blasts;
             }
@@ -350,7 +359,12 @@ namespace Roguelike
             foreach (var s in Segments)
             {
                 s.flash = Mathf.Max(0f, s.flash - dt * 6f);
-                if (s.id < 0 || !horde.IsAlive(s.id) || horde.Generation[s.id] != s.generation) continue;
+                if (s.id < 0) continue;
+                if (!horde.IsAlive(s.id) || horde.Generation[s.id] != s.generation)
+                {
+                    if (!Resting) took += Whole;   // more than a whole cart's worth, in one go
+                    continue;
+                }
                 if (horde.HitFlash[s.id] > 0.9f) s.flash = 1f;
                 float lost = Whole - horde.Health[s.id];
                 horde.Health[s.id] = horde.SpawnHealth[s.id] = Whole;
@@ -431,6 +445,15 @@ namespace Roguelike
         {
             if (Changed && !wasChanged) Turned?.Invoke();
             wasChanged = Changed;
+            Fallen = Tame && Move >= KingMove.Toppling;
+            if (Fallen)
+            {
+                // Somebody who's only just come has never seen him up: here he's down on his knees at his court.
+                (Move, Called, laid) = (KingMove.Waiting, true, false);
+                gone = Stop();
+                LayTrail();
+                return;
+            }
             if (Move is KingMove.Toppling or KingMove.Dead) { Drop(); Put(); }
             if (!anew) return;
             var before = (KingMove)was;
@@ -441,7 +464,11 @@ namespace Roguelike
             else if (Move == KingMove.Dead) { if (before != KingMove.Dead) Died?.Invoke(); }
             else if (Move == KingMove.Waking) { if (before != KingMove.Waking) Woke?.Invoke(); }
             else if (Move == KingMove.Coming) { if (before != KingMove.Coming) Pulled?.Invoke(); }
-            else if (Resting && before is not (KingMove.Walking or KingMove.Waiting or KingMove.Coming)) { LayTrail(); GaveUp?.Invoke(); }
+            else if (Resting && before is not (KingMove.Walking or KingMove.Waiting or KingMove.Coming))
+            {
+                LayTrail();
+                if (before < KingMove.Toppling) GaveUp?.Invoke();
+            }
         }
 
         protected override float Step(float dt)
@@ -453,6 +480,7 @@ namespace Roguelike
                 Pass(dt);
                 // Down on its knees, but for when it's on its way somewhere.
                 sank = Mathf.MoveTowards(sank, Move == KingMove.Walking ? 0f : 1f, dt * 0.7f);
+                if (Fallen && trail.Count > 0) Position = trail[0];
                 if (Move != KingMove.Walking) { Stand(dt); return 0f; }
                 Rounds(dt, Config.pace);
                 Warnings.Clear();
@@ -532,6 +560,12 @@ namespace Roguelike
                 case KingMove.Spinning:
                 case KingMove.Reversing:
                     hurt += Spin(dt);
+                    // Whoever's stood out where it can't reach gets the sacks instead.
+                    if (Flat(prey.position - home) > WallEnd && (sackIn -= dt) <= 0f)
+                    {
+                        sackIn = Config.sackEvery * 0.4f;
+                        Toss(prey.position);
+                    }
                     if (T < 1f) break;
                     if (Move == KingMove.Spinning) Begin(KingMove.Whistling, Config.whistles);
                     else { OpenUp(Config.joints + 1); Begin(KingMove.Dizzy, Config.dizzy); }
@@ -629,7 +663,9 @@ namespace Roguelike
                 Begin(KingMove.Centring);
                 return hurt;
             }
-            ran = 0f;
+            // Right over them and out the other side, wherever they've gone to stand.
+            float far = Flat((horde.Someone(this.prey, Me, MeAlive, out var after) ? after : prey).position - Position);
+            (ran, runUp) = (0f, Mathf.Clamp(far + 8f, Config.marchMetres, Mathf.Max(Config.marchMetres, Config.chases * 2f)));
             Begin(KingMove.Marching);
             return hurt;
         }
@@ -651,14 +687,16 @@ namespace Roguelike
             Vector3 to = prey.position - Position;
             to.y = 0f;
             float pace = Config.marchPace * (Changed ? 1.12f : 1f);
-            bool lining = ran < Config.marchMetres * 0.3f && to.magnitude > 5f;
+            float most = Mathf.Max(Config.marchMetres, runUp);
+            bool lining = ran < most * 0.3f && to.magnitude > 5f;
             if (lining) marchWay = to.normalized;
             float hurt = Steer(dt, Position + marchWay * 10f, pace, lining ? 1.7f : 0.4f);
             ran += pace * dt;
             Vector3 off = Position - home;
             off.y = 0f;
-            bool outside = off.magnitude > Config.roam && Vector3.Dot(off, Facing) > 0f && ran > 6f;
-            if (Following || ran < Config.marchMetres && !outside) return hurt;
+            float edge = Mathf.Clamp(Flat(prey.position - home) + 5f, Config.roam, Mathf.Max(Config.roam, Config.chases));
+            bool outside = off.magnitude > edge && Vector3.Dot(off, Facing) > 0f && ran > 6f;
+            if (Following || ran < most && !outside) return hurt;
             side = Vector3.Cross(off, Facing).y >= 0f ? 1f : -1f;
             OpenUp(Config.joints);
             Begin(KingMove.Winded, Config.winded * (Changed ? 0.85f : 1f));

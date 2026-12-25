@@ -1,6 +1,36 @@
 # What's new, and how to try it
 
-Built from 22 to 25 December 2026. This page covers what's in the Unity project. **The launcher still has v0.2.2,** which doesn't have the first section below. All 565 tests pass.
+Built from 22 to 25 December 2026. This page covers what's in the Unity project. **The launcher still has v0.2.2,** which doesn't have the first two sections below. All 604 tests pass.
+
+## Two new regions
+
+You wanted a longer game and somewhere else to go. The **Salt Flats** and the **Hollowroot** now have creatures, a story in three or four steps, a boss each and a prize each. You can walk in from the start, but the Flats are meant for levels 5 to 15 and the Hollowroot for 10 to 22. Once the Basin's three bosses are done, the top left sends you there.
+
+**To go there with your own character:** open the map (**M**), find *Outside the Basin* in the list, and pick something. A marker leads you to it.
+
+**To see it all quickly in the editor:** press **Home** for the test character, then **Page Down** until you get to the stop you want. The new ones come after the other things on the roads, and then there's the King, the Shepherd, a sail and a flower.
+
+**The Salt Flats**
+
+- **The sun dries you out.** There's a bar for it. Stand in the shade or by water, eat something, or drink. At night it's slower.
+- **Sixteen sails** are lying about. Press **E** and that one's shade for good.
+- **Three caravans** are going round, and two aren't there. Look at the ground behind them.
+- **Three mirrors** need turning until the light gets to the lamp.
+- **The Thousand-Legged King** walks about with a palace on his back, and his shadow is the best shade there is. Pull his brake, then shoot whatever glows.
+- **You win his legs.** Press **V** and Pip stands on them and shoots by himself.
+
+**The Hollowroot**
+
+- **Nothing sees well there, but everything hears you.** So do the flowers. Shoot too much near one and it screams for its friends. Pick it first and it can't.
+- **Somebody's singing out of tune.** Find out which of them it is.
+- **A pollen beetle** wants walking home. It opens the flowers along the way, and those throw you a long way.
+- **Three horns** help the boss. You can shut two, so choose what you'd rather not fight.
+- **The Hollow Shepherd** hides, and her scarecrows throw your own shots back at you if they hear them.
+- **You win her whistle.** **V** calls two seedlings to fight for you, and **T** swaps between the two prizes.
+
+A bot that plays like an average person beats either boss nine times in ten at the right level, in about three minutes. At level 5 the King usually beats it.
+
+**Tell me:** whether drying out is interesting or a chore, whether you worked out the caravans and the singers by yourself, and which boss is better. The numbers are in `Regions.asset`, `ThousandKing.asset`, `HollowShepherd.asset` and `Tools.asset`, all in `Assets/Game/Data`.
 
 ## Since your playtest
 
@@ -90,7 +120,7 @@ In the editor, **Page Down** steps through them. **Tell me** what you think of t
 
 1. Press Play, choose *Campaign*, and carry on with your own save.
 2. Press **Home**. That swaps to a test character at level 10 with every gun, part, frame and the grapple, and the pump already running. It has its own save folder, so yours isn't touched. Home again goes back.
-3. Press **Page Down** to jump to the next thing to try, all 36 of them in turn, and **Page Up** for the one before. **F6** makes you invincible.
+3. Press **Page Down** to jump to the next thing to try, each of them in turn, and **Page Up** for the one before. **F6** makes you invincible.
 
 These keys only work in the editor and development builds. To find things properly instead: north is the way you face when you start, M opens the map, and *Leads* on it can mark the way to most of these.
 

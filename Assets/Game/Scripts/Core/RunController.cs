@@ -379,7 +379,8 @@ namespace Roguelike
             bool drawing = b != null && Sim.Gun.Breath.Drawing;
             zoomLeft = drawing ? b.zoomStays : b == null ? 0f : zoomLeft - dt;
             var heavy = GunInUse.spin;
-            player.Motor.Pace = drawing ? b.pace : heavy != null ? Mathf.Lerp(1f, Eased(heavy.pace), Sim.Gun.Spin.Speed) : GunInUse.payload != null && aimFaceLeft > 0f ? Eased(GunInUse.payload.pace) : 1f;
+            // It weighs nothing while it's stood on legs of its own.
+            player.Motor.Pace = Sim.GunStand != null ? 1f : drawing ? b.pace : heavy != null ? Mathf.Lerp(1f, Eased(heavy.pace), Sim.Gun.Spin.Speed) : GunInUse.payload != null && aimFaceLeft > 0f ? Eased(GunInUse.payload.pace) : 1f;
             // Shooting plants the feet a bit: it's damage or distance, not both.
             if (GunInput.trigger) player.Motor.Pace = Mathf.Min(player.Motor.Pace, player.FiringPace);
             if (Burden < 1f) player.Motor.Pace = Mathf.Min(player.Motor.Pace, Burden);
@@ -620,6 +621,7 @@ namespace Roguelike
             Sim.Gun.AutoAim = at != null || config.gun.startAutoAim;
             Sim.Gun.AutoFire = at != null || config.gun.startAutoFire;
             Sim.Gun.AutoLeavesCalm = at != null;
+            Sim.Gun.Forget();   // a shot half squeezed when he left their hand isn't let off when he's back in it
         }
 
         /// <summary>A soft puff's colour, for SpawnShard.</summary>
@@ -806,7 +808,8 @@ namespace Roguelike
             if (Buttons.Pad && GameSettings.AimHelp) follow.OnTarget = Horde.NearLine(ray.origin, ray.direction, start, end, follow.SlowsWithin);
             int enemy = Horde.Raycast(ray.origin, ray.direction, start, dist, out float enemyDist);
             if (enemy >= 0) dist = enemyDist;
-            gi.aimEnemy = enemy;
+            // Stood on his legs, Pip picks for himself, whatever they're looking at.
+            gi.aimEnemy = Sim.GunStand == null ? enemy : -1;
             gi.aimPoint = ray.origin + ray.direction * dist;
             return gi;
         }

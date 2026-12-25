@@ -24,7 +24,7 @@ namespace Roguelike
         public string doneTitle, doneLine;
         [Tooltip("Rescue: what the list beside the map says about it.")]
         public string lead;
-        [Tooltip("For the ones that can end another way.")]
+        [Tooltip("For the ones that can end another way. The line alone is for one that leads up to a boss who's already dead.")]
         public string otherTitle, otherLine;
         [Tooltip("Rescue: who's going round it and how many, and what whoever it is has climbed on, how high that is and how wide, metres. Empty and 0: the usual.")]
         public EnemyFamilyConfig family;

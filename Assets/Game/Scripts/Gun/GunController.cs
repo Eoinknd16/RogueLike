@@ -1015,8 +1015,8 @@ namespace Roguelike
         /// <summary>What there is of the gun: nothing, a bare chassis, or Pip in it.</summary>
         public enum Assembly { Complete, Chassis, None }
         Assembly assembly;
-        /// <summary>False when the hand is empty.</summary>
-        public bool Held => assembly != Assembly.None;
+        /// <summary>False when the hand is empty, or he's sat somewhere by himself.</summary>
+        public bool Held => assembly != Assembly.None && PosedAt == null;
 
         /// <summary>Call ApplyMutations afterwards to show the change.</summary>
         public void SetAssembly(Assembly now)

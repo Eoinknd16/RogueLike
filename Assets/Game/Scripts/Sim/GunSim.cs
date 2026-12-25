@@ -106,6 +106,15 @@ namespace Roguelike
         /// <summary>True when Pip chose this tick's target himself, against or without the player's aim.</summary>
         public bool PipActing { get; private set; }
 
+        /// <summary>Whatever shot was being held back is off.</summary>
+        public void Forget()
+        {
+            squeezing = queued = false;
+            squeeze = 0f;
+            Breath.Drop();
+            Burst.Stop();
+        }
+
         /// <param name="holderPosition">The player's feet. AutoAim picks targets by distance from here.</param>
         /// <param name="muzzle">Where bullets leave the gun.</param>
         public void Tick(float dt, bool canFire, Vector3 holderPosition, Vector3 muzzle, GunInput input)
@@ -113,16 +122,11 @@ namespace Roguelike
             Target = -1;
             PipActing = false;
             // Frozen behind a menu: the finger is off the trigger, but that isn't letting go of a shot.
-            if (dt <= 0f)
-            {
-                squeezing = queued = false;
-                squeeze = 0f;
-                Breath.Drop();
-                Burst.Stop();
-            }
+            if (dt <= 0f) Forget();
             if (canFire)
             {
-                if (AutoAim) Target = horde.FindNearest(holderPosition, cfg.range, awakeOnly: AutoLeavesCalm);
+                // By himself he doesn't waste any on what the water won't get to.
+                if (AutoAim) Target = horde.FindNearest(holderPosition, AutoLeavesCalm && cfg.jet != null ? Mathf.Min(cfg.range, cfg.jet.range) : cfg.range, awakeOnly: AutoLeavesCalm);
                 else if (input.trigger || squeezing || queued)
                 {
                     if (HijackRadius > 0f)

@@ -323,6 +323,156 @@ namespace Roguelike.Tests
             Assert.AreEqual(0, Bodies(guest));
         }
 
+        [Test]
+        public void AGuestSeesWhatTheShepherdThrowsAndWhatFalls()
+        {
+            Join();
+            var hers = new List<ShepherdSim>();
+            var c = config.campaign.shepherd;
+            ShepherdSim Make(Machine m)
+            {
+                var s = new ShepherdSim(c, m.Horde, m.run.Shots, m.run.Strikes, Family(c.family));
+                s.Lend(ShepherdSim.Poison | ShepherdSim.Decoys);
+                m.run.AddBoss(5, s);
+                hers.Add(s);
+                return s;
+            }
+            // The host's world's been going a while before the guest's there to see it.
+            var a = Make(host);
+            Vector3 glade = new(c.glade.x, 0f, c.glade.y);
+            host.goes = () => glade + Circling(6f)();
+            Run(9f);
+            var b = Make(guest);
+            guest.goes = () => glade + Circling(8f, 150f, -5f)();
+            Assert.IsTrue(Until(() => b.Move == ShepherdMove.Herding, 20f));
+            int lobbed = 0, landed = 0, fell = 0, burst = 0;
+            float astray = 0f;
+            b.Fell += _ => fell++;
+            b.DecoyBurst += _ => burst++;
+            bool had = false;
+            Run(16f, () =>
+            {
+                bool now_ = guest.run.Shots.Live.Any(s => s.burst > 0f);
+                if (now_ && !had) lobbed++;
+                had = now_;
+                landed = Mathf.Max(landed, b.Pools.Count);
+                if (b.Move == ShepherdMove.Herding && a.Move == ShepherdMove.Herding)
+                    for (int i = 0; i < a.Puppets.Count; i++) if (a.Puppets[i].mood == b.Puppets[i].mood) astray = Mathf.Max(astray, (a.Puppets[i].at - b.Puppets[i].at).magnitude);
+            });
+            Assert.GreaterOrEqual(lobbed, 2, "It's seen coming");
+            Assert.LessOrEqual(lobbed, 3, "And once each");
+            Assert.Greater(landed, 0);
+            Assert.Less(astray, 1.2f, "They walk the same way");
+            // The guest hits the mound that isn't her.
+            Assert.IsTrue(Until(() => b.Decoy >= 0 && b.Move == ShepherdMove.Herding, 20f));
+            guest.run.Strikes.Along(b.Mounds[b.Decoy] + Vector3.up * 0.7f + Vector3.right * 3f, b.Mounds[b.Decoy] + Vector3.up * 0.7f, 0.3f);
+            Run(1f);
+            Assert.AreEqual(-1, a.Decoy);
+            Assert.AreEqual(1, burst, "It goes off in the guest's face too");
+            Assert.IsTrue(Until(() => b.Puppets.Exists(p => p.mood == ShepherdSim.Mood.Down), 20f, () => { if (b.Puppets[0].id >= 0) guest.Horde.Damage(b.Puppets[0].id, 30f, byPlayer: true); }));
+            Run(0.5f);
+            Assert.AreEqual(1, fell);
+        }
+
+        [Test]
+        public void AMirageOnlyPopsOnce()
+        {
+            Join();
+            var (a, b) = Story<CaravanRoad>("salt_caravan");
+            Run(2f);
+            int popped = 0;
+            b.Popped += _ => popped++;
+            b.Hail(b.Caravans[(b.Real + 1) % 3]);
+            Run(105f);
+            Assert.AreEqual(1, popped);
+        }
+
+        // Both bosses, where they really are. Each says once when it's beaten, the way the game does.
+        void BothBosses(Machine m)
+        {
+            var c = config.campaign;
+            var k = new KingSim(c.king, m.Horde, m.run.Shots, Family(c.king.family), called: true);
+            m.run.AddBoss(4, k);
+            k.Died += () => m.moves.Add((now, "king"));
+            var s = new ShepherdSim(c.shepherd, m.Horde, m.run.Shots, m.run.Strikes, Family(c.shepherd.family));
+            m.run.AddBoss(5, s);
+            s.Died += () => m.moves.Add((now, "shepherd"));
+        }
+
+        static T Boss<T>(Machine m) where T : Fight => m.run.Bosses.OfType<T>().Single();
+
+        /// <summary>The plan's test of the outer regions: guests can separate, trade places, reconnect and finish without resetting the host.</summary>
+        [Test]
+        public void TheySplitUpTradePlacesDropOutAndFinishAndTheHostNeverStartsAgain()
+        {
+            Join();
+            foreach (var m in new[] { host, guest }) BothBosses(m);
+            Vector3 court = Boss<KingSim>(host).Court, glade = new(config.campaign.shepherd.glade.x, 0f, config.campaign.shepherd.glade.y);
+            Func<Vector3> AtCourt(float from) => () => court + Circling(9f, from)();
+            Func<Vector3> AtGlade(float from) => () => glade + Circling(7f, from)();
+            void ShootKing(Machine m, float hard = 1f) { foreach (var part in Boss<KingSim>(m).Segments) if (part.open && part.id >= 0) m.Horde.Damage(part.id, hard, byPlayer: true); }
+            void ShootHer(Machine m, float hard = 0.5f)
+            {
+                var she = Boss<ShepherdSim>(m);
+                for (int k = 0; k < m.Horde.Count; k++) if (m.Horde.Live[k] is var id && m.Horde.Driven[id] && (m.Horde.Position[id] - glade).magnitude < 60f && !she.Puppets.Exists(p => p.id == id)) { m.Horde.Damage(id, hard, byPlayer: true); return; }
+            }
+            var (world, his, hers) = (host.run, Boss<KingSim>(host), Boss<ShepherdSim>(host));
+
+            // The host's at one end of the map, and the guest starts the King alone at the other.
+            (host.goes, guest.goes) = (AtGlade(0f), AtCourt(0f));
+            Run(1f);
+            Boss<KingSim>(guest).Pull();
+            Assert.IsTrue(Until(() => his.Fighting && hers.Fighting, 20f), "Two fights at once, a long way apart");
+            Run(20f, () => { ShootKing(guest); ShootHer(host); });
+            Assert.IsTrue(his.Fighting && hers.Fighting, $"{his.Move} {his.Health01} and {hers.Move} {hers.Health01}");
+            Assert.AreEqual(his.Health01, Boss<KingSim>(guest).Health01, 0.05f, "The host has it as the guest left it, from the other end of the map");
+            Assert.Less(his.Health01, 0.99f);
+            Assert.Less(hers.Health01, 0.99f);
+
+            // They swap. Neither fight starts again.
+            (float k, float s) had = (his.Health01, hers.Health01);
+            (host.goes, guest.goes) = (AtCourt(0f), AtGlade(0f));
+            Run(12f, () => { ShootKing(host); ShootHer(guest); });
+            Assert.LessOrEqual(his.Health01, had.k + 0.001f);
+            Assert.LessOrEqual(hers.Health01, had.s + 0.001f);
+            Assert.IsTrue(his.Fighting && hers.Fighting, $"{his.Move} {his.Health01} and {hers.Move} {hers.Health01}");
+            Assert.AreEqual(hers.Health01, Boss<ShepherdSim>(guest).Health01, 0.05f);
+
+            // The guest's connection goes. The host carries on, and the Shepherd gives up on nobody at all.
+            guest.session.Dispose();
+            guest = new Machine { goes = null, feet = glade };
+            Run(6f, () => ShootKing(host));
+            Assert.AreEqual(0, host.session.Others.Count, "They've gone");
+            Assert.IsTrue(his.Fighting);
+            float left = his.Health01;
+            Assert.Less(left, 1f);
+
+            // Back again, into the same fight.
+            guest.session = new CoopSession(link.Guest(), cfg, Look("Guest"), "1");
+            for (int i = 0; i < 120 && !guest.session.In; i++) { now += Dt; Frame(host); guest.session.Tick(now); }
+            Assert.IsTrue(guest.session.In, "Let back in");
+            World(guest);
+            BothBosses(guest);
+            guest.goes = AtCourt(140f);
+            Run(1.5f);
+            Assert.IsTrue(Boss<KingSim>(guest).Fighting, "It's as it was");
+            Assert.AreEqual(his.Health01, Boss<KingSim>(guest).Health01, 0.05f);
+            Assert.LessOrEqual(his.Health01, left + 0.001f);
+
+            // And they finish the lot.
+            Assert.IsTrue(Until(() => his.Move == KingMove.Dead, 240f, () =>
+            {
+                ShootKing(guest, 20f);
+                if (his.Move == KingMove.Fleeing && Boss<KingSim>(guest).Move == KingMove.Fleeing) for (int k = 0; k < guest.Horde.Count; k++) if (guest.Horde.Live[k] is var id && guest.Horde.Driven[id] && (guest.Horde.Position[id] - court).magnitude < 90f && !Boss<ShepherdSim>(guest).Puppets.Exists(p => p.id == id)) { guest.Horde.Damage(id, 6f, byPlayer: true); break; }
+            }), "The King");
+            (host.goes, guest.goes) = (AtGlade(0f), AtGlade(120f));
+            Assert.IsTrue(Until(() => hers.Move == ShepherdMove.Dead, 240f, () => { ShootHer(guest, 10f); ShootHer(host, 10f); }), "The Shepherd");
+            Run(1f);
+            CollectionAssert.AreEqual(new[] { "king", "shepherd" }, host.Names.ToArray(), "Once each");
+            CollectionAssert.AreEqual(new[] { "king", "shepherd" }, guest.Names.ToArray());
+            Assert.AreSame(world, host.run, "All in the world the host started with");
+        }
+
         (T host, T guest) Story<T>(string id) where T : RoadSim
         {
             var here = JsonUtility.FromJson<RoadDef>(JsonUtility.ToJson(config.campaign.roads.sights.First(s => s.id == id)));

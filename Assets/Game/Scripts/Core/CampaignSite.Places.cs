@@ -16,7 +16,8 @@ namespace Roguelike
             run.Sim.Perks.Held += () => Announced?.Invoke("Stubborn", "Not dead yet! You take much less damage for a moment");
             run.Horde.Killed += (family, at, byPlayer) =>
             {
-                if (byPlayer && (run.Horde.KillElder >= 0 || run.Horde.KillDriven) && run.Sim.Perks.Get(Perk.Pickings) != null) run.Flask?.Regain();
+                bool scarecrow = run.Horde.KillDriven && shepherd != null && shepherd.Puppets.Exists(p => p.id == run.Horde.LastDeath.id);   // there's always another one of those
+                if (byPlayer && !scarecrow && (run.Horde.KillElder >= 0 || run.Horde.KillDriven) && run.Sim.Perks.Get(Perk.Pickings) != null) run.Flask?.Regain();
             };
             if (InRange || run.Map == null || cfg.levels == null) return;
             // Anywhere they'd found before there was a map to draw it on.

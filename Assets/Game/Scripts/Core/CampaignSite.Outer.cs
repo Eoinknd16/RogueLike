@@ -35,7 +35,14 @@ namespace Roguelike
             if (k == null || k.family == null || run.Map == null || Regions == null) return;
             int family = run.Config.families.IndexOf(k.family);
             if (family < 0) return;
-            if (session.WardenBeaten(k.id)) { StandMill(session.GetFlag(SaltRegion, MillFlag, MillStays) == MillWalks); return; }
+            if (session.WardenBeaten(k.id))
+            {
+                // Built again, there's no wreck: it's stood back up. Friends who saw him fall need telling.
+                if (!session.Visiting && session.GetFlag(SaltRegion, MillFlag) == 0) session.SetFlag(SaltRegion, MillFlag, MillStays);
+                if (!session.Visiting) session.TakeKeepsake(k.keepsake);   // if the game stopped before he'd paid
+                StandMill(session.GetFlag(SaltRegion, MillFlag, MillStays) == MillWalks);
+                return;
+            }
             king = new KingSim(k, run.Horde, run.Sim.Shots, family, called: Beam is { Done: true });
             run.Sim.AddBoss(KingKey, king);
             Regions.Moving.Add(king.Shades);
@@ -80,7 +87,7 @@ namespace Roguelike
         // A friend whose mill it is has told it something. It's got nobody in it any more, here either.
         void HearMill(bool walking)
         {
-            if (king == null || king.Tame || !session.WardenBeaten(cfg.king.id)) return;
+            if (king == null || king.Tame && !king.Fallen || !session.WardenBeaten(cfg.king.id)) return;
             StandMill(walking);
         }
 
@@ -123,6 +130,7 @@ namespace Roguelike
             shepherd = new ShepherdSim(s, run.Horde, run.Sim.Shots, run.Sim.Strikes, family);
             if (session.WardenBeaten(s.id))
             {
+                if (!session.Visiting) session.TakeKeepsake(s.keepsake);
                 ShepherdView.LeaveMounds(s, mats, transform, shepherd.Mounds);
                 shepherd.Leave();
                 foreach (var p in shepherd.Puppets) run.Horde.Release(p.id);
@@ -158,6 +166,7 @@ namespace Roguelike
         {
             if (!session.TakeKeepsake(keepsake)) yield break;
             FindTools();
+            if (tools.Find(t => t.keepsake == keepsake) is { } won) inHand = won;   // it's the one they're about to be told to try
             yield return new WaitForSeconds(6f);
             Announced?.Invoke(title, line);
         }
@@ -219,9 +228,8 @@ namespace Roguelike
                         Prompt = e.Now == EscortRoad.Mood.Scared ? roads.escortWaits : roads.escortAlone;
                         PromptBlocked = true;
                         return true;
-                    case HornsRoad horns when shepherd != null && horns.Near(feet) is { } h:
+                    case HornsRoad horns when horns.Near(feet) is { } h:
                     {
-                        horns.Locked = shepherd.Fighting;
                         int i = horns.Horns.IndexOf(h);
                         string what = i < roads.hornNames.Count ? roads.hornNames[i].ToLowerInvariant() : "";
                         PromptBlocked = !horns.Can(h);

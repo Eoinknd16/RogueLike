@@ -55,6 +55,8 @@ namespace Roguelike
         [Tooltip("Seconds between one thing and the next, before and after he changes.")]
         public Vector2 pause = new(3f, 1.9f);
         [Min(0)] public float marchPace = 8.5f, marchMetres = 34f;
+        [Tooltip("How far from the middle of his court he'll go after somebody who's standing well back, metres.")]
+        [Min(0)] public float chases = 46f;
         [Tooltip("Seconds he has to stand there afterwards, and how many joints come open.")]
         [Min(0)] public float winded = 4.4f;
         [Range(1, 6)] public int joints = 2;

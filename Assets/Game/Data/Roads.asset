@@ -637,7 +637,7 @@ MonoBehaviour:
     doneLine: Now the King has to stop at Mirror Court. His brake's the red ring under his belly
     lead: 
     otherTitle: 
-    otherLine: 
+    otherLine: The King's dead, so there's nobody to stop. It does look nice, though
     family: {fileID: 0}
     howMany: 0
     perch:
@@ -812,7 +812,7 @@ MonoBehaviour:
     doneLine: She's only got the one left. You can swap them round any time she's asleep
     lead: 
     otherTitle: 
-    otherLine: 
+    otherLine: Nobody's left to blow them anyway
     family: {fileID: 0}
     howMany: 0
     perch:

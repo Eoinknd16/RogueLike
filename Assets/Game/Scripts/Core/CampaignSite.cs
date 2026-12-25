@@ -142,7 +142,8 @@ namespace Roguelike
             InitGrapple();
             OpenShortcuts();
 
-            run.Flask = new FlaskSim(run.PlayerHealth, cfg.flaskSwigs, cfg.flaskHeals, cfg.flaskSeconds);
+            run.Flask = new FlaskSim(run.PlayerHealth, cfg.flaskSwigs, cfg.flaskHeals, cfg.flaskSeconds) { Thirsty = () => Regions is { } r && r.Dry >= r.Config.thirstyFrom };
+            run.Flask.Drunk += () => Regions?.Freshen(cfg.regions.swigFreshens);
             InitHusk();
             InitVaults();
             ApplyStats();   // the flask is there now

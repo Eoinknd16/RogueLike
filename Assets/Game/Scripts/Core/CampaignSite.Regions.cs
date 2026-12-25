@@ -81,6 +81,7 @@ namespace Roguelike
             if (Regions is not { } sim) return;
             sim.Night = session.Sky != null ? session.Sky.Night01 : 1f;
             sim.Busy = run.Sim.BossFight != null;
+            if (HornsHere is { } horns) horns.Locked = shepherd is { Fighting: true };
             if (sim.Here != saidOf) awayFrom += dt;
             if (run.Player.Motor is { } motor) motor.Breath = sim.Breath;
             TickSails(feet, dt);
@@ -302,9 +303,33 @@ namespace Roguelike
             public Vector3 at;
         }
 
-        /// <summary>What's next in a region. Null: it's all done.</summary>
+        // Its boss is dead, so there's nothing that has to be done there first any more.
+        bool Over(RegionDef r) => r.story.Exists(s => session.WardenBeaten(s.id));
+        /// <summary>The same for whichever region a step's in.</summary>
+        bool Over(string step) => cfg.regions != null && cfg.regions.regions.Exists(r => r.story.Exists(s => s.id == step) && Over(r));
+
+        // Where there's something to do about it, which isn't always the middle of it.
+        Vector3 Meets(RoadSim r, Vector3 feet)
+        {
+            switch (r)
+            {
+                case CapsRoad caps: return Nearest(caps, feet);
+                case PlumeRoad plume: return (plume.Grate(0) - feet).sqrMagnitude < (plume.Grate(1) - feet).sqrMagnitude ? plume.Grate(0) : plume.Grate(1);
+                case EscortRoad escort: return escort.Beetle;
+                case HornsRoad horns:
+                {
+                    Vector3? near = null;
+                    foreach (var h in horns.Horns) if (!h.shut && (near is not { } best || (h.at - feet).sqrMagnitude < (best - feet).sqrMagnitude)) near = h.at;
+                    return near ?? r.At;
+                }
+                default: return r.At;
+            }
+        }
+
+        /// <summary>What's next in a region. Null: it's all done, or its boss is.</summary>
         public Chapter? StoryOf(RegionDef r)
         {
+            if (Over(r)) return null;
             for (int i = 0; i < r.story.Count; i++)
             {
                 var s = r.story[i];
@@ -312,7 +337,7 @@ namespace Roguelike
                 if (road != null)
                 {
                     if (road.Done) continue;
-                    return new Chapter { region = r, step = s, nth = i, at = road.At };
+                    return new Chapter { region = r, step = s, nth = i, at = Meets(road, run.Player.transform.position) };
                 }
                 if (BossAt(s.id) is { } lair && !session.WardenBeaten(s.id)) return new Chapter { region = r, step = s, nth = i, boss = true, at = lair };
             }
@@ -336,7 +361,7 @@ namespace Roguelike
             {
                 if (StoryOf(r) is { } now)
                     leads.Add(new Lead { id = "story/" + r.id, kind = LeadKind.Story, title = now.step.title, line = $"{r.displayName}, levels {r.levels.x} to {r.levels.y}. {now.step.line}", at = now.at, color = r.color });
-                else if (r.story.Count > 0) leads.Add(new Lead { id = "story/" + r.id, kind = LeadKind.Story, title = r.displayName, line = "All done", done = true, color = r.color });
+                else if (r.story.Count > 0) leads.Add(new Lead { id = "story/" + r.id, kind = LeadKind.Story, title = r.displayName, line = "The boss is dead", done = true, color = r.color });
                 if (r.helps.Count == 0) continue;
                 int done = HelpsDone(r);
                 Vector3 feet = run.Player.transform.position;
@@ -347,14 +372,15 @@ namespace Roguelike
             }
         }
 
-        // Once the Basin's seen to: the easiest one that isn't.
+        // Once the Basin's seen to: whichever they're in, or the easiest that isn't done. They can be done in any order.
         Goal? RegionGoal()
         {
             if (cfg.regions == null) return null;
-            foreach (var r in cfg.regions.regions)
-                if (StoryOf(r) is { } now)
-                    return new Goal { title = now.step.title, line = now.step.line, label = now.step.label, at = now.at + Vector3.up * 3f, color = r.color };
-            return null;
+            Chapter? first = StoryIn(cfg.regions.At(run.Player.transform.position));
+            foreach (var r in cfg.regions.regions) first ??= StoryIn(r);
+            return first is { } now ? new Goal { title = now.step.title, line = now.step.line, label = now.step.label, at = now.at + Vector3.up * 3f, color = now.region.color } : null;
+
+            Chapter? StoryIn(RegionDef r) => r == null ? null : StoryOf(r);
         }
 
         void RegionMarks(List<MapMark> marks)

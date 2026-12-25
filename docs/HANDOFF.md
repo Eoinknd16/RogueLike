@@ -353,13 +353,29 @@ Eoin's decisions on 2026-12-22:
   - **Size:** 1,920 x 1,440 m. The original 800 x 640 m Basin is in the middle, with seven regions around it (Root Clinic, Shade Exchange, Bell Quay, Kiln Nine, The Wake, Lantern Hospice, Quiet Scar) and southern ruins.
   - **Importing:** the pack's scripts and shaders were left out, because our loader does the same job. Two importer settings matter if the files are replaced: *sRGB Material Color* off (this export stores linear colours, so they come in far too dark otherwise) and *pre-bake triangle collision* on (keeps launch fast). Overwrite the FBXs and keep the `.meta` files.
   - **Doors:** `Way_0` to `Way_7` lead to eight vault rooms built about 1.5 km away. Press E at a door. `Way_8`, the First Nest at the Sun Gate, is locked in `Campaign.asset` > Passages. The rooms are scenery only: no puzzles, rewards or creatures.
-  - **Creatures** stay in the Basin (`denArea`). The outer regions are empty on purpose, because their species belong to milestone 5.
+  - **Creatures** find their own dens in the Basin (`denArea`). The Salt Flats and the Hollowroot have theirs placed by hand (`Regions.asset`). The other regions are empty until milestone 5.
   - **Tables:** eight, one at the camp and one per region.
   - **Falling out of the map** puts the player back where they last stood.
   - **Loading:** the walkable grid is 2.1 million cells and takes about 3.5 s in the editor.
   - **Unused markers for later:** district and landmark names, `Reward_0` to `Reward_7` (one per vault room) and 22 `Wayside_*` spots.
   - **Route test:** ten laps from the Trailhead to the Sun Gate at normal speed gave 0 snags and 0 camera jumps (worst step 0.63 m). A bot also walked between the regions. It stuck in three places by cutting corners off the trail, at (631, 11, 270), (-311, 32, -509) and (-688, 25, 247); a sidestep clears each one.
   - **Speed:** about 60 to 70 fps in the editor on the main PC, roughly 10% slower than Survival. Not measured on the GTX 1080.
+
+**Milestone 4, Prove openness: the two regions are built (2026-12-25), no person has played them.** The Salt Flats (levels 5 to 15) and the Hollowroot (10 to 22) are open from the start and can be done in either order. Each has its own way of getting about, a story in steps, dens of the species there already are, a boss and a prize. Not built from the plan's milestone 4: the low-detail Nest test room, and the regions' own species.
+
+- **Where a region is defined:** `Data/Regions.asset` (`RegionConfig`), one `RegionDef` each: its corners on the map, levels, dens placed by hand, pools, sails or flowers, and its story. Everything about being in one is `RegionSim` (plain C#). To add another: a new entry, its story's road events in `Roads.asset` and its boss. The map, the leads, the goal at the top left, dens and co-op read the list. The IDs are save IDs.
+- **The Salt Flats dry you out** (`TravelRule.Dry`). 34 s from fresh to parched at noon, 52 s at night. Thirsty, stamina comes back at 40%; parched, it hurts. Shade, pools, a table, a meal and the flask all help. Sixteen fallen sails can each be put up for good. It stops counting during the boss.
+  - **The caravan** (`CaravanRoad`): three go round, two of them mirages. The real one leaves tracks. **The mirrors** (`BeamRoad`): turn three until the light reaches the lamp. **Odo** turns up at the Shade Exchange afterwards.
+  - **The Thousand-Legged King** (`KingSim`, `KingConfig`, `KingView`) walks a round of the region, and his shade is real shade. Pull his brake, then shoot the joints that glow. At 45% he makes a wall of legs, and at the end somebody very small runs off. His prize is the **walker legs**.
+- **The Hollowroot listens** (`TravelRule.Hush`). Creatures see 55% as far and hear 1.9 times as far. Sixteen flowers count shots near them and scream at the seventh, which calls everything within 46 m. Pick one before then and it's gone for good.
+  - **The singers** (`SongRoad`): one of them is Nell, and only she gets the tune wrong. **The beetle** (`EscortRoad`): walk it home and it opens the launch flowers, which are a shortcut. **The horns** (`HornsRoad`): shut two of three, and whichever's left open is what the boss fights with.
+  - **The Hollow Shepherd** (`ShepherdSim`, `ShepherdConfig`, `ShepherdView`) hides in one of the mounds and works scarecrows, which throw back the shots they hear. From half health she's up a vine. Her prize is the **seedling whistle**.
+- **Prizes you use:** `Data/Tools.asset` (`ToolConfig`), code in `CampaignSite.Tools.cs`. **V** (left trigger with no aim) uses the one in hand and **T** (View, or Create on a PlayStation pad) swaps. The walker legs stand the gun up to fire by itself; the whistle calls two seedlings that fight for you.
+- **Models built by code:** *Roguelike > Build Salt Flats Models* and *Build Hollowroot Models*, into `Art/LivingArsenal/Outer/`.
+- **Co-op:** both bosses and every road event are shared like the Basin's. Two simulated players over a link that loses packets can do all of it (`FightTests`, `RegionTests`). Nobody's tried it on two PCs.
+- **Tests:** `RegionTests`, and both bosses are in `FightTests`. `DifficultyReport` plays them with a bot: an average player at the right level beats either nine times in ten, in about three minutes. At level 5 the King mostly wins.
+- **Trying it in the editor:** Home for the test character, then Page Down (`CampaignSite.Stops`). The regions' road events come after the Basin's, then the two bosses, a sail and a flower.
+- **Known gaps:** a guest's whistle only stuns in a friend's world. The bot has never walked between the regions' events. Nothing here is measured on the GTX 1080.
 
 
 
