@@ -356,8 +356,8 @@ MonoBehaviour:
     act: 2
     between: {x: 6, y: 20}
     windup: 0.85
-    rests: 3.6
-    damage: 23
+    rests: 3.8
+    damage: 19.5
     wide: 3.2
     seconds: 0.8
     many: 1
@@ -454,8 +454,8 @@ MonoBehaviour:
     act: 2
     between: {x: 6, y: 30}
     windup: 1
-    rests: 3
-    damage: 25.5
+    rests: 3.4
+    damage: 20.5
     wide: 3.4
     seconds: 0.95
     many: 1

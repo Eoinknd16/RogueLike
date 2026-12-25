@@ -1,6 +1,6 @@
 # What's new, and how to try it
 
-Built from 22 to 25 December 2026. This page covers what's in the Unity project. **The launcher still has v0.2.2,** which doesn't have the first section below. All 560 tests pass.
+Built from 22 to 25 December 2026. This page covers what's in the Unity project. **The launcher still has v0.2.2,** which doesn't have the first section below. All 565 tests pass.
 
 ## Since your playtest
 
@@ -23,7 +23,7 @@ You said it was too easy to get overpowered, too short, that you never met a bos
 
 **The party games are different every time**
 
-- **Vote on a twist** before each match: acid rain, one-hit dives, the walls closing in, everybody's parts swapping every 40 seconds, and sixteen more.
+- **Vote on a twist** before each match: acid rain, one-hit dives, the walls closing in (stay inside the red and white line), everybody's parts swapping every 40 seconds, and sixteen more.
 - **Hot Pip:** he counts three times as fast in a warm spot that moves. With no gun you can **kick creatures at people**.
 - **Organ Grinder:** something big turns up every 50 seconds and everybody wants a piece of it. The monster is really a monster.
 - **Last Camp:** every night has a name, and you can see tomorrow's. The best rewards have a price. **Every fourth night is a boss,** starting with the Mother Toad.

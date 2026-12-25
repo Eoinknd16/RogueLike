@@ -164,6 +164,29 @@ namespace Roguelike.Tests
         }
 
         [Test]
+        public void AGuestHearsAnEldersCallAndFeelsItLand()
+        {
+            var threat = Make<ThreatConfig>();
+            (threat.elderCallsAt, threat.elderCalls) = (0.5f, 2);
+            threat.elderMoves.Add(new ThreatConfig.ElderMove { family = walker, act = ElderAct.Leaps, between = new Vector2(3f, 40f), damage = 21f, wide = 4f, rests = 60f });
+            territory.elders.Add(new ElderDef { family = walker, scale = 3f, healthMultiplier = 5f, damageMultiplier = 0f, speedMultiplier = 0f, slamDamage = 0f, guardRadius = 5f });
+            Join();
+            host.horde.Threat = threat;
+            var calls = new List<(int family, int came)>();
+            guest.horde.ElderCalled += (id, came) => calls.Add((guest.horde.Family[id], came));
+            int elder = host.horde.SpawnElder(0, 0, new Vector3(48f, 0f, 0f));
+            host.horde.Rouse(elder);
+            Run(0.5f);
+            float before = guest.hurt;
+            Run(5f);
+            Assert.AreEqual(21f, guest.hurt - before, 0.1f, "It came down on them, once");
+            Assert.AreEqual(0f, host.hurt, "and not on somebody a hundred metres off");
+            host.horde.Health[elder] = host.horde.SpawnHealth[elder] * 0.4f;
+            Run(0.5f);
+            CollectionAssert.AreEqual(new[] { (0, 2) }, calls);
+        }
+
+        [Test]
         public void EchoesMoveSmoothly()
         {
             Join(0.06f, 0.1f);

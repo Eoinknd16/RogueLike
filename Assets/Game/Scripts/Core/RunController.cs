@@ -915,6 +915,7 @@ namespace Roguelike
                 hostileRenderer.Render(Time.time);
             }
             foreach (var v in Sim.Vaults) if (v.Here) warnings.AddRange(v.Warnings);
+            if (PartySite.Current is { } party && party.Fence is { } fence) warnings.Insert(0, fence);
             slamWarnings?.Render(Time.time, warnings);
             UpdateTongueVisual();
         }

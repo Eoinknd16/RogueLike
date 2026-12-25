@@ -302,7 +302,14 @@ namespace Roguelike.Tests
                 far.y = 0f;
                 if (ring == null && far.magnitude < 12f) me.position += far.normalized * (9f * Dt);
                 horde.Tick(Dt, me);
-                if (horde.ElderLeaping(id)) { up = true; horde.Stun(id, 2f); Assert.LessOrEqual(horde.StunLeft[id], 0f, "Not in mid-air"); }
+                if (horde.ElderLeaping(id))
+                {
+                    up = true;
+                    horde.Stun(id, 2f);
+                    Assert.LessOrEqual(horde.StunLeft[id], 0f, "Not in mid-air");
+                    me.position = ring.Value.at + Vector3.right;   // they've run back under it
+                    Assert.Less(horde.SlamWindup[id], 0f, "One thing at a time");
+                }
                 down = up && !horde.ElderLeaping(id);
             }
             Assert.IsTrue(down);
@@ -311,6 +318,104 @@ namespace Roguelike.Tests
             Assert.Less(off.magnitude, 0.5f);
             // Where they were going, or on top of them.
             Assert.Less((ring.Value.at - stood).magnitude, 9f * 1.2f);
+        }
+
+        // Until it's in the middle of a move, with somebody who won't let it get close.
+        static void Provoke(HordeSim horde, int id, ref PlayerTarget me, System.Func<bool> until)
+        {
+            for (float t = 0f; t < 20f && !until(); t += Dt)
+            {
+                Vector3 off = me.position - horde.Position[id];
+                off.y = 0f;
+                if (off.magnitude < 13f) me.position += off.normalized * (9f * Dt);
+                horde.Tick(Dt, me);
+            }
+            Assert.IsTrue(until());
+        }
+
+        [Test]
+        public void ItsTheElderLandingThatHurtsAndADeadOneDoesnt()
+        {
+            var move = cfg.threat.elderMoves.Find(m => m.act == ElderAct.Leaps);
+            foreach (bool shot in new[] { false, true })
+            {
+                var (horde, id) = Elder(move.family, cfg.threat);
+                HordeSim.Spit ring = default;
+                horde.Spat += s => ring = s;
+                var me = new PlayerTarget { radius = 0.4f, height = 1.8f, position = Vector3.back * 16f };
+                Provoke(horde, id, ref me, () => horde.ElderLeaping(id));
+                Assert.AreEqual(0f, ring.damage, "The ring's only a warning");
+                me.position = ring.at;
+                float hurt = 0f;
+                if (shot) horde.Kill(id, byPlayer: true);
+                for (float t = 0f; t < move.seconds + 0.2f; t += Dt) hurt += horde.Tick(Dt, me);
+                Assert.AreEqual(shot ? 0f : move.damage, hurt, 0.01f);
+            }
+        }
+
+        [Test]
+        public void AStunnedElderStartsAgain()
+        {
+            var move = cfg.threat.elderMoves.Find(m => m.act == ElderAct.Throws);
+            var (horde, id) = Elder(move.family, cfg.threat);
+            int sent = 0;
+            horde.Spat += s => sent++;
+            var me = new PlayerTarget { radius = 0.4f, height = 1.8f, position = Vector3.back * 16f };
+            Provoke(horde, id, ref me, () => horde.AttackLeft[id] is >= 0f and < 0.1f);
+            horde.Stun(id, 1f);
+            for (float t = 0f; t < 1f + move.windup; t += Dt) horde.Tick(Dt, me);
+            Assert.AreEqual(0, sent, "Not the moment it can move again");
+        }
+
+        [Test]
+        public void WhatAFlyingElderFiresComesDownToThem()
+        {
+            foreach (var move in cfg.threat.elderMoves.Where(m => m.act == ElderAct.Fires))
+            foreach (float far in new[] { 9f, 14f, 22f, 28f })
+            {
+                var (horde, id) = Elder(move.family, cfg.threat);
+                if (far > move.between.y || far < move.between.x + horde.Radius(id) + 1f) continue;
+                float nearest = float.MaxValue;
+                var me = new PlayerTarget { radius = 0.4f, height = 1.8f };
+                bool fired = false;
+                horde.Spat += s =>
+                {
+                    if (s.burst > 0f) return;
+                    fired = true;
+                    for (float t = 0f; t < s.seconds; t += 0.01f) nearest = Mathf.Min(nearest, Vector3.Distance(s.from + s.velocity * t, me.position + Vector3.up * 0.9f));
+                };
+                for (float t = 0f; t < 25f && !fired; t += Dt)
+                {
+                    // Always just so far off.
+                    Vector3 off = me.position - horde.Position[id];
+                    off.y = 0f;
+                    me.position = horde.Position[id] + (off.sqrMagnitude > 0.1f ? off.normalized : Vector3.back) * far;
+                    me.position.y = 0f;
+                    horde.Tick(Dt, me);
+                }
+                if (fired) Assert.Less(nearest, 1f, $"{move.family.displayName} from {far} m");
+            }
+        }
+
+        [Test]
+        public void EldersDontLeapThroughWalls()
+        {
+            // Ground 80 by 80, with a wall across the middle too high to see over.
+            const int n = 80;
+            var heights = new float[n * n];
+            var walkable = new bool[n * n];
+            for (int z = 0; z < n; z++)
+                for (int x = 0; x < n; x++) (heights[z * n + x], walkable[z * n + x]) = (z == 40 && x < 78 ? 12f : 0f, z != 40 || x >= 78);
+            var move = cfg.threat.elderMoves.Find(m => m.act == ElderAct.Leaps);
+            var horde = new HordeSim(config.horde, config.families, 300f, 3) { Territory = config.territory, Threat = cfg.threat, Ground = new GroundMap(-40f, -40f, 1f, n, n, heights, walkable, 1f, new Vector3(0f, 0f, 20f)) };
+            int id = horde.SpawnElder(config.territory.elders.FindIndex(e => e.family == move.family), config.families.IndexOf(move.family), new Vector3(0f, 0f, 9f));
+            horde.Rouse(id);
+            var me = new PlayerTarget { radius = 0.4f, height = 1.8f, position = new Vector3(0f, 0f, -9f) };
+            for (float t = 0f; t < 6f; t += Dt)
+            {
+                horde.Tick(Dt, me);
+                Assert.Greater(horde.Position[id].z, 0.5f, "Its own side");
+            }
         }
 
         [Test]

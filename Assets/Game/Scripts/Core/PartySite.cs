@@ -241,6 +241,9 @@ namespace Roguelike
             edgeIn = 0.5f;
             run.Sim.Strike(run.Player.transform.position + Vector3.up, cfg.edgeHurts * 0.5f);
         }
+        /// <summary>Where the edge has got to, while it's closing in. Null: it's where it always is, at the wall.</summary>
+        public GroundWarning? Fence => Sim.Phase == PartyPhase.Playing && Sim.Edge < cfg.radius - 0.5f
+            ? new GroundWarning { at = ground != null ? new Vector3(middle.x, ground.Height(middle), middle.z) : middle, radius = Sim.Edge + 0.5f, fence = cfg.fenceWide } : null;
         /// <summary>They're out past the edge, and it's hurting.</summary>
         public bool Outside { get; private set; }
 

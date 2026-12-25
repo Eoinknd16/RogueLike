@@ -21,12 +21,16 @@ namespace Roguelike
 
         readonly Dictionary<int, ElderMind> minds = new();
         readonly List<int> pendingCalls = new();
+        readonly List<(int id, float wide, float damage)> pendingLand = new();
 
         /// <summary>An elder's called for help: which, and how many came.</summary>
         public event Action<int, int> ElderCalled;
 
         /// <summary>It's in the air, on its way to somebody.</summary>
         public bool ElderLeaping(int id) => Elder[id] >= 0 && minds.TryGetValue(id, out var m) && m.generation == Generation[id] && m.leaping;
+
+        /// <summary>It's in the middle of one of its moves: rearing up for it, or in the air.</summary>
+        bool ElderBusy(int id) => threat != null && Elder[id] >= 0 && minds.TryGetValue(id, out var m) && m.generation == Generation[id] && m.move != null;
 
         ElderMind MindOf(int id)
         {
@@ -53,14 +57,14 @@ namespace Roguelike
             int found = 0;
             foreach (var move in threat.elderMoves)
                 if (move.family == families[Family[id]] && gap >= move.between.x && gap <= move.between.y && NextRandom() * ++found < 1f) pick = move;
-            if (pick == null || pick.act == ElderAct.Fires && !Clear(id, player)) { m.restsFor = 0.4f; return false; }
+            // Only what's lobbed goes over things.
+            if (pick == null || pick.act != ElderAct.Throws && !Clear(Position[id], player.position)) { m.restsFor = 0.4f; return false; }
             (m.move, m.left, m.whole, m.leaping) = (pick, pick.windup, pick.windup, false);
             SlamStarted?.Invoke(id, pick.wide, pick.windup);
             return true;
         }
 
-        bool Clear(int id, in PlayerTarget player) =>
-            Ground == null || Ground.LineClear(Position[id] + Vector3.up * 0.9f, player.position + Vector3.up * 0.9f);
+        bool Clear(Vector3 from, Vector3 to) => Ground == null || Ground.LineClear(from + Vector3.up * 0.9f, to + Vector3.up * 0.9f);
 
         void Act(int id, ElderMind m, float dt, in PlayerTarget player, int whose)
         {
@@ -72,8 +76,10 @@ namespace Roguelike
             {
                 float t = 1f - Mathf.Clamp01(m.left / m.whole);
                 Position[id] = Vector3.Lerp(m.from, m.to, t) + Vector3.up * (4f * m.move.height * t * (1f - t));
+                Position[id].y = Mathf.Max(Position[id].y, GroundHeight(Position[id]));   // a charge goes over humps, not through them
                 if (m.left > 0f) return;
                 Position[id] = m.to;
+                pendingLand.Add((id, m.move.wide, m.move.damage * Bites));
                 slamCooldown[id] = Mathf.Max(slamCooldown[id], 1.2f);   // not one on top of the other
                 Done(m);
                 return;
@@ -95,17 +101,33 @@ namespace Roguelike
                     // Not on the far side of a wall, or as far as they'd like it to go.
                     Vector3 way = lands - Position[id];
                     way.y = 0f;
-                    lands = Position[id] + Vector3.ClampMagnitude(way, move.between.y + Radius(id));
-                    if (Ground != null && !Ground.Walkable(lands)) lands = Ground.TryNearestWalkable(lands, 12, out Vector3 near) ? near : Position[id];
-                    lands = ClampToArena(lands, Radius(id));
+                    lands = ClampToArena(Position[id] + Vector3.ClampMagnitude(way, move.between.y + Radius(id)), Radius(id));
+                    lands = Reaches(Position[id], lands);
+                    if (fam.movement == EnemyMovement.Float && fam.diveSpeed > 0f) hover[id] = fam.diveHeight;   // all the way down. It climbs again afterwards
                     (m.from, m.to) = (Position[id], new Vector3(lands.x, Stands(id, fam, lands), lands.z));
-                    // The ring, the time it takes and what it costs go to everybody as something thrown. This is what's thrown.
+                    // The ring goes to everybody as something thrown that hurts nobody. It's the elder landing that does, if it lives to.
                     lands.y = GroundHeight(lands);
-                    Spat?.Invoke(new Spit { from = Position[id], at = lands, seconds = move.seconds, damage = move.damage * Bites, size = 0.05f, burst = move.wide, colour = move.colour });
+                    Spat?.Invoke(new Spit { from = Position[id], at = lands, seconds = move.seconds, size = 0.05f, burst = move.wide, colour = move.colour });
                     (m.leaping, m.left, m.whole) = (true, move.seconds, move.seconds);
                     return;
             }
             Done(m);
+        }
+
+        // As near to there as it can get without going through something, or landing on it.
+        Vector3 Reaches(Vector3 from, Vector3 to)
+        {
+            if (Ground == null) return to;
+            Vector3 back = from - to;
+            back.y = 0f;
+            int steps = Mathf.CeilToInt(back.magnitude);
+            for (int i = 0; i < steps; i++)
+            {
+                Vector3 at = to + back * ((float)i / steps);
+                at.y = GroundHeight(at);
+                if (Ground.Walkable(at) && Clear(from, at)) return at;
+            }
+            return from;
         }
 
         static void Done(ElderMind m) => (m.restsFor, m.move, m.leaping) = (m.move.rests, null, false);
@@ -133,14 +155,40 @@ namespace Roguelike
             // At chest height, whatever size it is: over their heads would be no use.
             Vector3 from = Position[id] + Vector3.up * Mathf.Min(1.1f, Radius(id)) + Facing[id] * Radius(id) * 0.8f;
             Vector3 to = player.position + Vector3.up * (player.height * 0.5f) - from;
-            float rise = Mathf.Clamp(to.y / Mathf.Max(1f, new Vector2(to.x, to.z).magnitude), -0.5f, 0.5f);
+            // One that flies aims down at them, however steep that is.
+            float lowest = families[Family[id]].movement == EnemyMovement.Float ? -5f : -0.5f;
+            float rise = Mathf.Clamp(to.y / Mathf.Max(1f, new Vector2(to.x, to.z).magnitude), lowest, 0.5f);
+            float lasts = (move.between.y + Radius(id) + 4f) / move.speed;   // far enough for anybody it'd fire at
             bool round = move.spread >= 359f;
             for (int i = 0; i < move.many; i++)
             {
                 float off = move.many == 1 ? 0f : round ? 360f * i / move.many : move.spread * ((float)i / (move.many - 1) - 0.5f);
                 Vector3 way = Quaternion.Euler(0f, off, 0f) * Facing[id];
-                Spat?.Invoke(new Spit { from = from, velocity = (way + Vector3.up * rise).normalized * move.speed, damage = move.damage * Bites, size = move.size, colour = move.colour });
+                Spat?.Invoke(new Spit { from = from, velocity = (way + Vector3.up * rise).normalized * move.speed, seconds = lasts, damage = move.damage * Bites, size = move.size, colour = move.colour });
             }
+        }
+
+        float LandElders(in PlayerTarget me)
+        {
+            float hurt = 0f;
+            foreach (var (id, wide, damage) in pendingLand)
+            {
+                if (!pool.IsLive(id)) continue;
+                Vector3 at = Position[id];
+                at.y = GroundHeight(at);
+                BlastIsSlam = true;
+                hurt += HitPlayer(id, at, Explode(at, wide, 0f, damage, false, me), true);
+                Boomed?.Invoke(at, wide, damage, true);
+                BlastIsSlam = false;
+            }
+            pendingLand.Clear();
+            return hurt;
+        }
+
+        /// <summary>The host's elder has called for help.</summary>
+        public void EchoCalled(int hostId, int generation, int came)
+        {
+            if (echoes.TryGetValue(hostId, out int id) && pool.IsLive(id) && EchoOf[id] == hostId && echoGeneration[id] == (generation & 0xff)) ElderCalled?.Invoke(id, came);
         }
 
         // After everybody's moved: they can't join in the middle of the count.

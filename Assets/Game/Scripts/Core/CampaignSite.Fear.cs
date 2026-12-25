@@ -30,7 +30,8 @@ namespace Roguelike
 
         void OnElderCalled(int id, int came)
         {
-            if (came <= 0) return;
+            // Not somebody else's, on the other side of the map.
+            if (came <= 0 || run.Horde.Territory == null || Flat(run.Horde.Position[id] - run.Player.transform.position) > run.Horde.Territory.elderBarRange) return;
             var species = run.Horde.FamilyConfig(run.Horde.Family[id]);
             Announced?.Invoke(string.Format(cfg.threat.elderCallTitle, ElderName(species)), string.Format(came == 1 ? cfg.threat.elderCallOne : cfg.threat.elderCallLine, ElderName(species), came));
             PlaySound?.Invoke(cfg.threat.partyHorn, run.Horde.Position[id], 1f);

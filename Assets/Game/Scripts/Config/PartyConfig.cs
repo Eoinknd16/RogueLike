@@ -160,6 +160,8 @@ namespace Roguelike
         [Min(0)] public float rainHurts = 16f, rainWide = 2.4f, rainWarns = 1.1f;
         [Tooltip("What being outside the edge costs, once it's come in: health a second.")]
         [Min(0)] public float edgeHurts = 8f;
+        [Tooltip("How wide the line on the ground is that shows where the edge has got to, metres.")]
+        [Min(0.05f)] public float fenceWide = 0.55f;
 
         [Header("Kicking things (with no gun)")]
         [Tooltip("Diving into a creature sends it where you're looking: how fast along and up, m/s, and what it does where it lands, how wide. And a bomb.")]

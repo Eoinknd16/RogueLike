@@ -16,6 +16,8 @@ namespace Roguelike
         public float length;
         /// <summary>0 when it appears, 1 when it lands.</summary>
         public float t;
+        /// <summary>A line that stays there, not something about to land: how wide it's drawn. 0: it's a warning.</summary>
+        public float fence;
 
         /// <summary>This is somewhere it'll hit.</summary>
         public readonly bool Holds(Vector3 p)

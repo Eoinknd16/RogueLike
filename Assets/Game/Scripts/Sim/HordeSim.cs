@@ -889,6 +889,7 @@ namespace Roguelike
                     // Frozen where it stands: no steering, no bite, no fuse.
                     StunLeft[id] = Mathf.Max(0f, StunLeft[id] - dt);
                     DropSpring(id);
+                    if (ElderBusy(id)) Done(minds[id]);   // whatever it was rearing up for, it starts again
                     HopTime[id] = -1f;
                     if (fam.movement != EnemyMovement.Float) Position[id].y = GroundHeight(Position[id]);
                     TickFlash(id, dt);
@@ -975,7 +976,7 @@ namespace Roguelike
                             pendingSlam.Add(id);
                         }
                     }
-                    else if (Awake[id] && slamCooldown[id] <= 0f && ed.slamDamage > 0f && dist <= ed.slamRange + Radius(id))
+                    else if (Awake[id] && slamCooldown[id] <= 0f && ed.slamDamage > 0f && dist <= ed.slamRange + Radius(id) && !ElderBusy(id))
                     {
                         winding = true;
                         SlamWindup[id] = ed.slamWindup;
@@ -1125,6 +1126,7 @@ namespace Roguelike
             }
 
             AnswerCalls();
+            damageToPlayer += LandElders(me);
             damageToPlayer += TakeEchoes(me);
             foreach (int id in pendingPoisonKill) if (pool.IsLive(id)) Die(id, helped[id], false);
 

@@ -367,7 +367,7 @@ namespace Roguelike
             if (site.Waypoint != null || site.Ahead?.label != campaign.goals.fitLabel) Marker(cam, w, site.TablePosition + Vector3.up * 3f, "Surgery table", 8f, campaign.tableMarkerRange, look.gold);
             if (site.Tracked is { } prey && site.NearestDen is { } den) Marker(cam, w, den + Vector3.up * 2.4f, prey.displayName, 16f, 900f, prey.uiColor);
             if (site.Waypoint is { at: { } goal } way) Guided(cam, w, site.LeadWay, goal, 4f, way.title.Split("   ")[0], 7f, way.color);
-            else if (site.Ahead is { at: { } ahead, label: { Length: > 0 } called } next) Guided(cam, w, site.GoalWay, ahead, 0f, called, 14f, next.color);
+            else if (site.Ahead is { at: { } ahead, label: { Length: > 0 } called } next) Guided(cam, w, site.GoalWay, ahead, 0f, called, called == campaign.goals.fitLabel ? 8f : 14f, next.color);
             if (campaign.hunts != null && site.Contract.Active && site.WantedAt is { } hatted) Marker(cam, w, hatted, site.Contract.who, 3f, 900f, new Color(1f, 0.42f, 0.36f));
             if (site.HuskAbout && !run.Sim.Husk.Fighting && !health.IsDead) Guided(cam, w, site.HuskWay, site.HuskAt, 2.6f, campaign.husk.displayName, 6f, campaign.husk.shot);
         }

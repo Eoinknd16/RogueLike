@@ -266,7 +266,7 @@ namespace Roguelike
         {
             if (Shots == null) return;
             if (s.burst > 0f) Shots.Lob(s.from, s.at, s.seconds, s.damage, s.size, s.burst, s.colour);
-            else Shots.Fire(s.from, s.velocity, s.damage, s.size, s.colour, 0f, 2.2f);
+            else Shots.Fire(s.from, s.velocity, s.damage, s.size, s.colour, 0f, s.seconds > 0f ? s.seconds : 2.2f);
         }
 
         /// <summary>What the campaign character's level and points add to fighting. All zero in survival.</summary>

@@ -82,7 +82,7 @@ namespace Roguelike.Net
                     var s = new Spit { at = u.Vector(), way = u.Vector(), left = u.Float(), damage = u.Float(), size = u.Float(), burst = u.Float() };
                     // A lobbed one's second place is where it lands.
                     if (s.burst > 0f) s.at = s.way;
-                    else s.left = 2.2f;
+                    else if (s.left <= 0f) s.left = 2.2f;
                     if (spits.Count < 64) spits.Add(s);
                     break;
                 case HerdWord.PartyHurts:

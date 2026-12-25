@@ -56,6 +56,7 @@ namespace Roguelike
 
         // Held-direction repeat for keyboard and stick navigation.
         int heldDir;
+        bool untilLetGo, deaf;
         float heldFor, repeatIn;
 
         Vector2 lastMouse;
@@ -164,7 +165,7 @@ namespace Roguelike
             if (s != screen) shownFor = turned ? 10f : 0f;
             if (s != screen) lastRow[screen] = selected;
             // Whatever's held as a page opens (they were running) does nothing in it until it's let go.
-            if (screen == Screen.Playing && s != Screen.Playing) (heldDir, repeatIn) = (Pushed(), float.MaxValue);
+            if (screen == Screen.Playing && s != Screen.Playing) untilLetGo = true;
             if (screen == Screen.Surgery && s != Screen.Surgery) CloseSurgery();
             if (s == Screen.Paused && screen == Screen.Playing) Cue?.Invoke(GameAudio.UiCue.Pause);
             else if (s == Screen.Playing && OnMainMenu) Cue?.Invoke(GameAudio.UiCue.RunStart);
@@ -456,6 +457,7 @@ namespace Roguelike
             if (screen != Screen.Playing && Frozen != StopsTime) Freeze(StopsTime);   // somebody came, or the last one went
             if (screen == Screen.Friends)
             {
+                deaf &= Keyboard.current is { anyKey: { isPressed: true } };
                 // Friends come and go, and knocking ends, while this is up.
                 if (friendsShown != FriendsNow) { friendsShown = FriendsNow; Refresh(); }
                 if (TypeAddress()) return;
@@ -525,8 +527,11 @@ namespace Roguelike
         int Pushed()
         {
             Vector2 nav = input.Navigate;
-            if (Mathf.Abs(nav.y) >= cfg.stickThreshold && Mathf.Abs(nav.y) >= Mathf.Abs(nav.x)) return nav.y > 0 ? 1 : 2;
-            return Mathf.Abs(nav.x) >= cfg.stickThreshold ? nav.x > 0 ? 4 : 3 : 0;
+            int dir = Mathf.Abs(nav.y) >= cfg.stickThreshold && Mathf.Abs(nav.y) >= Mathf.Abs(nav.x) ? nav.y > 0 ? 1 : 2
+                : Mathf.Abs(nav.x) >= cfg.stickThreshold ? nav.x > 0 ? 4 : 3 : 0;
+            // All of it: letting go of one key of two isn't pressing the other.
+            untilLetGo &= dir != 0;
+            return untilLetGo ? 0 : dir;
         }
 
         void Navigate()

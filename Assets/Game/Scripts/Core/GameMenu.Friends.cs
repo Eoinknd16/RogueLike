@@ -105,6 +105,7 @@ namespace Roguelike
             shownHero = null;   // the world's built again, with its own
             if (InParty) (GameSession.Mode, GameSession.Party) = (GameMode.Survival, null);
             screen = Screen.Friends;
+            untilLetGo = deaf = true;   // they were in the middle of something, and it isn't a code
             restart();
         }
 
@@ -148,7 +149,7 @@ namespace Roguelike
         void HearTyping()
         {
             var e = Event.current;
-            if (JoiningSomebody && e.type == EventType.KeyDown && e.character != 0 && !Coop.Current.Knocking) Typed(e.character);
+            if (JoiningSomebody && !deaf && e.type == EventType.KeyDown && e.character != 0 && !Coop.Current.Knocking) Typed(e.character);
         }
 
         float DrawFriends(float x, float y, float w)

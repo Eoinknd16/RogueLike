@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Roguelike.Net
 {
     /// <summary>What's said about creatures and fights: Did, Holding, Fresh, Struck and Told to the host, and the rest by them.</summary>
-    public enum HerdWord : byte { Seen = 32, Died, Bit, Boom, Did, Holding, Spat, Fight, Fresh, Struck, Told, Party, PartyNews, PartyWants, PartyHurts }
+    public enum HerdWord : byte { Seen = 32, Died, Bit, Boom, Did, Holding, Spat, Fight, Fresh, Struck, Told, Party, PartyNews, PartyWants, PartyHurts, Called }
 
     /// <summary>One creature, and one deed, as bytes.</summary>
     public static class HerdWords
@@ -106,6 +106,7 @@ namespace Roguelike.Net
             horde.Died += OnDied;
             horde.Boomed += OnBoom;
             horde.Spat += OnSpat;
+            horde.ElderCalled += OnCalled;
             session.HerdHeard += Hear;
         }
 
@@ -114,6 +115,7 @@ namespace Roguelike.Net
             horde.Died -= OnDied;
             horde.Boomed -= OnBoom;
             horde.Spat -= OnSpat;
+            horde.ElderCalled -= OnCalled;
             session.HerdHeard -= Hear;
             horde.Quarries.Clear();
         }
@@ -190,6 +192,16 @@ namespace Roguelike.Net
                 if (!About(p) || (p.Track.Newest.at - s.from).sqrMagnitude > cfg.herdWithin * cfg.herdWithin) continue;
                 session.Word(HerdWord.Spat).Vector(s.from).Vector(s.burst > 0f ? s.at : s.velocity).Float(s.seconds).Float(s.damage).Float(s.size).Float(s.burst)
                     .Share(s.colour.r).Share(s.colour.g).Share(s.colour.b);
+                session.Post(p, sure: true);
+            }
+        }
+
+        void OnCalled(int id, int came)
+        {
+            foreach (var p in session.Others)
+            {
+                if (!About(p) || (p.Track.Newest.at - horde.Position[id]).sqrMagnitude > cfg.herdWithin * cfg.herdWithin) continue;
+                session.Word(HerdWord.Called).Byte(world).UShort(id).Byte(horde.Generation[id]).Byte(came);
                 session.Post(p, sure: true);
             }
         }
@@ -298,7 +310,7 @@ namespace Roguelike.Net
                 Spat?.Invoke(s);
                 return;
             }
-            if (word is not (HerdWord.Seen or HerdWord.Died or HerdWord.Bit)) return;
+            if (word is not (HerdWord.Seen or HerdWord.Died or HerdWord.Bit or HerdWord.Called)) return;
             int which = u.Byte();
             if (which != world)
             {
@@ -313,6 +325,7 @@ namespace Roguelike.Net
                     Vector3 near = u.Vector();
                     while (u.Left > 0 && u.Byte() == 1) horde.Show(HerdWords.Read(u, near));
                     break;
+                case HerdWord.Called: horde.EchoCalled(u.UShort(), u.Byte(), u.Byte()); break;
                 case HerdWord.Died: horde.EchoDied(u.UShort(), u.Byte(), u.Bool()); break;
                 case HerdWord.Bit: horde.EchoBit(u.UShort(), u.Byte(), u.Vector(), Mathf.Max(0f, u.Float())); break;
             }
