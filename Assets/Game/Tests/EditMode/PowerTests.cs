@@ -220,6 +220,100 @@ namespace Roguelike.Tests
         }
 
         [Test]
+        public void WhateversSentForThemComes()
+        {
+            // Stone mimics too, which would sooner sit there and be a rock.
+            foreach (var species in config.families.Where(f => f.moveSpeed > 0f || f.ambushRange > 0f))
+            {
+                var run = Run(campaign: true, dens: false);
+                run.Horde.Territory = config.territory;
+                int id = run.Horde.SpawnResident(config.families.IndexOf(species), new Vector3(0f, 0f, 45f), new Vector3(0f, 0f, 45f), 8f);
+                run.Horde.Rouse(id);
+                var me = new PlayerTarget { radius = 0.4f, height = 1.8f };
+                for (float t = 0f; t < 8f; t += Dt) run.Horde.Tick(Dt, me);
+                Assert.Less(run.Horde.Position[id].magnitude, 38f, species.displayName);
+            }
+        }
+
+        (HordeSim horde, int id) Elder(EnemyFamilyConfig species, ThreatConfig threat)
+        {
+            var horde = new HordeSim(config.horde, config.families, 300f, 3) { Territory = config.territory, Threat = threat };
+            int id = horde.SpawnElder(config.territory.elders.FindIndex(e => e.family == species), config.families.IndexOf(species), Vector3.zero);
+            horde.Rouse(id);
+            return (horde, id);
+        }
+
+        [Test]
+        public void NoElderCanBeShotFromOverThereForNothing()
+        {
+            foreach (var def in config.territory.elders)
+            {
+                Assert.IsTrue(cfg.threat.elderMoves.Exists(m => m.family == def.family), def.displayName + " has nothing to do about it");
+                var (horde, id) = Elder(def.family, cfg.threat);
+                int sent = 0;
+                horde.Spat += s => { sent++; Assert.IsTrue(s.burst > 0f ? s.seconds > 0.3f : s.velocity.magnitude > 5f); };
+                // Backing off all the while, as anybody would.
+                var me = new PlayerTarget { radius = 0.4f, height = 1.8f, position = Vector3.back * 14f };
+                for (float t = 0f; t < 20f; t += Dt)
+                {
+                    Vector3 off = me.position - horde.Position[id];
+                    off.y = 0f;
+                    if (off.magnitude < 12f && me.position.magnitude < 100f) me.position += off.normalized * (5f * Dt);
+                    horde.Tick(Dt, me);
+                }
+                Assert.Greater(sent, 1, def.displayName);
+                Assert.IsFalse(horde.ElderLeaping(id) && horde.Position[id].y < -0.1f);
+            }
+        }
+
+        [Test]
+        public void ElderCallsForHelpOnceAndOnlyInTheCampaign()
+        {
+            foreach (var threat in new[] { cfg.threat, null })
+            {
+                var (horde, id) = Elder(config.families[0], threat);
+                int calls = 0, sent = 0;
+                horde.ElderCalled += (who, came) => { calls++; Assert.AreEqual(cfg.threat.elderCalls, came); };
+                horde.Spat += s => sent++;
+                var me = new PlayerTarget { radius = 0.4f, height = 1.8f, position = Vector3.back * 14f };
+                for (float t = 0f; t < 6f; t += Dt) horde.Tick(Dt, me);
+                Assert.AreEqual((0, 1), (calls, horde.Count));
+                horde.Health[id] = horde.SpawnHealth[id] * 0.4f;
+                for (float t = 0f; t < 6f; t += Dt) horde.Tick(Dt, me);
+                Assert.AreEqual(threat != null ? (1, 1 + threat.elderCalls) : (0, 1), (calls, horde.Count));
+                if (threat == null) Assert.AreEqual(0, sent, "Survival's elders are as they were");
+            }
+        }
+
+        [Test]
+        public void ALeapComesDownWhereItSaidItWould()
+        {
+            var frog = cfg.threat.elderMoves.Find(m => m.act == ElderAct.Leaps).family;
+            var (horde, id) = Elder(frog, cfg.threat);
+            HordeSim.Spit? ring = null;
+            Vector3 stood = default;
+            var me = new PlayerTarget { radius = 0.4f, height = 1.8f, position = Vector3.back * 22f };
+            horde.Spat += s => (ring, stood) = (s, me.position);
+            bool up = false, down = false;
+            for (float t = 0f; t < 12f && !down; t += Dt)
+            {
+                // Out of reach until it's had enough of that, then stood there.
+                Vector3 far = me.position - horde.Position[id];
+                far.y = 0f;
+                if (ring == null && far.magnitude < 12f) me.position += far.normalized * (9f * Dt);
+                horde.Tick(Dt, me);
+                if (horde.ElderLeaping(id)) { up = true; horde.Stun(id, 2f); Assert.LessOrEqual(horde.StunLeft[id], 0f, "Not in mid-air"); }
+                down = up && !horde.ElderLeaping(id);
+            }
+            Assert.IsTrue(down);
+            Vector3 off = horde.Position[id] - ring.Value.at;
+            off.y = 0f;
+            Assert.Less(off.magnitude, 0.5f);
+            // Where they were going, or on top of them.
+            Assert.Less((ring.Value.at - stood).magnitude, 9f * 1.2f);
+        }
+
+        [Test]
         public void EveryElderIsTheSameAmountOfWork()
         {
             var run = Run(campaign: true, dens: true);

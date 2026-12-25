@@ -429,6 +429,13 @@ namespace Roguelike
             Woke?.Invoke(id);
         }
 
+        /// <summary>Wakes one that's come looking for somebody. It isn't going to sit there passing for a rock.</summary>
+        public void Rouse(int id)
+        {
+            if (pool.IsLive(id) && EchoOf[id] < 0) Lurking[id] = false;
+            WakeUp(id);
+        }
+
         /// <summary>A loud noise (a shot, a fight): wakes calm creatures within radius.</summary>
         public void Noise(Vector3 at, float radius)
         {
@@ -533,7 +540,7 @@ namespace Roguelike
         public void Stun(int id, float seconds)
         {
             seconds *= StatusTime;
-            if (!pool.IsLive(id) || seconds <= 0f || Driven[id]) return;
+            if (!pool.IsLive(id) || seconds <= 0f || Driven[id] || ElderLeaping(id)) return;
             if (Ask(id, new Claim { deed = Deed.Stun, a = seconds })) return;
             if (StunAgain > 0f)
             {
@@ -975,6 +982,7 @@ namespace Roguelike
                         SlamStarted?.Invoke(id, ed.slamRadius, ed.slamWindup);
                     }
                     if (winding) { dir = Vector3.zero; HopTime[id] = -1f; }
+                    else if (ElderActs(id, dt, player, whose, dist)) { TickFlash(id, dt); continue; }
                 }
 
                 // Ambushers sit tight, passing for a rock, until the player is close (or they get hurt).
@@ -987,6 +995,8 @@ namespace Roguelike
                 if (fam.burrows)
                 {
                     bool under = dist > fam.surfaceRange && AttackLeft[id] < 0f;
+                    // One that size has to be got at sometimes: it's up for its slam, and for a while after it surfaces.
+                    if (elder && threat != null) under = !winding && AttackLeft[id] < 0f && dist > fam.surfaceRange * threat.elderUpFrom && (Burrow[id] >= 0.5f || upFor[id] > threat.elderStaysUp);
                     Burrow[id] = Mathf.MoveTowards(Burrow[id], under ? 1f : 0f, dt / Mathf.Max(0.05f, fam.burrowTime));
                     upFor[id] = Burrow[id] >= 0.5f ? 0f : upFor[id] + dt;
                 }
@@ -1077,7 +1087,7 @@ namespace Roguelike
                     || p.y > player.position.y + player.height   // flying high overhead
                     || Burrow[id] >= 0.5f;                         // underground
                 ContactCooldown[id] = Mathf.Max(0f, ContactCooldown[id] - dt);
-                float bite = fam.contactDamage * (elder ? terr.elders[Elder[id]].damageMultiplier : 1f);
+                float bite = fam.contactDamage * (elder ? terr.elders[Elder[id]].damageMultiplier * (threat != null ? threat.elderBites : 1f) : 1f);
                 if (spring is { damage: > 0f }) damageToPlayer += TickSpring(id, spring, dt, p, pd, touch, playerAbove, player, whose);
                 else if (AttackLeft[id] >= 0f)
                 {
@@ -1092,7 +1102,7 @@ namespace Roguelike
                 }
                 else if (!Peaceful && fam.contactDamage > 0f && !playerAbove && pd <= touch + cfg.contactReach && ContactCooldown[id] <= 0f)
                 {
-                    if (fam.attackWindup > 0f) AttackLeft[id] = fam.attackWindup;
+                    if (fam.attackWindup > 0f) AttackLeft[id] = BiteWindup(id, fam);
                     else
                     {
                         damageToPlayer += Bite(whose, id, p, bite);
@@ -1114,6 +1124,7 @@ namespace Roguelike
                 HitFlash[id] = cfg.hitFlashDuration > 0f ? Mathf.Max(0f, HitFlash[id] - dt / cfg.hitFlashDuration) : 0f;
             }
 
+            AnswerCalls();
             damageToPlayer += TakeEchoes(me);
             foreach (int id in pendingPoisonKill) if (pool.IsLive(id)) Die(id, helped[id], false);
 
@@ -1141,8 +1152,10 @@ namespace Roguelike
                 if (!pool.IsLive(id) || Elder[id] < 0 || Territory == null) continue;
                 var ed = Territory.elders[Elder[id]];
                 BlastIsSlam = families[Family[id]].explosionRadius <= 0f;   // a bomb slams with a bang
-                damageToPlayer += HitPlayer(id, Position[id], Explode(Position[id], ed.slamRadius, 0f, ed.slamDamage, false, me), true);
-                Boomed?.Invoke(Position[id], ed.slamRadius, ed.slamDamage, BlastIsSlam);
+                Vector3 ground = Position[id];
+                ground.y = GroundHeight(ground);
+                damageToPlayer += HitPlayer(id, ground, Explode(ground, ed.slamRadius, 0f, ed.slamDamage, false, me), true);
+                Boomed?.Invoke(ground, ed.slamRadius, ed.slamDamage, BlastIsSlam);
                 BlastIsSlam = false;
             }
 

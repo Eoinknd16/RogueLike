@@ -4,6 +4,9 @@ using UnityEngine;
 
 namespace Roguelike
 {
+    /// <summary>What an elder does with somebody it can't reach.</summary>
+    public enum ElderAct { Throws, Fires, Leaps }
+
     /// <summary>
     /// How dangerous the campaign's creatures are. Survival has none of this: there they walk up and bite. Here each rears
     /// up, follows its prey for a moment, picks a line and springs along it, and is open while it gets its breath back.
@@ -79,8 +82,47 @@ namespace Roguelike
         [Min(0)] public float refillSeconds, refillAway;
         [Tooltip("Damage it takes to kill any elder, whatever it's made of. 0: by its family.")]
         [Min(0)] public float elderTakes;
+        [Tooltip("What each species' elder does about somebody who keeps back. One species can have several, and picks whichever fits.")]
+        public List<ElderMove> elderMoves = new();
+        [Tooltip("An elder rears up for at least this long before it bites, seconds, and its bite does so many times what its family's and its size say.")]
+        [Min(0)] public float elderBiteWindup = 0.6f, elderBites = 0.7f;
+        [Tooltip("A burrowing elder comes up from so many times as far off as its family, and stays up at least this long, seconds.")]
+        [Min(0)] public float elderUpFrom = 2.2f, elderStaysUp = 4f;
+        [Tooltip("With this share of its health left it calls for help, once: this many of its own. After that it rests less, by so many times.")]
+        [Range(0, 1)] public float elderCallsAt = 0.5f;
+        [Range(0, 12)] public int elderCalls = 4;
+        [Min(1)] public float elderHurries = 1.4f;
+        [Tooltip("{0} is its name, {1} is how many came.")]
+        public string elderCallTitle, elderCallLine, elderCallOne;
         [Tooltip("Seconds after a stun before the same one can be stunned again.")]
         [Min(0)] public float stunAgain;
+
+        /// <summary>One way an elder has of getting at somebody it can't reach.</summary>
+        [Serializable]
+        public class ElderMove
+        {
+            public EnemyFamilyConfig family;
+            [Tooltip("Throws: lobbed, each with a ring where it'll burst. Fires: straight at them. Leaps: the elder itself, with a ring where it'll land.")]
+            public ElderAct act;
+            [Tooltip("From how near to how far, metres past touching.")]
+            public Vector2 between = new(6f, 26f);
+            [Tooltip("How long it rears up first, and how long before it does anything else like it. Seconds.")]
+            [Min(0.3f)] public float windup = 0.75f;
+            [Min(0)] public float rests = 4f;
+            [Tooltip("What being hit costs, wherever it lives, and how wide it bursts, metres.")]
+            [Min(0)] public float damage = 14f, wide = 2.5f;
+            [Tooltip("Seconds in the air, for what's thrown and for a leap.")]
+            [Min(0.3f)] public float seconds = 1.2f;
+            [Tooltip("How many. Spread is metres between them for what's thrown, and degrees for what's fired (360: all round).")]
+            [Range(1, 30)] public int many = 1;
+            [Min(0)] public float spread = 4f;
+            [Tooltip("How fast what's fired goes, m/s, and how big it is.")]
+            [Min(1)] public float speed = 12f;
+            [Min(0.05f)] public float size = 0.3f;
+            [Tooltip("How high a leap goes, metres. Low is a charge.")]
+            [Min(0)] public float height = 4f;
+            public Color colour = Color.white;
+        }
 
         /// <summary>How frightened they are of somebody wearing this much, and what they do about it.</summary>
         [Serializable]

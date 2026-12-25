@@ -182,7 +182,7 @@ namespace Roguelike
                 int id = horde.SpawnElder(which, family, Outside(near, null), cfg.bigHealth * tougher);
                 if (id < 0) return false;
                 horde.HomeRadius[id] = 0f;   // it's come for them, and it isn't going home
-                horde.WakeUp(id);
+                horde.Rouse(id);
                 return true;
             }
             return true;

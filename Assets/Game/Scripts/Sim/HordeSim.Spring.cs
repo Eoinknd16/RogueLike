@@ -63,7 +63,9 @@ namespace Roguelike
         ThreatConfig.Spring QuickAs(int id) => threat == null || Driven[id] ? null : springOf[Family[id]];
 
         /// <summary>Seconds one rears up for before it strikes, for posing it.</summary>
-        public float WindupOf(int id) => SpringOf(id) is { damage: > 0f } s ? spitting[id] ? s.spitWindup : s.windup : families[Family[id]].attackWindup;
+        public float WindupOf(int id) => Elder[id] >= 0 && minds.TryGetValue(id, out var m) && m.move != null && m.generation == Generation[id] ? m.move.windup : SpringOf(id) is { damage: > 0f } s ? spitting[id] ? s.spitWindup : s.windup : BiteWindup(id, families[Family[id]]);
+
+        float BiteWindup(int id, EnemyFamilyConfig fam) => Elder[id] >= 0 && threat != null ? Mathf.Max(fam.attackWindup, threat.elderBiteWindup) : fam.attackWindup;
         /// <summary>Seconds since it last struck out at anybody. Large: not lately.</summary>
         public float StruckAgo(int id) => struckAgo[id];
         /// <summary>It's in the air, on its way to somebody.</summary>

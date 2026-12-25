@@ -25,6 +25,15 @@ namespace Roguelike
         {
             Dread(quiet: true);
             run.Horde.Killed += OnLeaderDied;
+            run.Horde.ElderCalled += OnElderCalled;
+        }
+
+        void OnElderCalled(int id, int came)
+        {
+            if (came <= 0) return;
+            var species = run.Horde.FamilyConfig(run.Horde.Family[id]);
+            Announced?.Invoke(string.Format(cfg.threat.elderCallTitle, ElderName(species)), string.Format(came == 1 ? cfg.threat.elderCallOne : cfg.threat.elderCallLine, ElderName(species), came));
+            PlaySound?.Invoke(cfg.threat.partyHorn, run.Horde.Position[id], 1f);
         }
 
         void Dread(bool quiet)
@@ -109,7 +118,7 @@ namespace Roguelike
                     run.Horde.Grow(id, t.leaderScale);
                     (leader, leaderGeneration, leaderSpecies) = (id, run.Horde.Generation[id], CampaignSession.SpeciesOf(species));
                 }
-                run.Horde.WakeUp(id);
+                run.Horde.Rouse(id);
             }
             Announced?.Invoke(t.partyTitle, string.Format(t.partyLine, $"{now.party} {Many(species.displayName)}"));
             PlaySound?.Invoke(t.partyHorn, feet + (at - feet).normalized * 14f, 1f);

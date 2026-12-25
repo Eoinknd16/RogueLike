@@ -17,7 +17,7 @@ namespace Roguelike.EditorTools
     public static class DifficultyReport
     {
         const string ReportPath = "docs/DIFFICULTY_REPORT.md";
-        const float Step = 1f / 60f, Longest = 90f, StartsFrom = 21f;
+        const float Step = 1f / 60f, Longest = 90f, LongestElder = 300f, StartsFrom = 21f;
 
         /// <summary>One sort of player.</summary>
         public struct Hands
@@ -112,6 +112,18 @@ namespace Roguelike.EditorTools
                     text.Append($" dies {both.Average(o => o.died ? 1f : 0f):P0}, costs {both.Average(o => o.lost):P0}, {both.Average(o => o.seconds):F0} s |");
                 }
                 text.Append("\n\n");
+                text.Append("| Elder, alone |").Append(string.Concat(stages.Select(s => $" {s.name} |"))).Append("\n|---|").Append(string.Concat(stages.Select(_ => "---|"))).Append('\n');
+                foreach (var def in game.territory.elders)
+                {
+                    text.Append($"| {def.displayName} |");
+                    foreach (var s in stages)
+                    {
+                        var all = Elders(game, s, hands, def.family, Mathf.Max(4, fights / 4));
+                        text.Append($" dies {all.Average(o => o.died ? 1f : 0f):P0}, costs {all.Average(o => o.lost):P0}, {all.Average(o => o.seconds):F0} s |");
+                    }
+                    text.Append('\n');
+                }
+                text.Append('\n');
             }
             File.WriteAllText(ReportPath, text.ToString());
             return text.ToString();
@@ -121,6 +133,14 @@ namespace Roguelike.EditorTools
         {
             var all = new List<Outcome>();
             for (int i = 0; i < fights; i++) all.Add(Fight(game, stage, hands, family, Mathf.RoundToInt((least + i % (most - least + 1)) * game.campaign.threat.packs * FearOf(game, stage).packs), i * 7919 + 17));
+            return all;
+        }
+
+        /// <summary>A species' elder, with nobody to help it.</summary>
+        public static List<Outcome> Elders(GameConfig game, Stage stage, Hands hands, EnemyFamilyConfig family, int fights)
+        {
+            var all = new List<Outcome>();
+            for (int i = 0; i < fights; i++) all.Add(Fight(game, stage, hands, family, 0, i * 7919 + 17, elder: true));
             return all;
         }
 
@@ -147,7 +167,7 @@ namespace Roguelike.EditorTools
             return all;
         }
 
-        public static Outcome Fight(GameConfig game, Stage stage, Hands hands, EnemyFamilyConfig family, int many, int seed, EnemyFamilyConfig also = null, int alsoMany = 0)
+        public static Outcome Fight(GameConfig game, Stage stage, Hands hands, EnemyFamilyConfig family, int many, int seed, EnemyFamilyConfig also = null, int alsoMany = 0, bool elder = false)
         {
             var c = game.campaign;
             var body = c.player != null ? c.player : game.player;
@@ -193,6 +213,14 @@ namespace Roguelike.EditorTools
                 sim.Horde.SpawnResident(game.families.IndexOf(also), den + new Vector3(Mathf.Cos(a) * r, 0f, Mathf.Sin(a) * r), den, 6f);
             }
 
+            if (elder)
+            {
+                int kin = game.families.IndexOf(family), id = sim.Horde.SpawnElder(game.territory.elders.FindIndex(e => e.family == family), kin, Vector3.zero);
+                sim.Horde.Health[id] = sim.Horde.SpawnHealth[id] = c.threat.elderTakes * family.damageTakenMultiplier;
+                sim.Horde.Rouse(id);
+            }
+            float longest = elder ? LongestElder : Longest;
+
             var result = new Outcome();
             float full = health.Max, aimX = 0f, aimY = 0f, swig = 0f, turnIn = 0f, circle = R() < 0.5f ? 1f : -1f, dodgeIn = -1f, noDodge = 0f;
             Vector3 dodgeWay = Vector3.zero, facing = Vector3.forward;
@@ -202,7 +230,7 @@ namespace Roguelike.EditorTools
             var seen = new Dictionary<int, (float at, int generation)>();   // springs it's noticed, and when
             health.Damaged += d => { result.lost += d / full; result.landed++; };
 
-            for (float t = 0f; t < Longest; t += Step)
+            for (float t = 0f; t < longest; t += Step)
             {
                 var horde = sim.Horde;
                 // Who to shoot, and who's too close.
@@ -289,6 +317,16 @@ namespace Roguelike.EditorTools
                         dodgeWay = Vector3.Cross(Vector3.up, s.velocity.normalized) * (R() < 0.5f ? 1f : -1f);
                     }
                 }
+                // An elder rearing up right over it.
+                if (elder && target >= 0 && horde.SlamWindup[target] >= 0f)
+                {
+                    var def = game.territory.elders[horde.Elder[target]];
+                    if (gap < def.slamRadius + 0.8f && horde.SlamWindup[target] < def.slamWindup - hands.late)
+                    {
+                        wish = away * 3f;
+                        if (dodgeIn < 0f && noDodge <= 0f && R() < hands.dodges * 0.1f) (dodgeIn, dodgeWay) = (0.02f, away);
+                    }
+                }
                 float rim = 34f;
                 if (feet.magnitude > rim) wish += -feet.normalized * ((feet.magnitude - rim) * 0.5f);
                 bool swamped = nearest < 3.2f;
@@ -319,7 +357,7 @@ namespace Roguelike.EditorTools
                 result.seconds = t;
                 break;
             }
-            if (!result.died && !result.cleared) result.seconds = Longest;
+            if (!result.died && !result.cleared) result.seconds = longest;
             result.left = sim.Horde.Count;
             return result;
         }

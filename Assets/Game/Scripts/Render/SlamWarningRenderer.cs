@@ -57,8 +57,11 @@ namespace Roguelike
                 var elder = terr.elders[horde.Elder[id]];
                 float t = 1f - Mathf.Clamp01(horde.SlamWindup[id] / Mathf.Max(0.01f, elder.slamWindup));
                 float flash = 1f + 0.35f * t * Mathf.Sin(time * 38f);
-                Ring(horde.Position[id], elder.slamRadius, 0.2f * flash, time * 0.5f);
-                Ring(horde.Position[id], elder.slamRadius * Mathf.Lerp(0.15f, 1f, t * t), 0.1f, -time * 0.8f);
+                // On the ground under it, for the ones that fly.
+                Vector3 under = horde.Position[id];
+                under.y = horde.Ground != null ? horde.Ground.Height(under) : 0f;
+                Ring(under, elder.slamRadius, 0.2f * flash, time * 0.5f);
+                Ring(under, elder.slamRadius * Mathf.Lerp(0.15f, 1f, t * t), 0.1f, -time * 0.8f);
             }
             red.Draw();
             white.Draw();

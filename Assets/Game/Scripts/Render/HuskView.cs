@@ -260,7 +260,7 @@ namespace Roguelike
         }
     }
 
-    /// <summary>Draws the shots fired at the player: hot, stretched along the way they're going, and never to be mistaken for the player's own.</summary>
+    /// <summary>Draws the shots fired at the player: bright, outlined in dark, with a tail, and never to be mistaken for the player's own.</summary>
     public sealed class HostileShotRenderer
     {
         readonly HostileShots shots;
@@ -278,6 +278,8 @@ namespace Roguelike
         public void Render(float time)
         {
             if (shots.Live.Count == 0) return;
+            var cam = Camera.main;
+            Vector3 eye = cam != null ? cam.transform.position : Vector3.zero;
             foreach (var b in cores.Values) b.Clear();
             rims.Clear();
             for (int i = 0; i < shots.Live.Count; i++)
@@ -285,12 +287,18 @@ namespace Roguelike
                 var s = shots.Live[i];
                 if (s.thing > 0) continue;   // whoever threw it draws it
                 if (!cores.TryGetValue(s.color, out var batch))
-                    cores[s.color] = batch = new InstancedBatch(MeshLibrary.Get(PrimitiveType.Sphere), mats.Glow(s.color), HostileShots.Most, castShadows: false);
+                    cores[s.color] = batch = new InstancedBatch(MeshLibrary.Get(PrimitiveType.Sphere), mats.Glow(s.color), HostileShots.Most * 3, castShadows: false);
                 float d = s.radius * 2f, speed = s.velocity.magnitude, beat = 1f + 0.12f * Mathf.Sin(time * 30f + i);
                 var way = speed > 0.1f ? Quaternion.LookRotation(s.velocity / speed) : Quaternion.identity;
                 float stretch = s.gravity > 0f ? 1f : 1f + speed * 0.055f;
                 batch.Add(Matrix4x4.TRS(s.position, way, new Vector3(d * beat, d * beat, d * stretch)));
-                rims.Add(Matrix4x4.TRS(s.position - (speed > 0.1f ? s.velocity / speed : Vector3.zero) * (d * 0.35f * stretch), way, new Vector3(d * 1.15f, d * 1.15f, d * stretch * 0.9f)));
+                // Just behind it as the camera sees it, and a bit bigger: an outline, from every side.
+                Vector3 behind = (s.position - eye).normalized * (d * 0.62f);
+                rims.Add(Matrix4x4.TRS(s.position + behind, way, new Vector3(d * 1.34f, d * 1.34f, d * (stretch + 0.34f))));
+                if (speed < 0.1f) continue;
+                Vector3 back = -s.velocity / speed * d;
+                batch.Add(Matrix4x4.TRS(s.position + back * (0.5f * stretch + 0.3f), way, new Vector3(d * 0.62f, d * 0.62f, d * 0.7f)));
+                batch.Add(Matrix4x4.TRS(s.position + back * (0.5f * stretch + 0.95f), way, Vector3.one * (d * 0.36f)));
             }
             rims.Draw();
             foreach (var b in cores.Values) b.Draw();

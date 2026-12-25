@@ -1,6 +1,6 @@
 # What's new, and how to try it
 
-Built from 22 to 24 December 2026. This page covers what's in the Unity project. **The launcher still has v0.2.2,** which doesn't have the first section below. All 556 tests pass.
+Built from 22 to 25 December 2026. This page covers what's in the Unity project. **The launcher still has v0.2.2,** which doesn't have the first section below. All 560 tests pass.
 
 ## Since your playtest
 
@@ -9,6 +9,7 @@ You said it was too easy to get overpowered, too short, that you never met a bos
 **Getting strong takes doing hard things now**
 
 - **Ordinary creatures only teach you the basics.** Rank II needs the species' **trial**, and rank III needs its **elder**: a mini-boss that's marked on the map once you've passed the trial. Jobs from the board work too.
+- **Elders fight properly.** You could stand back and shoot most of them until they fell over. Now each has its own way of getting at you: frogs and snails come down on top of you, bombs and beetles lob, pufferbeasts and razorbirds fire spikes and feathers. Red and white rings show where it'll land. At half health it shouts for help.
 - **The frog tongue only swallows what's small or nearly dead.** It used to eat anything that wasn't a boss, whole, which was most of the problem.
 - **Dens stay empty for 7 minutes,** so there's no circling the camp.
 - **Fear.** The more creature parts you're wearing, the more of them come at once, and in the end **hunting parties** come looking for you. It's on the left of the screen. Take parts off and it goes down.
@@ -34,9 +35,9 @@ You said it was too easy to get overpowered, too short, that you never met a bos
 2. *Multiplayer > Hot Pip > With robots.* Dive into a bomb while you're looking at whoever has Pip.
 3. *Campaign > New character,* and follow what the top left says until you've beaten the Brassback.
 
-**Tell me:** how long it takes to get your first rank II and rank III part, whether the hunting parties are exciting or annoying, and which twists are bad.
+**Tell me:** how long it takes to get your first rank II and rank III part, whether an elder is a good fight or too much with its whole den around it, whether the hunting parties are exciting or annoying, and which twists are bad.
 
-**Where the numbers are:** *Fears* in `Threat.asset`, *Research For Rank* in `Campaign.asset`, and *Twists* in `Party.asset`. A twist is only a row of numbers, so you can make your own.
+**Where the numbers are:** *Fears* and *Elder Moves* in `Threat.asset`, *Research For Rank* in `Campaign.asset`, and *Twists* in `Party.asset`. A twist is only a row of numbers, so you can make your own.
 
 ## Before the gun
 
