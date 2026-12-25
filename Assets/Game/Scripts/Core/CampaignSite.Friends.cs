@@ -11,6 +11,7 @@ namespace Roguelike
             if (cut < 0) return;
             string region = key.Substring(0, cut), what = key.Substring(cut + 1);
             if (HearRegion(region, what)) return;
+            if (region == SaltRegion && what == MillFlag) { HearMill(state == MillWalks); return; }
             if (region == "road")
             {
                 if (what == PlumeFlag) { foreach (var r in run.Sim.Roads) if (r is PlumeRoad plume && plume.Open != (state == 1)) plume.Hear(state == 1); return; }

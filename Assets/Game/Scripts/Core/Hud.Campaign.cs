@@ -194,7 +194,7 @@ namespace Roguelike
             float wide = Mathf.Max(30f, keyCap.CalcSize(new GUIContent(key)).x + 16f);
             float alpha = ready >= 1f || stood >= 0f ? 1f : 0.55f;
             Key(56f, y - 1f, key, alpha, wide);
-            Write(new Rect(56f + wide + 12f, y + 1f, 260f, 28f), stood >= 0f ? "Pip's on his own. Press to pick him up" : tool.displayName, small, Faded(stood >= 0f ? look.gold : look.cream, alpha));
+            Write(new Rect(56f + wide + 12f, y + 1f, 400f, 28f), stood >= 0f ? "Pick Pip up" : tool.displayName, small, Faded(stood >= 0f ? look.gold : look.cream, alpha));
             if (stood >= 0f) Bar(new Rect(56f, y + 34f, 250f, 7f), stood, look.gold);
             else if (ready < 1f) Bar(new Rect(56f, y + 34f, 250f, 7f), ready, look.cream, 0.6f);
             y += ready < 1f || stood >= 0f ? 50f : 40f;

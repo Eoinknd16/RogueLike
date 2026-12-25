@@ -171,7 +171,7 @@ namespace Roguelike
             var light = new GameObject("Light").AddComponent<Light>();
             light.transform.SetParent(horn, false);
             light.transform.localPosition = new Vector3(0f, 0f, 0.7f);
-            (light.type, light.color, light.range, light.intensity) = (LightType.Point, c.flowerCalm, 5f, 1.6f);
+            (light.type, light.color, light.range, light.intensity) = (LightType.Point, c.flowerCalm, 4f, 0.5f);
             var f = new Listener { ear = ear, root = root, horn = horn, stump = stump, light = light, turn = h.yaw, glow = new[] { throat.GetComponent<Renderer>(), angry.GetComponent<Renderer>() } };
             listeners.Add(f);
             stalk.gameObject.SetActive(!ear.picked);
@@ -200,7 +200,7 @@ namespace Roguelike
                 f.glow[0].transform.localScale = Vector3.one * (0.26f * (1f - hot));
                 f.glow[1].transform.localScale = Vector3.one * (0.42f * hot * (1f + 0.15f * Mathf.Sin(t * 20f)));
                 f.light.color = Color.Lerp(c.flowerCalm, c.flowerAngry, hot);
-                f.light.intensity = 1.6f + 4f * hot;
+                f.light.intensity = 0.5f + 4f * hot;
             }
         }
 
@@ -335,7 +335,7 @@ namespace Roguelike
             foreach (var r in c.regions)
             {
                 if (StoryOf(r) is { } now)
-                    leads.Add(new Lead { id = "story/" + r.id, kind = LeadKind.Story, title = $"{r.displayName}: {now.step.title}", line = $"Levels {r.levels.x} to {r.levels.y}. {now.step.line}", at = now.at, color = r.color });
+                    leads.Add(new Lead { id = "story/" + r.id, kind = LeadKind.Story, title = now.step.title, line = $"{r.displayName}, levels {r.levels.x} to {r.levels.y}. {now.step.line}", at = now.at, color = r.color });
                 else if (r.story.Count > 0) leads.Add(new Lead { id = "story/" + r.id, kind = LeadKind.Story, title = r.displayName, line = "All done", done = true, color = r.color });
                 if (r.helps.Count == 0) continue;
                 int done = HelpsDone(r);

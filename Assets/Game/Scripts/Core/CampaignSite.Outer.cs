@@ -77,6 +77,13 @@ namespace Roguelike
             if (walking) king.Send(true);
         }
 
+        // A friend whose mill it is has told it something. It's got nobody in it any more, here either.
+        void HearMill(bool walking)
+        {
+            if (king == null || king.Tame || !session.WardenBeaten(cfg.king.id)) return;
+            StandMill(walking);
+        }
+
         // True when the King's brake or the mill's wheelhouse has the prompt.
         bool UseKing(Vector3 feet)
         {

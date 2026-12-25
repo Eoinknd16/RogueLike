@@ -431,7 +431,7 @@ namespace Roguelike
         {
             if (Changed && !wasChanged) Turned?.Invoke();
             wasChanged = Changed;
-            if (Move is KingMove.Toppling or KingMove.Dead) Drop();
+            if (Move is KingMove.Toppling or KingMove.Dead) { Drop(); Put(); }
             if (!anew) return;
             var before = (KingMove)was;
             if (laid && !Wall) Relay();
@@ -451,8 +451,9 @@ namespace Roguelike
             if (Tame)
             {
                 Pass(dt);
-                sank = Mathf.MoveTowards(sank, Move == KingMove.Waiting ? 1f : 0f, dt * 0.7f);
-                if (Move == KingMove.Waiting) { Stand(dt); return 0f; }
+                // Down on its knees, but for when it's on its way somewhere.
+                sank = Mathf.MoveTowards(sank, Move == KingMove.Walking ? 0f : 1f, dt * 0.7f);
+                if (Move != KingMove.Walking) { Stand(dt); return 0f; }
                 Rounds(dt, Config.pace);
                 Warnings.Clear();
                 if (!Following && Called && AtStop()) Begin(KingMove.Waiting);

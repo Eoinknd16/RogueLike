@@ -776,10 +776,10 @@ MonoBehaviour:
     path:
     - {x: 447, y: 238}
     - {x: 463, y: 252}
-    - {x: 493, y: 278}
-    - {x: 524, y: 302}
-    - {x: 546, y: 323}
-    - {x: 575, y: 332}
+    - {x: 501, y: 264}
+    - {x: 537, y: 276}
+    - {x: 567, y: 282}
+    - {x: 585, y: 312}
     - {x: 603, y: 338}
     - {x: 619, y: 338}
     hint: Jump on one and it'll throw you at the next

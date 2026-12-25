@@ -181,7 +181,7 @@ namespace Roguelike
 
         // ---------- the singers ----------
 
-        static readonly Color[] Pitches = { new(0.45f, 0.75f, 1f), new(0.6f, 1f, 0.55f), new(1f, 0.55f, 0.85f) };
+        static readonly Color[] Pitches = { new(0.25f, 0.5f, 1f), new(0.45f, 0.95f, 0.3f), new(1f, 0.3f, 0.65f) };
 
         void Song(SongRoad road)
         {
@@ -198,17 +198,46 @@ namespace Roguelike
             var pitch = new int[3];
             for (int i = 0; i < 3; i++) pitch[i] = run.FxColor(Pitches[i]);
             int petal = run.FxColor(new Color(1f, 0.5f, 0.7f));
-            // A note goes up from whoever sang it, and how high it starts and its colour are how high it is.
+            // What each has sung hangs over it, left to right, high notes higher, till the bird starts again. The first
+            // three are the bird's.
+            var ink = new Material[3];
+            for (int i = 0; i < 3; i++) ink[i] = mats.Get(Pitches[i]);
+            var notes = new List<(Transform root, Renderer[] parts)>();
+            var age = new float[(road.Singers.Count + 1) * SongRoad.Notes];
+            var high = new int[age.Length];
+            for (int i = 0; i < age.Length; i++)
+            {
+                age[i] = -1f;
+                var note = new GameObject("Note").transform;
+                note.SetParent(transform, false);
+                Renderer Bit(PrimitiveType shape, Vector3 at, Vector3 size)
+                {
+                    var t = mats.Primitive(shape, Color.white, note, "Bit", keepCollider: false).transform;
+                    (t.localPosition, t.localScale) = (at, size);
+                    var look = t.GetComponent<Renderer>();
+                    look.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                    return look;
+                }
+                notes.Add((note, new[] { Bit(PrimitiveType.Sphere, Vector3.zero, new Vector3(0.44f, 0.34f, 0.34f)), Bit(PrimitiveType.Cube, new Vector3(0.19f, 0.42f, 0f), new Vector3(0.07f, 0.84f, 0.07f)), Bit(PrimitiveType.Cube, new Vector3(0.31f, 0.74f, 0f), new Vector3(0.28f, 0.12f, 0.07f)) }));
+                note.gameObject.SetActive(false);
+            }
+            int nth = 0, whose = -9;
             road.Sang += (who, note) =>
             {
+                if (who < 0 && whose >= 0) for (int i = 0; i < age.Length; i++) age[i] = -1f;
+                if (who != whose) (whose, nth) = (who, 0);
+                if (nth < SongRoad.Notes)
+                {
+                    int i = (who + 1) * SongRoad.Notes + nth++;
+                    (age[i], high[i]) = (0f, note);
+                    foreach (var part in notes[i].parts) part.sharedMaterial = ink[note];
+                }
                 Vector3 at = who < 0 ? road.Bird : road.Singers[who].at;
                 if (who >= 0) sung[who] = 1f;
-                Vector3 from = at + Vector3.up * (2.7f + 0.8f * note);
-                run.Fx.Spawn(from, 0.55f, 0.8f, 0.7f, pitch[note]);
-                for (int k = 0; k < 9; k++)
+                for (int k = 0; k < 7; k++)
                 {
-                    float a = k * Mathf.PI * 2f / 9f;
-                    run.Fx.SpawnShard(from, new Vector3(Mathf.Cos(a), 0.35f + 0.5f * note, Mathf.Sin(a)) * 1.7f, 0f, 0.16f, 0.9f, pitch[note]);
+                    float a = k * Mathf.PI * 2f / 7f;
+                    run.Fx.SpawnShard(at + Vector3.up * 2.2f, new Vector3(Mathf.Cos(a), 0.6f + 0.5f * note, Mathf.Sin(a)) * 1.7f, 0f, 0.16f, 0.9f, pitch[note]);
                 }
             };
             road.Snapped += x => Spray(x.at + Vector3.up, 26, 6f, petal, 0.18f);
@@ -216,6 +245,22 @@ namespace Roguelike
             draw = () =>
             {
                 float t = Time.time, dt = Time.deltaTime;
+                var cam = Camera.main;
+                Vector3 across = cam != null ? cam.transform.right : Vector3.right;
+                across.y = 0f;
+                across.Normalize();
+                for (int i = 0; i < notes.Count; i++)
+                {
+                    int who = i / SongRoad.Notes - 1;
+                    bool on = age[i] >= 0f && !road.Done && !(who >= 0 && road.Singers[who].shut);
+                    if (notes[i].root.gameObject.activeSelf != on) notes[i].root.gameObject.SetActive(on);
+                    if (!on) continue;
+                    age[i] += dt;
+                    float pop = 1f - Mathf.Exp(-9f * age[i]) * Mathf.Cos(age[i] * 16f);
+                    Vector3 over = (who < 0 ? road.Bird + Vector3.up * 2.4f : road.Singers[who].at + Vector3.up * 3f) + across * ((i % SongRoad.Notes - 1) * 0.9f) + Vector3.up * (0.5f * high[i] + 0.06f * Mathf.Sin(t * 2.4f + i));
+                    notes[i].root.SetPositionAndRotation(over, Quaternion.LookRotation(Vector3.Cross(across, Vector3.up), Vector3.up) * Quaternion.Euler(0f, 0f, 8f * Mathf.Sin(t * 1.8f + i)));
+                    notes[i].root.localScale = Vector3.one * (Mathf.Max(0.01f, pop) * (who < 0 ? 1.1f : 1.3f));
+                }
                 for (int i = 0; i < heads.Count; i++)
                 {
                     var x = road.Singers[i];
@@ -262,8 +307,8 @@ namespace Roguelike
                 rig.Clear();
                 rig.Add(Matrix4x4.TRS(at, Quaternion.LookRotation(road.Facing.sqrMagnitude > 0.01f ? road.Facing : Vector3.forward), scale) * Matrix4x4.TRS(family.model.offset / Mathf.Max(0.01f, family.model.scale), Quaternion.Euler(family.model.rotation), Vector3.one), pose);
                 rig.Draw();
-                if (Every(mood == EscortRoad.Mood.Walking ? 0.07f : 0.2f))
-                    run.Fx.SpawnShard(at + Vector3.up * solid.radius * 1.4f + Random.insideUnitSphere * solid.radius, Vector3.up * 0.4f + Random.insideUnitSphere * 0.5f, 0.3f, 0.09f + 0.07f * Random.value, 1.6f, pollen);
+                if (Every(mood == EscortRoad.Mood.Walking ? 0.09f : 0.25f))
+                    run.Fx.SpawnShard(at + Vector3.up * solid.radius * 1.4f + Random.insideUnitSphere * solid.radius, Vector3.up * 0.4f + Random.insideUnitSphere * 0.5f, 0.3f, 0.045f + 0.035f * Random.value, 1.6f, pollen);
             };
         }
 

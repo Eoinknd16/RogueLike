@@ -151,7 +151,7 @@ namespace Roguelike
         {
             if (sim == null) return;
             float dt = Time.deltaTime, t = Time.time;
-            bool over = sim.Move >= KingMove.Toppling;
+            bool over = sim.Move >= KingMove.Toppling && !sim.Tame;
             // Nobody can see him from right across the map.
             bool near = (sim.Position - run.Player.transform.position).sqrMagnitude < 420f * 420f;
             if (near != wasNear) foreach (Transform child in transform) if (child != driver) child.gameObject.SetActive(near);

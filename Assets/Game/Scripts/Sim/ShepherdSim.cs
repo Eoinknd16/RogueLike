@@ -166,7 +166,13 @@ namespace Roguelike
         {
             if (Wild && !wasWild) Wilded?.Invoke();
             wasWild = Wild;
-            if (Move == ShepherdMove.Dead) Drop();
+            if (Move == ShepherdMove.Dead)
+            {
+                Drop();
+                Thornbushes.Clear();
+                Pools.Clear();
+                Put();
+            }
             if (!anew) return;
             Announce();
             var before = (ShepherdMove)was;

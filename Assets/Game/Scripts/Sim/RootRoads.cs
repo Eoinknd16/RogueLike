@@ -48,7 +48,7 @@ namespace Roguelike
             foreach (var spot in r.spots) if (spot.kind == 1) Singers.Add(new Singer { at = Ground(spot.at) });
         }
 
-        float Lasts => Turn >= Singers.Count ? 4.5f : Notes * cfg.songNote + cfg.songGap;
+        float Lasts => Turn >= Singers.Count ? 7f : Notes * cfg.songNote + cfg.songGap;
 
         /// <summary>What one of them sings back.</summary>
         public int Note(int who, int nth) => who == Real ? (Call[nth] + 1) % 3 : Call[nth];

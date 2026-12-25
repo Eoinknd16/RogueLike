@@ -246,6 +246,168 @@ namespace Roguelike.Tests
             Assert.AreEqual(1, popped);
         }
 
+        // ---------- outside the Basin ----------
+
+        [Test]
+        public void TheGuestStopsTheKingAndFightsTheSameOneAndKillsHim()
+        {
+            Join();
+            var kings = new List<KingSim>();
+            foreach (var m in new[] { host, guest })
+            {
+                var c = config.campaign.king;
+                var k = new KingSim(c, m.Horde, m.run.Shots, Family(c.family), called: true);
+                m.run.AddBoss(4, k);
+                k.Began += x => m.moves.Add((now, x.ToString()));
+                k.Woke += () => m.woke++;
+                k.Died += () => m.died++;
+                kings.Add(k);
+            }
+            var (a, b) = (kings[0], kings[1]);
+            Vector3 court = a.Court;
+            (host.goes, guest.goes) = (() => court + Circling(8f)(), () => court + Circling(11f, 150f, -5f)());
+            Run(1f);
+            b.Pull();
+            Run(1f);
+            Assert.AreEqual(KingMove.Waking, a.Move, "The host heard");
+            Assert.AreEqual((1, 1), (host.woke, guest.woke));
+            Run(45f);
+            Assert.Greater(host.moves.Count, 9);
+            Assert.LessOrEqual(Apart(host.Names.ToList(), guest.Names.ToList()), 3, $"Host:  {string.Join(" ", host.Names)}\nGuest: {string.Join(" ", guest.Names)}");
+            // The rest of him goes wherever his head's been.
+            for (int i = 0; i < a.Segments.Count; i++) Assert.Less((a.Segments[i].at - b.Segments[i].at).magnitude, 5f, $"Cart {i}");
+            Assert.IsTrue(Until(() => a.Move == KingMove.Toppling, 90f, () => { foreach (var s in b.Segments) if (s.open && s.id >= 0) guest.Horde.Damage(s.id, 40f, byPlayer: true); }), "Shooting his joints on the guest's machine tells");
+            Assert.IsTrue(Until(() => b.Move == KingMove.Fleeing, 10f));
+            Assert.AreEqual(1, Bodies(guest), "Only whoever was driving");
+            Assert.IsTrue(Until(() => host.died > 0, 20f, () => guest.Horde.Damage(Body(guest), 6f, byPlayer: true)));
+            Run(1f);
+            Assert.AreEqual((1, 1), (host.died, guest.died));
+            Assert.AreEqual(KingMove.Dead, b.Move);
+            Assert.AreEqual(0, Bodies(guest));
+        }
+
+        [Test]
+        public void TheShepherdsInTheSameMoundForBothOfThem()
+        {
+            Join();
+            var hers = new List<ShepherdSim>();
+            foreach (var m in new[] { host, guest })
+            {
+                var c = config.campaign.shepherd;
+                var s = new ShepherdSim(c, m.Horde, m.run.Shots, m.run.Strikes, Family(c.family));
+                s.Lend(ShepherdSim.Thorns | ShepherdSim.Decoys);
+                m.run.AddBoss(5, s);
+                s.Began += x => m.moves.Add((now, x.ToString()));
+                s.Died += () => m.died++;
+                hers.Add(s);
+            }
+            var (a, b) = (hers[0], hers[1]);
+            Vector3 glade = new(config.campaign.shepherd.glade.x, 0f, config.campaign.shepherd.glade.y);
+            (host.goes, guest.goes) = (() => glade + Circling(6f)(), () => glade + Circling(8f, 150f, -5f)());
+            int Herself() { for (int k = 0; k < guest.Horde.Count; k++) { int id = guest.Horde.Live[k]; if (guest.Horde.Driven[id] && !b.Puppets.Exists(p => p.id == id)) return id; } return -1; }
+            Assert.IsTrue(Until(() => b.Move == ShepherdMove.Herding));
+            Run(3f);
+            Assert.AreEqual(a.Where, b.Where);
+            Assert.AreEqual(a.Decoy, b.Decoy);
+            Assert.AreEqual(a.Gifts, b.Gifts);
+            for (int i = 0; i < a.Puppets.Count; i++) Assert.Less((a.Puppets[i].at - b.Puppets[i].at).magnitude, 3f, $"Scarecrow {i}");
+            // The guest finds her, and cuts a scarecrow down.
+            Assert.IsTrue(Until(() => b.Move == ShepherdMove.Found, 20f, () => guest.Horde.Damage(Herself(), 6f, byPlayer: true)));
+            Assert.AreEqual(ShepherdMove.Found, a.Move);
+            Assert.IsTrue(Until(() => b.Move is ShepherdMove.Herding, 20f));
+            Assert.IsTrue(Until(() => b.Puppets.Exists(p => p.mood == ShepherdSim.Mood.Down), 20f, () => { if (b.Puppets[0].id >= 0) guest.Horde.Damage(b.Puppets[0].id, 30f, byPlayer: true); }));
+            Assert.IsTrue(a.Puppets.Exists(p => p.mood == ShepherdSim.Mood.Down));
+            Assert.IsTrue(Until(() => host.died > 0, 120f, () => { if (Herself() is >= 0 and var id) guest.Horde.Damage(id, 30f, byPlayer: true); }));
+            Run(1f);
+            Assert.AreEqual((1, 1), (host.died, guest.died));
+            Assert.AreEqual(0, Bodies(guest));
+        }
+
+        (T host, T guest) Story<T>(string id) where T : RoadSim
+        {
+            var here = JsonUtility.FromJson<RoadDef>(JsonUtility.ToJson(config.campaign.roads.sights.First(s => s.id == id)));
+            Vector2 by = here.at;
+            here.at = Vector2.zero;
+            foreach (var r in here.routes) for (int i = 0; i < r.points.Count; i++) r.points[i] -= by;
+            foreach (var s in here.spots) s.at -= by;
+            var made = new List<T>();
+            foreach (var m in new[] { host, guest })
+            {
+                var road = (T)RoadSim.Make(config.campaign.roads, here, m.Horde, m.run.Shots, config.families, done: false);
+                m.run.Roads.Add(road);
+                Assert.IsTrue(road.Together);
+                m.run.Share(16, road);
+                road.WasDone += () => { m.died++; m.session.Say("road/x", 1); };
+                m.session.FlagHeard += (key, state) => road.DoneElsewhere(state == 2);
+                made.Add(road);
+            }
+            (host.goes, guest.goes) = (Circling(4f), Circling(5f, 90f));
+            return (made[0], made[1]);
+        }
+
+        [Test]
+        public void AGuestCanDoTheStoriesToo()
+        {
+            Join();
+            var (a, b) = Story<CaravanRoad>("salt_caravan");
+            Run(2f);
+            Assert.AreEqual(a.Real, b.Real);
+            var wrong = b.Caravans[(b.Real + 1) % 3];
+            b.Hail(wrong);
+            Run(1f);
+            Assert.IsTrue(wrong.popped && a.Caravans[(a.Real + 1) % 3].popped, "Gone, for both of them");
+            b.Hail(b.Caravans[b.Real]);
+            Run(1f);
+            Assert.AreEqual((1, 1), (host.died, guest.died));
+        }
+
+        [Test]
+        public void AGuestCanTurnTheMirrorsAndTheHorns()
+        {
+            Join();
+            var (a, b) = Story<BeamRoad>("salt_mirrors");
+            Run(1f);
+            for (int i = 0; i < 12 && !b.Lit; i++)
+            {
+                foreach (var m in b.Mirrors) if (b.Sight.spots[m.spot].links[m.aim] is var to && (b.Sight.spots[to].kind is 0 or 3)) { b.Turn(m); break; }
+                Run(0.6f);
+                for (int k = 0; k < a.Mirrors.Count; k++) Assert.AreEqual(a.Mirrors[k].aim, b.Mirrors[k].aim, "The same way round");
+            }
+            Run(config.campaign.roads.beamHolds + 1f);
+            Assert.AreEqual((1, 1), (host.died, guest.died));
+            Join();
+            var (c, d) = Story<HornsRoad>("root_horns");
+            Run(1f);
+            d.Turn(d.Horns[0]);
+            Run(1f);
+            c.Turn(c.Horns[1]);
+            Run(1f);
+            Assert.AreEqual(0b011, c.Mask);
+            Assert.AreEqual(0b011, d.Mask);
+        }
+
+        [Test]
+        public void TheyHearTheSameSongAndTheBeetlesInTheSamePlace()
+        {
+            Join();
+            var (a, b) = Story<SongRoad>("root_song");
+            Run(12f);
+            Assert.AreEqual(a.Real, b.Real);
+            CollectionAssert.AreEqual(a.Call, b.Call);
+            b.Pick(b.Singers[b.Real]);
+            Run(1f);
+            Assert.AreEqual((1, 1), (host.died, guest.died));
+            Join();
+            var (c, d) = Story<EscortRoad>("root_beetle");
+            host.goes = () => c.Beetle + Vector3.right * 3f;
+            guest.goes = () => d.Beetle + Vector3.left * 3f;
+            Run(8f);
+            Assert.AreEqual(EscortRoad.Mood.Walking, c.Now);
+            Assert.AreEqual(EscortRoad.Mood.Walking, d.Now);
+            Assert.Greater(c.Gone, 10f);
+            Assert.Less((c.Beetle - d.Beetle).magnitude, 1.5f);
+        }
+
         static int Bodies(Machine m)
         {
             int n = 0;
