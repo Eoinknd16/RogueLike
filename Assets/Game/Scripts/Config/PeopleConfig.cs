@@ -44,6 +44,8 @@ namespace Roguelike
         public string id;
         public SaidWhen when;
         [TextArea] public string text;
+        [Tooltip("Only once this has been done, and only until this has: a road event's ID, or a boss's. Empty: whenever.")]
+        public string after, until;
         [Tooltip("Said again and again, when there's nothing new. The rest are said once, in order.")]
         public bool chatter;
         [Tooltip("Goes with the words.")]
@@ -81,6 +83,8 @@ namespace Roguelike
         public Vector2 stallSolid;
         [Tooltip("Held up in one hand.")]
         public PrefabModel holds;
+        [Tooltip("They aren't there at all until this has been done: a road event's ID, or a boss's. Empty: from the start.")]
+        public string after;
         [Tooltip("A road they're stuck on until somebody helps, by its ID. Empty: they're where they work from the start.")]
         public string stuckOn;
         [Tooltip("How high their voice is.")]

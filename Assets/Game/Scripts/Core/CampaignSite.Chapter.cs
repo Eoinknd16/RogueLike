@@ -72,13 +72,20 @@ namespace Roguelike
             if (WardenBeaten) big++;
             if (cfg.brassback != null) { bigs++; if (session.HuntDone(cfg.brassback.id)) big++; }
             if (cfg.thief != null) { bigs++; if (session.HuntDone(cfg.thief.id)) big++; }
+            if (cfg.regions != null)
+                foreach (var r in cfg.regions.regions)
+                {
+                    if (r.story.Count == 0) continue;
+                    bigs++;
+                    if (session.WardenBeaten(r.story[^1].id)) big++;
+                }
             Of("Bosses", big, bigs);
             int rooms = 0, open = 0;
             foreach (var d in doors) if (!d.def.locked) { rooms++; if (RoomDone(d)) open++; }
             Of("Puzzle rooms", open, rooms);
-            int roads = 0;
-            foreach (var r in run.Sim.Roads) if (r.Done) roads++;
-            Of("Road events", roads, run.Sim.Roads.Count);
+            int roads = 0, some = 0;
+            foreach (var r in run.Sim.Roads) if (!StoryRoad(cfg.regions, r.Sight.id)) { some++; if (r.Done) roads++; }
+            Of("Road events", roads, some);
             int up = 0;
             foreach (var l in ledges) if (!l.closed.gameObject.activeSelf) up++;
             Of("Climbs", up, ledges.Count);

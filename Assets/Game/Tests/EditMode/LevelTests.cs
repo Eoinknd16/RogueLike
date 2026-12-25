@@ -43,7 +43,7 @@ namespace Roguelike.Tests
             Assert.AreEqual(480, l.warden, "Two fifths of the region's 1,200");
             int rest = c.brassback.xp + c.thief.xp + l.place * c.places.Count + (l.species + l.elder + c.hunts.xp + c.hunts.wantedXp) * c.hunts.species.Count
                 + l.gun * (c.patterns.Count - 1) + l.specimen * c.vaultSpecimens.Count + l.vault * c.vaults.rooms.Count
-                + c.roads.xp * (c.roads.sights.Count - 1) + c.roads.plugXp + c.grapple.xp * c.grapple.ledges.Count + c.elites.firstXp * 2;
+                + c.roads.xp * (c.roads.sights.FindAll(s => s.xp == 0).Count - 1) + c.roads.plugXp + c.grapple.xp * c.grapple.ledges.Count + c.elites.firstXp * 2;
             Assert.That(rest, Is.InRange(720, 1050), "Three fifths, and some over. Added something? Take it off something else");
             Assert.That(Levels.LevelFor(opening + l.warden + rest, l), Is.InRange(10, 11));
         }

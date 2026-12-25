@@ -1,0 +1,413 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a47a5c83dc5d373468585c564a77f860, type: 3}
+  m_Name: Regions
+  m_EditorClassIdentifier: Roguelike.Game::Roguelike.RegionConfig
+  regions:
+  - id: salt
+    displayName: The Salt Flats
+    line: Levels {0}. The salt dries you out, so keep to the shade
+    levels: {x: 5, y: 15}
+    edge:
+    - {x: -368, y: 150}
+    - {x: -440, y: 128}
+    - {x: -560, y: 122}
+    - {x: -660, y: 128}
+    - {x: -720, y: 150}
+    - {x: -790, y: 215}
+    - {x: -920, y: 240}
+    - {x: -920, y: 660}
+    - {x: -335, y: 660}
+    - {x: -335, y: 395}
+    - {x: -368, y: 330}
+    - {x: -430, y: 260}
+    - {x: -425, y: 200}
+    - {x: -368, y: 205}
+    rule: 1
+    color: {r: 1, g: 0.74, b: 0.5, a: 1}
+    nameAt: {x: -610, y: 420}
+    dens:
+    - family: {fileID: 11400000, guid: ed26d8b79d4ee8d43a8a8277ee95347b, type: 2}
+      at: {x: -400, y: 440}
+      radius: 10
+      residents: 4
+    - family: {fileID: 11400000, guid: b4e9616082b70ba4c8be9c2a0d7fcc07, type: 2}
+      at: {x: -500, y: 495}
+      radius: 11
+      residents: 6
+    - family: {fileID: 11400000, guid: b4e9616082b70ba4c8be9c2a0d7fcc07, type: 2}
+      at: {x: -430, y: 335}
+      radius: 9
+      residents: 5
+    - family: {fileID: 11400000, guid: 6f986795ffd904949aa70f834e055693, type: 2}
+      at: {x: -538, y: 252}
+      radius: 9
+      residents: 4
+    - family: {fileID: 11400000, guid: 52cae8b3fae977c4ca6708fa84d65bad, type: 2}
+      at: {x: -695, y: 180}
+      radius: 9
+      residents: 5
+    - family: {fileID: 11400000, guid: ed26d8b79d4ee8d43a8a8277ee95347b, type: 2}
+      at: {x: -672, y: 150}
+      radius: 11
+      residents: 5
+    - family: {fileID: 11400000, guid: b4e9616082b70ba4c8be9c2a0d7fcc07, type: 2}
+      at: {x: -862, y: 330}
+      radius: 10
+      residents: 6
+    - family: {fileID: 11400000, guid: ed26d8b79d4ee8d43a8a8277ee95347b, type: 2}
+      at: {x: -590, y: 455}
+      radius: 10
+      residents: 4
+    - family: {fileID: 11400000, guid: 6f986795ffd904949aa70f834e055693, type: 2}
+      at: {x: -545, y: 490}
+      radius: 8
+      residents: 4
+    - family: {fileID: 11400000, guid: 52cae8b3fae977c4ca6708fa84d65bad, type: 2}
+      at: {x: -470, y: 300}
+      radius: 9
+      residents: 4
+    - family: {fileID: 11400000, guid: 39f60a2f687e4de4ebfa7f45eaa6c3ab, type: 2}
+      at: {x: -620, y: 150}
+      radius: 9
+      residents: 4
+    - family: {fileID: 11400000, guid: 52cae8b3fae977c4ca6708fa84d65bad, type: 2}
+      at: {x: -695, y: 455}
+      radius: 7
+      residents: 4
+    helps:
+    - id: entry
+      at: {x: -395, y: 186}
+      yaw: 80
+    - id: fork
+      at: {x: -455, y: 224}
+      yaw: 200
+    - id: east
+      at: {x: -430, y: 302}
+      yaw: 180
+    - id: eastlow
+      at: {x: -406, y: 366}
+      yaw: 190
+    - id: bend
+      at: {x: -434, y: 434}
+      yaw: 140
+    - id: dune
+      at: {x: -490, y: 478}
+      yaw: 100
+    - id: pondside
+      at: {x: -560, y: 468}
+      yaw: 80
+    - id: southroad
+      at: {x: -612, y: 428}
+      yaw: 40
+    - id: road
+      at: {x: -518, y: 292}
+      yaw: 110
+    - id: hill
+      at: {x: -583, y: 300}
+      yaw: 90
+    - id: north
+      at: {x: -690, y: 289}
+      yaw: 20
+    - id: kilnroad
+      at: {x: -700, y: 214}
+      yaw: 10
+    - id: ringnorth
+      at: {x: -772, y: 270}
+      yaw: 110
+    - id: ringeast
+      at: {x: -856, y: 316}
+      yaw: 200
+    - id: ringsouth
+      at: {x: -800, y: 446}
+      yaw: 250
+    - id: dip
+      at: {x: -742, y: 456}
+      yaw: 270
+    pools:
+    - {x: -560, y: 388, z: 34}
+    - {x: -775, y: 325, z: 40}
+    helpsTitle: Shade sails
+    helpsLine: Put the nearest one up. It stays up, and there's always shade under it
+    helpsDone: All up. There's shade the whole way across
+    story:
+    - id: salt_caravan
+      title: Find the real caravan
+      line: There are three, and two are mirages. The real one leaves tracks
+      label: The caravans
+    - id: salt_mirrors
+      title: Light the stop lamp
+      line: Turn the mirrors until the light hits the lamp with the red sign. Then the King has to stop
+      label: The mirrors
+    - id: thousand_king
+      title: 'Boss: the Thousand-Legged King'
+      line: Run in under him and pull his brake
+      label: The King
+  - id: hollowroot
+    displayName: The Hollowroot
+    line: Levels {0}. Things in here can't see far, but they hear every shot
+    levels: {x: 10, y: 22}
+    edge:
+    - {x: 352, y: 660}
+    - {x: 352, y: 385}
+    - {x: 420, y: 372}
+    - {x: 446, y: 330}
+    - {x: 446, y: 250}
+    - {x: 400, y: 232}
+    - {x: 400, y: 190}
+    - {x: 440, y: 135}
+    - {x: 560, y: 170}
+    - {x: 650, y: 130}
+    - {x: 720, y: 122}
+    - {x: 800, y: 128}
+    - {x: 930, y: 128}
+    - {x: 930, y: 660}
+    rule: 2
+    color: {r: 0.5, g: 0.95, b: 0.62, a: 1}
+    nameAt: {x: 650, y: 430}
+    dens:
+    - family: {fileID: 11400000, guid: 274fba8355c61044f81e7430e7b75a5e, type: 2}
+      at: {x: 441, y: 399}
+      radius: 8
+      residents: 5
+    - family: {fileID: 11400000, guid: 7b22e9036df54ac59eef30c44a8f646a, type: 2}
+      at: {x: 404, y: 445}
+      radius: 10
+      residents: 7
+    - family: {fileID: 11400000, guid: 274fba8355c61044f81e7430e7b75a5e, type: 2}
+      at: {x: 555, y: 490}
+      radius: 11
+      residents: 6
+    - family: {fileID: 11400000, guid: 57f7a6d1d0aa21041afe194ec3f57f9e, type: 2}
+      at: {x: 620, y: 240}
+      radius: 11
+      residents: 6
+    - family: {fileID: 11400000, guid: c1f44e6cb8e33e6488c136cb09102341, type: 2}
+      at: {x: 665, y: 212}
+      radius: 10
+      residents: 6
+    - family: {fileID: 11400000, guid: 3691ef4e252046f78bf3abfe9befc632, type: 2}
+      at: {x: 700, y: 150}
+      radius: 10
+      residents: 7
+    - family: {fileID: 11400000, guid: 57f7a6d1d0aa21041afe194ec3f57f9e, type: 2}
+      at: {x: 729, y: 304}
+      radius: 7
+      residents: 5
+    - family: {fileID: 11400000, guid: 4898d2663c1028b48b179905c67e53de, type: 2}
+      at: {x: 790, y: 295}
+      radius: 11
+      residents: 6
+    - family: {fileID: 11400000, guid: 3691ef4e252046f78bf3abfe9befc632, type: 2}
+      at: {x: 820, y: 245}
+      radius: 11
+      residents: 7
+    - family: {fileID: 11400000, guid: 6f986795ffd904949aa70f834e055693, type: 2}
+      at: {x: 862, y: 175}
+      radius: 10
+      residents: 4
+    - family: {fileID: 11400000, guid: 57f7a6d1d0aa21041afe194ec3f57f9e, type: 2}
+      at: {x: 700, y: 500}
+      radius: 10
+      residents: 5
+    - family: {fileID: 11400000, guid: 4898d2663c1028b48b179905c67e53de, type: 2}
+      at: {x: 643, y: 470}
+      radius: 7
+      residents: 5
+    - family: {fileID: 11400000, guid: 274fba8355c61044f81e7430e7b75a5e, type: 2}
+      at: {x: 800, y: 350}
+      radius: 9
+      residents: 5
+    helps:
+    - id: gate
+      at: {x: 430, y: 222}
+      yaw: 60
+    - id: fork
+      at: {x: 492, y: 266}
+      yaw: 200
+    - id: eastroad
+      at: {x: 505, y: 396}
+      yaw: 300
+    - id: southfork
+      at: {x: 470, y: 441}
+      yaw: 0
+    - id: overlook
+      at: {x: 547, y: 242}
+      yaw: 180
+    - id: ribs
+      at: {x: 599, y: 298}
+      yaw: 230
+    - id: clinicsouth
+      at: {x: 592, y: 393}
+      yaw: 20
+    - id: ringeast
+      at: {x: 640, y: 447}
+      yaw: 90
+    - id: westroad
+      at: {x: 700, y: 330}
+      yaw: 120
+    - id: hilltop
+      at: {x: 762, y: 333}
+      yaw: 90
+    - id: ringwest
+      at: {x: 804, y: 372}
+      yaw: 60
+    - id: quayroad
+      at: {x: 838, y: 216}
+      yaw: 180
+    - id: northroad
+      at: {x: 645, y: 216}
+      yaw: 0
+    - id: southring
+      at: {x: 716, y: 512}
+      yaw: 0
+    - id: low
+      at: {x: 562, y: 463}
+      yaw: 45
+    - id: lakeroad
+      at: {x: 690, y: 160}
+      yaw: 20
+    pools: []
+    helpsTitle: Listening flowers
+    helpsLine: Sneak up to the nearest one and pick it before it hears you
+    helpsDone: All picked. Nothing's listening any more
+    story:
+    - id: root_song
+      title: Find out who's whistling
+      line: A bird sings, and the flowers copy it. One of them gets it wrong
+      label: The singers
+    - id: root_beetle
+      title: Walk the pollen beetle home
+      line: It's scared of everything. Stay close, and kill whatever jumps out
+      label: The beetle
+    - id: root_horns
+      title: Shut two of the three horns
+      line: Every horn that's open makes the Shepherd stronger
+      label: The horns
+    - id: hollow_shepherd
+      title: 'Boss: the Hollow Shepherd'
+      line: Follow the beat along the roots to the mound she's hiding in
+      label: The Shepherd
+  saysAgainAfter: 90
+  driesByDay: 34
+  driesByNight: 52
+  freshens: 3.5
+  mealFreshens: 0.3
+  swigFreshens: 0.6
+  thirstyFrom: 0.6
+  thirstyBreath: 0.4
+  parchedHurts: 6
+  parchedEvery: 1.2
+  tableShade: 14
+  dryLabel: Drying out
+  parchedLabel: Get in the shade!
+  sailPosts:
+    prefab: {fileID: 573476186926684704, guid: a809c6de77a66624a8544bf7403237ef, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  sailCloth:
+    prefab: {fileID: 5566509718563660629, guid: d6e8ecb9e59fa7a4fb5dbc344dbb5586, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  sailShade: 6.5
+  sailHigh: 4
+  sailSeconds: 1.3
+  sailReach: 3.2
+  sailXp: 10
+  sailPrompt: Put the sail up
+  sailTitle: A bit of shade
+  sailLine: '{0} of {1} sails are up. They stay up'
+  sailUp:
+    clips:
+    - {fileID: 8300000, guid: 474b2fc5c57894d49b457defe3ef8eec, type: 3}
+    volume: 0.6
+    pitchJitter: 0.05
+    pitch: 1.5
+    spatial: 1
+    minGap: 0.08
+    maxVoices: 3
+  hushSight: 0.55
+  hushNoise: 1.9
+  flowerHears: 24
+  flowerMinds: 7
+  flowerForgets: 1.4
+  flowerCalls: 46
+  flowerRests: 16
+  flowerTouch: 1.2
+  flowerStalk:
+    prefab: {fileID: 2357427111735669866, guid: 9df4f7f112eb8eb4996f050a9d7e93e6, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  flowerHorn:
+    prefab: {fileID: 2339108518020782836, guid: e73cd31710b7b04418b4d89f70303032, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  flowerStump:
+    prefab: {fileID: 5801361260803910049, guid: 001b92e1eacbdcb4a9f763f8dff57c0e, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  flowerHigh: 1.5
+  flowerReach: 2.2
+  flowerXp: 10
+  flowerPrompt: Pick it before it hears you
+  flowerTitle: Picked
+  flowerLine: '{0} of {1} flowers. It never heard a thing'
+  screamTitle: It heard you!
+  screamLine: That flower just told everything where you are
+  flowerCalm: {r: 0.55, g: 1, b: 0.75, a: 1}
+  flowerAngry: {r: 1, g: 0.35, b: 0.4, a: 1}
+  flowerTurns:
+    clips:
+    - {fileID: 8300000, guid: d7282146b565a5348b2cb12b29360055, type: 3}
+    - {fileID: 8300000, guid: 6f797d3f5d5b2ea48bb0b8af4c7ce978, type: 3}
+    - {fileID: 8300000, guid: 932176c590321534b8da0ecb5e67acdf, type: 3}
+    - {fileID: 8300000, guid: c501768881701054c833a1ed6e0565a5, type: 3}
+    volume: 0.45
+    pitchJitter: 0.05
+    pitch: 0.7
+    spatial: 1
+    minGap: 0.4
+    maxVoices: 1
+  flowerScreams:
+    clips:
+    - {fileID: 8300000, guid: f0c70d73fb81ecb458dee19c3d8695dd, type: 3}
+    - {fileID: 8300000, guid: 3b2a5e410167ca945ad53be3472ad147, type: 3}
+    - {fileID: 8300000, guid: bce7d51a89ea6f244ba84fbe5dbd4325, type: 3}
+    volume: 0.95
+    pitchJitter: 0.05
+    pitch: 1.5
+    spatial: 1
+    minGap: 1
+    maxVoices: 1
+  flowerPicked:
+    clips:
+    - {fileID: 8300000, guid: 3bc377c465c823748afc45089cb13a68, type: 3}
+    - {fileID: 8300000, guid: fc81beed4ca13be4bb1f36f0ed604ede, type: 3}
+    - {fileID: 8300000, guid: 2329e1cbcbe5e4143a33edf9f9904ff0, type: 3}
+    - {fileID: 8300000, guid: 76baad15d4b12154d97ad60c8666fcd5, type: 3}
+    volume: 0.6
+    pitchJitter: 0.05
+    pitch: 1.3
+    spatial: 1
+    minGap: 0.08
+    maxVoices: 3
+  hushLabel: They're listening

@@ -19,53 +19,69 @@ namespace Roguelike
             var roads = cfg.roads;
             if (roads == null || run.Map == null) return;
             run.Sim.Shots ??= new HostileShots(run.Horde);
-            foreach (var sight in roads.sights)
+            foreach (var sight in roads.sights) if (string.IsNullOrEmpty(sight.needs) || RoadDone(roads.sights.Find(s => s.id == sight.needs) ?? sight)) AddRoad(roads, sight);
+        }
+
+        // One thing on a road. Some aren't there until another's been seen to.
+        void AddRoad(RoadConfig roads, RoadDef sight)
+        {
+            // Done in a friend's world: that counts here, and whoever visits has to be told.
+            if (!session.Visiting && session.GetFlag("road", sight.id) == 0 && RoadDone(sight)) session.SetFlag("road", sight.id, 1);
+            var sim = RoadSim.Make(roads, sight, run.Horde, run.Sim.Shots, run.Config.families, RoadDone(sight), session.GetFlag("road", sight.id) == 2);
+            run.Sim.Roads.Add(sim);
+            if (sim.Together) run.Sim.Share(16 + roads.sights.IndexOf(sight), sim);
+            var view = RoadView.Build(sim, roads, run, mats, transform);
+            sim.Sounded += (set, at, pitch) => PlaySound?.Invoke(set, at, pitch);
+            view.Heard += (set, at) => PlaySound?.Invoke(set, at, 1f);
+            sim.WasDone += () =>
             {
-                // Done in a friend's world: that counts here, and whoever visits has to be told.
-                if (!session.Visiting && session.GetFlag("road", sight.id) == 0 && RoadDone(sight)) session.SetFlag("road", sight.id, 1);
-                var sim = RoadSim.Make(roads, sight, run.Horde, run.Sim.Shots, run.Config.families, RoadDone(sight), session.GetFlag("road", sight.id) == 2);
-                run.Sim.Roads.Add(sim);
-                if (sim.Together) run.Sim.Share(16 + roads.sights.IndexOf(sight), sim);
-                var view = RoadView.Build(sim, roads, run, mats, transform);
-                sim.Sounded += (set, at, pitch) => PlaySound?.Invoke(set, at, pitch);
-                sim.WasDone += () =>
-                {
-                    session.SetFlag("road", sight.id, sim.Otherwise ? 2 : 1);
-                    run.Flask?.Regain();
-                    session.Award("road/" + sight.id, sight.kind == RoadKind.Pump ? roads.plugXp : roads.xp, sim.Otherwise && !string.IsNullOrEmpty(sight.otherTitle) ? sight.otherTitle : sight.doneTitle);
-                    string kit = sight.kind == RoadKind.Pump ? session.UseKit(sight.id) : null;
-                    var knows = kit == null ? null : run.Config.families.Find(f => CampaignSession.SpeciesOf(f) == kit);
-                    if (sim.Otherwise && !string.IsNullOrEmpty(sight.otherTitle)) Announced?.Invoke(sight.otherTitle, sight.otherLine);
-                    else Announced?.Invoke(sight.doneTitle, knows != null ? $"{sight.doneLine}. {knows.displayName} parts can go up to rank II" : sight.doneLine);
-                };
-                if (sim is CapsRoad caps)
-                {
-                    caps.Gravity = run.Player.Gravity;
-                    caps.Flung += (speed, seconds) => { if (run.Player.ControlEnabled) run.Player.Motor?.Fling(speed, seconds); };
-                }
-                if (sight.kind is RoadKind.Puffer) StandWheels(roads, sim);
-                if (sim is WormRoad worm) LaySlabs(roads, worm);
-                if (sim is PumpRoad pump) Block(pump.Pump, 0.9f, 0.9f, pump.Pump.y + 2.4f);
-                if (sim is MirrorRoad mirrors) foreach (var m in mirrors.Mirrors) Block(m.at, 0.7f, 0.7f, m.at.y + 1f);
-                if (sim is PlumeRoad plume)
-                {
-                    plume.Gravity = run.Player.Gravity;
-                    plume.Flung += (speed, seconds) => { if (run.Player.ControlEnabled) run.Player.Motor?.Fling(speed, seconds); };
-                    int left = session.GetFlag("road", PlumeFlag);
-                    if (left != 0) plume.Set(left == 1);
-                    plume.Turned += () => { session.SetFlag("road", PlumeFlag, plume.Open ? 1 : 2); session.Save(); };
-                }
-                if (sim is BeltRoad belt)
-                {
-                    bool along = Mathf.Abs(belt.Side.x) > Mathf.Abs(belt.Side.z);
-                    float wide = roads.beltLength * 0.5f + 0.8f;
-                    Block(belt.At, along ? wide : 0.6f, along ? 0.6f : wide, belt.At.y + roads.beltHeight);
-                    belt.Emptied = session.GetFlag(CampRegion, BasketFlag) != 0;
-                    if (belt.Done) toad?.TakeEggs(roads.beltTakes);
-                    belt.WasDone += () => toad?.TakeEggs(roads.beltTakes);
-                    view.EggLanded += (at, k) => PlaySound?.Invoke(roads.eggLands, at, 1f + 0.12f * k);
-                }
+                session.SetFlag("road", sight.id, sim.Otherwise ? 2 : 1);
+                run.Flask?.Regain();
+                foreach (var later in roads.sights) if (later.needs == sight.id && !run.Sim.Roads.Exists(r => r.Sight == later)) soon.Add(later);
+                session.Award("road/" + sight.id, sight.xp > 0 ? sight.xp : sight.kind == RoadKind.Pump ? roads.plugXp : roads.xp, sim.Otherwise && !string.IsNullOrEmpty(sight.otherTitle) ? sight.otherTitle : sight.doneTitle);
+                string kit = sight.kind == RoadKind.Pump ? session.UseKit(sight.id) : null;
+                var knows = kit == null ? null : run.Config.families.Find(f => CampaignSession.SpeciesOf(f) == kit);
+                if (sim.Otherwise && !string.IsNullOrEmpty(sight.otherTitle)) Announced?.Invoke(sight.otherTitle, sight.otherLine);
+                else Announced?.Invoke(sight.doneTitle, knows != null ? $"{sight.doneLine}. {knows.displayName} parts can go up to rank II" : sight.doneLine);
+            };
+            BindOuterRoad(sim, sight);
+            if (sim is CapsRoad caps)
+            {
+                caps.Gravity = run.Player.Gravity;
+                caps.Flung += (speed, seconds) => { if (run.Player.ControlEnabled) run.Player.Motor?.Fling(speed, seconds); };
             }
+            if (sight.kind is RoadKind.Puffer) StandWheels(roads, sim);
+            if (sim is WormRoad worm) LaySlabs(roads, worm);
+            if (sim is PumpRoad pump) Block(pump.Pump, 0.9f, 0.9f, pump.Pump.y + 2.4f);
+            if (sim is MirrorRoad mirrors) foreach (var m in mirrors.Mirrors) Block(m.at, 0.7f, 0.7f, m.at.y + 1f);
+            if (sim is PlumeRoad plume)
+            {
+                plume.Gravity = run.Player.Gravity;
+                plume.Flung += (speed, seconds) => { if (run.Player.ControlEnabled) run.Player.Motor?.Fling(speed, seconds); };
+                int left = session.GetFlag("road", PlumeFlag);
+                if (left != 0) plume.Set(left == 1);
+                plume.Turned += () => { session.SetFlag("road", PlumeFlag, plume.Open ? 1 : 2); session.Save(); };
+            }
+            if (sim is BeltRoad belt)
+            {
+                bool along = Mathf.Abs(belt.Side.x) > Mathf.Abs(belt.Side.z);
+                float wide = roads.beltLength * 0.5f + 0.8f;
+                Block(belt.At, along ? wide : 0.6f, along ? 0.6f : wide, belt.At.y + roads.beltHeight);
+                belt.Emptied = session.GetFlag(CampRegion, BasketFlag) != 0;
+                if (belt.Done) toad?.TakeEggs(roads.beltTakes);
+                belt.WasDone += () => toad?.TakeEggs(roads.beltTakes);
+                view.EggLanded += (at, k) => PlaySound?.Invoke(roads.eggLands, at, 1f + 0.12f * k);
+            }
+        }
+
+        readonly System.Collections.Generic.List<RoadDef> soon = new();
+
+        // Whatever's just been made possible. Not while the list of them's being gone through.
+        void OpenRoads()
+        {
+            if (soon.Count == 0) return;
+            foreach (var sight in soon) AddRoad(cfg.roads, sight);
+            soon.Clear();
         }
 
         // Millstones off somebody's cart, to stand behind.
@@ -111,6 +127,7 @@ namespace Roguelike
 
         void LookAhead(Vector3 feet)
         {
+            OpenRoads();
             RoadHint = null;
             if (cfg.roads == null || step != OpeningStep.Joined) return;
             foreach (var r in run.Sim.Roads)

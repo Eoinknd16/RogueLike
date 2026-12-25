@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Roguelike
 {
-    public enum MapMarkKind { Place, Unknown, Table, Door, Boss, Husk, Waypoint, Den, Flag }
+    public enum MapMarkKind { Place, Unknown, Table, Door, Boss, Husk, Waypoint, Den, Flag, Sail, Flower, Region }
 
     /// <summary>Something drawn on the map.</summary>
     public struct MapMark
@@ -19,7 +19,7 @@ namespace Roguelike
     }
 
     /// <summary>What sort of thing a lead is: the list's in groups.</summary>
-    public enum LeadKind { Boss, People, Explore }
+    public enum LeadKind { Boss, Story, People, Explore }
 
     /// <summary>Something worth doing, for the list beside the map.</summary>
     public struct Lead
@@ -104,6 +104,7 @@ namespace Roguelike
         {
             marks.Clear();
             if (run.Map == null) return;
+            RegionMarks(marks);
             bool nose = run.Sim.Perks.Get(Perk.Nose) != null;   // smells what hasn't been seen
             if (nose) foreach (var g in guns) marks.Add(new MapMark { at = g.at, label = "", kind = MapMarkKind.Unknown });
             foreach (var p in cfg.places)
@@ -163,6 +164,7 @@ namespace Roguelike
                 leads.Add(new Lead { id = b.def.id, title = b.dead || b.met ? "Boss: " + b.name : b.def.unmetTitle, line = b.dead ? b.def.deadLine : !b.met ? b.def.unmetLine : b.def.id == cfg.toad?.id && pool != null && !pool.Full && PumpRuns ? b.def.metLine + ". Turn the wheel at the way in to flood it" : b.def.metLine, done = b.dead, at = b.at, color = new Color(1f, 0.42f, 0.36f) });
             ElderLeads(leads);
             HuntLeads(leads);
+            RegionLeads(leads);
 
             foreach (var (who, road) in stuckOn) leads.Add(new Lead { id = "road/" + road.Sight.id, kind = LeadKind.People, title = "Somebody needs rescuing", line = road.Sight.lead, at = road.At, color = new Color(0.4f, 0.8f, 1f) });
             FlagLead(leads);
@@ -196,14 +198,16 @@ namespace Roguelike
             // The roads: the nearest thing on one that nobody's had the better of.
             if (run.Sim.Roads.Count > 0)
             {
-                int met = 0;
+                int met = 0, some = 0;
                 RoadSim ahead = null;
                 foreach (var r in run.Sim.Roads)
                 {
+                    if (StoryRoad(cfg.regions, r.Sight.id)) continue;
+                    some++;
                     if (r.Done) met++;
                     else if (ahead == null || (r.At - feet).sqrMagnitude < (ahead.At - feet).sqrMagnitude) ahead = r;
                 }
-                leads.Add(new Lead { id = "roads", kind = LeadKind.Explore, title = $"Road events   {met} / {run.Sim.Roads.Count}", line = ahead != null ? "Beat one for XP and a drink for your flask" : "All done", done = ahead == null, at = ahead?.At, color = new Color(1f, 0.6f, 0.3f) });
+                leads.Add(new Lead { id = "roads", kind = LeadKind.Explore, title = $"Road events   {met} / {some}", line = ahead != null ? "Beat one for XP and a drink for your flask" : "All done", done = ahead == null, at = ahead?.At, color = new Color(1f, 0.6f, 0.3f) });
             }
 
             // Guns: what's said about the next one.

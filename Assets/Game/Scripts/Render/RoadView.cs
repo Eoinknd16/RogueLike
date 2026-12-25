@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Roguelike
 {
     /// <summary>Draws what's on a road from what its rules say is happening. One class for all of them: each only sets up its own things.</summary>
-    public sealed class RoadView : MonoBehaviour
+    public sealed partial class RoadView : MonoBehaviour
     {
         RoadSim sim;
         RoadConfig cfg;
@@ -37,6 +37,11 @@ namespace Roguelike
                 case MirrorRoad mirrors: view.Mirrors(mirrors); break;
                 case PlumeRoad plume: view.Plume(plume); break;
                 case RescueRoad rescue: view.Rescue(rescue); break;
+                case CaravanRoad caravans: view.Caravans(caravans); break;
+                case BeamRoad beam: view.Beam(beam); break;
+                case SongRoad song: view.Song(song); break;
+                case EscortRoad escort: view.Escort(escort); break;
+                case HornsRoad horns: view.Horns(horns); break;
             }
             return view;
         }

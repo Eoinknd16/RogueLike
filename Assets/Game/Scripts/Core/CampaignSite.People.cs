@@ -27,33 +27,46 @@ namespace Roguelike
         {
             var p = cfg.people;
             if (p == null || run.Map == null) return;
-            foreach (var who in p.people)
-            {
-                var view = PersonView.Build(who, p, run, mats, transform);
-                people.Add(view);
-                var road = string.IsNullOrEmpty(who.stuckOn) ? null : run.Sim.Roads.Find(r => r.Sight.id == who.stuckOn) as RescueRoad;
-                if (road != null && !road.Done)
-                {
-                    stuckOn[view] = road;
-                    view.Stand(road.Perch, road.Sight.yaw, stuck: true);
-                    road.WasDone += () => GetDown(view, road);
-                    road.Noticed += () => Bark(view, SaidWhen.Stuck);
-                }
-                else GoToWork(view);
-                if (!who.stall.IsSet) continue;
-                Vector3 at = OnGround(new Vector3(who.at.x, 0f, who.at.y) + Quaternion.Euler(0f, who.yaw, 0f) * who.stallAt);
-                var stall = new GameObject(who.displayName + "'s things").transform;
-                stall.SetParent(transform, false);
-                stall.SetPositionAndRotation(at, Quaternion.Euler(0f, who.yaw + who.stallYaw, 0f));
-                mats.Convert(who.stall.Spawn(stall, "Model"));
-                if (who.stallSolid == Vector2.zero) continue;
-                var box = stall.gameObject.AddComponent<BoxCollider>();
-                (box.center, box.size) = (Vector3.up * 0.45f, new Vector3(who.stallSolid.x * 2f, 0.95f, who.stallSolid.y * 2f));
-                Block(at, Mathf.Max(who.stallSolid.x, who.stallSolid.y), Mathf.Max(who.stallSolid.x, who.stallSolid.y), at.y + 1f);
-            }
+            foreach (var who in p.people) if (string.IsNullOrEmpty(who.after) || StepDone(who.after)) Meet(who); else absent.Add(who);
             RaisePoles();
             foreach (var f in p.fires) fires.Add(Campfire.Build(run, mats, transform, OnGround(new Vector3(f.x, 0f, f.y)), p.flame, p.fireLight, p.fireBright));
             run.Sim.Gun.Fired += Startle;
+        }
+
+        /// <summary>Whoever isn't here yet, and what they're waiting on.</summary>
+        readonly List<PersonDef> absent = new();
+        float absentIn;
+
+        /// <summary>A road event's been seen to, or a boss has, here.</summary>
+        bool StepDone(string id) => session.GetFlag("road", id) != 0 || session.WardenBeaten(id) || session.HuntDone(id);
+
+        bool InTime(PersonLine l) => (string.IsNullOrEmpty(l.after) || StepDone(l.after)) && (string.IsNullOrEmpty(l.until) || !StepDone(l.until));
+
+        // Somebody, where they work, or up whatever they're stuck on.
+        void Meet(PersonDef who)
+        {
+            var p = cfg.people;
+            var view = PersonView.Build(who, p, run, mats, transform);
+            people.Add(view);
+            var road = string.IsNullOrEmpty(who.stuckOn) ? null : run.Sim.Roads.Find(r => r.Sight.id == who.stuckOn) as RescueRoad;
+            if (road != null && !road.Done)
+            {
+                stuckOn[view] = road;
+                view.Stand(road.Perch, road.Sight.yaw, stuck: true);
+                road.WasDone += () => GetDown(view, road);
+                road.Noticed += () => Bark(view, SaidWhen.Stuck);
+            }
+            else GoToWork(view);
+            if (!who.stall.IsSet) return;
+            Vector3 at = OnGround(new Vector3(who.at.x, 0f, who.at.y) + Quaternion.Euler(0f, who.yaw, 0f) * who.stallAt);
+            var stall = new GameObject(who.displayName + "'s things").transform;
+            stall.SetParent(transform, false);
+            stall.SetPositionAndRotation(at, Quaternion.Euler(0f, who.yaw + who.stallYaw, 0f));
+            mats.Convert(who.stall.Spawn(stall, "Model"));
+            if (who.stallSolid == Vector2.zero) return;
+            var box = stall.gameObject.AddComponent<BoxCollider>();
+            (box.center, box.size) = (Vector3.up * 0.45f, new Vector3(who.stallSolid.x * 2f, 0.95f, who.stallSolid.y * 2f));
+            Block(at, Mathf.Max(who.stallSolid.x, who.stallSolid.y), Mathf.Max(who.stallSolid.x, who.stallSolid.y), at.y + 1f);
         }
 
         void EndPeople()
@@ -120,14 +133,14 @@ namespace Roguelike
         // The first thing they've got to say that they haven't said. Null: it's all been said.
         PersonLine Next(PersonView who)
         {
-            foreach (var l in who.Who.lines) if (!l.chatter && Holds(l.when, who) && !Said(who, l)) return l;
+            foreach (var l in who.Who.lines) if (!l.chatter && Holds(l.when, who) && InTime(l) && !Said(who, l)) return l;
             return null;
         }
 
         PersonLine Chatter(PersonView who, SaidWhen? only = null)
         {
             var any = new List<PersonLine>();
-            foreach (var l in who.Who.lines) if (l.chatter && (only == null ? Holds(l.when, who) : l.when == only)) any.Add(l);
+            foreach (var l in who.Who.lines) if (l.chatter && InTime(l) && (only == null ? Holds(l.when, who) : l.when == only)) any.Add(l);
             if (any.Count > 1) any.RemoveAll(l => l.id == lastChatter);
             if (any.Count == 0) return null;
             var said = any[Random.Range(0, any.Count)];
@@ -186,6 +199,12 @@ namespace Roguelike
         {
             if (people.Count == 0) return;
             var p = cfg.people;
+            if (absent.Count > 0 && (absentIn -= Time.deltaTime) <= 0f)
+            {
+                absentIn = 1f;
+                for (int i = absent.Count - 1; i >= 0; i--)
+                    if (StepDone(absent[i].after)) { Meet(absent[i]); absent.RemoveAt(i); }
+            }
             if (Speech != null)
             {
                 float far = (speaker.transform.position - feet).magnitude;

@@ -4,6 +4,16 @@ using UnityEngine;
 
 namespace Roguelike
 {
+    /// <summary>What the bar at the top says about one of the big ones.</summary>
+    public struct FoeBar
+    {
+        public string name, hint;
+        public float health01, notchAt;
+        /// <summary>It's past the notch, and it's open: hit it now.</summary>
+        public bool passed, open;
+        public Color color;
+    }
+
     /// <summary>
     /// One of the big ones, alone or with friends. Everybody's machine runs the whole fight, so it looks right and
     /// dodging's fair however far off the host is: each says only whether its own player was hit. What comes next, who
@@ -67,6 +77,12 @@ namespace Roguelike
             home = Ground(middle);
         }
 
+        /// <summary>There's more of it the more people there are.</summary>
+        protected virtual bool Grows => true;
+
+        /// <summary>How it's doing, for the bar at the top. Null: it has one of its own, or there's nothing to say.</summary>
+        public virtual FoeBar? Bar => null;
+
         /// <summary>It hasn't noticed anybody.</summary>
         protected abstract bool Resting { get; }
         /// <summary>One step of the fight. Gives the damage done to the player here.</summary>
@@ -78,7 +94,7 @@ namespace Roguelike
             (me, meAlive) = (player, playerAlive);
             float owed = Hear(dt);
             // Somebody's come to help. It never gets easier because one of them's down.
-            if (!Following && Fighting && health * horde.Tougher > max + 0.5f) Rouse();
+            if (!Following && Fighting && Grows && health * horde.Tougher > max + 0.5f) Rouse();
             return owed + Step(dt);
         }
 
@@ -156,8 +172,20 @@ namespace Roguelike
 
         // ---------- its body ----------
 
+        /// <summary>Whose body its is, by its place in the list of families.</summary>
+        protected int Family => family;
+
+        /// <summary>Somebody else altogether, with a body of their own.</summary>
+        protected void Reborn(float size, float whole)
+        {
+            max = whole;
+            if (Alive) { horde.Health[id] = horde.SpawnHealth[id] = max; return; }
+            id = horde.SpawnDriven(family, Position, size, max);
+            generation = id >= 0 ? horde.Generation[id] : 0;
+        }
+
         /// <summary>Whole again, with a body if it hasn't one.</summary>
-        protected void Restore()
+        protected virtual void Restore()
         {
             max = health;
             if (Alive) { horde.Health[id] = horde.SpawnHealth[id] = max; return; }

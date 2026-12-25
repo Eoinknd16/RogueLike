@@ -51,6 +51,23 @@ namespace Roguelike
         public PackThiefSim Thief { get => thief; set => Share(3, thief = value); }
         PackThiefSim thief;
 
+        /// <summary>The big ones outside the Basin (campaign).</summary>
+        public readonly List<Fight> Bosses = new();
+
+        /// <summary>One more of them, in place of any that had its number.</summary>
+        public void AddBoss(int key, Fight boss)
+        {
+            foreach (var (had, sim) in Shared) if (had == key && sim is Fight old) Bosses.Remove(old);
+            Bosses.Add(boss);
+            Share(key, boss);
+        }
+
+        /// <summary>Whichever of them the player's in with. Null: none.</summary>
+        public Fight BossFight { get { foreach (var b in Bosses) if (b.Joined) return b; return null; } }
+
+        /// <summary>The gun's stood here by itself, shooting whatever it likes. Null: it's in their hands.</summary>
+        public Vector3? GunStand { get; set; }
+
         /// <summary>What friends can be in together, and the number each goes by on every machine.</summary>
         public readonly List<(int key, IShared sim)> Shared = new();
 
@@ -72,6 +89,8 @@ namespace Roguelike
         public HostileShots Shots { get; set; }
         /// <summary>The puzzles in the rooms behind the doors (campaign).</summary>
         public List<VaultSim> Vaults { get; } = new();
+        /// <summary>The ways of getting about outside the Basin (campaign). Null: there's nothing to it.</summary>
+        public RegionSim Regions { get; set; }
         /// <summary>The rule of the frame Pip is in (campaign).</summary>
         public FrameSim Frame { get; }
         /// <summary>The player is sprinting. The live game sets it.</summary>
@@ -202,12 +221,16 @@ namespace Roguelike
 
             Horde.Killed += OnEnemyKilled;
             // Every shot is loud: calm creatures nearby wake up.
-            if (Territory != null) Gun.Fired += () => Horde.Noise(lastFeet, config.territory.shotNoiseRadius);
+            if (Territory != null) Gun.Fired += () => Horde.ShotHeard(lastFeet, config.territory.shotNoiseRadius);
+            Gun.Fired += () => Regions?.Heard(lastFeet);
+            SporeFeed.Thrown += () => Regions?.Heard(lastFeet);
+            Eating.Eaten += (family, total) => Regions?.Freshen(Regions.Config.mealFreshens);
+            Bullets.HitWall += at => Regions?.Struck(at);
             // Spraying is quieter than shooting; a cloud isn't.
             if (Territory != null)
             {
-                SporeFeed.Sprayed += () => Horde.Noise(lastFeet, config.territory.shotNoiseRadius * 0.5f);
-                SporeFeed.Thrown += () => Horde.Noise(lastFeet, config.territory.shotNoiseRadius);
+                SporeFeed.Sprayed += () => Horde.ShotHeard(lastFeet, config.territory.shotNoiseRadius * 0.5f);
+                SporeFeed.Thrown += () => Horde.ShotHeard(lastFeet, config.territory.shotNoiseRadius);
             }
             if (Thorns != null) Gun.Fired += () => Thorns.OnFired(lastMuzzle, Gun.AimPoint - lastMuzzle, Mutations.Level(config.cactusThorns));
             Bullets.Hit += OnBulletHit;
@@ -326,6 +349,7 @@ namespace Roguelike
             if (Toad != null) damage += Toad.Tick(dt, player, alive);
             if (Brassback != null) damage += Brassback.Tick(dt, player, alive);
             if (Thief != null) damage += Thief.Tick(dt, player, alive);
+            foreach (var b in Bosses) damage += b.Tick(dt, player, alive);
             if (Elites != null) damage += Elites.Tick(dt, player, alive);
             if (Husk != null) damage += Husk.Tick(dt, player, alive);
             if (Shots != null) damage += Shots.Tick(dt, player, alive);
@@ -354,6 +378,9 @@ namespace Roguelike
             }
             Perks.Tick(dt, playerFeet);
             damage = Perks.Defend(damage, Health);
+            // Nothing keeps the sun off but shade.
+            float parched = Regions != null ? Regions.Tick(dt, playerFeet, alive) : 0f;
+            if (parched > 0f && !Health.IsDead) Health.TakeDamage(parched);
             if (damage > 0f)
             {
                 if (alive) Body?.Hurt(Horde.PlayerHits, playerFeet);
@@ -372,8 +399,8 @@ namespace Roguelike
                 Gun.DamageMultiplier = Body.ShotDamage * Frame.Damage * Perks.Damage;
                 Gun.FireRateMultiplier = (1f + stats.fireRate) * Frame.FireRate;
             }
-            Gun.Tick(dt, alive, playerFeet, muzzle, gunInput ?? GunInput.None);
-            SporeFeed.Tick(dt, Gun.Config.spores, alive && (gunInput ?? GunInput.None).trigger, muzzle, Gun.AimPoint, Gun.DamageMultiplier,
+            Gun.Tick(dt, alive, GunStand ?? playerFeet, muzzle, gunInput ?? GunInput.None);
+            SporeFeed.Tick(dt, Gun.Config.spores, alive && (GunStand != null ? Gun.Target >= 0 : (gunInput ?? GunInput.None).trigger), muzzle, Gun.AimPoint, Gun.DamageMultiplier,
                 Config.sporeCap != null ? MutationConfig.PerLevel(Config.sporeCap.charmChance, Mutations.Level(Config.sporeCap)) : 0f);
             Payloads.Tick(dt);
             Tongue.Tick(dt, alive ? Mutations.Level(Config.tongue) : 0, muzzle, playerFeet,

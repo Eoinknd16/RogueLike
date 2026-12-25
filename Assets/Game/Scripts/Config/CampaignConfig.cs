@@ -404,6 +404,11 @@ namespace Roguelike
         public BrassbackConfig brassback;
         [Tooltip("The one under the plaza. He only comes if somebody reaches for his bait. Empty: none.")]
         public PackThiefConfig thief;
+        [Tooltip("The Salt Flats' warden, and the Hollowroot's. Empty: none.")]
+        public KingConfig king;
+        public ShepherdConfig shepherd;
+        [Tooltip("The prizes with a button of their own. Empty: none.")]
+        public ToolConfig tools;
         [Tooltip("What the screen says to do next.")]
         public GoalConfig goals = new();
         public CampConfig camp = new();
@@ -416,6 +421,8 @@ namespace Roguelike
         [Min(0.5f)] public float shortcutReach = 2.2f;
         [Tooltip("Creatures in the dens that have learned one new trick. Empty: none.")]
         public EliteConfig elites;
+        [Tooltip("The land outside the Basin. Empty: it's only scenery.")]
+        public RegionConfig regions;
         [Tooltip("What there is on the roads between districts. Empty: nothing.")]
         public RoadConfig roads;
         [Tooltip("Day, night and the weather. Empty: the look the player chose, and nothing ever changes.")]

@@ -613,6 +613,15 @@ namespace Roguelike
         /// <summary>Share of walking speed, and no sprinting, but with both hands free. 1: as usual.</summary>
         public float Hobble { get; set; } = 1f;
 
+        /// <summary>Stands the gun somewhere to shoot by itself, or gives it back (null).</summary>
+        public void StandGun(Vector3? at)
+        {
+            Sim.GunStand = at;
+            Sim.Gun.AutoAim = at != null || config.gun.startAutoAim;
+            Sim.Gun.AutoFire = at != null || config.gun.startAutoFire;
+            Sim.Gun.AutoLeavesCalm = at != null;
+        }
+
         /// <summary>A soft puff's colour, for SpawnShard.</summary>
         public int SoftFx(Color color) => fxRenderer.SoftIndex(color);
 
@@ -779,7 +788,7 @@ namespace Roguelike
             var pad = UnityEngine.InputSystem.Gamepad.current;
             bool padTrigger = pad != null && pad.rightTrigger.isPressed;
             // A click that captures the mouse isn't a shot.
-            gi.trigger = player.Input.FireHeld && (locked || padTrigger) && Burden >= 1f;
+            gi.trigger = player.Input.FireHeld && (locked || padTrigger) && Burden >= 1f && Sim.GunStand == null;
 
             Ray ray = cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
             Vector3 chest = player.transform.position + Vector3.up * (config.player.capsuleHeight * 0.6f);
@@ -902,6 +911,7 @@ namespace Roguelike
             if (Sim.Toad != null) warnings.AddRange(Sim.Toad.Warnings);
             if (Sim.Brassback != null) warnings.AddRange(Sim.Brassback.Warnings);
             if (Sim.Thief != null) warnings.AddRange(Sim.Thief.Warnings);
+            foreach (var b in Sim.Bosses) warnings.AddRange(b.Warnings);
             foreach (var r in Sim.Roads) warnings.AddRange(r.Warnings);
             if (Sim.Elites != null) warnings.AddRange(Sim.Elites.Warnings);
             if (Sim.Shots != null)

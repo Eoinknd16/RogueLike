@@ -1,0 +1,76 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e731757ee353a4a42bf0e57fabf17552, type: 3}
+  m_Name: Tools
+  m_EditorClassIdentifier: Roguelike.Game::Roguelike.ToolConfig
+  tools:
+  - keepsake: walker_legs
+    displayName: Walker legs
+    kind: 0
+    model:
+      prefab: {fileID: 7116974605794186625, guid: 527da2b53cda56541812fa0ff35f561d, type: 3}
+      scale: 1
+      offset: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: 0, z: 0}
+      mirror: 0
+    seconds: 9
+    rests: 20
+    high: 1.12
+    ally: {fileID: 0}
+    many: 2
+    allyScale: 0.8
+    bite: 14
+    scatter: 8
+    color: {r: 1, g: 0.75, b: 0.3, a: 1}
+    used:
+      clips:
+      - {fileID: 8300000, guid: b56a50ec20f4ab849a03f8c221d6fa3e, type: 3}
+      - {fileID: 8300000, guid: 6f1cc9be3e1e7bc48a091dcbcfe30ca0, type: 3}
+      - {fileID: 8300000, guid: 4fdf95d5ea76a1f4fb4183fe27d1d8ae, type: 3}
+      - {fileID: 8300000, guid: bdb26c8bda7d52145a4cebee812bc6c9, type: 3}
+      volume: 0.5
+      pitchJitter: 0.05
+      pitch: 1.4
+      spatial: 1
+      minGap: 0.2
+      maxVoices: 1
+  - keepsake: seedling_whistle
+    displayName: Seedling whistle
+    kind: 1
+    model:
+      prefab: {fileID: 0}
+      scale: 0
+      offset: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: 0, z: 0}
+      mirror: 0
+    seconds: 13
+    rests: 26
+    high: 1.05
+    ally: {fileID: 11400000, guid: 274fba8355c61044f81e7430e7b75a5e, type: 2}
+    many: 2
+    allyScale: 0.85
+    bite: 26
+    scatter: 8
+    color: {r: 0.5, g: 1, b: 0.55, a: 1}
+    used:
+      clips:
+      - {fileID: 8300000, guid: d7282146b565a5348b2cb12b29360055, type: 3}
+      - {fileID: 8300000, guid: 6f797d3f5d5b2ea48bb0b8af4c7ce978, type: 3}
+      - {fileID: 8300000, guid: 932176c590321534b8da0ecb5e67acdf, type: 3}
+      - {fileID: 8300000, guid: c501768881701054c833a1ed6e0565a5, type: 3}
+      volume: 0.8
+      pitchJitter: 0.05
+      pitch: 1.7
+      spatial: 1
+      minGap: 0.2
+      maxVoices: 1
+  leash: 45

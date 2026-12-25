@@ -24,6 +24,8 @@ namespace Roguelike
             ("Interact", "E", "Y"),
             ("Drink from your flask", "F", "D-pad down"),
             ("Grapple to a ring", "G", "LB"),
+            ("Use a warden's prize", "V", "Left trigger"),
+            ("Swap to the next one", "T", "View"),
             ("Map", "M", "D-pad left"),
             ("Character", "Tab", "D-pad up"),
             ("Notebook", "J", "D-pad right"),

@@ -108,6 +108,8 @@ namespace Roguelike
         public float Pace { get; set; } = 1f;
         /// <summary>Sprinting this frame.</summary>
         public bool Sprinting { get; private set; }
+        /// <summary>Share of its usual speed their stamina comes back at.</summary>
+        public float Breath { get; set; } = 1f;
         /// <summary>Ran out of stamina; sprint waits until it refills to the resume level.</summary>
         public bool Exhausted { get; private set; }
         /// <summary>In the opening of a dodge, when hits don't land.</summary>
@@ -140,7 +142,7 @@ namespace Roguelike
             sinceSpent += dt;
             sprintFor = Sprinting ? sprintFor + dt : 0f;
             if (Sprinting && grounded && sprintFor > FreeSprint) Spend(cfg.sprintDrain * dt);
-            else if (sinceSpent >= cfg.staminaRegenDelay) Stamina = Mathf.Min(StaminaMax, Stamina + cfg.staminaRegen * dt);
+            else if (sinceSpent >= cfg.staminaRegenDelay) Stamina = Mathf.Min(StaminaMax, Stamina + cfg.staminaRegen * Breath * dt);
             if (Exhausted && Stamina >= Mathf.Min(cfg.sprintResume, cfg.staminaMax)) Exhausted = false;
             if (Exhausted) Sprinting = false;
         }

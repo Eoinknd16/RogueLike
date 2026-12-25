@@ -20,6 +20,10 @@ namespace Roguelike
                 if (r is CapsRoad caps && caps.Count > 1) Add("Road: caps", caps.Cap(0), 6f, caps.Cap(0) - caps.Cap(1));
                 else if (r is PlumeRoad plume) Add("Road: plume", plume.Grate(0), 9f, -plume.Way);
                 else Add("Road: " + r.Sight.id, r.At, r.Sight.kind is RoadKind.Bell or RoadKind.Belt ? 9f : 17f, r.Sight.kind is RoadKind.Mirrors or RoadKind.Choir ? -r.Forward * (r.Sight.kind == RoadKind.Mirrors ? -1f : 1f) : r.Forward);
+            if (king != null) Add(cfg.king.displayName, king.Brake, 26f, Vector3.forward);
+            if (shepherd != null) Add(cfg.shepherd.displayName, OnGround(new Vector3(cfg.shepherd.glade.x, 0f, cfg.shepherd.glade.y)), 24f, Vector3.right);
+            foreach (var s in sails) if (!s.up) { Add("A sail", s.at, 5f, Vector3.forward); break; }
+            foreach (var f in listeners) if (!f.ear.picked) { Add("A listening flower", f.ear.at, 9f, Vector3.forward); break; }
             if (pool != null) Add("The sluice wheel", pool.Wheel, 2.4f, Quaternion.Euler(0f, cfg.toad.sluiceYaw, 0f) * Vector3.forward);
             if (toad != null) Add(cfg.toad.displayName, toad.Position, 30f, Vector3.forward);
             if (brassback != null) Add(cfg.brassback.displayName, brassback.Position, 17f, new Vector3(-0.4f, 0f, 1f));

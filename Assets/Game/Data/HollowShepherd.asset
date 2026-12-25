@@ -1,0 +1,250 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0fd9abded34c9674591ae57bbd912e00, type: 3}
+  m_Name: HollowShepherd
+  m_EditorClassIdentifier: Roguelike.Game::Roguelike.ShepherdConfig
+  id: hollow_shepherd
+  displayName: The Hollow Shepherd
+  line: WHO'S BEEN MAKING ALL THAT NOISE IN MY GARDEN?
+  wildLine: NOW YOU'VE WOKEN EVERYBODY UP!
+  gaveUp: She has gone back to sleep
+  family: {fileID: 11400000, guid: 274fba8355c61044f81e7430e7b75a5e, type: 2}
+  health: 3400
+  radius: 1.1
+  glade: {x: 766, y: 434}
+  roam: 21
+  wakeRange: 15
+  leaveRange: 56
+  wakeSeconds: 2.2
+  forgetSeconds: 5
+  mounds: 6
+  moundRing: 14.5
+  hidden: 0.7
+  found: 2.3
+  swaying: 0.7
+  blasts: 0.45
+  tether: 60
+  foundSeconds: 5.2
+  burrowSeconds: 1.3
+  beats: 1.25
+  beatTakes: 0.85
+  humsEvery: 5.5
+  puppets: 3
+  puppetHealth: 360
+  puppetRadius: 0.8
+  puppetPace: 3.4
+  puppetSoft: 0.55
+  puppetBack: 9
+  turns: {x: 2.1, y: 1.5}
+  rears: 0.8
+  slamReach: 4.4
+  slamRadius: 2.7
+  slamDamage: 14
+  shotsForASeed: 2
+  mostSeeds: 7
+  remembers: 2.4
+  seedSpeed: 12
+  seedDamage: 5.5
+  seedFan: 9
+  seedSize: 0.24
+  seedColor: {r: 1, g: 0.55, b: 0.75, a: 1}
+  wildAt: 0.5
+  vineHigh: 6.2
+  climbs: 1.6
+  swaysFor: 15
+  fallenSeconds: 5.6
+  fallsFor: 0.11
+  ringEvery: 2.1
+  ringSeeds: 12
+  thornsEvery: 5.5
+  thornWarns: 1.05
+  thornRadius: 2.1
+  thornDamage: 14
+  thorns: 3
+  poisonEvery: 6.5
+  poisonBurst: 2.5
+  poisonDamage: 7
+  poisonLasts: 6
+  poisonStings: 4
+  poisonEach: 0.6
+  poisonColor: {r: 0.6, g: 1, b: 0.3, a: 1}
+  research: 50
+  keepsake: seedling_whistle
+  deadTitle: The Shepherd is dead
+  deadLine: The roots have let go of everything they were holding
+  giftTitle: Seedling whistle
+  giftLine: Press {tool} to call something small that fights for you. {swap} swaps prizes
+  bodyModel:
+    prefab: {fileID: 7928712003517740024, guid: 521d5635efcebf14793097ac3d173f21, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  armModel:
+    prefab: {fileID: 7774983725250464619, guid: b6993e81885d53e4dbe61e22823d48f2, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  moundModel:
+    prefab: {fileID: 6188450196241117207, guid: e0b8ca9562aed2543a874e2544a8c13a, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  sproutModel:
+    prefab: {fileID: 4204587946866705491, guid: 6ae8e8f09b812ce4bad6f81aa3c9a653, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  puppetModel:
+    prefab: {fileID: 8946872835150402135, guid: 565acc09e6ad0d047a0f00a491470f83, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  puppetArmModel:
+    prefab: {fileID: 351011730428164256, guid: d859a71ea496fd84f8b08fe4bebcfcfc, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  thornModel:
+    prefab: {fileID: 8313861937163957914, guid: de2c325beef340c4f9160e237e6540c4, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  vineModel:
+    prefab: {fileID: 4780931305797451088, guid: 1ae37f428e360eb428bc1263243aa7a5, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  roar:
+    clips:
+    - {fileID: 8300000, guid: 471b90d2c7942e244828386dad2a8092, type: 3}
+    - {fileID: 8300000, guid: 718c58ff385e512408af4cfef56fec48, type: 3}
+    - {fileID: 8300000, guid: 09bc854086949284a92610147500b958, type: 3}
+    volume: 1
+    pitchJitter: 0.05
+    pitch: 0.55
+    spatial: 1
+    minGap: 1
+    maxVoices: 1
+  hum:
+    clips:
+    - {fileID: 8300000, guid: 1196259704bf05a4994ec829450b02ee, type: 3}
+    - {fileID: 8300000, guid: c67ff6ddb481eb14db47c75051398183, type: 3}
+    - {fileID: 8300000, guid: f508039b96b69dd4ebde984aeac8ccbd, type: 3}
+    volume: 0.9
+    pitchJitter: 0.05
+    pitch: 0.7
+    spatial: 1
+    minGap: 1
+    maxVoices: 1
+  rear:
+    clips:
+    - {fileID: 8300000, guid: 45829fceb22dba04ba496c15c57771a4, type: 3}
+    - {fileID: 8300000, guid: b8e14284fd99e774db6102b4d30737b1, type: 3}
+    - {fileID: 8300000, guid: 9c08151a349304d46befd893726f0116, type: 3}
+    - {fileID: 8300000, guid: 096b732db48d7af43a941578842d7b7b, type: 3}
+    volume: 0.6
+    pitchJitter: 0.05
+    pitch: 1.1
+    spatial: 1
+    minGap: 0.2
+    maxVoices: 2
+  slam:
+    clips:
+    - {fileID: 8300000, guid: 63547bc1f9bdc6a4db74c1497151dd45, type: 3}
+    - {fileID: 8300000, guid: 9b8f3a2ecfce47c47ab64b03bba9b846, type: 3}
+    - {fileID: 8300000, guid: 3876b1391f4393040bc4efecb7a1156f, type: 3}
+    - {fileID: 8300000, guid: 063de2abcf9b3014b8ce70e057d91af3, type: 3}
+    volume: 0.8
+    pitchJitter: 0.05
+    pitch: 0.7
+    spatial: 1
+    minGap: 0.08
+    maxVoices: 3
+  throws:
+    clips:
+    - {fileID: 8300000, guid: 79c9d5acd83cdb04b9885287c22d85b3, type: 3}
+    - {fileID: 8300000, guid: a939c33153e372d4bbefa4f639844815, type: 3}
+    - {fileID: 8300000, guid: a280991f71721404baf03200a5abf061, type: 3}
+    - {fileID: 8300000, guid: 4ed80a31e41fcfa43ab11408b683ae6e, type: 3}
+    volume: 0.7
+    pitchJitter: 0.05
+    pitch: 0.9
+    spatial: 1
+    minGap: 0.1
+    maxVoices: 3
+  pulled:
+    clips:
+    - {fileID: 8300000, guid: 733a50e9bec96714798c9a15aac1db21, type: 3}
+    - {fileID: 8300000, guid: 56bb09970382ed246b1f2b63fa749b9b, type: 3}
+    - {fileID: 8300000, guid: 0a483ab67481b5347a6a12b5c3e7f35e, type: 3}
+    volume: 1
+    pitchJitter: 0.05
+    pitch: 0.9
+    spatial: 1
+    minGap: 0.5
+    maxVoices: 1
+  burrow:
+    clips:
+    - {fileID: 8300000, guid: e8f793918d3dd0949a57f37f2ebbe3ed, type: 3}
+    - {fileID: 8300000, guid: b4a9dccfb3c329140a01f62015ca5fd4, type: 3}
+    - {fileID: 8300000, guid: 7d636ca007b8a4b4eb3f6b2996f75d75, type: 3}
+    - {fileID: 8300000, guid: b3592c4f87d9fd64fa1fd0ff5c3791eb, type: 3}
+    volume: 0.7
+    pitchJitter: 0.05
+    pitch: 1.2
+    spatial: 1
+    minGap: 0.5
+    maxVoices: 1
+  fall:
+    clips:
+    - {fileID: 8300000, guid: 3bc377c465c823748afc45089cb13a68, type: 3}
+    - {fileID: 8300000, guid: fc81beed4ca13be4bb1f36f0ed604ede, type: 3}
+    - {fileID: 8300000, guid: 2329e1cbcbe5e4143a33edf9f9904ff0, type: 3}
+    - {fileID: 8300000, guid: 76baad15d4b12154d97ad60c8666fcd5, type: 3}
+    volume: 1
+    pitchJitter: 0.05
+    pitch: 0.6
+    spatial: 1
+    minGap: 0.5
+    maxVoices: 1
+  crumble:
+    clips:
+    - {fileID: 8300000, guid: 6b4b27b44442cc34488f0b65175eb15b, type: 3}
+    - {fileID: 8300000, guid: 29360d2e3ab2ac6488162526cc9647e1, type: 3}
+    - {fileID: 8300000, guid: 06203e79be4a41640beceff0fb3e3d1d, type: 3}
+    - {fileID: 8300000, guid: b6f465c28150cb2488bbb2d368b2b9a2, type: 3}
+    volume: 0.8
+    pitchJitter: 0.05
+    pitch: 0.7
+    spatial: 1
+    minGap: 0.1
+    maxVoices: 2
+  thornSound:
+    clips:
+    - {fileID: 8300000, guid: e8f793918d3dd0949a57f37f2ebbe3ed, type: 3}
+    - {fileID: 8300000, guid: b4a9dccfb3c329140a01f62015ca5fd4, type: 3}
+    - {fileID: 8300000, guid: 7d636ca007b8a4b4eb3f6b2996f75d75, type: 3}
+    - {fileID: 8300000, guid: b3592c4f87d9fd64fa1fd0ff5c3791eb, type: 3}
+    volume: 0.55
+    pitchJitter: 0.05
+    pitch: 1.6
+    spatial: 1
+    minGap: 0.1
+    maxVoices: 3

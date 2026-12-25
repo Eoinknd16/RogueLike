@@ -10,6 +10,7 @@ namespace Roguelike
             int cut = key.IndexOf('/');
             if (cut < 0) return;
             string region = key.Substring(0, cut), what = key.Substring(cut + 1);
+            if (HearRegion(region, what)) return;
             if (region == "road")
             {
                 if (what == PlumeFlag) { foreach (var r in run.Sim.Roads) if (r is PlumeRoad plume && plume.Open != (state == 1)) plume.Hear(state == 1); return; }

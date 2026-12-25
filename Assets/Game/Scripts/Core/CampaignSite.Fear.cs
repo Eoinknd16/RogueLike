@@ -71,7 +71,7 @@ namespace Roguelike
         {
             var t = cfg.threat;
             if (!cfg.mapArea.Contains(new Vector2(feet.x, feet.z)) || session.Sky == null && ground == null) return false;
-            if (toad is { Joined: true } || brassback is { Joined: true } || thief is { Joined: true } || run.Sim.Husk is { Fighting: true }) return false;
+            if (run.Sim.BossFight != null || toad is { Joined: true } || brassback is { Joined: true } || thief is { Joined: true } || run.Sim.Husk is { Fighting: true }) return false;
             if (hasCamp && Flat(campAt - feet) < t.partyQuiet) return false;
             foreach (var (at, _, _) in tables) if (Flat(at - feet) < t.partyQuiet * 0.6f) return false;
             int awake = 0;

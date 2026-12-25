@@ -73,6 +73,11 @@ namespace Roguelike
                 RoadKind.Mirrors => new MirrorRoad(cfg, sight, horde, seed, Index(cfg.vain)),
                 RoadKind.Rescue => new RescueRoad(cfg, sight, horde, seed, Index(sight.family != null ? sight.family : cfg.rescuers)),
                 RoadKind.Plume => new PlumeRoad(cfg, sight, horde, seed, shut: done && !otherwise),
+                RoadKind.Caravans => new CaravanRoad(cfg, sight, horde, seed, Index(cfg.caravanAmbush)),
+                RoadKind.Beam => new BeamRoad(cfg, sight, horde, seed),
+                RoadKind.Song => new SongRoad(cfg, sight, horde, seed, Index(cfg.songAmbush)),
+                RoadKind.Escort => new EscortRoad(cfg, sight, horde, seed, Index(cfg.escortPredator)),
+                RoadKind.Horns => new HornsRoad(cfg, sight, horde, seed),
                 _ => new PufferRoad(cfg, sight, horde, seed, Index(cfg.puffer), shots),
             };
             (sim.Done, sim.Otherwise) = (done, otherwise);

@@ -1,0 +1,176 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 36a4633c4bdd55240ad5752182ce61a0, type: 3}
+  m_Name: Pollen_Beetle_Rig
+  m_EditorClassIdentifier: Roguelike.Game::Roguelike.CreatureRig
+  parts:
+  - bone: Root
+    parent: -1
+    pivot: {x: 0, y: 0, z: 0}
+    reach: {x: 0, y: 0, z: 0}
+    mesh: {fileID: 0}
+    materials: []
+  - bone: Body
+    parent: 0
+    pivot: {x: 0, y: 0.5099999, z: 0}
+    reach: {x: 0, y: 0.050000012, z: -0.20499997}
+    mesh: {fileID: -6873507614670650076, guid: fb4c2800f0981af449c599e181f05a66, type: 2}
+    materials:
+    - {fileID: 2100000, guid: 8de49ec28fd17264c995dffee8f28290, type: 2}
+    - {fileID: 2100000, guid: 8de49ec28fd17264c995dffee8f28290, type: 2}
+    - {fileID: 2100000, guid: 3a219378e4260304ea4c482c72d1569b, type: 2}
+    - {fileID: 2100000, guid: 169762247f50faa4087842eb62ec02d5, type: 2}
+    - {fileID: 2100000, guid: 9cf2bc0eca0c3c14f9bd893d4ad32d9a, type: 2}
+    - {fileID: 2100000, guid: 3cfdd2bd00f84c042b621d296133e6cf, type: 2}
+    - {fileID: 2100000, guid: 9cf2bc0eca0c3c14f9bd893d4ad32d9a, type: 2}
+  - bone: Head
+    parent: 1
+    pivot: {x: 0, y: 0.48999992, z: 0.35999995}
+    reach: {x: 0, y: 0.009999871, z: 0.04000002}
+    mesh: {fileID: -3595148720526324887, guid: fb4c2800f0981af449c599e181f05a66, type: 2}
+    materials:
+    - {fileID: 2100000, guid: 169762247f50faa4087842eb62ec02d5, type: 2}
+    - {fileID: 2100000, guid: db5bf4d602dcf544190e93e7b5433e11, type: 2}
+  - bone: Antenna_L
+    parent: 2
+    pivot: {x: 0.18, y: 0.71999997, z: 0.42000005}
+    reach: {x: 0.118457615, y: 0.18031794, z: 0.01756686}
+    mesh: {fileID: 122115629961520744, guid: fb4c2800f0981af449c599e181f05a66, type: 2}
+    materials:
+    - {fileID: 2100000, guid: 9cf2bc0eca0c3c14f9bd893d4ad32d9a, type: 2}
+  - bone: Antenna_R
+    parent: 2
+    pivot: {x: -0.18, y: 0.71999997, z: 0.42000005}
+    reach: {x: -0.118457615, y: 0.18031794, z: 0.01756686}
+    mesh: {fileID: -6712483345770326100, guid: fb4c2800f0981af449c599e181f05a66, type: 2}
+    materials:
+    - {fileID: 2100000, guid: 9cf2bc0eca0c3c14f9bd893d4ad32d9a, type: 2}
+  - bone: Eye_L
+    parent: 2
+    pivot: {x: 0.23, y: 0.6599999, z: 0.59}
+    reach: {x: 0.000000014901161, y: -0.00000023841858, z: 0.002800107}
+    mesh: {fileID: -4586316779685427969, guid: fb4c2800f0981af449c599e181f05a66, type: 2}
+    materials:
+    - {fileID: 2100000, guid: 169762247f50faa4087842eb62ec02d5, type: 2}
+    - {fileID: 2100000, guid: 5db7e35b27961934fbcf29297cb6e582, type: 2}
+    - {fileID: 2100000, guid: f57550b9b00c8cf4995ea08700f08796, type: 2}
+    - {fileID: 2100000, guid: 3c8369a37a2b5fc458413b819e6a1947, type: 2}
+  - bone: Eye_R
+    parent: 2
+    pivot: {x: -0.23, y: 0.6599999, z: 0.59}
+    reach: {x: -0.000000044703484, y: -0.00000017881393, z: 0.002800107}
+    mesh: {fileID: -3287702755095501421, guid: fb4c2800f0981af449c599e181f05a66, type: 2}
+    materials:
+    - {fileID: 2100000, guid: 169762247f50faa4087842eb62ec02d5, type: 2}
+    - {fileID: 2100000, guid: 5db7e35b27961934fbcf29297cb6e582, type: 2}
+    - {fileID: 2100000, guid: f57550b9b00c8cf4995ea08700f08796, type: 2}
+    - {fileID: 2100000, guid: 3c8369a37a2b5fc458413b819e6a1947, type: 2}
+  - bone: JawLower
+    parent: 2
+    pivot: {x: 0, y: 0.36999995, z: 0.51999986}
+    reach: {x: 0.0011482984, y: -0.042508602, z: 0.1888485}
+    mesh: {fileID: -1663278676075293133, guid: fb4c2800f0981af449c599e181f05a66, type: 2}
+    materials:
+    - {fileID: 2100000, guid: 3a219378e4260304ea4c482c72d1569b, type: 2}
+    - {fileID: 2100000, guid: cf532846fc112aa4b814b4afdb3f9afe, type: 2}
+  - bone: JawUpper
+    parent: 2
+    pivot: {x: 0, y: 0.54999983, z: 0.51999986}
+    reach: {x: 0.0011483282, y: 0.057790577, z: 0.18884867}
+    mesh: {fileID: -3415351818844031825, guid: fb4c2800f0981af449c599e181f05a66, type: 2}
+    materials:
+    - {fileID: 2100000, guid: 3a219378e4260304ea4c482c72d1569b, type: 2}
+    - {fileID: 2100000, guid: cf532846fc112aa4b814b4afdb3f9afe, type: 2}
+  - bone: LegUpper_L0
+    parent: 1
+    pivot: {x: 0.3, y: 0.45999998, z: 0.14999995}
+    reach: {x: 0.092252314, y: -0.057522982, z: -0.002157271}
+    mesh: {fileID: 2892286700774771057, guid: fb4c2800f0981af449c599e181f05a66, type: 2}
+    materials:
+    - {fileID: 2100000, guid: 169762247f50faa4087842eb62ec02d5, type: 2}
+  - bone: LegLower_L0
+    parent: 9
+    pivot: {x: 0.52, y: 0.32, z: 0.13000001}
+    reach: {x: 0.094385624, y: -0.114091724, z: 0.05192232}
+    mesh: {fileID: -6184367810094270140, guid: fb4c2800f0981af449c599e181f05a66, type: 2}
+    materials:
+    - {fileID: 2100000, guid: 9ebf415a42e24b44b8d7ce8cc4e333bb, type: 2}
+  - bone: LegUpper_L1
+    parent: 1
+    pivot: {x: 0.3, y: 0.45999992, z: -0.19}
+    reach: {x: 0.092252225, y: -0.057523012, z: -0.0021573305}
+    mesh: {fileID: 7811621438127246765, guid: fb4c2800f0981af449c599e181f05a66, type: 2}
+    materials:
+    - {fileID: 2100000, guid: 169762247f50faa4087842eb62ec02d5, type: 2}
+  - bone: LegLower_L1
+    parent: 11
+    pivot: {x: 0.52, y: 0.31999996, z: -0.20999995}
+    reach: {x: 0.09438574, y: -0.114091754, z: 0.051922485}
+    mesh: {fileID: 6791490250762987416, guid: fb4c2800f0981af449c599e181f05a66, type: 2}
+    materials:
+    - {fileID: 2100000, guid: 9ebf415a42e24b44b8d7ce8cc4e333bb, type: 2}
+  - bone: LegUpper_L2
+    parent: 1
+    pivot: {x: 0.3, y: 0.45999992, z: -0.45999995}
+    reach: {x: 0.092252314, y: -0.057522953, z: -0.002157241}
+    mesh: {fileID: -5719690494966968134, guid: fb4c2800f0981af449c599e181f05a66, type: 2}
+    materials:
+    - {fileID: 2100000, guid: 169762247f50faa4087842eb62ec02d5, type: 2}
+  - bone: LegLower_L2
+    parent: 13
+    pivot: {x: 0.52, y: 0.31999993, z: -0.4799998}
+    reach: {x: 0.09438568, y: -0.114091754, z: 0.05192244}
+    mesh: {fileID: 8800571552877913398, guid: fb4c2800f0981af449c599e181f05a66, type: 2}
+    materials:
+    - {fileID: 2100000, guid: 9ebf415a42e24b44b8d7ce8cc4e333bb, type: 2}
+  - bone: LegUpper_R0
+    parent: 1
+    pivot: {x: -0.3, y: 0.45999998, z: 0.14999995}
+    reach: {x: -0.092252254, y: -0.057523012, z: -0.0021572858}
+    mesh: {fileID: -6308356785160388557, guid: fb4c2800f0981af449c599e181f05a66, type: 2}
+    materials:
+    - {fileID: 2100000, guid: 169762247f50faa4087842eb62ec02d5, type: 2}
+  - bone: LegLower_R0
+    parent: 15
+    pivot: {x: -0.52, y: 0.32, z: 0.13000001}
+    reach: {x: -0.09438568, y: -0.11409174, z: 0.05192229}
+    mesh: {fileID: 5355624610972456065, guid: fb4c2800f0981af449c599e181f05a66, type: 2}
+    materials:
+    - {fileID: 2100000, guid: 9ebf415a42e24b44b8d7ce8cc4e333bb, type: 2}
+  - bone: LegUpper_R1
+    parent: 1
+    pivot: {x: -0.3, y: 0.45999992, z: -0.19}
+    reach: {x: -0.092252314, y: -0.057522982, z: -0.0021573603}
+    mesh: {fileID: -6445605787007520746, guid: fb4c2800f0981af449c599e181f05a66, type: 2}
+    materials:
+    - {fileID: 2100000, guid: 169762247f50faa4087842eb62ec02d5, type: 2}
+  - bone: LegLower_R1
+    parent: 17
+    pivot: {x: -0.52, y: 0.31999996, z: -0.20999995}
+    reach: {x: -0.09438574, y: -0.11409177, z: 0.051922545}
+    mesh: {fileID: -2876268876324254831, guid: fb4c2800f0981af449c599e181f05a66, type: 2}
+    materials:
+    - {fileID: 2100000, guid: 9ebf415a42e24b44b8d7ce8cc4e333bb, type: 2}
+  - bone: LegUpper_R2
+    parent: 1
+    pivot: {x: -0.3, y: 0.45999992, z: -0.45999995}
+    reach: {x: -0.092252314, y: -0.057522953, z: -0.0021573007}
+    mesh: {fileID: -7137361842011284817, guid: fb4c2800f0981af449c599e181f05a66, type: 2}
+    materials:
+    - {fileID: 2100000, guid: 169762247f50faa4087842eb62ec02d5, type: 2}
+  - bone: LegLower_R2
+    parent: 19
+    pivot: {x: -0.52, y: 0.31999993, z: -0.4799998}
+    reach: {x: -0.09438574, y: -0.114091724, z: 0.05192247}
+    mesh: {fileID: -5702294347746383472, guid: fb4c2800f0981af449c599e181f05a66, type: 2}
+    materials:
+    - {fileID: 2100000, guid: 9ebf415a42e24b44b8d7ce8cc4e333bb, type: 2}

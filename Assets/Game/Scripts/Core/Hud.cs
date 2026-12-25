@@ -90,6 +90,8 @@ namespace Roguelike
             float y = 38f;
             DrawVitals(ref y);
             if (site != null) DrawLevel(ref y);
+            if (site != null) DrawRegion(ref y);
+            if (site != null) DrawTool(ref y);
             y += 14f;
             float listTop = y;
             // Shade behind the list, as tall as it was a moment ago, so it reads on bright sand.
@@ -110,6 +112,7 @@ namespace Roguelike
             else if (run.Sim.Thief is { Joined: true } thief)
                 DrawFoeBar(w, thief.Config.displayName, thief.Health01, new Color(0.93f, 0.4f, 0.24f), thief.Config.splitsAt, thief.Split,
                     thief.Open || thief.Loot != null, thief.Move == ThiefMove.Stuck ? "His drill's stuck. Shoot the pack!" : thief.Open ? "He's dizzy. Shoot the pack!" : $"He's got {(thief.LootIsMine ? thief.Loot : thief.Loot?.Replace("your ", "a friend's "))}. Hurt him to get it back!");
+            else if (run.Sim.BossFight is { Bar: { } foe }) DrawFoeBar(w, foe.name, foe.health01, foe.color, foe.notchAt, foe.passed, foe.open, foe.hint);
             else if (run.Sim.Husk is { Fighting: true } husk) DrawHuskBar(w, husk);
             else if (run.BossBarElder >= 0) DrawBossBar(w, run.BossBarElder);
             else if (site != null && site.WantedFight is { } fight) DrawWantedBar(w, fight.who, fight.health01, fight.species.uiColor);
@@ -202,8 +205,8 @@ namespace Roguelike
             wardenShown = wardenShown < health01 ? health01 : Event.current.type == EventType.Repaint ? Mathf.MoveTowards(wardenShown, health01, Time.deltaTime * 0.12f) : wardenShown;
             Bar(bar, health01, c, 1f, wardenShown);
             float x = bar.x + bar.width * notchAt;
-            Diamond(x, bar.center.y, 22f, look.goldDark);
-            Diamond(x, bar.center.y, 13f, passed ? look.panelBottom : look.gold);
+            if (notchAt >= 0f) Diamond(x, bar.center.y, 22f, look.goldDark);
+            if (notchAt >= 0f) Diamond(x, bar.center.y, 13f, passed ? look.panelBottom : look.gold);
             if (open) WriteOutlined(new Rect(0f, 112f, w, 34f), hint, number, look.gold);
         }
         float wardenShown;

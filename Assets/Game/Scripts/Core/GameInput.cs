@@ -91,12 +91,19 @@ namespace Roguelike
             grapple.AddBinding("<Keyboard>/g");
             grapple.AddBinding("<Gamepad>/leftShoulder");
 
+            tool = map.AddAction("Tool", InputActionType.Button);
+            tool.AddBinding("<Keyboard>/v");
+            tool.AddBinding("<Gamepad>/leftTrigger");
+            nextTool = map.AddAction("NextTool", InputActionType.Button);
+            nextTool.AddBinding("<Keyboard>/t");
+            nextTool.AddBinding("<Gamepad>/select");
+
             // Quick retry on the run-over screen.
             restart = map.AddAction("Restart", InputActionType.Button, "<Keyboard>/r");
 
             debugToggle = map.AddAction("DebugToggle", InputActionType.Button);
             debugToggle.AddBinding("<Keyboard>/f1");
-            debugToggle.AddBinding("<Gamepad>/select");
+
 
             nextLook = map.AddAction("NextLook", InputActionType.Button, "<Keyboard>/f2");
 
@@ -202,6 +209,11 @@ namespace Roguelike
         public bool FlaskPressed => !Blocked && flask.WasPressedThisFrame();
         /// <summary>Take hold of a ring (campaign, once there's something to do it with).</summary>
         public bool GrapplePressed => !Blocked && grapple.WasPressedThisFrame();
+
+        readonly InputAction tool, nextTool;
+        /// <summary>Use whatever they won from a warden (campaign), and swap to the next one.</summary>
+        public bool ToolPressed => !Blocked && tool.WasPressedThisFrame();
+        public bool NextToolPressed => !Blocked && nextTool.WasPressedThisFrame();
 
         /// <summary>Opens and closes the character screen. Never blocked: it has to close what it opened.</summary>
         public bool CharacterPressed => character.WasPressedThisFrame();

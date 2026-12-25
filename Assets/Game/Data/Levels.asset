@@ -307,6 +307,16 @@ MonoBehaviour:
     line: Stick it in a creature's page in your notebook, and the map shows where they live
     effect: 0
     amount: 0
+  - id: walker_legs
+    displayName: the walker legs
+    line: '{tool} stands Pip up to shoot by himself for a while'
+    effect: 0
+    amount: 0
+  - id: seedling_whistle
+    displayName: the seedling whistle
+    line: '{tool} calls something small that fights for you'
+    effect: 0
+    amount: 0
   chassis: 100
   foundPip: 200
   joined: 300

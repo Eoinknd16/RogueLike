@@ -77,6 +77,7 @@ namespace Roguelike
                 if (!bigs[i].dead)
                     return new Goal { title = string.Format(g.bossTitle, i + 1, bigs.Count, bigs[i].name), line = bigs[i].def.line, label = bigs[i].name, at = bigs[i].at + Vector3.up * 4f, color = new Color(1f, 0.42f, 0.36f) };
             if (ChapterOver && !ChapterRead && flames.Count > 0) return new Goal { title = cfg.chapter.leadTitle, line = cfg.chapter.leadLine, label = cfg.chapter.leadTitle, at = flames[0].parent.position + Vector3.up * 3f, color = gold };
+            if (RegionGoal() is { } further) return further;
             if (NextElder() is { } elder) return elder;
             return null;
         }

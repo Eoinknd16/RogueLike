@@ -326,6 +326,9 @@ MonoBehaviour:
   toad: {fileID: 11400000, guid: 369db6699eebf004bbaba2d6edf9527b, type: 2}
   brassback: {fileID: 11400000, guid: 8c3df229ba3bba842abe57932b24e529, type: 2}
   thief: {fileID: 11400000, guid: 09d2bab699e433f47bf5e4c8f1ff65a0, type: 2}
+  king: {fileID: 11400000, guid: e36d4c7253c11f74f9a8d67eb41d5c59, type: 2}
+  shepherd: {fileID: 11400000, guid: 91a89643fdf88fe47a5accd6d326104f, type: 2}
+  tools: {fileID: 11400000, guid: ea85be06007725c4ea41ae5a4671fca9, type: 2}
   goals:
     firstTalkTo: mara
     talkTitle: Talk to Mara
@@ -598,6 +601,7 @@ MonoBehaviour:
   ladderAt: {x: 8.2, y: 0, z: 10.5}
   shortcutReach: 2.2
   elites: {fileID: 11400000, guid: c7f44c355b48f99469c52488f3e01339, type: 2}
+  regions: {fileID: 11400000, guid: fc8496bb09e891744812c2df2ee0e0d3, type: 2}
   roads: {fileID: 11400000, guid: ce509d29852070740a80f694932d2a49, type: 2}
   sky: {fileID: 11400000, guid: 58c779cb6dd092048affad5ead7b3c8e, type: 2}
   threat: {fileID: 11400000, guid: 7997bb22c6336014ebee98264a5d3980, type: 2}

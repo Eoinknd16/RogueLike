@@ -12,6 +12,234 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 270ec1dcf513ad742afdbbdbbf9eda20, type: 3}
   m_Name: Roads
   m_EditorClassIdentifier: Roguelike.Game::Roguelike.RoadConfig
+  caravanBeast: {fileID: 11400000, guid: 52cae8b3fae977c4ca6708fa84d65bad, type: 2}
+  caravanScale: 1.5
+  caravanLoad:
+    prefab: {fileID: 1363697936761366871, guid: 365aaed397a80144f82ae973be95b611, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  caravanPace: 2.1
+  caravanHail: 4.4
+  caravanAmbush: {fileID: 11400000, guid: b4e9616082b70ba4c8be9c2a0d7fcc07, type: 2}
+  caravanAmbushers: 5
+  caravanPrompt: Stop the caravan
+  caravanFakeTitle: A mirage!
+  caravanFakeLine: There was never a caravan there. There was something waiting under it, though
+  caravanTrack:
+    prefab: {fileID: 3174369236416108425, guid: 09204450a993c9c49927b01bd5ef8461, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  caravanCreaks:
+    clips:
+    - {fileID: 8300000, guid: 45829fceb22dba04ba496c15c57771a4, type: 3}
+    - {fileID: 8300000, guid: b8e14284fd99e774db6102b4d30737b1, type: 3}
+    - {fileID: 8300000, guid: 9c08151a349304d46befd893726f0116, type: 3}
+    - {fileID: 8300000, guid: 096b732db48d7af43a941578842d7b7b, type: 3}
+    volume: 0.5
+    pitchJitter: 0.05
+    pitch: 0.6
+    spatial: 1
+    minGap: 1
+    maxVoices: 1
+  caravanPops:
+    clips:
+    - {fileID: 8300000, guid: 6b4b27b44442cc34488f0b65175eb15b, type: 3}
+    - {fileID: 8300000, guid: 29360d2e3ab2ac6488162526cc9647e1, type: 3}
+    - {fileID: 8300000, guid: 06203e79be4a41640beceff0fb3e3d1d, type: 3}
+    - {fileID: 8300000, guid: b6f465c28150cb2488bbb2d368b2b9a2, type: 3}
+    volume: 0.9
+    pitchJitter: 0.05
+    pitch: 0.8
+    spatial: 1
+    minGap: 0.08
+    maxVoices: 3
+  beamTower:
+    prefab: {fileID: 7882498888660777150, guid: 2a4c6a1e10a889e4890497dc55abef9b, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  beamMirror:
+    prefab: {fileID: 849609224667601526, guid: 9f6bb0a8bd0879b4192b586deff52f24, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  beamGlass:
+    prefab: {fileID: 6514356088242508833, guid: 27ec2cc7fe8ff844fb1d13294349ca51, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  beamStop:
+    prefab: {fileID: 7771250979628604378, guid: 544f90c549596ce438aeda779f767a7d, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  beamHigh: 1.5
+  beamWide: 0.35
+  beamBurns: 30
+  beamHurts: 9
+  beamEvery: 0.45
+  beamHolds: 1.6
+  beamReach: 2.4
+  beamColor: {r: 1, g: 0.85, b: 0.45, a: 1}
+  beamPrompt: Turn the mirror
+  beamTurns:
+    clips:
+    - {fileID: 8300000, guid: 45829fceb22dba04ba496c15c57771a4, type: 3}
+    - {fileID: 8300000, guid: b8e14284fd99e774db6102b4d30737b1, type: 3}
+    - {fileID: 8300000, guid: 9c08151a349304d46befd893726f0116, type: 3}
+    - {fileID: 8300000, guid: 096b732db48d7af43a941578842d7b7b, type: 3}
+    volume: 0.7
+    pitchJitter: 0.05
+    pitch: 0.8
+    spatial: 1
+    minGap: 0.08
+    maxVoices: 3
+  beamLights:
+    clips:
+    - {fileID: 8300000, guid: ef45a50bc3904a74c8995b5cc7a43a20, type: 3}
+    - {fileID: 8300000, guid: e1f5e25a42b5c5a4a9d5e8ac98658e8a, type: 3}
+    volume: 0.6
+    pitchJitter: 0.05
+    pitch: 1.7
+    spatial: 1
+    minGap: 1
+    maxVoices: 1
+  songFlower:
+    prefab: {fileID: 1080703753614045734, guid: a66f8a7b279672145b4f47e48b5756a8, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  songPost:
+    prefab: {fileID: 1686210189451232772, guid: c7831b95302a4154e84b547c6c91f258, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  songNote: 0.34
+  songGap: 0.7
+  songReach: 2.6
+  songBites: 22
+  songBiteReach: 3.4
+  songAmbush: {fileID: 11400000, guid: 274fba8355c61044f81e7430e7b75a5e, type: 2}
+  songAmbushers: 5
+  songCall: Whistle
+  songPick: Reach in
+  songWrongTitle: That one IS a flower
+  songWrongLine: It bites, and it's told its friends
+  songNotes:
+    clips:
+    - {fileID: 8300000, guid: d7282146b565a5348b2cb12b29360055, type: 3}
+    - {fileID: 8300000, guid: 6f797d3f5d5b2ea48bb0b8af4c7ce978, type: 3}
+    - {fileID: 8300000, guid: 932176c590321534b8da0ecb5e67acdf, type: 3}
+    - {fileID: 8300000, guid: c501768881701054c833a1ed6e0565a5, type: 3}
+    volume: 0.55
+    pitchJitter: 0
+    pitch: 1.25
+    spatial: 1
+    minGap: 0.05
+    maxVoices: 4
+  songSnaps:
+    clips:
+    - {fileID: 8300000, guid: 721a2790726f817498d9dee6b4cf2006, type: 3}
+    - {fileID: 8300000, guid: 62e20a31da5e77d48a6b241a28d30326, type: 3}
+    - {fileID: 8300000, guid: 714810e329ff40e45b38bcbd16e6cb1a, type: 3}
+    - {fileID: 8300000, guid: ca16519d0200ea348aec7b762f265314, type: 3}
+    volume: 0.9
+    pitchJitter: 0.05
+    pitch: 0.7
+    spatial: 1
+    minGap: 0.08
+    maxVoices: 3
+  escortBeast: {fileID: 11400000, guid: 57f7a6d1d0aa21041afe194ec3f57f9e, type: 2}
+  escortRig: {fileID: 11400000, guid: 64a6f91fc9d5ba844a5456c19f3c8396, type: 2}
+  escortScale: 2.1
+  escortPace: 2.7
+  escortFears: 12
+  escortNeeds: 15
+  escortWaves:
+  - 0.2
+  - 0.5
+  - 0.8
+  escortPredator: {fileID: 11400000, guid: 4898d2663c1028b48b179905c67e53de, type: 2}
+  escortPredators: 5
+  escortWaits: Kill whatever's near it
+  escortAlone: It won't go without you
+  escortHums:
+    clips:
+    - {fileID: 8300000, guid: 88b734a2cbfdadd499cb46a2f31a4297, type: 3}
+    - {fileID: 8300000, guid: b54caf6ba272b3240aaf9ca0cca6799b, type: 3}
+    - {fileID: 8300000, guid: 641f0c33521e2cf4e80954d2709beec1, type: 3}
+    - {fileID: 8300000, guid: 0c2cc35c8f9fcf144a0f00925dc4d295, type: 3}
+    volume: 0.35
+    pitchJitter: 0.05
+    pitch: 0.55
+    spatial: 1
+    minGap: 1
+    maxVoices: 1
+  escortBlooms:
+    clips:
+    - {fileID: 8300000, guid: 6b4b27b44442cc34488f0b65175eb15b, type: 3}
+    - {fileID: 8300000, guid: 29360d2e3ab2ac6488162526cc9647e1, type: 3}
+    - {fileID: 8300000, guid: 06203e79be4a41640beceff0fb3e3d1d, type: 3}
+    - {fileID: 8300000, guid: b6f465c28150cb2488bbb2d368b2b9a2, type: 3}
+    volume: 0.9
+    pitchJitter: 0.05
+    pitch: 0.6
+    spatial: 1
+    minGap: 0.08
+    maxVoices: 3
+  hornStand:
+    prefab: {fileID: 5096785918073438062, guid: b8334d83686c2a547b7ffe5c9f897536, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  hornBell:
+    prefab: {fileID: 2441128669110830680, guid: 3ba69c9fa07455940bebb84180220026, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  hornPlug:
+    prefab: {fileID: 565695219228535885, guid: 465abf50e68bfac4b9b18aba4c9d14fd, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  hornReach: 2.6
+  hornHigh: 2.4
+  hornNames:
+  - Thorns
+  - Poison
+  - Decoys
+  hornColors:
+  - {r: 1, g: 0.35, b: 0.35, a: 1}
+  - {r: 0.65, g: 1, b: 0.3, a: 1}
+  - {r: 1, g: 0.6, b: 0.95, a: 1}
+  hornShut: Shut the horn of {0}
+  hornOpen: Open the horn of {0}
+  hornLast: The last one won't shut
+  hornBusy: Not in the middle of this
+  hornTurns:
+    clips:
+    - {fileID: 8300000, guid: 471b90d2c7942e244828386dad2a8092, type: 3}
+    - {fileID: 8300000, guid: 718c58ff385e512408af4cfef56fec48, type: 3}
+    - {fileID: 8300000, guid: 09bc854086949284a92610147500b958, type: 3}
+    volume: 0.7
+    pitchJitter: 0.05
+    pitch: 0.7
+    spatial: 1
+    minGap: 0.2
+    maxVoices: 1
   sights:
   - id: bell
     kind: 0
@@ -34,6 +262,10 @@ MonoBehaviour:
       mirror: 0
     perchHeight: 0
     perchRadius: 0
+    routes: []
+    spots: []
+    needs: 
+    xp: 0
   - id: convoy
     kind: 1
     at: {x: -206, y: 84}
@@ -61,6 +293,10 @@ MonoBehaviour:
       mirror: 0
     perchHeight: 0
     perchRadius: 0
+    routes: []
+    spots: []
+    needs: 
+    xp: 0
   - id: caps
     kind: 2
     at: {x: 148, y: 115}
@@ -89,6 +325,10 @@ MonoBehaviour:
       mirror: 0
     perchHeight: 0
     perchRadius: 0
+    routes: []
+    spots: []
+    needs: 
+    xp: 0
   - id: twins
     kind: 3
     at: {x: -128, y: 70}
@@ -110,6 +350,10 @@ MonoBehaviour:
       mirror: 0
     perchHeight: 0
     perchRadius: 0
+    routes: []
+    spots: []
+    needs: 
+    xp: 0
   - id: pump
     kind: 5
     at: {x: 245, y: -192}
@@ -131,6 +375,10 @@ MonoBehaviour:
       mirror: 0
     perchHeight: 0
     perchRadius: 0
+    routes: []
+    spots: []
+    needs: 
+    xp: 0
   - id: worm
     kind: 7
     at: {x: -114, y: 241}
@@ -152,6 +400,10 @@ MonoBehaviour:
       mirror: 0
     perchHeight: 0
     perchRadius: 0
+    routes: []
+    spots: []
+    needs: 
+    xp: 0
   - id: choir
     kind: 6
     at: {x: -17, y: -100}
@@ -173,6 +425,10 @@ MonoBehaviour:
       mirror: 0
     perchHeight: 0
     perchRadius: 0
+    routes: []
+    spots: []
+    needs: 
+    xp: 0
   - id: puffer
     kind: 4
     at: {x: -150, y: -27}
@@ -194,6 +450,10 @@ MonoBehaviour:
       mirror: 0
     perchHeight: 0
     perchRadius: 0
+    routes: []
+    spots: []
+    needs: 
+    xp: 0
   - id: belt
     kind: 8
     at: {x: -16, y: -128}
@@ -215,6 +475,10 @@ MonoBehaviour:
       mirror: 0
     perchHeight: 0
     perchRadius: 0
+    routes: []
+    spots: []
+    needs: 
+    xp: 0
   - id: mirrors
     kind: 9
     at: {x: -217, y: -92}
@@ -236,6 +500,10 @@ MonoBehaviour:
       mirror: 0
     perchHeight: 0
     perchRadius: 0
+    routes: []
+    spots: []
+    needs: 
+    xp: 0
   - id: plume
     kind: 10
     at: {x: 224, y: 87}
@@ -259,6 +527,10 @@ MonoBehaviour:
       mirror: 0
     perchHeight: 0
     perchRadius: 0
+    routes: []
+    spots: []
+    needs: 
+    xp: 0
   - id: picker
     kind: 11
     at: {x: 194, y: 211}
@@ -283,6 +555,10 @@ MonoBehaviour:
       mirror: 0
     perchHeight: 0
     perchRadius: 0
+    routes: []
+    spots: []
+    needs: 
+    xp: 0
   - id: tern
     kind: 11
     at: {x: -236, y: -37}
@@ -304,6 +580,265 @@ MonoBehaviour:
       mirror: 0
     perchHeight: 1.66
     perchRadius: 1.15
+    routes: []
+    spots: []
+    needs: 
+    xp: 0
+  - id: salt_caravan
+    kind: 12
+    at: {x: -462, y: 249}
+    yaw: 0
+    path: []
+    hint: Three caravans, but only one's really there. Look for the one that leaves tracks
+    doneTitle: The real caravan
+    doneLine: Odo's going to set up at the Shade Exchange. Have a word with him
+    lead: 
+    otherTitle: 
+    otherLine: 
+    family: {fileID: 0}
+    howMany: 0
+    perch:
+      prefab: {fileID: 0}
+      scale: 0
+      offset: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: 0, z: 0}
+      mirror: 0
+    perchHeight: 0
+    perchRadius: 0
+    routes:
+    - points:
+      - {x: -470, y: 240}
+      - {x: -500, y: 266}
+      - {x: -535, y: 283}
+      - {x: -570, y: 291}
+      - {x: -600, y: 298}
+    - points:
+      - {x: -440, y: 262}
+      - {x: -428, y: 300}
+      - {x: -418, y: 340}
+      - {x: -412, y: 380}
+      - {x: -425, y: 418}
+    - points:
+      - {x: -440, y: 440}
+      - {x: -470, y: 470}
+      - {x: -510, y: 488}
+      - {x: -550, y: 474}
+      - {x: -585, y: 460}
+    spots: []
+    needs: 
+    xp: 60
+  - id: salt_mirrors
+    kind: 13
+    at: {x: -770, y: 440}
+    yaw: 0
+    path: []
+    hint: Turn the mirrors to send the light to the lamp with the red sign. Don't stand in it!
+    doneTitle: The stop lamp's lit
+    doneLine: Now the King has to stop at Mirror Court. His brake's the red ring under his belly
+    lead: 
+    otherTitle: 
+    otherLine: 
+    family: {fileID: 0}
+    howMany: 0
+    perch:
+      prefab: {fileID: 0}
+      scale: 0
+      offset: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: 0, z: 0}
+      mirror: 0
+    perchHeight: 0
+    perchRadius: 0
+    routes: []
+    spots:
+    - at: {x: -752, y: 452}
+      yaw: 0
+      kind: 0
+      links: 01000000i
+    - at: {x: -722, y: 430}
+      yaw: 0
+      kind: 1
+      links: 050000000600000002000000i
+    - at: {x: -770, y: 432}
+      yaw: 0
+      kind: 1
+      links: 070000000000000003000000i
+    - at: {x: -805, y: 440}
+      yaw: 0
+      kind: 1
+      links: 080000000900000004000000i
+    - at: {x: -822, y: 424}
+      yaw: 130
+      kind: 2
+      links: 
+    - at: {x: -694, y: 432}
+      yaw: 0
+      kind: 3
+      links: 
+    - at: {x: -706, y: 404}
+      yaw: 0
+      kind: 3
+      links: 
+    - at: {x: -786, y: 414}
+      yaw: 0
+      kind: 3
+      links: 
+    - at: {x: -795, y: 460}
+      yaw: 0
+      kind: 3
+      links: 
+    - at: {x: -830, y: 446}
+      yaw: 0
+      kind: 3
+      links: 
+    needs: 
+    xp: 80
+  - id: root_song
+    kind: 14
+    at: {x: 588, y: 470}
+    yaw: 0
+    path: []
+    hint: Watch the notes that come up. Every flower copies the bird except one. That one's not a flower
+    doneTitle: That's not a flower, that's Nell
+    doneLine: She's off to the Root Clinic. She knows about the Shepherd
+    lead: 
+    otherTitle: 
+    otherLine: 
+    family: {fileID: 0}
+    howMany: 0
+    perch:
+      prefab: {fileID: 0}
+      scale: 0
+      offset: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: 0, z: 0}
+      mirror: 0
+    perchHeight: 0
+    perchRadius: 0
+    routes: []
+    spots:
+    - at: {x: 604, y: 478}
+      yaw: 0
+      kind: 1
+      links: 
+    - at: {x: 595, y: 453}
+      yaw: 0
+      kind: 1
+      links: 
+    - at: {x: 570, y: 462}
+      yaw: 0
+      kind: 1
+      links: 
+    - at: {x: 574, y: 488}
+      yaw: 0
+      kind: 1
+      links: 
+    - at: {x: 606, y: 463}
+      yaw: 0
+      kind: 1
+      links: 
+    needs: 
+    xp: 70
+  - id: root_beetle
+    kind: 15
+    at: {x: 492, y: 340}
+    yaw: 0
+    path: []
+    hint: The beetle wants to get to the flowers up the road, but it's scared of everything. Walk with it
+    doneTitle: Pollen everywhere!
+    doneLine: The launch flowers have opened. They'll throw you all the way to the Root Clinic
+    lead: 
+    otherTitle: 
+    otherLine: 
+    family: {fileID: 0}
+    howMany: 0
+    perch:
+      prefab: {fileID: 0}
+      scale: 0
+      offset: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: 0, z: 0}
+      mirror: 0
+    perchHeight: 0
+    perchRadius: 0
+    routes:
+    - points:
+      - {x: 493, y: 398}
+      - {x: 494, y: 385}
+      - {x: 495, y: 350}
+      - {x: 494, y: 315}
+      - {x: 486, y: 280}
+      - {x: 470, y: 257}
+    spots: []
+    needs: 
+    xp: 90
+  - id: root_launch
+    kind: 2
+    at: {x: 463, y: 252}
+    yaw: 0
+    path:
+    - {x: 447, y: 238}
+    - {x: 463, y: 252}
+    - {x: 493, y: 278}
+    - {x: 524, y: 302}
+    - {x: 546, y: 323}
+    - {x: 575, y: 332}
+    - {x: 603, y: 338}
+    - {x: 619, y: 338}
+    hint: Jump on one and it'll throw you at the next
+    doneTitle: That beats walking
+    doneLine: They'll throw you back the other way too
+    lead: 
+    otherTitle: 
+    otherLine: 
+    family: {fileID: 0}
+    howMany: 0
+    perch:
+      prefab: {fileID: 0}
+      scale: 0
+      offset: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: 0, z: 0}
+      mirror: 0
+    perchHeight: 0
+    perchRadius: 0
+    routes: []
+    spots: []
+    needs: root_beetle
+    xp: 20
+  - id: root_horns
+    kind: 16
+    at: {x: 764, y: 433}
+    yaw: 0
+    path: []
+    hint: Each horn gives the Shepherd something extra to fight you with. Shut the two you like least
+    doneTitle: Two horns shut
+    doneLine: She's only got the one left. You can swap them round any time she's asleep
+    lead: 
+    otherTitle: 
+    otherLine: 
+    family: {fileID: 0}
+    howMany: 0
+    perch:
+      prefab: {fileID: 0}
+      scale: 0
+      offset: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: 0, z: 0}
+      mirror: 0
+    perchHeight: 0
+    perchRadius: 0
+    routes: []
+    spots:
+    - at: {x: 790, y: 405}
+      yaw: 0
+      kind: 0
+      links: 
+    - at: {x: 744, y: 464}
+      yaw: 0
+      kind: 0
+      links: 
+    - at: {x: 759, y: 397}
+      yaw: 0
+      kind: 0
+      links: 
+    needs: 
+    xp: 60
   wakeRange: 55
   resetSeconds: 12
   hintRange: 17

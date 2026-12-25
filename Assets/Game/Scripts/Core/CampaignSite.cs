@@ -83,6 +83,7 @@ namespace Roguelike
                 if (map != null && map.TryMarker(den.marker, out Vector3 at)) placed.position = at;
                 sim.Territory.FixedDens.Add(placed);
             }
+            SettleRegions(cfg, sim);
         }
 
         // The map's own table markers, or the config's position on a map with none.
@@ -124,6 +125,7 @@ namespace Roguelike
             vaultAt = Vault(cfg, run.Map);
             BuildVault();
             FindDoors();
+            InitRegions();
             safeSpot = run.Player.transform.position;
             safeYaw = run.Player.transform.eulerAngles.y;
             LayOutGuns();
@@ -131,6 +133,7 @@ namespace Roguelike
             InitBrassback();
             InitThief();
             InitRoads();
+            InitOuter();
             InitElites();
             InitSky();
             InitCamp();
@@ -143,6 +146,7 @@ namespace Roguelike
             InitHusk();
             InitVaults();
             ApplyStats();   // the flask is there now
+            FindTools();
             InitOpening();
             InitBefore();
             InitPeople();
@@ -380,6 +384,8 @@ namespace Roguelike
             TickHunts();
             TickFear(feet, Time.deltaTime);
             Wade(feet);
+            TickRegions(feet, Time.deltaTime);
+            TickTools(feet, Time.deltaTime);
             Grapple(feet);
             Explore(feet);
             TickBefore(feet);
@@ -387,7 +393,7 @@ namespace Roguelike
             TickPoles(feet);
             Feel(feet, Time.deltaTime);
             if (Petting_) return;
-            if (RipPipOff(feet) || UseVaults(feet) || LookInPack(feet) || UseRoads(feet) || UseShortcuts(feet) || OpenChests(feet) || UseSluice(feet) || UseSocket(feet) || UseBoard(feet) || UsePeople(feet) || UseCamp(feet)) return;
+            if (RipPipOff(feet) || UseVaults(feet) || LookInPack(feet) || UseRoads(feet) || UseKing(feet) || UseStory(feet) || UseShortcuts(feet) || OpenChests(feet) || UseSluice(feet) || UseSocket(feet) || UseBoard(feet) || UsePeople(feet) || UseCamp(feet) || UseRegions(feet)) return;
             if (KeepOnMap(feet) || UpdateOpening(feet) || TakeGun(feet) || UseDoors(feet)) return;
 
             Vector3 tableAt = TablePosition;

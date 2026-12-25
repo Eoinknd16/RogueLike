@@ -8,6 +8,8 @@ namespace Roguelike
     public enum Act
     {
         Interact, Fire, Dodge, Sprint, Flask, Grapple, Character, Map, Notes, Pause,
+        /// <summary>Use a warden's prize, and swap to the next one.</summary>
+        Tool, NextTool,
         /// <summary>Start a party game's match.</summary>
         Begin,
         /// <summary>The first, second and third of three things to take.</summary>
@@ -46,13 +48,14 @@ namespace Roguelike
         /// <param name="sony">It's a PlayStation's.</param>
         public static string Name(Act press, bool pad, bool sony) => !pad ? press switch
         {
-            Act.Interact => "E", Act.Fire => "Click", Act.Dodge => "Right click", Act.Sprint => "Shift", Act.Flask => "F", Act.Grapple => "G",
+            Act.Interact => "E", Act.Fire => "Click", Act.Dodge => "Right click", Act.Sprint => "Shift", Act.Flask => "F", Act.Grapple => "G", Act.Tool => "V", Act.NextTool => "T",
             Act.Character => "Tab", Act.Map => "M", Act.Notes => "J", Act.Pause => "Esc", Act.Begin => "Enter",
             Act.First => "1", Act.Second => "2", Act.Third => "3", Act.Submit => "Enter", Act.TabLeft => "Q", Act.TabRight => "E", _ => "Esc",
         }
         : press switch
         {
             Act.Interact => sony ? "Triangle" : "Y", Act.Fire => sony ? "R2" : "RT", Act.Dodge or Act.Back => sony ? "Circle" : "B", Act.Sprint => sony ? "L3" : "LS",
+            Act.Tool => sony ? "L2" : "LT", Act.NextTool => sony ? "Create" : "View",
             Act.Submit => sony ? "Cross" : "A", Act.Grapple or Act.TabLeft => sony ? "L1" : "LB", Act.TabRight => sony ? "R1" : "RB",
             Act.Character => "D-pad up", Act.Map => "D-pad left", Act.Notes => "D-pad right", Act.Flask or Act.Begin => "D-pad down",
             Act.First => "Left", Act.Second => "Up", Act.Third => "Right",
@@ -72,7 +75,7 @@ namespace Roguelike
         public static string Fill(string words)
         {
             if (string.IsNullOrEmpty(words) || words.IndexOf('{') < 0) return words;
-            return words.Replace("{take}", Name(Act.Interact)).Replace("{fire}", Name(Act.Fire)).Replace("{flask}", Name(Act.Flask)).Replace("{notes}", Name(Act.Notes)).Replace("{map}", Name(Act.Map)).Replace("{grapple}", Name(Act.Grapple));
+            return words.Replace("{take}", Name(Act.Interact)).Replace("{fire}", Name(Act.Fire)).Replace("{flask}", Name(Act.Flask)).Replace("{notes}", Name(Act.Notes)).Replace("{map}", Name(Act.Map)).Replace("{grapple}", Name(Act.Grapple)).Replace("{tool}", Name(Act.Tool)).Replace("{swap}", Name(Act.NextTool));
         }
     }
 }

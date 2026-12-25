@@ -1,0 +1,345 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 28b3b9dfafa01b843a98a03813902bf0, type: 3}
+  m_Name: ThousandKing
+  m_EditorClassIdentifier: Roguelike.Game::Roguelike.KingConfig
+  id: thousand_king
+  displayName: The Thousand-Legged King
+  line: WHO PULLED MY BRAKE? I'LL WALK ON YOU FOR THAT!
+  comingTitle: He's running for his court
+  comingLine: Chase him to Mirror Court and pull it again
+  gaveUp: He's gone back to his rounds
+  family: {fileID: 11400000, guid: ed26d8b79d4ee8d43a8a8277ee95347b, type: 2}
+  health: 4400
+  segments: 7
+  gap: 4.2
+  high: 4.6
+  sags: 2.1
+  legOut: 3
+  segmentRadius: 1.5
+  headRadius: 1.4
+  brakeOn: 3
+  brakeReach: 2.8
+  route:
+  - {x: -703.5, y: 219.8}
+  - {x: -708.1, y: 229.6}
+  - {x: -715, y: 239}
+  - {x: -727, y: 243.6}
+  - {x: -743, y: 247.1}
+  - {x: -756, y: 249.1}
+  - {x: -770.4, y: 251.2}
+  - {x: -784.7, y: 256.1}
+  - {x: -798.5, y: 263.1}
+  - {x: -811.2, y: 272.2}
+  - {x: -822.2, y: 283.3}
+  - {x: -831.5, y: 296}
+  - {x: -838.8, y: 309.7}
+  - {x: -843.9, y: 324.6}
+  - {x: -847, y: 339.4}
+  - {x: -847.5, y: 353.4}
+  - {x: -846, y: 366.5}
+  - {x: -843.4, y: 380.9}
+  - {x: -838.8, y: 396.9}
+  - {x: -831.3, y: 411.1}
+  - {x: -821, y: 423}
+  - {x: -808.2, y: 432.4}
+  - {x: -793.2, y: 439.1}
+  - {x: -779.3, y: 443.8}
+  - {x: -765.9, y: 447.3}
+  - {x: -752.1, y: 449}
+  - {x: -735.5, y: 447.5}
+  - {x: -719.8, y: 442.5}
+  - {x: -705, y: 432.5}
+  - {x: -697.2, y: 423.9}
+  - {x: -701.8, y: 418.5}
+  - {x: -711.3, y: 424.7}
+  - {x: -724.2, y: 433.5}
+  - {x: -737.5, y: 437.7}
+  - {x: -751.9, y: 439}
+  - {x: -763.8, y: 437.5}
+  - {x: -776.4, y: 434.2}
+  - {x: -789.7, y: 429.7}
+  - {x: -803.3, y: 423.7}
+  - {x: -814.2, y: 415.7}
+  - {x: -823, y: 405.4}
+  - {x: -829.5, y: 393.3}
+  - {x: -833.6, y: 378.8}
+  - {x: -836.1, y: 365}
+  - {x: -837.5, y: 352.9}
+  - {x: -837, y: 340.6}
+  - {x: -834.3, y: 327.2}
+  - {x: -829.6, y: 313.6}
+  - {x: -823.1, y: 301.3}
+  - {x: -814.6, y: 289.8}
+  - {x: -804.8, y: 279.8}
+  - {x: -793.4, y: 271.7}
+  - {x: -780.7, y: 265.2}
+  - {x: -768.1, y: 261}
+  - {x: -754.8, y: 259}
+  - {x: -741, y: 256.9}
+  - {x: -724.4, y: 253.3}
+  - {x: -709, y: 247}
+  - {x: -699.2, y: 234.3}
+  - {x: -694.5, y: 224.2}
+  - {x: -696.8, y: 217.5}
+  pace: 3.4
+  comes: 15
+  court: {x: -834, y: 391}
+  roam: 19
+  leaveRange: 60
+  forgetSeconds: 5
+  wakeSeconds: 2.4
+  hide: 0.2
+  joint: 2.3
+  head: 0.6
+  blasts: 0.45
+  stride: 5.2
+  swings: 0.55
+  stampRadius: 1.6
+  stampDamage: 13
+  tramples: 90
+  circles: 6
+  circleRing: 15
+  turnSpeed: 95
+  pause: {x: 3, y: 1.9}
+  marchPace: 8.5
+  marchMetres: 34
+  winded: 5.5
+  joints: 3
+  sacks: 5
+  sackEvery: 7
+  sackSeconds: 1.35
+  sackDamage: 12
+  sackBurst: 2.3
+  sackSpread: 5
+  sackColor: {r: 0.95, g: 0.97, b: 1, a: 1}
+  changesAt: 0.45
+  spinEvery: 17
+  spinWindup: 1.7
+  spinSpeed: 40
+  spinSeconds: 6.5
+  whistles: 0.95
+  reverses: 4.5
+  dizzy: 5.5
+  wallDamage: 18
+  wallThick: 1.1
+  gapHalf: 2.3
+  driverHealth: 260
+  driverRadius: 0.55
+  driverPace: 6.4
+  driverSeconds: 22
+  topples: 3.4
+  driverTitle: He's down!
+  driverLine: Somebody's climbing out of the hatch. Get him!
+  driverName: The King
+  research: 50
+  keepsake: walker_legs
+  deadTitle: The King is dead
+  deadLine: The mill's nobody's now, and its shade is anybody's
+  escapedLine: The little rat got away. The mill's nobody's now
+  giftTitle: Walker legs
+  giftLine: Press {tool} to stand Pip up. He'll shoot by himself while you do something else
+  headModel:
+    prefab: {fileID: 2024277205406524528, guid: b79c60a9a0262514e83e110c0a142460, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  segmentModel:
+    prefab: {fileID: 6974845221009080800, guid: 2f8deeeeb7936864f9709edaa5ed8269, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  jointModel:
+    prefab: {fileID: 3088015093400751313, guid: c8b3e495d7a6c1e4d97594e5dbb64046, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  millModel:
+    prefab: {fileID: 5289503884246021262, guid: ef66f757b1a1c6d40b8f8e628f3d02b1, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  sailsModel:
+    prefab: {fileID: 1320565281336106974, guid: 884a021db9a4da54fb14f9d66c74cb6e, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  tailModel:
+    prefab: {fileID: 2061576230876007776, guid: 2d093cb7b3df40b4d8cb9ec4b1820b80, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  thighModel:
+    prefab: {fileID: 5626822284366845351, guid: db022c86974843c46a4c07da0debb6a9, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  shinModel:
+    prefab: {fileID: 7336267803619804814, guid: 3ee00cad949440743882d8e2ae3599c9, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  brakeModel:
+    prefab: {fileID: 4689964691985753321, guid: 4ff8aadbbffa1b94c8c7c2549dfb9348, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  driverModel:
+    prefab: {fileID: 8137744120735335007, guid: 108e12561fe6e3e4f81937a9293900ea, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    mirror: 0
+  thigh: 3.4
+  shin: 4.4
+  stamp:
+    clips:
+    - {fileID: 8300000, guid: 63547bc1f9bdc6a4db74c1497151dd45, type: 3}
+    - {fileID: 8300000, guid: 9b8f3a2ecfce47c47ab64b03bba9b846, type: 3}
+    - {fileID: 8300000, guid: 3876b1391f4393040bc4efecb7a1156f, type: 3}
+    - {fileID: 8300000, guid: 063de2abcf9b3014b8ce70e057d91af3, type: 3}
+    volume: 0.5
+    pitchJitter: 0.12
+    pitch: 0.55
+    spatial: 1
+    minGap: 0.12
+    maxVoices: 4
+  roar:
+    clips:
+    - {fileID: 8300000, guid: 28459edfff951dc42acff75643d178fb, type: 3}
+    - {fileID: 8300000, guid: 991342a523561fc478efa8707b70f0ca, type: 3}
+    - {fileID: 8300000, guid: da4f73630d837a3469283a03949e40d6, type: 3}
+    - {fileID: 8300000, guid: 11b2e9e59f629274da6af65e948ab26c, type: 3}
+    volume: 1
+    pitchJitter: 0.05
+    pitch: 1.2
+    spatial: 1
+    minGap: 1
+    maxVoices: 1
+  windup:
+    clips:
+    - {fileID: 8300000, guid: 47c7c63b660423b46a5851ed14759adf, type: 3}
+    - {fileID: 8300000, guid: eba745c0a3d4eea42883e1765306a498, type: 3}
+    - {fileID: 8300000, guid: 0b5b5d6848d7a104393401982c139a86, type: 3}
+    volume: 0.8
+    pitchJitter: 0.05
+    pitch: 0.6
+    spatial: 1
+    minGap: 1
+    maxVoices: 1
+  march:
+    clips:
+    - {fileID: 8300000, guid: 116a0c9d54eeac644ac6b353b857d484, type: 3}
+    - {fileID: 8300000, guid: 0d074a42a24dd98488d1f17515407461, type: 3}
+    - {fileID: 8300000, guid: a1af7aeacc4c6e7478d32fe04d1a66f6, type: 3}
+    volume: 1
+    pitchJitter: 0.05
+    pitch: 0.75
+    spatial: 1
+    minGap: 1
+    maxVoices: 1
+  toss:
+    clips:
+    - {fileID: 8300000, guid: 733a50e9bec96714798c9a15aac1db21, type: 3}
+    - {fileID: 8300000, guid: 56bb09970382ed246b1f2b63fa749b9b, type: 3}
+    - {fileID: 8300000, guid: 0a483ab67481b5347a6a12b5c3e7f35e, type: 3}
+    volume: 0.8
+    pitchJitter: 0.05
+    pitch: 0.7
+    spatial: 1
+    minGap: 0.5
+    maxVoices: 1
+  whistle:
+    clips:
+    - {fileID: 8300000, guid: d7282146b565a5348b2cb12b29360055, type: 3}
+    - {fileID: 8300000, guid: 6f797d3f5d5b2ea48bb0b8af4c7ce978, type: 3}
+    - {fileID: 8300000, guid: 932176c590321534b8da0ecb5e67acdf, type: 3}
+    - {fileID: 8300000, guid: c501768881701054c833a1ed6e0565a5, type: 3}
+    volume: 1
+    pitchJitter: 0.05
+    pitch: 1.8
+    spatial: 1
+    minGap: 0.5
+    maxVoices: 1
+  spin:
+    clips:
+    - {fileID: 8300000, guid: 474b2fc5c57894d49b457defe3ef8eec, type: 3}
+    volume: 0.9
+    pitchJitter: 0.05
+    pitch: 1.2
+    spatial: 1
+    minGap: 0.5
+    maxVoices: 1
+  groan:
+    clips:
+    - {fileID: 8300000, guid: 45829fceb22dba04ba496c15c57771a4, type: 3}
+    - {fileID: 8300000, guid: b8e14284fd99e774db6102b4d30737b1, type: 3}
+    - {fileID: 8300000, guid: 9c08151a349304d46befd893726f0116, type: 3}
+    - {fileID: 8300000, guid: 096b732db48d7af43a941578842d7b7b, type: 3}
+    volume: 1
+    pitchJitter: 0.05
+    pitch: 0.5
+    spatial: 1
+    minGap: 0.4
+    maxVoices: 2
+  crash:
+    clips:
+    - {fileID: 8300000, guid: e8f793918d3dd0949a57f37f2ebbe3ed, type: 3}
+    - {fileID: 8300000, guid: b4a9dccfb3c329140a01f62015ca5fd4, type: 3}
+    - {fileID: 8300000, guid: 7d636ca007b8a4b4eb3f6b2996f75d75, type: 3}
+    - {fileID: 8300000, guid: b3592c4f87d9fd64fa1fd0ff5c3791eb, type: 3}
+    volume: 1
+    pitchJitter: 0.05
+    pitch: 0.7
+    spatial: 1
+    minGap: 0.5
+    maxVoices: 1
+  squeal:
+    clips:
+    - {fileID: 8300000, guid: 733a50e9bec96714798c9a15aac1db21, type: 3}
+    - {fileID: 8300000, guid: 56bb09970382ed246b1f2b63fa749b9b, type: 3}
+    - {fileID: 8300000, guid: 0a483ab67481b5347a6a12b5c3e7f35e, type: 3}
+    volume: 1
+    pitchJitter: 0.05
+    pitch: 1.6
+    spatial: 1
+    minGap: 0.5
+    maxVoices: 1
+  pull:
+    clips:
+    - {fileID: 8300000, guid: b56a50ec20f4ab849a03f8c221d6fa3e, type: 3}
+    - {fileID: 8300000, guid: 6f1cc9be3e1e7bc48a091dcbcfe30ca0, type: 3}
+    - {fileID: 8300000, guid: 4fdf95d5ea76a1f4fb4183fe27d1d8ae, type: 3}
+    - {fileID: 8300000, guid: bdb26c8bda7d52145a4cebee812bc6c9, type: 3}
+    volume: 0.8
+    pitchJitter: 0.05
+    pitch: 0.6
+    spatial: 1
+    minGap: 0.3
+    maxVoices: 1
+  pullPrompt: Pull his brake
+  freePrompt: Set the mill walking
+  anchorPrompt: Tell the mill to stop at the court
+  freeTitle: Off it goes
+  freeLine: It'll walk its rounds for ever, and tread on anything in the way
+  anchorTitle: Next stop, Mirror Court
+  anchorLine: It'll kneel down there when it gets back
+  wheelReach: 3

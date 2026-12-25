@@ -68,6 +68,8 @@ namespace Roguelike
 
         /// <summary>The gun picks its own target: the enemy nearest the player in range.</summary>
         public bool AutoAim { get; set; }
+        /// <summary>It doesn't pick anything that's minding its own business.</summary>
+        public bool AutoLeavesCalm { get; set; }
         /// <summary>The gun fires on its own whenever it has a target, or an enemy is under the crosshair.</summary>
         public bool AutoFire { get; set; }
 
@@ -120,7 +122,7 @@ namespace Roguelike
             }
             if (canFire)
             {
-                if (AutoAim) Target = horde.FindNearest(holderPosition, cfg.range);
+                if (AutoAim) Target = horde.FindNearest(holderPosition, cfg.range, awakeOnly: AutoLeavesCalm);
                 else if (input.trigger || squeezing || queued)
                 {
                     if (HijackRadius > 0f)

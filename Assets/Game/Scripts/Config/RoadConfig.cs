@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Roguelike
 {
-    public enum RoadKind { Bell, Convoy, Caps, Twins, Puffer, Pump, Choir, Worm, Belt, Mirrors, Plume, Rescue }
+    public enum RoadKind { Bell, Convoy, Caps, Twins, Puffer, Pump, Choir, Worm, Belt, Mirrors, Plume, Rescue, Caravans, Beam, Song, Escort, Horns }
 
     /// <summary>One thing to meet on a road between districts.</summary>
     [Serializable]
@@ -31,11 +31,19 @@ namespace Roguelike
         [Min(0)] public int howMany;
         public PrefabModel perch;
         [Min(0)] public float perchHeight, perchRadius;
+        [Tooltip("The caravans' three ways, and the pollen beetle's one.")]
+        public List<RoadRoute> routes = new();
+        [Tooltip("The lamp and its mirrors, the singers, or the horns.")]
+        public List<RoadSpot> spots = new();
+        [Tooltip("It isn't there until this one's done, by its ID. Empty: always there.")]
+        public string needs;
+        [Tooltip("What it pays, if that isn't the usual.")]
+        [Min(0)] public int xp;
     }
 
     /// <summary>The Basin's roads: what's on them and every number in it.</summary>
     [CreateAssetMenu(menuName = "Roguelike/Roads")]
-    public class RoadConfig : ScriptableObject
+    public partial class RoadConfig : ScriptableObject
     {
         public List<RoadDef> sights = new();
         [Tooltip("Within this far of the player a sight is awake, metres. Left alone this long, it goes back to how it was.")]

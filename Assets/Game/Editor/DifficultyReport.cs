@@ -144,6 +144,77 @@ namespace Roguelike.EditorTools
             return all;
         }
 
+        /// <summary>Who the regions have: how the bot gets on with each, dressed as somebody might be by then.</summary>
+        public static List<Stage> OuterStages(CampaignConfig c)
+        {
+            Stage Make(string name, int level, string frame, string pattern, params (string part, int rank)[] parts)
+            {
+                var s = new Stage { name = name, level = level, far = 650f };
+                (s.build.pattern, s.build.frame) = (pattern, frame);
+                foreach (var (part, rank) in parts) if (c.grafts.FirstOrDefault(g => g != null && g.id == part) is { } g) s.build.Set(g.mount, g.id, Mathf.Min(rank, g.MaxRank));
+                return s;
+            }
+            string first = c.patterns[0].id, shotgun = c.patterns.ConvertAll(p => p.id).Find(g => g.Contains("shotgun")) ?? first;
+            return new List<Stage>
+            {
+                Make("Too soon (level 5, two parts at rank I)", 5, "", first, ("bomb_sacs", 1), ("frog_tendons", 1)),
+                Make("The Salt Flats' (level 11, rank II)", 11, "scout", shotgun, ("bomb_sacs", 2), ("frog_tendons", 2), ("crab_skin", 2)),
+                Make("The Hollowroot's (level 15, rank II and III)", 15, "scout", first, ("bomb_sacs", 3), ("frog_tongue", 2), ("frog_tendons", 2), ("crab_skin", 2)),
+            };
+        }
+
+        /// <summary>One of the regions' bosses, round the middle of the test arena.</summary>
+        public static List<Outcome> Bosses(GameConfig game, Stage stage, Hands hands, bool king, int gifts, int fights)
+        {
+            var c = game.campaign;
+            var all = new List<Outcome>();
+            var his = UnityEngine.Object.Instantiate(c.king);
+            for (int i = 0; i < his.route.Count; i++) his.route[i] -= c.king.court;
+            his.court = Vector2.zero;
+            var hers = UnityEngine.Object.Instantiate(c.shepherd);
+            hers.glade = Vector2.zero;
+            for (int i = 0; i < fights; i++)
+                all.Add(Fight(game, stage, hands, null, 0, i * 7919 + 17, boss: sim =>
+                {
+                    if (king)
+                    {
+                        var k = new KingSim(his, sim.Horde, sim.Shots, game.families.IndexOf(his.family), called: true, seed: i + 5);
+                        sim.AddBoss(4, k);
+                        k.Pull();
+                        return k;
+                    }
+                    var s = new ShepherdSim(hers, sim.Horde, sim.Shots, sim.Strikes, game.families.IndexOf(hers.family), i + 5);
+                    sim.Gun.Fired += () => s.Hear(Vector3.zero);
+                    s.Lend(gifts);
+                    sim.AddBoss(5, s);
+                    return s;
+                }));
+            UnityEngine.Object.DestroyImmediate(his);
+            UnityEngine.Object.DestroyImmediate(hers);
+            return all;
+        }
+
+        // What a person would be shooting at. -1: nothing worth it.
+        static int Worth(Fight boss, HordeSim horde, Vector3 feet, System.Random rng)
+        {
+            int Body(System.Func<int, bool> is_) { for (int k = 0; k < horde.Count; k++) if (horde.Driven[horde.Live[k]] && is_(horde.Live[k])) return horde.Live[k]; return -1; }
+            if (boss is KingSim king)
+            {
+                int best = -1;
+                float near = float.MaxValue;
+                foreach (var s in king.Segments) if (s.open && s.id >= 0 && (s.at - feet).magnitude < near) (best, near) = (s.id, (s.at - feet).magnitude);
+                return best >= 0 ? best : Body(id => !king.Segments.Exists(s => s.id == id));   // the head's better than nothing
+            }
+            if (boss is not ShepherdSim she) return -1;
+            int herself = Body(id => !she.Puppets.Exists(p => p.id == id));
+            if (she.Open || she.Move is ShepherdMove.Swaying) return herself;
+            foreach (var p in she.Puppets) if (p.id >= 0 && (p.at - feet).magnitude < 4f) return p.id;
+            // It's seen which way the beat goes, once it's been going a bit.
+            return she.MoveTime > 1.6f ? herself : -1;
+        }
+
+        static bool Beaten(Fight boss) => boss is KingSim { Move: KingMove.Dead } or ShepherdSim { Move: ShepherdMove.Dead };
+
         // ---------- one fight ----------
 
         // They're as frightened of the bot as they'd be of anybody dressed like that.
@@ -167,7 +238,7 @@ namespace Roguelike.EditorTools
             return all;
         }
 
-        public static Outcome Fight(GameConfig game, Stage stage, Hands hands, EnemyFamilyConfig family, int many, int seed, EnemyFamilyConfig also = null, int alsoMany = 0, bool elder = false)
+        public static Outcome Fight(GameConfig game, Stage stage, Hands hands, EnemyFamilyConfig family, int many, int seed, EnemyFamilyConfig also = null, int alsoMany = 0, bool elder = false, System.Func<RunSim, Fight> boss = null)
         {
             var c = game.campaign;
             var body = c.player != null ? c.player : game.player;
@@ -219,7 +290,9 @@ namespace Roguelike.EditorTools
                 sim.Horde.Health[id] = sim.Horde.SpawnHealth[id] = c.threat.elderTakes * family.damageTakenMultiplier;
                 sim.Horde.Rouse(id);
             }
-            float longest = elder ? LongestElder : Longest;
+            if (boss != null) sim.Horde.Visiting = false;   // it's this world's own
+            var big = boss?.Invoke(sim);
+            float longest = elder || big != null ? LongestElder : Longest;
 
             var result = new Outcome();
             float full = health.Max, aimX = 0f, aimY = 0f, swig = 0f, turnIn = 0f, circle = R() < 0.5f ? 1f : -1f, dodgeIn = -1f, noDodge = 0f;
@@ -257,7 +330,13 @@ namespace Roguelike.EditorTools
                         dodgeWay = Vector3.Cross(Vector3.up, off / d) * (R() < 0.5f ? 1f : -1f) + off / d * 0.4f;
                     }
                 }
-                if (horde.Count == 0) { result.cleared = true; result.seconds = t; break; }
+                if (horde.Count == 0 && big == null || big != null && Beaten(big)) { result.cleared = true; result.seconds = t; break; }
+                if (big != null)
+                {
+                    near = Worth(big, horde, feet, rng);
+                    nearest = near >= 0 ? (feet - horde.Position[near]).magnitude : 20f;
+                    push = Vector3.zero;
+                }
 
                 // The nearest it can hurt, changed when it has to be.
                 if (target < 0 || !horde.IsAlive(target) || horde.Generation[target] != generation || !horde.Hostile(target) || nearest < 3f && near != target)
@@ -300,8 +379,9 @@ namespace Roguelike.EditorTools
                 // Out of the way of what's coming down, if it's seen it, and of what's flying at it.
                 if (sim.Shots != null)
                 {
-                    foreach (var w in sim.Shots.Warnings)
+                    foreach (var w in big == null ? sim.Shots.Warnings : sim.Shots.Warnings.Concat(big.Warnings))
                     {
+                        if (w.length > 0f) continue;
                         Vector3 off = feet - w.at;
                         off.y = 0f;
                         if (off.magnitude < w.radius + 0.7f && w.t > hands.late * 1.4f) wish += (off.sqrMagnitude > 0.01f ? off.normalized : round) * (1.6f * hands.dodges + 0.4f);
@@ -327,7 +407,14 @@ namespace Roguelike.EditorTools
                         if (dodgeIn < 0f && noDodge <= 0f && R() < hands.dodges * 0.1f) (dodgeIn, dodgeWay) = (0.02f, away);
                     }
                 }
-                float rim = 34f;
+                // Round with the wall, near the middle, where it's slow.
+                if (big is KingSim { Wall: true, Open: false } wall)
+                {
+                    Vector3 straight = Quaternion.Euler(0f, wall.WallAngle, 0f) * Vector3.forward, out_ = feet.sqrMagnitude > 0.01f ? feet.normalized : -straight;
+                    float ahead = Vector3.SignedAngle(straight, out_, Vector3.up);
+                    wish = Vector3.Cross(Vector3.up, out_) * (Mathf.Abs(ahead) < 150f ? Mathf.Sign(ahead) : 0f) + out_ * Mathf.Clamp(5f - feet.magnitude, -1f, 1f);
+                }
+                float rim = big != null ? 24f : 34f;
                 if (feet.magnitude > rim) wish += -feet.normalized * ((feet.magnitude - rim) * 0.5f);
                 bool swamped = nearest < 3.2f;
                 move.wishDir = Vector3.ClampMagnitude(new Vector3(wish.x, 0f, wish.z), 1f);
@@ -358,7 +445,7 @@ namespace Roguelike.EditorTools
                 break;
             }
             if (!result.died && !result.cleared) result.seconds = longest;
-            result.left = sim.Horde.Count;
+            result.left = big != null ? result.cleared ? 0 : Mathf.CeilToInt(big.Health01 * 100f) : sim.Horde.Count;
             return result;
         }
     }

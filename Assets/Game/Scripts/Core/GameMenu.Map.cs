@@ -230,7 +230,7 @@ namespace Roguelike
                 float tall = LeadTall(i, wide), head = HeadTall(i);
                 if (head > 0f)
                 {
-                    string group = mapLeads[i].kind switch { LeadKind.Boss => "Bosses and hunts", LeadKind.People => "People", _ => "Things to find" };
+                    string group = mapLeads[i].kind switch { LeadKind.Boss => "Bosses and hunts", LeadKind.Story => "Outside the Basin", LeadKind.People => "People", _ => "Things to find" };
                     Shadowed(new Rect(x, y + head - 40f, wide, 36f), group, leadTitle, WithAlpha(cfg.gold, appear));
                     y += head;
                 }
@@ -260,6 +260,8 @@ namespace Roguelike
             }
             GUI.EndClip();
         }
+
+        GUIStyle regionName;
 
         Texture2D diamondFill => whiteDiamond != null ? whiteDiamond : whiteDiamond = Diamonds();
         Texture2D whiteDiamond;
@@ -335,6 +337,23 @@ namespace Roguelike
                         Tinted(new Rect(at.x + off.x - 8f, at.y + off.y - 8f, 16f, 16f), diamondFill, dark);
                         Tinted(new Rect(at.x + off.x - 5.5f, at.y + off.y - 5.5f, 11f, 11f), diamondFill, WithAlpha(m.color, appear));
                     }
+                    break;
+                case MapMarkKind.Region:
+                {
+                    // Written across the land itself, fainter the nearer it's looked at.
+                    float a = Mathf.Clamp01((mapWide - 260f) / 300f);
+                    if (a <= 0f) break;
+                    regionName ??= new GUIStyle(mapLabel) { fontSize = Mathf.RoundToInt(cfg.mapLabelSize * 1.5f) };
+                    string[] two = m.label.Split('\n');
+                    for (int i = 0; i < 4; i++) Plain(new Rect(at.x - 300f + (i % 2 * 2 - 1) * 2f, at.y - 30f + (i / 2 * 2 - 1) * 2f, 600f, 40f), two[0].ToUpperInvariant(), regionName, WithAlpha(dark, 0.7f * a));
+                    Plain(new Rect(at.x - 300f, at.y - 30f, 600f, 40f), two[0].ToUpperInvariant(), regionName, WithAlpha(Color.Lerp(m.color, Color.white, 0.45f), appear * a));
+                    if (two.Length > 1) Say(two[1], WithAlpha(cfg.cream, 0.9f * a), 8f);
+                    break;
+                }
+                case MapMarkKind.Sail:
+                case MapMarkKind.Flower:
+                    Tinted(new Rect(at.x - 11f, at.y - 11f, 22f, 20f), m.kind == MapMarkKind.Sail ? TriangleTexture() : diamondFill, dark);
+                    Tinted(new Rect(at.x - 7.5f, at.y - 7f, 15f, 13f), m.kind == MapMarkKind.Sail ? TriangleTexture() : diamondFill, WithAlpha(m.done ? new Color(0.45f, 0.95f, 0.95f) : cfg.dimText, appear));
                     break;
                 case MapMarkKind.Flag:
                     Fill(new Rect(at.x - 2.5f, at.y - 17f, 5f, 20f), dark);

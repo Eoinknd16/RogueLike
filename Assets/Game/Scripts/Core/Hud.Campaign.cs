@@ -57,7 +57,12 @@ namespace Roguelike
             if (site.InRange || !run.Armed || health.IsDead) return;
             armedFor += Time.deltaTime;
             var sim = run.Sim;
-            bool boss = sim.Toad is { Joined: true } || sim.Brassback is { Joined: true } || sim.Thief is { Joined: true } || sim.Husk is { Fighting: true };
+            if (site.Regions is { Dry: > 0.45f }) Tip("dry", "!", "The salt dries you out. Get under some shade, or let Pip eat something");
+            if (site.Regions is { Listening: { } ear } && Vector3.Distance(ear.at, player.transform.position) < 20f) Tip("ears", "!", "That flower's listening. Fire a lot near it and it'll scream for help. Sneak up and pick it");
+            if (site.Regions is { Here: { rule: TravelRule.Hush } }) Tip("hush", "!", "Things don't see well in here, but they hear every shot. Pick your fights");
+            if (site.Tool is { } won) Tip("tool/" + won.keepsake, Buttons.Name(Act.Tool), won.kind == ToolKind.Legs ? "Stand Pip up on his legs and he'll shoot by himself" : "Whistle for something to fight on your side");
+            if (site.ToolCount > 1) Tip("tools", Buttons.Name(Act.NextTool), "Swap between the things you've won");
+            bool boss = sim.BossFight != null || sim.Toad is { Joined: true } || sim.Brassback is { Joined: true } || sim.Thief is { Joined: true } || sim.Husk is { Fighting: true };
             if (health.Current < health.Max * 0.55f && !health.IsDead && run.Flask is { Left: > 0 }) Tip("flask", Buttons.Name(Act.Flask), "Drink from your flask to heal. Surgery tables refill it");
             if (site.RingOutOfReach) Tip("ring", "!", "See that brass ring? Beat the Mother Toad and Pip's tongue can swing you up there");
             if (site.EliteHint is { } elite) Tip(elite.id, "!", elite.text);
@@ -178,6 +183,47 @@ namespace Roguelike
             if (left > 0f) WriteOutlined(new Rect(324f, y + 1f, 420f, 28f), xpText, small, Faded(look.gold, Mathf.Clamp01(left)));
             else if (points > 0) WriteOutlined(new Rect(324f, y + 1f, 420f, 28f), $"{points} to spend ({Buttons.Name(Act.Character)})", small, Faded(look.cream, 0.8f));
             y += 34f;
+        }
+
+        // The warden's prize on the button: its key, its name, and how long till it's ready.
+        void DrawTool(ref float y)
+        {
+            if (site.Tool is not { } tool || site.InRange) return;
+            float ready = site.ToolReady, stood = site.StandLeft01;
+            string key = Buttons.Name(Act.Tool);
+            float wide = Mathf.Max(30f, keyCap.CalcSize(new GUIContent(key)).x + 16f);
+            float alpha = ready >= 1f || stood >= 0f ? 1f : 0.55f;
+            Key(56f, y - 1f, key, alpha, wide);
+            Write(new Rect(56f + wide + 12f, y + 1f, 260f, 28f), stood >= 0f ? "Pip's on his own. Press to pick him up" : tool.displayName, small, Faded(stood >= 0f ? look.gold : look.cream, alpha));
+            if (stood >= 0f) Bar(new Rect(56f, y + 34f, 250f, 7f), stood, look.gold);
+            else if (ready < 1f) Bar(new Rect(56f, y + 34f, 250f, 7f), ready, look.cream, 0.6f);
+            y += ready < 1f || stood >= 0f ? 50f : 40f;
+        }
+
+        // How dry they are, or how much has been heard. Nothing while there's nothing in it.
+        void DrawRegion(ref float y)
+        {
+            if (site.Regions is not { } regions || GameMenu.Frozen && regions.Dry <= 0f) return;
+            var c = regions.Config;
+            float t = Time.time;
+            if (regions.Dry > 0.02f)
+            {
+                bool parched = regions.Dry >= 1f;
+                var hot = Color.Lerp(new Color(0.98f, 0.86f, 0.5f), new Color(1f, 0.36f, 0.2f), Mathf.InverseLerp(0.35f, 0.95f, regions.Dry));
+                if (regions.Shaded) hot = new Color(0.45f, 0.85f, 1f);
+                else if (parched) hot = Color.Lerp(hot, Color.white, 0.4f + 0.4f * Mathf.Sin(t * 11f));
+                Bar(new Rect(56f, y + 9f, 250f, 10f), regions.Dry, hot);
+                WriteOutlined(new Rect(324f, y - 1f, 420f, 28f), parched ? c.parchedLabel : c.dryLabel, small, hot);
+                y += 32f;
+            }
+            else if (regions.Listening is { heard: > 0.05f } ear)
+            {
+                float heard = Mathf.Clamp01(ear.heard / c.flowerMinds);
+                var hue = Color.Lerp(c.flowerCalm, c.flowerAngry, heard);
+                Bar(new Rect(56f, y + 9f, 250f, 10f), heard, hue);
+                WriteOutlined(new Rect(324f, y - 1f, 420f, 28f), c.hushLabel, small, hue);
+                y += 32f;
+            }
         }
 
         void ShowBanner(string text, string sub)

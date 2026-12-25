@@ -144,7 +144,8 @@ namespace Roguelike
             gun.OnFired();
             run.FriendFired(sim.Config, gun.MuzzlePosition, shot.at);
             // As loud as anybody's. Only the host's creatures have ears.
-            if (config.territory != null) run.Horde.Noise(transform.position, config.territory.shotNoiseRadius);
+            if (config.territory != null) run.Horde.ShotHeard(transform.position, config.territory.shotNoiseRadius);
+            run.Sim.Regions?.Heard(transform.position);
             Shooting = Time.time;
             var sound = !sim.Config.shotSound.IsEmpty ? sim.Config.shotSound : config.sound != null ? config.sound.shot : null;
             if (sound == null) return;

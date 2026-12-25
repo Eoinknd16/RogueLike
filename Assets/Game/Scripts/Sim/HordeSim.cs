@@ -419,6 +419,12 @@ namespace Roguelike
         /// <summary>Multiplier on the player's damage to a creature that hasn't noticed them (sandworm spine).</summary>
         public float SurpriseMultiplier { get; set; } = 1f;
 
+        /// <summary>How far things see and hear from place to place (campaign). Null: the same everywhere.</summary>
+        public IHorizon Horizon { get; set; }
+
+        /// <summary>Somebody's fired. It's heard as far off as it would be there.</summary>
+        public void ShotHeard(Vector3 at, float radius) => Noise(at, Horizon != null ? radius * Horizon.NoiseAt(at) : radius);
+
         /// <summary>Wakes a calm creature. It wakes its calm neighbours next tick, and they theirs.</summary>
         public void WakeUp(int id)
         {
@@ -552,6 +558,14 @@ namespace Roguelike
 
         /// <summary>Seconds after a stun's worn off before the same one can be stunned again. 0: at once.</summary>
         public float StunAgain { get; set; }
+
+        /// <summary>Stuns everything hostile this near somewhere.</summary>
+        public void StunRound(Vector3 at, float radius, float seconds)
+        {
+            var near = new List<int>();
+            QueryRadius(at, radius, near);
+            foreach (int id in near) if (Hostile(id)) Stun(id, seconds);
+        }
 
         /// <summary>Slows an enemy to a share of its speed for a while. The slowest of several counts.</summary>
         public void Slow(int id, float pace, float seconds)
@@ -936,7 +950,7 @@ namespace Roguelike
                 }
                 if (terr != null)
                 {
-                    if (!Awake[id] && dist <= terr.sightRange * sight && CanSee(p, player.position)) WakeUp(id);
+                    if (!Awake[id] && dist <= terr.sightRange * sight && (Horizon == null || dist <= terr.sightRange * sight * Horizon.SightAt(p)) && CanSee(p, player.position)) WakeUp(id);
                     if (!Awake[id])
                     {
                         dir = Wander(id, p, dt);
