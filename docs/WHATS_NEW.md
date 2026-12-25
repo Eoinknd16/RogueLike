@@ -1,6 +1,6 @@
 # What's new, and how to try it
 
-Built from 22 to 25 December 2026. This page covers what's in the Unity project. **The launcher still has v0.2.2,** which doesn't have the first two sections below. All 617 tests pass.
+Built from 22 to 25 December 2026. This page covers what's in the Unity project. **The launcher still has v0.2.2,** which doesn't have the first two sections below. All 618 tests pass.
 
 ## Two new regions
 

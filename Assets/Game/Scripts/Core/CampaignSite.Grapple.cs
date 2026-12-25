@@ -118,6 +118,7 @@ namespace Roguelike
             if (!HasReel) { RingOutOfReach = true; return; }
             RingAt = best.ring;
             if (!input.GrapplePressed || !run.Player.ControlEnabled) return;
+            PickUp();   // it's his tongue
             (hauledTo, heldFor, stuckFor, heldLast) = (best, 0f, 0f, feet);
             PlaySound?.Invoke(g.shoot, chest, 1f);
         }

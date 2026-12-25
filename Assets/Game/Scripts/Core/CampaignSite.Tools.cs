@@ -33,13 +33,18 @@ namespace Roguelike
             if (inHand == null || !tools.Contains(inHand)) inHand = tools.Count > 0 ? tools[^1] : null;
         }
 
-        void TickTools(Vector3 feet, float dt)
+        // What goes on whatever they're doing, even lying dead: he comes back to their hands, and the seedlings go home.
+        void KeepTools(Vector3 feet, float dt)
         {
             if (cfg.tools == null || tools.Count == 0) return;
             foreach (var t in tools) if (resting.TryGetValue(t, out float left) && left > 0f) resting[t] = Mathf.Max(0f, left - dt);
             if (stand != null) TickStand(feet, dt);
             SendHome();
-            if (!run.Armed || !run.Player.ControlEnabled) return;
+        }
+
+        void UseTools(Vector3 feet)
+        {
+            if (cfg.tools == null || tools.Count == 0 || !run.Armed || !run.Player.ControlEnabled || hauledTo != null) return;
             if (input.NextToolPressed && tools.Count > 1)
             {
                 inHand = tools[(tools.IndexOf(inHand) + 1) % tools.Count];
@@ -61,7 +66,8 @@ namespace Roguelike
             facing.Normalize();
             float ahead = Physics.SphereCast(feet + Vector3.up * 1.1f, 0.3f, facing, out var wall, t.ahead + 0.3f, ~0, QueryTriggerInteraction.Ignore) && !wall.collider.transform.IsChildOf(run.Player.transform) ? Mathf.Max(0.6f, wall.distance - 0.1f) : t.ahead;
             Vector3 at = feet + facing * ahead;
-            if (Physics.Raycast(at + Vector3.up * 1.4f, Vector3.down, out var hit, 4f, ~0, QueryTriggerInteraction.Ignore) && !hit.collider.transform.IsChildOf(run.Player.transform)) at = hit.point;
+            // Down on the ground, however high up they are.
+            at = Physics.Raycast(at + Vector3.up * 1.4f, Vector3.down, out var hit, 60f, ~0, QueryTriggerInteraction.Ignore) && !hit.collider.transform.IsChildOf(run.Player.transform) ? hit.point : OnGround(at);
             stand = new GameObject("Walker Legs").transform;
             stand.SetParent(transform, false);
             stand.SetPositionAndRotation(at, Quaternion.LookRotation(facing));

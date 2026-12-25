@@ -68,7 +68,7 @@ namespace Roguelike
         public static string ForSony(string xbox) => xbox switch
         {
             "A" => "Cross", "B" => "Circle", "X" => "Square", "Y" => "Triangle", "LB" => "L1", "RB" => "R1", "B or RB" => "Circle or R1",
-            "Right trigger" => "R2", "Left trigger" => "L2", "Start" => "Options", "Click left stick" => "L3", "Click right stick" => "R3", _ => xbox,
+            "Right trigger" => "R2", "Left trigger" => "L2", "Start" => "Options", "View" => "Create", "Click left stick" => "L3", "Click right stick" => "R3", _ => xbox,
         };
 
         /// <summary>Words with {take}, {fire} and the rest in them, filled in.</summary>

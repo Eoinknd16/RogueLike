@@ -184,15 +184,25 @@ namespace Roguelike
                 }
             }
             if (anyChoice) ky += 22f;
-            bool any = false, right = false, brief = items.FindAll(i => i.value != null).Count > (two ? 2 : 0);   // no room for what each is about
-            float tallest = 0f;
+            bool any = false, right = false;
+            // What each is about goes when there's no room for all of them.
+            float tallest = 0f, tall = 54f;
+            foreach (var k in l.keepsakes)
+            {
+                if (!Session.HasKeepsake(k.id)) continue;
+                tallest = Mathf.Max(tallest, 40f + wrapped.CalcHeight(new GUIContent(Buttons.Fill(k.line)), column));
+                if (right || !two) { tall += tallest; tallest = 0f; }
+                right = two && !right;
+            }
+            bool brief = ky + tall + tallest > ReferenceHeight - 60f;
+            (right, tallest) = (false, 0f);
             foreach (var k in l.keepsakes)
             {
                 if (!Session.HasKeepsake(k.id)) continue;
                 if (!any) { Aside("Keepsakes"); any = true; }
                 // Two to a row.
-                float lines = brief ? -6f : wrapped.CalcHeight(new GUIContent(Buttons.Fill(k.line)), column), at = kx + (right ? column + 30f : 0f);
-                Shadowed(new Rect(at, ky, column, 38f), char.ToUpperInvariant(k.displayName[0]) + k.displayName[1..], subStyle, WithAlpha(cfg.cream, appear));
+                float lines = brief ? 6f : wrapped.CalcHeight(new GUIContent(Buttons.Fill(k.line)), column), at = kx + (right ? column + 30f : 0f);
+                Shadowed(new Rect(at, ky, column, 46f), char.ToUpperInvariant(k.displayName[0]) + k.displayName[1..], subStyle, WithAlpha(cfg.cream, appear));
                 if (!brief) Shadowed(new Rect(at, ky + 32f, column, lines + 4f), Buttons.Fill(k.line), wrapped, WithAlpha(cfg.dimText, appear));
                 tallest = Mathf.Max(tallest, 40f + lines);
                 if (right || !two) { ky += tallest; tallest = 0f; }

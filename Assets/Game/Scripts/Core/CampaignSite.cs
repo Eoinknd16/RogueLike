@@ -351,6 +351,7 @@ namespace Roguelike
             Prompt = null;
             PromptBlocked = false;
             if (run.PlayerHealth.IsDead) StopFeeling();
+            if (!InRange) KeepTools(run.Player.transform.position, Time.deltaTime);
             if (GameMenu.Frozen || run.PlayerHealth.IsDead) return;
             Vector3 feet = run.Player.transform.position;
             if (going) return;
@@ -386,7 +387,7 @@ namespace Roguelike
             TickFear(feet, Time.deltaTime);
             Wade(feet);
             TickRegions(feet, Time.deltaTime);
-            TickTools(feet, Time.deltaTime);
+            UseTools(feet);
             Grapple(feet);
             Explore(feet);
             TickBefore(feet);

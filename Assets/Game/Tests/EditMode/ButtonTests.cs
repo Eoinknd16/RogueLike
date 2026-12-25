@@ -71,5 +71,16 @@ namespace Roguelike.Tests
             // Something in between.
             Assert.AreEqual(0f, run.Horde.NearLine(eye, Vector3.forward, 1f, 10f, 5f), 1e-3f);
         }
+
+        [Test]
+        public void TheControlsPageNeverShowsAnXboxButtonOnAPlayStationPad()
+        {
+            var xbox = new[] { "A", "B", "X", "Y", "LB", "RB", "LT", "RT", "View", "Menu", "Start", "Left trigger", "Right trigger" };
+            foreach (string page in new[] { "Controls", "CampaignControls", "PartyControls" })
+            {
+                var rows = ((string what, string keys, string pad)[])typeof(GameMenu).GetField(page, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).GetValue(null);
+                foreach (var row in rows) CollectionAssert.DoesNotContain(xbox, Buttons.ForSony(row.pad), $"{page}: {row.what}");
+            }
+        }
     }
 }
