@@ -58,7 +58,9 @@ namespace Roguelike
         {
             Vector3 facing = run.Player.transform.forward;
             facing.y = 0f;
-            Vector3 at = feet + facing.normalized * 0.9f;
+            facing.Normalize();
+            float ahead = Physics.SphereCast(feet + Vector3.up * 1.1f, 0.3f, facing, out var wall, t.ahead + 0.3f, ~0, QueryTriggerInteraction.Ignore) && !wall.collider.transform.IsChildOf(run.Player.transform) ? Mathf.Max(0.6f, wall.distance - 0.1f) : t.ahead;
+            Vector3 at = feet + facing * ahead;
             if (Physics.Raycast(at + Vector3.up * 1.4f, Vector3.down, out var hit, 4f, ~0, QueryTriggerInteraction.Ignore) && !hit.collider.transform.IsChildOf(run.Player.transform)) at = hit.point;
             stand = new GameObject("Walker Legs").transform;
             stand.SetParent(transform, false);
@@ -66,9 +68,9 @@ namespace Roguelike
             mats.Convert(t.model.Spawn(stand, "Model"));
             seat = new GameObject("Seat").transform;
             seat.SetParent(stand, false);
-            seat.localPosition = Vector3.up * t.high;
             standLeft = standFor = t.seconds;
             run.Gun.PosedAt = seat;
+            Sit(t, 0f);
             run.StandGun(at + Vector3.up * 0.1f);
             run.Gun.Startle();
             PlaySound?.Invoke(t.used, at, 1f);
@@ -83,9 +85,12 @@ namespace Roguelike
             // It unfolds, and shuffles about as he shoots.
             float open = Mathf.Clamp01((standFor - standLeft) / 0.25f), t = Time.time;
             stand.localScale = new Vector3(1f + 0.4f * (1f - open), Mathf.Max(0.1f, open), 1f + 0.4f * (1f - open));
-            seat.localPosition = Vector3.up * (cfg.tools.Find(ToolKind.Legs).high + (target >= 0 ? 0.03f * Mathf.Sin(t * 26f) : 0.02f * Mathf.Sin(t * 3f)));
+            Sit(cfg.tools.Find(ToolKind.Legs), target >= 0 ? 0.03f * Mathf.Sin(t * 26f) : 0.02f * Mathf.Sin(t * 3f));
             if (standLeft <= 0f || run.PlayerHealth.IsDead || Flat(stand.position - feet) > cfg.tools.leash) PickUp();
         }
+
+        // His belly stays in the seat, whichever way he's looking.
+        void Sit(ToolDef t, float bob) => seat.position = stand.position + Vector3.up * ((t.high + bob) * stand.localScale.y) - seat.forward * t.back;
 
         // Back in their hands. What he didn't use comes off the wait.
         void PickUp()

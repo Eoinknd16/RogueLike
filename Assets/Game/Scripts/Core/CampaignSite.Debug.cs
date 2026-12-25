@@ -29,7 +29,13 @@ namespace Roguelike
             if (brassback != null) Add(cfg.brassback.displayName, brassback.Position, 17f, new Vector3(-0.4f, 0f, 1f));
             if (thief != null) Add(cfg.thief.displayName, thief.Bait, 5f, -thief.Bait);
             if (flames.Count > 0) Add("The first socket", flames[0].parent.position, 3f, -flames[0].parent.forward);
-            foreach (var d in doors) if (!d.def.locked) Add("Door: " + d.def.displayName, d.front, 0.5f, d.back - d.front);
+            foreach (var d in doors)
+            {
+                var door = d;
+                if (!d.def.locked) Add("Door: " + d.def.displayName, d.front, 0.5f, d.back - d.front);
+                // There's no way in yet but this one: the room's there, and nothing's in it.
+                else stops.Add(("Test room: " + d.def.displayName, () => (door.inside, Quaternion.LookRotation(Vector3.ProjectOnPlane(door.inside - door.exit, Vector3.up)).eulerAngles.y, 7f)));
+            }
             foreach (var l in ledges) { var ledge = l; stops.Add(("Ring: " + l.def.title, () => Under(ledge))); }
             return stops;
         }

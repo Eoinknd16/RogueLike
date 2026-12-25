@@ -24,6 +24,10 @@ namespace Roguelike
         [Min(0.1f)] public float rests = 18f;
         [Tooltip("Legs: how high he sits, metres.")]
         [Min(0)] public float high = 1.05f;
+        [Tooltip("Legs: how far back his grip is from the middle of them, so it's his belly that's in the seat, metres.")]
+        public float back = 0.34f;
+        [Tooltip("Legs: how far in front of them he's stood, if there's nothing in the way, metres.")]
+        [Min(0.6f)] public float ahead = 1.5f;
         [Tooltip("Whistle: what comes, how many, how big, and what each bite does.")]
         public EnemyFamilyConfig ally;
         [Range(1, 6)] public int many = 2;

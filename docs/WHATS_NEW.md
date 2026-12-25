@@ -1,6 +1,6 @@
 # What's new, and how to try it
 
-Built from 22 to 25 December 2026. This page covers what's in the Unity project. **The launcher still has v0.2.2,** which doesn't have the first two sections below. All 604 tests pass.
+Built from 22 to 25 December 2026. This page covers what's in the Unity project. **The launcher still has v0.2.2,** which doesn't have the first two sections below. All 617 tests pass.
 
 ## Two new regions
 
@@ -17,7 +17,7 @@ You wanted a longer game and somewhere else to go. The **Salt Flats** and the **
 - **Three caravans** are going round, and two aren't there. Look at the ground behind them.
 - **Three mirrors** need turning until the light gets to the lamp.
 - **The Thousand-Legged King** walks about with a palace on his back, and his shadow is the best shade there is. Pull his brake, then shoot whatever glows.
-- **You win his legs.** Press **V** and Pip stands on them and shoots by himself.
+- **You win his legs.** Press **V** and Pip climbs onto them and shoots by himself, while you run about with your hands empty. **V** again picks him up.
 
 **The Hollowroot**
 
@@ -28,7 +28,7 @@ You wanted a longer game and somewhere else to go. The **Salt Flats** and the **
 - **The Hollow Shepherd** hides, and her scarecrows throw your own shots back at you if they hear them.
 - **You win her whistle.** **V** calls two seedlings to fight for you, and **T** swaps between the two prizes.
 
-A bot that plays like an average person beats either boss nine times in ten at the right level, in about three minutes. At level 5 the King usually beats it.
+A bot that plays like an average person beats the King 17 times in 20 at level 11, and the Shepherd 19 times in 20 at level 15 with one horn open. Either takes about three minutes and more than a full health bar. With all three horns open it only wins half the time, and at level 5 it loses to both more often than not.
 
 **Tell me:** whether drying out is interesting or a chore, whether you worked out the caravans and the singers by yourself, and which boss is better. The numbers are in `Regions.asset`, `ThousandKing.asset`, `HollowShepherd.asset` and `Tools.asset`, all in `Assets/Game/Data`.
 

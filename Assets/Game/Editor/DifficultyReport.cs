@@ -124,6 +124,20 @@ namespace Roguelike.EditorTools
                     text.Append('\n');
                 }
                 text.Append('\n');
+                if (game.campaign.king == null || game.campaign.shepherd == null) continue;
+                var outer = OuterStages(game.campaign);
+                text.Append("| Boss outside the Basin |").Append(string.Concat(outer.Select(s => $" {s.name} |"))).Append("\n|---|").Append(string.Concat(outer.Select(_ => "---|"))).Append('\n');
+                foreach (var (name, king, gifts) in new[] { (game.campaign.king.displayName, true, 0), (game.campaign.shepherd.displayName + ", one horn open", false, 1), (game.campaign.shepherd.displayName + ", all three open", false, 7) })
+                {
+                    text.Append($"| {name} |");
+                    foreach (var s in outer)
+                    {
+                        var all = Bosses(game, s, hands, king, gifts, Mathf.Max(4, fights / 2));
+                        text.Append($" wins {all.Average(o => o.cleared ? 1f : 0f):P0}, costs {all.Average(o => o.lost):P0}, {all.Average(o => o.seconds):F0} s |");
+                    }
+                    text.Append('\n');
+                }
+                text.Append('\n');
             }
             File.WriteAllText(ReportPath, text.ToString());
             return text.ToString();

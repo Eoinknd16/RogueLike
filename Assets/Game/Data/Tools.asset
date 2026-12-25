@@ -24,7 +24,9 @@ MonoBehaviour:
       mirror: 0
     seconds: 9
     rests: 20
-    high: 1.12
+    high: 0.84
+    back: 0.34
+    ahead: 1.5
     ally: {fileID: 0}
     many: 2
     allyScale: 0.8
@@ -55,6 +57,8 @@ MonoBehaviour:
     seconds: 13
     rests: 26
     high: 1.05
+    back: 0.34
+    ahead: 1.5
     ally: {fileID: 11400000, guid: 274fba8355c61044f81e7430e7b75a5e, type: 2}
     many: 2
     allyScale: 0.85
